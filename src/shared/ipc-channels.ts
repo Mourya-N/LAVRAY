@@ -190,6 +190,7 @@ export const IPC_CHANNELS = {
   CLOUD_REVOKE_OTHER_SESSIONS: 'lavray:cloud:revoke-other-sessions',
   CLOUD_SETUP_E2EE: 'lavray:cloud:setup-e2ee',
   CLOUD_UNLOCK_E2EE: 'lavray:cloud:unlock-e2ee',
+  VOICE_TRANSCRIBE: 'lavray:voice:transcribe',
 
   // Content events (page -> main -> UI)
   CONTENT_SELECTION: 'lavray:content:selection',

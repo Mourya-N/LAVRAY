@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { RefreshCw, Shield, ShieldOff, Flag, Plus, Trash2 } from 'lucide-react';
 import type { TabInfo } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
+import { LavrayWordmark } from './BrandMarks';
 
 interface Props {
   activeTab: TabInfo | null;
@@ -54,7 +55,9 @@ export const AdBlockerPopover: React.FC<Props> = ({ activeTab, currentDomain, on
             <ShieldOff className="h-4 w-4 text-lavray-warning" />
           )}
           <div>
-            <div className="font-bold text-lavray-text">LAVRAY Shield</div>
+            <div className="font-bold text-lavray-text">
+              <LavrayWordmark /> Shield
+            </div>
             <div className="text-[11px] text-lavray-muted">
               {!adBlockStats.globalEnabled
                 ? 'Disabled globally'

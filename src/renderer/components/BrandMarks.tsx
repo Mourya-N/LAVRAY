@@ -1,43 +1,33 @@
 import React, { useEffect, useState } from 'react';
+import lavrayEmblem from '../assets/lavray-emblem.png';
 
 interface MarkProps {
   className?: string;
 }
 
 /**
- * LAVRAY Browser primary geometric mark:
- * Architectural folded "L" prism piercing an open browser horizon aperture with a forward ray.
+ * LAVRAY Browser primary circular emblem (transparent-background PNG).
  */
 export const LavrayMark: React.FC<MarkProps> = ({ className = 'h-5 w-5' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
+  <img
+    src={lavrayEmblem}
+    alt=""
     aria-hidden="true"
+    draggable={false}
+    className={`rounded-full object-contain select-none ${className}`}
+  />
+);
+
+/**
+ * LAVRAY gradient wordmark matching the top-left Search header style.
+ * Inherits parent font size unless overridden via className.
+ */
+export const LavrayWordmark: React.FC<MarkProps> = ({ className = '' }) => (
+  <span
+    className={`font-black uppercase tracking-[-0.03em] bg-gradient-to-r from-[#A78BFA] via-[#C084FC] to-[#F472B6] bg-clip-text text-transparent ${className}`}
   >
-    <path
-      d="M13.5 3.75A8.25 8.25 0 1 0 20.25 10.5"
-      stroke="currentColor"
-      strokeOpacity="0.48"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-    />
-    <path
-      d="M7.25 6.25V15.5C7.25 16.47 8.03 17.25 9 17.25H16.5"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M8.4 16.1L19.25 4.75"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-    />
-    <circle cx="19.25" cy="4.75" r="1.45" fill="currentColor" />
-  </svg>
+    LAVRAY
+  </span>
 );
 
 /**
@@ -83,22 +73,25 @@ export const AskHayaLoopLabel: React.FC<{ className?: string }> = ({ className =
   }, []);
 
   return (
-    <span className={`inline-grid items-center whitespace-nowrap ${className}`}>
-      <span
-        aria-hidden={showAskAi}
-        className={`col-start-1 row-start-1 transition-opacity duration-300 ${
-          showAskAi ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        Ask HAYA
-      </span>
-      <span
-        aria-hidden={!showAskAi}
-        className={`col-start-1 row-start-1 text-center transition-opacity duration-300 ${
-          showAskAi ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        Ask AI
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap ${className}`}>
+      <span>Ask</span>
+      <span className="inline-grid h-[1.25em] items-center overflow-hidden">
+        <span
+          aria-hidden={showAskAi}
+          className={`col-start-1 row-start-1 transition-all duration-300 ease-out ${
+            showAskAi ? 'opacity-0 -translate-y-1.5' : 'opacity-100 translate-y-0'
+          }`}
+        >
+          HAYA
+        </span>
+        <span
+          aria-hidden={!showAskAi}
+          className={`col-start-1 row-start-1 text-center transition-all duration-300 ease-out ${
+            showAskAi ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'
+          }`}
+        >
+          AI
+        </span>
       </span>
     </span>
   );

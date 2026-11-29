@@ -22,7 +22,9 @@ import {
 } from 'lucide-react';
 import type { NormalizedSearchResult, OmniboxSuggestion, SearchResponse } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
-import { HayaMark, LavrayMark } from './BrandMarks';
+import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
+import { PixelRocketGame } from './PixelRocketGame';
+import { startVoiceCapture, type ActiveVoiceSession } from '../utils/voice-recorder';
 
 export interface WebSearchViewProps {
   tabQuery: string;
@@ -403,27 +405,31 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
     }
   };
 
-  const toggleVoiceSearch = () => {
-    const SpeechRec =
-      (window as unknown as { SpeechRecognition?: any; webkitSpeechRecognition?: any }).SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition?: any }).webkitSpeechRecognition;
-    if (!SpeechRec || listening) return;
+  const voiceSessionRef = useRef<ActiveVoiceSession | null>(null);
+
+  const toggleVoiceSearch = async () => {
+    if (listening) {
+      voiceSessionRef.current?.stop();
+      voiceSessionRef.current = null;
+      setListening(false);
+      return;
+    }
     try {
-      const rec = new SpeechRec();
-      rec.lang = 'en-US';
-      rec.interimResults = false;
       setListening(true);
-      rec.onresult = (ev: any) => {
-        const transcript = String(ev?.results?.[0]?.[0]?.transcript || '').trim();
-        if (transcript) {
+      voiceSessionRef.current = await startVoiceCapture({
+        onInterim: (transcript) => setInput(transcript),
+        onResult: (transcript) => {
           setInput(transcript);
           submitQuery(transcript);
+        },
+        onError: (msg) => setErrorMsg(msg),
+        onEnd: () => {
+          voiceSessionRef.current = null;
+          setListening(false);
         }
-      };
-      rec.onerror = () => setListening(false);
-      rec.onend = () => setListening(false);
-      rec.start();
-    } catch {
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Microphone unavailable');
       setListening(false);
     }
   };
@@ -466,12 +472,12 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
   if (!tabQuery.trim() && !response && !loading) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center bg-lavray-bg px-6 text-lavray-text select-text">
-        <div className="w-full max-w-xl -mt-12 space-y-6 text-center">
-          <div className="inline-flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-lavray-border bg-lavray-surface text-lavray-accent shadow-lavray-sm">
-              <LavrayMark className="h-5 w-5" />
-            </span>
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em]">LAVRAY Search</h1>
+        <div className="w-full max-w-2xl -mt-12 space-y-6 text-center">
+          <div className="inline-flex items-center gap-3.5">
+            <LavrayMark className="h-16 w-16 shrink-0" />
+            <h1 className="text-[38px] leading-none font-semibold tracking-[-0.03em]">
+              <LavrayWordmark /> Search
+            </h1>
           </div>
 
           <form
@@ -481,8 +487,8 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative text-left"
           >
-            <div className="flex items-center gap-2 rounded-full border border-lavray-border bg-lavray-surface px-4 py-2.5 shadow-lavray-sm focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
-              <Search className="h-4 w-4 text-lavray-muted shrink-0" strokeWidth={1.75} />
+            <div className="flex items-center gap-3 rounded-full border border-lavray-border bg-lavray-surface px-5 py-3.5 shadow-lavray-sm focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+              <LavrayMark className="h-7 w-7 shrink-0" />
               <input
                 ref={inputRef}
                 autoFocus
@@ -492,7 +498,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
                 onChange={(e) => void handleInputChange(e.target.value)}
                 onKeyDown={handleInputKeyDown}
                 placeholder="Search the web or ask anything..."
-                className="flex-1 bg-transparent text-[14.5px] text-lavray-text placeholder:text-lavray-muted outline-none"
+                className="flex-1 bg-transparent text-[15.5px] text-lavray-text placeholder:text-lavray-muted outline-none"
               />
               {input && (
                 <button
@@ -504,7 +510,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
                   aria-label="Clear search"
                   className="rounded-full p-1 text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               )}
               <button
@@ -516,12 +522,12 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
                   listening ? 'text-lavray-danger bg-lavray-danger/10' : 'text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text'
                 }`}
               >
-                <Mic className="h-4 w-4" strokeWidth={1.75} />
+                <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
             </div>
 
             {focused && suggestions.length > 0 && (
-              <div className="lavray-glass absolute left-0 right-0 top-12 z-30 rounded-2xl border border-lavray-border p-1.5 shadow-lavray-float">
+              <div className="lavray-glass absolute left-0 right-0 top-14 z-30 rounded-2xl border border-lavray-border p-1.5 shadow-lavray-float">
                 {suggestions.map((s, idx) => (
                   <button
                     key={`${s.url}-${idx}`}
@@ -615,11 +621,10 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             onClick={() => {
               if (activeTabId) void window.lavray.navigate(activeTabId, 'lavray://search');
             }}
-            className="flex items-center gap-2 text-lavray-text hover:opacity-85 transition-opacity shrink-0"
+            className="flex items-center md:w-[128px] hover:opacity-85 transition-opacity shrink-0"
             title="LAVRAY Search"
           >
-            <LavrayMark className="h-5 w-5 text-lavray-accent" />
-            <span className="text-[15px] font-semibold tracking-[-0.02em]">LAVRAY</span>
+            <LavrayWordmark className="text-[30px] leading-none" />
           </button>
 
           <form
@@ -629,7 +634,8 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative flex-1 max-w-2xl"
           >
-            <div className="flex items-center gap-2 rounded-full border border-lavray-border bg-lavray-bg px-4 py-1.5 shadow-lavray-sm focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+            <div className="flex items-center gap-2.5 rounded-full border border-lavray-border bg-lavray-bg px-4 py-1.5 shadow-lavray-sm focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+              <LavrayMark className="h-5 w-5 shrink-0" />
               <input
                 ref={inputRef}
                 value={input}
@@ -700,17 +706,17 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
           </form>
         </div>
 
-        {/* Google-Style Category Strip: ASK HAYA AI | All | Images | Videos | Maps | Shopping | News | Docs & Code | Tools */}
-        <div className="mt-2.5 flex items-center justify-between gap-4 md:pl-[104px] max-w-5xl">
+        {/* Google-Style Category Strip: Ask HAYA/AI | All | Images | Videos | Maps | Shopping | News | Docs & Code | Tools */}
+        <div className="mt-2.5 flex items-center justify-between gap-4 md:pl-[144px] max-w-5xl">
           <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => openLavraySearch(input.trim() || tabQuery)}
               className="mb-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-lavray-accent/55 bg-lavray-accent/14 px-3 py-1 text-[12px] font-semibold tracking-wide text-lavray-accent shadow-lavray-sm ring-1 ring-lavray-accent/20 hover:bg-lavray-accent/22 hover:border-lavray-accent transition-all"
-              title="Open ASK HAYA AI (LAVRAY Intelligent Search)"
+              title="Open Ask HAYA / Ask AI (LAVRAY Intelligent Search)"
             >
               <HayaMark className="h-3.5 w-3.5 text-lavray-accent" />
-              <span>ASK HAYA AI</span>
+              <AskHayaLoopLabel />
             </button>
 
             {WEB_TABS.map((t) => {
@@ -772,7 +778,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
       </div>
 
       {/* Main Content Container */}
-      <div className="mx-auto w-full max-w-6xl px-6 md:pl-[128px] py-4 space-y-6">
+      <div className="w-full max-w-6xl px-6 md:pl-[168px] py-4 space-y-6">
         {/* Google-Style AI Overview Block (Top Full-Width 2-Column Section) */}
         {!loading && showAiOverviewSection && (
           <section className="border-b border-lavray-border pb-5">
@@ -1017,7 +1023,12 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
                 )}
 
                 {/* Vertical & Organic Results */}
-                {response.results.length === 0 && !instant ? (
+                {!navigator.onLine || (response.results.length === 0 && !instant && Boolean(errorMsg)) ? (
+                  <PixelRocketGame
+                    query={response.query}
+                    onRetry={() => void runWebSearch(response.query, mode, page, timeRange, false)}
+                  />
+                ) : response.results.length === 0 && !instant ? (
                   <div className="py-8 space-y-2 text-[13.5px] text-lavray-secondary">
                     <p>
                       No {mode === 'web' ? 'web' : mode} results matched <strong className="text-lavray-text">{response.query}</strong>.

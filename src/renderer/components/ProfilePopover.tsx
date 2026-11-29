@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { CloudConnectionStatus } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
-import { LavrayMark } from './BrandMarks';
+import { LavrayMark, LavrayWordmark } from './BrandMarks';
 import { resizeAvatarFileToDataUrl } from '../utils/avatar';
 
 interface Props {
@@ -115,7 +115,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
         </button>
 
         <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-400/30 px-2.5 py-0.5 text-[10.5px] font-semibold text-lavray-accent">
-          {status?.e2eeEnabled ? 'E2EE' : status?.authenticated ? 'LAVRAY Account' : 'Local'}
+          {status?.e2eeEnabled ? 'E2EE' : status?.authenticated ? <><LavrayWordmark /> Account</> : 'Local'}
         </span>
 
         <div className="mt-2 text-[14.5px] font-semibold leading-tight">{displayName}</div>
@@ -134,7 +134,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
         />
         <ProfileMenuRow
           icon={<LavrayMark className="h-4 w-4 text-lavray-accent" />}
-          label="Manage your LAVRAY Account"
+          label={<>Manage your <LavrayWordmark /> Account</>}
           onClick={openAccount}
         />
         <ProfileMenuRow
@@ -175,7 +175,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
 
       {/* Other Profiles Section */}
       <div className="px-2.5 py-1 text-[11px] font-semibold text-lavray-secondary">
-        Other LAVRAY profiles
+        Other <LavrayWordmark /> profiles
       </div>
       <div className="space-y-0.5">
         <button
@@ -197,7 +197,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
       <div className="space-y-0.5">
         <ProfileMenuRow
           icon={<UserPlus className="h-4 w-4" strokeWidth={1.75} />}
-          label={status?.authenticated ? 'Add LAVRAY profile' : 'Create LAVRAY Account'}
+          label={status?.authenticated ? <>Add <LavrayWordmark /> profile</> : <>Create <LavrayWordmark /> Account</>}
           onClick={openAccount}
         />
         <ProfileMenuRow
@@ -210,7 +210,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
         />
         <ProfileMenuRow
           icon={<Users className="h-4 w-4" strokeWidth={1.75} />}
-          label="Manage LAVRAY profiles"
+          label={<>Manage <LavrayWordmark /> profiles</>}
           onClick={openAccount}
         />
         {status?.authenticated && (
@@ -238,7 +238,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
 
 const ProfileMenuRow: React.FC<{
   icon: React.ReactNode;
-  label: string;
+  label: React.ReactNode;
   accent?: boolean;
   onClick: () => void;
 }> = ({ icon, label, accent, onClick }) => (

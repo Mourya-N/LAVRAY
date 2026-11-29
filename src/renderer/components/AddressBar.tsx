@@ -231,7 +231,7 @@ export const AddressBar: React.FC = () => {
             className="flex items-center shrink-0"
           >
             {isNewTab ? (
-              <LavrayMark className="h-3.5 w-3.5 text-lavray-accent" />
+              <LavrayMark className="h-5 w-5" />
             ) : activeTab?.securityState === 'secure' ? (
               <Lock className="h-3.5 w-3.5 text-lavray-success" strokeWidth={1.75} aria-label="HTTPS Secure" />
             ) : activeTab?.securityState === 'insecure' ? (
@@ -400,13 +400,13 @@ export const AddressBar: React.FC = () => {
           onClick={() => setAgentPanelOpen(!agentPanelOpen)}
           title="Toggle HAYA (HAYAGRIVA) AI Panel"
           aria-label="Toggle HAYA (HAYAGRIVA) AI Panel"
-          className={`flex h-7 items-center gap-1.5 rounded-[7px] border px-2.5 text-[12px] font-medium transition-colors ${
+          className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold tracking-wide text-lavray-accent shadow-lavray-sm ring-1 transition-all ${
             agentPanelOpen
-              ? 'border-lavray-accent/35 bg-lavray-accent/10 text-lavray-accent'
-              : 'border-lavray-border bg-lavray-surface text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text'
+              ? 'border-lavray-accent bg-lavray-accent/22 ring-lavray-accent/35'
+              : 'border-lavray-accent/55 bg-lavray-accent/14 ring-lavray-accent/20 hover:bg-lavray-accent/22 hover:border-lavray-accent'
           }`}
         >
-          <HayaMark className="h-3.5 w-3.5" />
+          <HayaMark className="h-3.5 w-3.5 text-lavray-accent" />
           <AskHayaLoopLabel />
         </button>
 

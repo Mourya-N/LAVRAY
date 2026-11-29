@@ -968,12 +968,14 @@ export class AgentOrchestrator {
           }
         }
 
+        const isCompactLocalModel = /^(haya|qwen|llama|phi|gemma|mistral|deepseek)/i.test(run.model);
         const compacted = this.contextManager.buildContext({
           goal: run.goal,
           subgoals: run.subgoals,
           steps: run.steps,
           memories,
-          perception: lastPerception
+          perception: lastPerception,
+          maxContextTokens: isCompactLocalModel ? 5500 : 18000
         });
 
         const stepPrompt = [
@@ -988,8 +990,12 @@ export class AgentOrchestrator {
           .filter(Boolean)
           .join('\n\n');
 
+        let slicedHistory = messages.slice(-6);
+        while (slicedHistory.length > 0 && slicedHistory[0].role === 'tool') {
+          slicedHistory = slicedHistory.slice(1);
+        }
         const callMessages: ModelMessage[] = [
-          ...messages.slice(-6),
+          ...slicedHistory,
           { role: 'user', parts: [{ text: stepPrompt }] }
         ];
 
@@ -1000,7 +1006,11 @@ export class AgentOrchestrator {
                 .filter((t) => this.toolRegistry.get(t.name)?.baseTier === 'read_only')
             : this.toolRegistry.listDeclarations();
 
+        const modelSupportsVision = /(gemini|gpt-4o|claude-3|llava|qwen2-vl|qwen2\.5-vl|minicpm-v)/i.test(
+          run.model
+        );
         const useVision =
+          modelSupportsVision &&
           Boolean(lastPerception?.screenshotBase64) &&
           (this.costTracker.getState(run.id)?.visionCalls ?? 0) < opts.budgets.maxVisionCallsPerRun;
 

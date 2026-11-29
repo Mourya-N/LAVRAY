@@ -404,9 +404,31 @@ app.whenReady().then(async () => {
 
   windowManager.createWindow({ isPrivate: false });
 
+  // Grant microphone ('media') permission to trusted LAVRAY UI pages for voice input
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => {
+    const url = wc.getURL();
+    const isTrustedUi = url.startsWith('file://') || url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost');
+    if (isTrustedUi && permission === 'media') {
+      callback(true);
+      return;
+    }
+    callback(false);
+  });
+
   app.on('activate', () => {
     if (!windowManager.getMainWindow()) {
       windowManager.createWindow({ isPrivate: false });
+
+  // Grant microphone ('media') permission to trusted LAVRAY UI pages for voice input
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => {
+    const url = wc.getURL();
+    const isTrustedUi = url.startsWith('file://') || url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost');
+    if (isTrustedUi && permission === 'media') {
+      callback(true);
+      return;
+    }
+    callback(false);
+  });
     }
   });
 });

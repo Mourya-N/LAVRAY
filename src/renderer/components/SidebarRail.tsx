@@ -74,7 +74,7 @@ export const SidebarRail: React.FC = () => {
         {navBtn(
           activeOverlayView === null,
           'Active Tab',
-          <LavrayMark className="h-[16px] w-[16px]" />,
+          <LavrayMark className="h-[22px] w-[22px]" />,
           () => setOverlayView(null)
         )}
         {navBtn(

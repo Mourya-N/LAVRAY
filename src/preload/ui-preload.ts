@@ -279,6 +279,8 @@ const lavrayApi = {
   revokeOtherCloudSessions: () => invoke(IPC_CHANNELS.CLOUD_REVOKE_OTHER_SESSIONS),
   setupCloudE2ee: (customRecoveryKey?: string) => invoke(IPC_CHANNELS.CLOUD_SETUP_E2EE, customRecoveryKey),
   unlockCloudE2ee: (recoveryKey: string) => invoke(IPC_CHANNELS.CLOUD_UNLOCK_E2EE, recoveryKey),
+  transcribeVoice: (audioBase64: string, mimeType: string) =>
+    invoke(IPC_CHANNELS.VOICE_TRANSCRIBE, { audioBase64, mimeType }),
 
   // Page selection / context menu actions
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) =>

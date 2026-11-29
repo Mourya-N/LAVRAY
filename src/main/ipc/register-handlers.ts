@@ -804,21 +804,55 @@ export function registerAllIpcHandlers(services: MainServices): void {
     return getSettings();
   });
 
-  handleTrusted(IPC_CHANNELS.SETTINGS_PROVIDER_STATUS, (): ProviderStatusInfo => {
+  handleTrusted(IPC_CHANNELS.SETTINGS_PROVIDER_STATUS, async (): Promise<ProviderStatusInfo> => {
     const s = getSettings();
     const activeModel = s.selfHostedModel || s.defaultModel;
     const endpoint = s.selfHostedEndpointUrl || s.customEndpointUrl;
+    if (!endpoint) {
+      return {
+        activeProvider: 'self_hosted',
+        model: activeModel,
+        endpointUrl: endpoint,
+        isLive: false,
+        hasGeminiKey: false,
+        hasSelfHostedKey: s.hasSelfHostedApiKey,
+        supportsVision: false,
+        supportsTools: true,
+        supportsStructuredOutput: true,
+        warning: 'Self-hosted runtime endpoint URL is empty.'
+      };
+    }
+
+    if (selfHostedProvider) {
+      const runtime = await selfHostedProvider.getRuntimeStatus(activeModel);
+      return {
+        activeProvider: 'self_hosted',
+        model: activeModel,
+        endpointUrl: endpoint,
+        isLive: runtime.reachable && runtime.modelAvailable,
+        hasGeminiKey: false,
+        hasSelfHostedKey: s.hasSelfHostedApiKey,
+        supportsVision: false,
+        supportsTools: runtime.supportsTools,
+        supportsStructuredOutput: runtime.supportsStructuredOutput,
+        warning:
+          runtime.reachable && runtime.modelAvailable
+            ? undefined
+            : runtime.statusMessage
+      };
+    }
+
     return {
       activeProvider: 'self_hosted',
       model: activeModel,
       endpointUrl: endpoint,
-      isLive: true,
+      isLive: false,
       hasGeminiKey: false,
       hasSelfHostedKey: s.hasSelfHostedApiKey,
       supportsVision: false,
       supportsTools: true,
       supportsStructuredOutput: true,
-      warning: !endpoint ? 'Self-hosted runtime endpoint URL is empty.' : undefined
+      warning: 'Self-hosted provider is not initialized.'
     };
   });
 
@@ -1194,4 +1228,53 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (!cloudClient) throw new Error('Cloud client unavailable');
     return cloudClient.unlockE2eeWithRecoveryKey(recoveryKey);
   });
+
+  handleTrusted(
+    IPC_CHANNELS.VOICE_TRANSCRIBE,
+    async (_e, payload: { audioBase64: string; mimeType: string }) => {
+      const geminiKey = vault.getGeminiApiKey();
+      if (geminiKey) {
+        const res = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiKey
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    {
+                      text: 'Transcribe the spoken audio verbatim as plain text. Return only the transcribed words, nothing else.'
+                    },
+                    {
+                      inlineData: {
+                        mimeType: payload.mimeType || 'audio/webm',
+                        data: payload.audioBase64
+                      }
+                    }
+                  ]
+                }
+              ]
+            })
+          }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          if (text) return { ok: true, text };
+        }
+      }
+
+      return {
+        ok: false,
+        error:
+          'Microphone audio captured, but speech-to-text requires a Gemini API key in Settings → HAYA Agent (or online Web Speech API).'
+      };
+    }
+  );
 }

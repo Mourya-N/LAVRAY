@@ -11,3 +11,9 @@ release/
 coverage/
 *.log
 npm-debug.log*
+training/haya-agent/venv/
+training/haya-agent/adapters/
+training/haya-agent/fused-haya-agent/
+training/haya-agent/mlx-base/
+*.gguf
+*.safetensors

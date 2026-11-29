@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { HistoryEntry, ReadingListItem } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
-import { AskHayaLoopLabel, HayaMark, LavrayMark } from './BrandMarks';
+import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
 
 export const NewTabView: React.FC = () => {
   const { activeTabId, isPrivateWindow, setOverlayView, openLavraySearch, setAgentPanelOpen } = useLavrayStore();
@@ -62,22 +62,28 @@ export const NewTabView: React.FC = () => {
         {/* Identity Header */}
         <div className="mb-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-lavray-border bg-lavray-surface text-lavray-accent shadow-lavray-sm">
-              {isPrivateWindow ? (
-                <Lock className="h-4 w-4" strokeWidth={1.75} />
-              ) : (
-                <LavrayMark className="h-5 w-5" />
-              )}
-            </span>
+            {isPrivateWindow ? (
+              <span className="flex h-10 w-10 items-center justify-center text-lavray-accent">
+                <Lock className="h-5 w-5" strokeWidth={1.75} />
+              </span>
+            ) : (
+              <LavrayMark className="h-16 w-16 shrink-0" />
+            )}
             <div>
-              <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-lavray-text">
-                {isPrivateWindow ? 'Private Window' : 'LAVRAY'}
+              <h1
+                className={
+                  isPrivateWindow
+                    ? 'text-[20px] font-semibold tracking-[-0.02em] text-lavray-text'
+                    : 'text-[32px] leading-none font-semibold tracking-[-0.02em] text-lavray-text'
+                }
+              >
+                {isPrivateWindow ? 'Private Window' : <LavrayWordmark />}
               </h1>
-              <p className="text-[12px] text-lavray-muted">
-                {isPrivateWindow
-                  ? 'History, cookies, and form data stay isolated and are cleared when closed.'
-                  : 'Calm architectural browser with HAYAGRIVA (HAYA) grounded intelligence'}
-              </p>
+              {isPrivateWindow && (
+                <p className="text-[12px] text-lavray-muted">
+                  History, cookies, and form data stay isolated and are cleared when closed.
+                </p>
+              )}
             </div>
           </div>
 
@@ -85,7 +91,7 @@ export const NewTabView: React.FC = () => {
             <button
               type="button"
               onClick={() => setAgentPanelOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-lavray-border bg-lavray-surface px-3 py-1.5 text-[12px] font-medium text-lavray-text hover:border-lavray-accent/50 hover:text-lavray-accent transition-colors shadow-lavray-sm"
+              className="inline-flex items-center gap-1.5 rounded-full border border-lavray-accent/55 bg-lavray-accent/14 px-3 py-1 text-[12px] font-semibold tracking-wide text-lavray-accent shadow-lavray-sm ring-1 ring-lavray-accent/20 hover:bg-lavray-accent/22 hover:border-lavray-accent transition-all"
               title="Open HAYAGRIVA (HAYA) AI Assistant"
             >
               <HayaMark className="h-3.5 w-3.5 text-lavray-accent" />
@@ -96,8 +102,8 @@ export const NewTabView: React.FC = () => {
 
         {/* Focused Search & URL Entry */}
         <form onSubmit={(e) => void handleSearchSubmit(e)} className="mb-8">
-          <div className="flex items-center gap-2 rounded-xl border border-lavray-border bg-lavray-surface px-3.5 py-2.5 shadow-lavray-sm focus-within:border-lavray-accent/80 focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
-            <Search className="h-4 w-4 shrink-0 text-lavray-muted" strokeWidth={1.75} />
+          <div className="flex items-center gap-2.5 rounded-xl border border-lavray-border bg-lavray-surface px-3.5 py-2.5 shadow-lavray-sm focus-within:border-lavray-accent/80 focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+            <LavrayMark className="h-5 w-5 shrink-0" />
             <input
               autoFocus
               value={query}

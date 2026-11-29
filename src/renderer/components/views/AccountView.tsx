@@ -21,6 +21,7 @@ import {
 import type { CloudConnectionStatus, CloudConsentSettings, CloudDevice } from '@shared/types';
 import { useLavrayStore } from '../../store/useLavrayStore';
 import { resizeAvatarFileToDataUrl } from '../../utils/avatar';
+import { LavrayWordmark } from '../BrandMarks';
 
 type AuthScreen = 'welcome' | 'signin' | 'signup' | 'forgot';
 type AccountTab = 'profile' | 'sync' | 'devices' | 'security';
@@ -158,7 +159,9 @@ export const AccountView: React.FC = () => {
             <UserCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-[15px] font-semibold">LAVRAY Account & Sync</h1>
+            <h1 className="text-[15px] font-semibold">
+              <LavrayWordmark /> Account &amp; Sync
+            </h1>
             <p className="text-[12px] text-lavray-muted">
               Local-first browser profile with optional end-to-end encrypted cloud sync
             </p>
@@ -201,7 +204,9 @@ export const AccountView: React.FC = () => {
             {authScreen === 'welcome' && (
               <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-6 space-y-5">
                 <div className="space-y-1.5">
-                  <h2 className="text-lg font-semibold">Welcome to LAVRAY Account</h2>
+                  <h2 className="text-lg font-semibold">
+                    Welcome to <LavrayWordmark /> Account
+                  </h2>
                   <p className="text-[13px] text-lavray-muted leading-relaxed">
                     LAVRAY works completely locally without an account. Sign in or create an account to
                     sync your bookmarks, preferences, reading list, and optionally your HAYA AI history
@@ -241,7 +246,15 @@ export const AccountView: React.FC = () => {
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold">
-                    {authScreen === 'signin' ? 'Sign In to LAVRAY' : 'Create LAVRAY Account'}
+                    {authScreen === 'signin' ? (
+                      <>
+                        Sign In to <LavrayWordmark />
+                      </>
+                    ) : (
+                      <>
+                        Create <LavrayWordmark /> Account
+                      </>
+                    )}
                   </h2>
                   <button
                     type="button"
@@ -702,7 +715,9 @@ export const AccountView: React.FC = () => {
             {tab === 'sync' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-5 space-y-3">
-                  <h3 className="text-[13.5px] font-semibold">LAVRAY Browser Data</h3>
+                  <h3 className="text-[13.5px] font-semibold">
+                    <LavrayWordmark /> Browser Data
+                  </h3>
                   <p className="text-[11.5px] text-lavray-muted">
                     Select which browser categories synchronize with your account.
                   </p>

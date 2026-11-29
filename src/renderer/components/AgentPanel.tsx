@@ -31,6 +31,7 @@ import type { AgentMode, AgentStep } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AgentMessageContent } from './AgentMessageContent';
 import { HayaMark } from './BrandMarks';
+import { startVoiceCapture, type ActiveVoiceSession } from '../utils/voice-recorder';
 
 const SLASH_HINTS = [
   { cmd: '/summarize', desc: 'Summarize active page' },
@@ -49,17 +50,6 @@ const MODE_DESCRIPTIONS: Record<AgentMode, string> = {
   agent: 'Multi-step browser automation with explicit permission gates',
   takeover: 'Automation paused for direct manual control in viewport'
 };
-
-interface SpeechRecognitionInstance {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: ((ev: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
 
 export const AgentPanel: React.FC = () => {
   const {
@@ -96,7 +86,6 @@ export const AgentPanel: React.FC = () => {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [stepScreenshots, setStepScreenshots] = useState<Record<string, string>>({});
   const [timelineCollapsed, setTimelineCollapsed] = useState(false);
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const lastSpokenRunRef = useRef<string | null>(null);
   const timelineEndRef = useRef<HTMLDivElement>(null);
 
@@ -130,16 +119,8 @@ export const AgentPanel: React.FC = () => {
     }
   }, [activeRun?.status, activeRun?.id, settings?.voiceSpokenResponsesEnabled]);
 
-  const SpeechRecognitionCtor =
-    (
-      window as unknown as {
-        SpeechRecognition?: new () => SpeechRecognitionInstance;
-        webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
-      }
-    ).SpeechRecognition ||
-    (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionInstance })
-      .webkitSpeechRecognition;
-  const voiceSupported = Boolean(SpeechRecognitionCtor);
+  const voiceSessionRef = useRef<ActiveVoiceSession | null>(null);
+  const voiceSupported = Boolean(navigator.mediaDevices?.getUserMedia);
 
   useEffect(() => {
     timelineEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -202,46 +183,38 @@ export const AgentPanel: React.FC = () => {
     setSpeaking(false);
   };
 
-  const toggleVoice = () => {
-    if (!SpeechRecognitionCtor) {
-      setVoiceError('Speech input is unsupported on this runtime.');
+  const toggleVoice = async () => {
+    if (!voiceSupported) {
+      setVoiceError('Microphone capture is unsupported on this runtime.');
       return;
     }
     setVoiceError(null);
     window.speechSynthesis?.cancel();
     setSpeaking(false);
     if (recording) {
-      recognitionRef.current?.stop();
+      voiceSessionRef.current?.stop();
+      voiceSessionRef.current = null;
       setRecording(false);
       return;
     }
     try {
-      const rec = new SpeechRecognitionCtor();
-      rec.continuous = false;
-      rec.interimResults = true;
-      rec.lang = 'en-US';
-      rec.onresult = (ev) => {
-        const transcript = Array.from(ev.results)
-          .map((r) => r[0]?.transcript || '')
-          .join(' ')
-          .trim();
-        if (/^(stop|cancel|abort|halt)(\s+agent|\s+task)?$/i.test(transcript) && activeRun && isRunning) {
-          void window.lavray.stopAgentRun(activeRun.id);
-          rec.stop();
-          setRecording(false);
-          pushToast('Voice command stopped active run', 'warning');
-          return;
-        }
-        setGoalInput(transcript);
-      };
-      rec.onerror = (ev) => {
-        setVoiceError(`Voice error: ${ev.error}`);
-        setRecording(false);
-      };
-      rec.onend = () => setRecording(false);
-      recognitionRef.current = rec;
-      rec.start();
       setRecording(true);
+      voiceSessionRef.current = await startVoiceCapture({
+        onInterim: (transcript) => setGoalInput(transcript),
+        onResult: (transcript) => {
+          if (/^(stop|cancel|abort|halt)(\s+agent|\s+task)?$/i.test(transcript) && activeRun && isRunning) {
+            void window.lavray.stopAgentRun(activeRun.id);
+            pushToast('Voice command stopped active run', 'warning');
+            return;
+          }
+          setGoalInput(transcript);
+        },
+        onError: (msg) => setVoiceError(msg),
+        onEnd: () => {
+          voiceSessionRef.current = null;
+          setRecording(false);
+        }
+      });
     } catch (err) {
       setVoiceError(err instanceof Error ? err.message : 'Unable to start voice input');
       setRecording(false);

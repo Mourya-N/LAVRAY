@@ -36,14 +36,18 @@ function toOpenAiMessages(
     out.push({ role: 'system', content: systemInstruction });
   }
 
+  const pendingToolIds = new Map<string, string[]>();
+
   for (const m of messages) {
     if (m.role === 'tool') {
       const fnResp = m.parts.find((p) => p.functionResponse)?.functionResponse;
       if (fnResp) {
+        const queue = pendingToolIds.get(fnResp.name);
+        const toolCallId = queue?.shift() || `call_${fnResp.name}_0`;
         out.push({
           role: 'tool',
           name: fnResp.name,
-          tool_call_id: `call_${fnResp.name}`,
+          tool_call_id: toolCallId,
           content: JSON.stringify(fnResp.response)
         });
         continue;
@@ -52,17 +56,24 @@ function toOpenAiMessages(
 
     const fnCalls = m.parts.filter((p) => p.functionCall).map((p) => p.functionCall!);
     if (m.role === 'model' && fnCalls.length > 0) {
-      out.push({
-        role: 'assistant',
-        content: m.parts.map((p) => p.text || '').join('') || null,
-        tool_calls: fnCalls.map((fc, idx) => ({
-          id: `call_${fc.name}_${idx}`,
+      const toolCalls = fnCalls.map((fc, idx) => {
+        const id = `call_${fc.name}_${idx}`;
+        const list = pendingToolIds.get(fc.name) ?? [];
+        list.push(id);
+        pendingToolIds.set(fc.name, list);
+        return {
+          id,
           type: 'function',
           function: {
             name: fc.name,
             arguments: JSON.stringify(fc.args ?? {})
           }
-        }))
+        };
+      });
+      out.push({
+        role: 'assistant',
+        content: m.parts.map((p) => p.text || '').join('') || null,
+        tool_calls: toolCalls
       });
       continue;
     }
@@ -94,7 +105,95 @@ function toOpenAiMessages(
 function stripJsonCodeFences(raw: string): string {
   const trimmed = raw.trim();
   const match = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(trimmed);
-  return match ? match[1].trim() : trimmed;
+  const candidate = match ? match[1].trim() : trimmed;
+  try {
+    JSON.parse(candidate);
+    return candidate;
+  } catch {
+    const start = candidate.indexOf('{');
+    const end = candidate.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      const slice = candidate.slice(start, end + 1);
+      try {
+        JSON.parse(slice);
+        return slice;
+      } catch {
+        // fall through
+      }
+    }
+    return candidate;
+  }
+}
+
+function extractFallbackToolCalls(
+  rawText: string,
+  allowedToolNames?: Set<string>
+): { functionCalls: ModelFunctionCall[]; cleanedText: string } {
+  const trimmed = rawText.trim();
+  if (!trimmed) return { functionCalls: [], cleanedText: rawText };
+
+  const calls: ModelFunctionCall[] = [];
+  let cleaned = trimmed;
+
+  // 1. Qwen/Hermes <tool_call>{...}</tool_call> tags
+  const tagRegex = /<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = tagRegex.exec(trimmed)) !== null) {
+    try {
+      const obj = JSON.parse(stripJsonCodeFences(match[1])) as {
+        name?: string;
+        tool?: string;
+        arguments?: Record<string, unknown> | string;
+        args?: Record<string, unknown> | string;
+      };
+      const name = (obj.name || obj.tool || '').trim();
+      if (name && (!allowedToolNames || allowedToolNames.has(name))) {
+        const rawArgs = obj.arguments ?? obj.args ?? {};
+        const args =
+          typeof rawArgs === 'string'
+            ? (JSON.parse(rawArgs) as Record<string, unknown>)
+            : (rawArgs as Record<string, unknown>);
+        calls.push({ name, args: args ?? {} });
+      }
+    } catch {
+      // ignore malformed tag
+    }
+  }
+  if (calls.length > 0) {
+    cleaned = trimmed.replace(tagRegex, '').trim();
+    return { functionCalls: calls, cleanedText: cleaned };
+  }
+
+  // 2. Direct JSON object fallback: {"tool":"navigate","args":{...}} or {"name":"navigate","arguments":{...}}
+  if (allowedToolNames && allowedToolNames.size > 0 && trimmed.includes('{')) {
+    try {
+      const obj = JSON.parse(stripJsonCodeFences(trimmed)) as {
+        name?: string;
+        tool?: string;
+        thought?: string;
+        arguments?: Record<string, unknown>;
+        args?: Record<string, unknown>;
+      };
+      const name = (obj.name || obj.tool || '').trim();
+      const argsObj = obj.arguments ?? obj.args ?? {};
+      if (name === 'finish' || name === 'done') {
+        const answer =
+          (typeof argsObj.answer === 'string' && argsObj.answer) ||
+          (typeof argsObj.summary === 'string' && argsObj.summary) ||
+          obj.thought ||
+          'Task completed.';
+        return { functionCalls: [], cleanedText: answer };
+      }
+      if (name && allowedToolNames.has(name)) {
+        calls.push({ name, args: argsObj });
+        return { functionCalls: calls, cleanedText: obj.thought || '' };
+      }
+    } catch {
+      // not a tool-call JSON
+    }
+  }
+
+  return { functionCalls: [], cleanedText: rawText };
 }
 
 export class SelfHostedOpenAiProvider implements ModelProvider {
@@ -104,7 +203,7 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
   private readonly baseDelayMs: number;
 
   constructor(private readonly opts: SelfHostedProviderOptions) {
-    this.timeoutMs = opts.timeoutMs ?? 45_000;
+    this.timeoutMs = opts.timeoutMs ?? 120_000;
     this.maxRetries = opts.maxRetries ?? 1;
     this.baseDelayMs = opts.baseDelayMs ?? 300;
   }
@@ -202,10 +301,12 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
 
     const modelAvailable =
       Boolean(configuredModel) &&
-      (discovery.models.length === 0 ||
-        discovery.models.some(
-          (m) => m === configuredModel || m.startsWith(`${configuredModel}:`)
-        ));
+      discovery.models.length > 0 &&
+      discovery.models.some(
+        (m) =>
+          m === configuredModel ||
+          (!configuredModel.includes(':') && m.startsWith(`${configuredModel}:`))
+      );
 
     return {
       backendKind: 'self_hosted',
@@ -349,16 +450,16 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
 
         const choice = json.choices?.[0];
         const rawText = choice?.message?.content || '';
-        const text = request.responseSchema ? stripJsonCodeFences(rawText) : rawText;
+        let text = request.responseSchema ? stripJsonCodeFences(rawText) : rawText;
 
-        const functionCalls: ModelFunctionCall[] = (choice?.message?.tool_calls ?? [])
+        let functionCalls: ModelFunctionCall[] = (choice?.message?.tool_calls ?? [])
           .filter((tc) => Boolean(tc.function?.name))
           .map((tc) => {
             let parsedArgs: Record<string, unknown> = {};
             const rawArgs = tc.function?.arguments;
             if (typeof rawArgs === 'string') {
               try {
-                parsedArgs = JSON.parse(rawArgs) as Record<string, unknown>;
+                parsedArgs = JSON.parse(stripJsonCodeFences(rawArgs)) as Record<string, unknown>;
               } catch {
                 parsedArgs = {};
               }
@@ -367,6 +468,15 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
             }
             return { name: tc.function!.name!, args: parsedArgs };
           });
+
+        if (functionCalls.length === 0 && request.tools && request.tools.length > 0) {
+          const allowed = new Set(request.tools.map((t) => t.name));
+          const fallback = extractFallbackToolCalls(text, allowed);
+          if (fallback.functionCalls.length > 0) {
+            functionCalls = fallback.functionCalls;
+            text = fallback.cleanedText;
+          }
+        }
 
         return {
           text,
@@ -467,25 +577,35 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
       }
     }
 
-    const functionCalls: ModelFunctionCall[] = [];
+    let functionCalls: ModelFunctionCall[] = [];
     for (const buf of toolBuffers.values()) {
       if (!buf.name) continue;
       let args: Record<string, unknown> = {};
       try {
-        args = JSON.parse(buf.argumentsStr || '{}') as Record<string, unknown>;
+        args = JSON.parse(stripJsonCodeFences(buf.argumentsStr || '{}')) as Record<string, unknown>;
       } catch {
         args = {};
       }
       functionCalls.push({ name: buf.name, args });
     }
 
+    let finalText = fullText;
+    if (functionCalls.length === 0 && request.tools && request.tools.length > 0) {
+      const allowed = new Set(request.tools.map((t) => t.name));
+      const fallback = extractFallbackToolCalls(fullText, allowed);
+      if (fallback.functionCalls.length > 0) {
+        functionCalls = fallback.functionCalls;
+        finalText = fallback.cleanedText;
+      }
+    }
+
     if (!fromProvider) {
       inputTokens = estimateTokens(request.systemInstruction + JSON.stringify(request.messages));
-      outputTokens = estimateTokens(fullText);
+      outputTokens = estimateTokens(finalText);
     }
 
     return {
-      text: fullText,
+      text: finalText,
       functionCalls,
       usage: { inputTokens, outputTokens, fromProvider },
       finishReason

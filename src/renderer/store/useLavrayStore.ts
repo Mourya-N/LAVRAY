@@ -155,12 +155,19 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   toasts: [],
 
   setTabsState: (payload) =>
-    set((s) => ({
-      tabs: payload.tabs,
-      activeTabId: payload.activeTabId,
-      groups: payload.groups,
-      isPrivateWindow: payload.isPrivate ?? s.isPrivateWindow
-    })),
+    set((s) => {
+      const nextActiveTab = payload.tabs.find((t) => t.id === payload.activeTabId);
+      const switchedToNewTab =
+        payload.activeTabId !== s.activeTabId &&
+        (nextActiveTab?.url === 'lavray://newtab' || payload.tabs.length > s.tabs.length);
+      return {
+        tabs: payload.tabs,
+        activeTabId: payload.activeTabId,
+        groups: payload.groups,
+        isPrivateWindow: payload.isPrivate ?? s.isPrivateWindow,
+        activeOverlayView: switchedToNewTab ? null : s.activeOverlayView
+      };
+    }),
   setVerticalTabs: (verticalTabs) => set({ verticalTabs }),
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   setAgentPanelOpen: (agentPanelOpen) => set({ agentPanelOpen }),

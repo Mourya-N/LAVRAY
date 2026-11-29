@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { TabInfo } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
+import { LavrayMark } from './BrandMarks';
 
 interface TabBarProps {
   vertical: boolean;
@@ -45,18 +46,6 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
     if (tab.customTitle) return tab.customTitle;
     if (tab.url === 'lavray://newtab' || tab.url === 'about:blank') return 'New Tab';
     return tab.title || tab.url;
-  };
-
-  const getTabInitial = (tab: TabInfo) => {
-    if (tab.url === 'lavray://newtab' || tab.url === 'about:blank') return 'L';
-    const titleAlpha = (tab.customTitle || tab.title || '').match(/[A-Za-z]/)?.[0];
-    try {
-      const host = new URL(tab.url).hostname.replace(/^www\./, '');
-      const hostAlpha = host.match(/[A-Za-z]/)?.[0];
-      return (hostAlpha || titleAlpha || 'L').toUpperCase();
-    } catch {
-      return (titleAlpha || 'L').toUpperCase();
-    }
   };
 
   const renderTab = (tab: TabInfo, index: number) => {
@@ -115,21 +104,13 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
           }
         >
           {/* Favicon / Loader / Monogram */}
-          <div className="flex h-4 w-4 shrink-0 items-center justify-center">
+          <div className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
             {tab.isLoading ? (
               <span className="h-3 w-3 rounded-full border-[1.5px] border-lavray-accent border-t-transparent animate-spin" />
             ) : tab.favicon ? (
               <img src={tab.favicon} alt="" className="h-3.5 w-3.5 rounded-[3px] object-contain" />
             ) : (
-              <span
-                className={`flex h-4 w-4 items-center justify-center rounded-[4px] text-[9.5px] font-semibold ${
-                  active
-                    ? 'bg-lavray-accent/12 text-lavray-accent'
-                    : 'bg-lavray-elevated text-lavray-muted'
-                }`}
-              >
-                {getTabInitial(tab)}
-              </span>
+              <LavrayMark className="h-[18px] w-[18px] shrink-0" />
             )}
           </div>
 

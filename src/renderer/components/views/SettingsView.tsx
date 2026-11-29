@@ -444,6 +444,16 @@ export const SettingsView: React.FC = () => {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
+                      onClick={async () => {
+                        await update({ selfHostedModel: 'haya-agent:v1', defaultModel: 'haya-agent:v1' });
+                        pushToast('Selected specialized haya-agent:v1 model', 'success');
+                      }}
+                      className="rounded-lg border border-lavray-accent/40 bg-lavray-accent/10 px-3 py-1.5 text-[12px] font-medium text-lavray-accent hover:bg-lavray-accent/15"
+                    >
+                      Use haya-agent:v1
+                    </button>
+                    <button
+                      type="button"
                       onClick={async () => setRuntimeStatus(await window.lavray.discoverSelfHostedModels())}
                       className="rounded-lg border border-lavray-border bg-lavray-shell px-3 py-1.5 text-[12px] font-medium hover:bg-lavray-elevated"
                     >

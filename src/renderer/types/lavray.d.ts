@@ -288,11 +288,20 @@ export interface LavrayBridge {
   revokeOtherCloudSessions: () => Promise<{ ok: boolean }>;
   setupCloudE2ee: (customRecoveryKey?: string) => Promise<{ recoveryKey: string; keyVersion: number }>;
   unlockCloudE2ee: (recoveryKey: string) => Promise<CloudConnectionStatus>;
+  transcribeVoice: (
+    audioBase64: string,
+    mimeType: string
+  ) => Promise<{ ok: boolean; text?: string; error?: string }>;
 
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) => () => void;
   onContentContextAction: (
     cb: (data: { action: string; tabId: string; url: string; selectedText?: string }) => void
   ) => () => void;
+}
+
+declare module '*.png' {
+  const src: string;
+  export default src;
 }
 
 declare global {
