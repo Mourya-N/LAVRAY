@@ -28,6 +28,7 @@ export type OverlayView =
   | 'dashboard'
   | 'settings'
   | 'account'
+  | 'devworkbench'
   | 'reader'
   | 'extract'
   | 'scheduler'
@@ -89,6 +90,8 @@ interface LavrayState {
   setAdBlockPopoverOpen: (open: boolean) => void;
   profilePopoverOpen: boolean;
   setProfilePopoverOpen: (open: boolean) => void;
+  commandPaletteOpen: boolean;
+  setCommandPaletteOpen: (open: boolean) => void;
   setConversations: (c: AgentConversation[]) => void;
   setActiveConversationId: (id: string | null) => void;
   setMessages: (m: AgentMessage[]) => void;
@@ -120,7 +123,7 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   isPrivateWindow: false,
   verticalTabs: false,
   sidebarOpen: false,
-  agentPanelOpen: true,
+  agentPanelOpen: false,
   agentPanelWidth: 372,
   activeOverlayView: null,
   replayRunId: null,
@@ -129,6 +132,7 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   tabSearchOpen: false,
   adBlockPopoverOpen: false,
   profilePopoverOpen: false,
+  commandPaletteOpen: false,
 
   conversations: [],
   activeConversationId: null,
@@ -168,6 +172,7 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   setTabSearchOpen: (tabSearchOpen) => set({ tabSearchOpen }),
   setAdBlockPopoverOpen: (adBlockPopoverOpen) => set({ adBlockPopoverOpen }),
   setProfilePopoverOpen: (profilePopoverOpen) => set({ profilePopoverOpen }),
+  setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setConversations: (conversations) => set({ conversations }),
   setActiveConversationId: (activeConversationId) => set({ activeConversationId }),
   setMessages: (messages) => set({ messages }),

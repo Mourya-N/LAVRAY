@@ -20,12 +20,13 @@ import {
 } from 'lucide-react';
 import type { CloudConnectionStatus, CloudConsentSettings, CloudDevice } from '@shared/types';
 import { useLavrayStore } from '../../store/useLavrayStore';
+import { resizeAvatarFileToDataUrl } from '../../utils/avatar';
 
 type AuthScreen = 'welcome' | 'signin' | 'signup' | 'forgot';
 type AccountTab = 'profile' | 'sync' | 'devices' | 'security';
 
 export const AccountView: React.FC = () => {
-  const { setOverlayView, pushToast } = useLavrayStore();
+  const { setOverlayView, settings, setSettings, pushToast } = useLavrayStore();
   const [status, setStatus] = useState<CloudConnectionStatus | null>(null);
   const [devices, setDevices] = useState<CloudDevice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -431,8 +432,16 @@ export const AccountView: React.FC = () => {
             {/* Status Banner */}
             <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-lavray-accent text-lavray-accent-fg font-semibold text-sm">
-                  {(status.displayName || status.userEmail || 'L').slice(0, 1).toUpperCase()}
+                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-lavray-accent text-lavray-accent-fg font-semibold text-sm">
+                  {status.avatarUrl || settings?.localProfileAvatarUrl ? (
+                    <img
+                      src={status.avatarUrl || settings?.localProfileAvatarUrl || ''}
+                      alt="Profile"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    (status.displayName || status.userEmail || 'L').slice(0, 1).toUpperCase()
+                  )}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -528,6 +537,68 @@ export const AccountView: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-5 space-y-4">
                   <h3 className="text-[13.5px] font-semibold">Profile Details</h3>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-lavray-accent/15 text-lavray-accent font-semibold">
+                      {status.avatarUrl || settings?.localProfileAvatarUrl ? (
+                        <img
+                          src={status.avatarUrl || settings?.localProfileAvatarUrl || ''}
+                          alt="Avatar"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        (status.displayName || status.userEmail || 'L').slice(0, 1).toUpperCase()
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <label className="cursor-pointer rounded-lg border border-lavray-border px-3 py-1.5 text-[12px] font-medium hover:bg-lavray-elevated">
+                        Upload Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            setBusy(true);
+                            try {
+                              const dataUrl = await resizeAvatarFileToDataUrl(file, 160);
+                              const nextS = await window.lavray.updateSettings({ localProfileAvatarUrl: dataUrl });
+                              setSettings(nextS);
+                              const s = await window.lavray.updateCloudProfile({ avatarUrl: dataUrl });
+                              setStatus(s);
+                              pushToast('Profile photo updated', 'success');
+                            } catch (err) {
+                              pushToast(err instanceof Error ? err.message : 'Failed to upload photo', 'danger');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        />
+                      </label>
+                      {(status.avatarUrl || settings?.localProfileAvatarUrl) && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={async () => {
+                            setBusy(true);
+                            try {
+                              const nextS = await window.lavray.updateSettings({ localProfileAvatarUrl: null });
+                              setSettings(nextS);
+                              const s = await window.lavray.updateCloudProfile({ avatarUrl: null });
+                              setStatus(s);
+                              pushToast('Profile photo removed', 'info');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                          className="rounded-lg border border-lavray-border px-2.5 py-1.5 text-[12px] text-lavray-muted hover:text-lavray-text"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-[12px] text-lavray-secondary mb-1">Display Name</label>
                     <div className="flex gap-2">

@@ -49,6 +49,8 @@ export const AddressBar: React.FC = () => {
     setAdBlockPopoverOpen,
     profilePopoverOpen,
     setProfilePopoverOpen,
+    setCommandPaletteOpen,
+    settings,
     pushToast
   } = useLavrayStore();
 
@@ -425,8 +427,16 @@ export const AddressBar: React.FC = () => {
                 : 'bg-gradient-to-tr from-blue-500/75 via-indigo-500/75 to-purple-500/75 hover:from-blue-500 hover:to-purple-500'
             }`}
           >
-            <span className="flex h-full w-full items-center justify-center rounded-full bg-lavray-surface text-[11px] font-semibold text-lavray-text">
-              <User className="h-3.5 w-3.5" strokeWidth={1.85} />
+            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-lavray-surface text-[11px] font-semibold text-lavray-text">
+              {settings?.localProfileAvatarUrl ? (
+                <img
+                  src={settings.localProfileAvatarUrl}
+                  alt="Profile"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <User className="h-3.5 w-3.5" strokeWidth={1.85} />
+              )}
             </span>
           </button>
 
@@ -494,6 +504,8 @@ export const AddressBar: React.FC = () => {
               <MenuBtn icon={<OctagonAlert className="h-3.5 w-3.5" />} label="Emergency Stop HAYA" danger onClick={() => { void handleKillSwitch(); setMenuOpen(false); }} />
               <div className="my-1 border-t border-lavray-border" />
               <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Developer Tools" onClick={() => { if (activeTab && !isNewTab) void window.lavray.openDevTools(activeTab.id); setMenuOpen(false); }} />
+              <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Developer Workbench (JSON / JWT / Regex)" onClick={() => { setOverlayView('devworkbench'); setMenuOpen(false); }} />
+              <MenuBtn icon={<Search className="h-3.5 w-3.5" />} label="Command Palette (Cmd/Ctrl+K)" onClick={() => { setCommandPaletteOpen(true); setMenuOpen(false); }} />
               <MenuBtn icon={<Settings className="h-3.5 w-3.5" />} label="Settings" onClick={() => { setOverlayView('settings'); setMenuOpen(false); }} />
             </div>
           )}

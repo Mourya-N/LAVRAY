@@ -18,6 +18,8 @@ import { AuditAndRulesView, DashboardView, McpServerView, RunsAndReplayView, Sch
 import { IntelligenceView } from './components/views/IntelligenceView';
 import { SearchView } from './components/views/SearchView';
 import { AccountView } from './components/views/AccountView';
+import { DevWorkbenchView } from './components/views/DevWorkbenchView';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { WebSearchView } from './components/WebSearchView';
 
 export const App: React.FC = () => {
@@ -35,6 +37,8 @@ export const App: React.FC = () => {
     adBlockPopoverOpen,
     setAdBlockPopoverOpen,
     profilePopoverOpen,
+    commandPaletteOpen,
+    setCommandPaletteOpen,
     hitlPause,
     settings,
     toasts,
@@ -225,9 +229,10 @@ export const App: React.FC = () => {
         isSearchTab ||
         adBlockPopoverOpen ||
         profilePopoverOpen ||
+        commandPaletteOpen ||
         tabSearchOpen
     });
-  }, [verticalTabs, sidebarOpen, agentPanelOpen, agentPanelWidth, activeOverlayView, isNewTab, isSearchTab, hitlPause, adBlockPopoverOpen, profilePopoverOpen, tabSearchOpen]);
+  }, [verticalTabs, sidebarOpen, agentPanelOpen, agentPanelWidth, activeOverlayView, isNewTab, isSearchTab, hitlPause, adBlockPopoverOpen, profilePopoverOpen, commandPaletteOpen, tabSearchOpen]);
 
   // Global browser keyboard shortcuts
   useEffect(() => {
@@ -254,6 +259,12 @@ export const App: React.FC = () => {
       } else if (mod && key === 'f') {
         e.preventDefault();
         setFindBarOpen(true);
+      } else if (mod && key === 'k' && !e.shiftKey) {
+        e.preventDefault();
+        setCommandPaletteOpen(!useLavrayStore.getState().commandPaletteOpen);
+      } else if (mod && e.shiftKey && key === 'd') {
+        e.preventDefault();
+        setOverlayView(useLavrayStore.getState().activeOverlayView === 'devworkbench' ? null : 'devworkbench');
       } else if (mod && e.shiftKey && key === 'a') {
         e.preventDefault();
         setTabSearchOpen(true);
@@ -305,6 +316,8 @@ export const App: React.FC = () => {
         return <SearchView />;
       case 'account':
         return <AccountView />;
+      case 'devworkbench':
+        return <DevWorkbenchView />;
       default:
         return null;
     }
@@ -339,6 +352,7 @@ export const App: React.FC = () => {
 
       <FindBar />
       <TabSearchModal />
+      <CommandPaletteModal />
       <ConfirmationDialog />
       <SelectionOverlay />
 

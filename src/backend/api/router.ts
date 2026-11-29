@@ -452,7 +452,7 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
         const body = z
           .object({
             displayName: z.string().min(1).max(120).optional(),
-            avatarUrl: z.string().max(4096).nullable().optional()
+            avatarUrl: z.string().max(131_072).nullable().optional()
           })
           .parse(await readJsonBody(req));
         const updated = await identity.updateProfile(claims.sub, claims.profileId, body);

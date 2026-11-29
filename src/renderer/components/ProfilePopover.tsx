@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Camera,
   KeyRound,
   LogOut,
   Pencil,
@@ -12,23 +13,31 @@ import {
 import type { CloudConnectionStatus } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { LavrayMark } from './BrandMarks';
+import { resizeAvatarFileToDataUrl } from '../utils/avatar';
 
 interface Props {
   onClose: () => void;
 }
 
 export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
-  const { setOverlayView, pushToast } = useLavrayStore();
+  const { setOverlayView, settings, setSettings, pushToast } = useLavrayStore();
   const [status, setStatus] = useState<CloudConnectionStatus | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    void window.lavray.getCloudStatus().then(setStatus).catch(() => {});
+    void window.lavray.getCloudStatus().then((s) => {
+      setStatus(s);
+      if (s.avatarUrl && settings && s.avatarUrl !== settings.localProfileAvatarUrl) {
+        void window.lavray.updateSettings({ localProfileAvatarUrl: s.avatarUrl }).then(setSettings);
+      }
+    }).catch(() => {});
   }, []);
 
+  const avatarSrc = status?.avatarUrl || settings?.localProfileAvatarUrl || null;
   const displayName = status?.authenticated
     ? status.displayName || status.userEmail?.split('@')[0] || 'LAVRAY User'
-    : 'Local Profile';
+    : settings?.localProfileName || 'Local Profile';
   const email = status?.authenticated
     ? status.userEmail || ''
     : 'Not signed in — Local-First Mode';
@@ -60,11 +69,39 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
     >
       {/* Top Profile Card */}
       <div className="rounded-xl bg-lavray-elevated/70 border border-lavray-border/70 px-4 py-4 flex flex-col items-center text-center">
-        <div className="relative flex h-14 w-14 items-center justify-center rounded-full p-[2.5px] bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 shadow-sm">
-          <div className="flex h-full w-full items-center justify-center rounded-full bg-lavray-surface text-lg font-semibold text-lavray-text">
-            {status?.avatarUrl ? (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+              const dataUrl = await resizeAvatarFileToDataUrl(file, 160);
+              const nextSettings = await window.lavray.updateSettings({ localProfileAvatarUrl: dataUrl });
+              setSettings(nextSettings);
+              if (status?.authenticated) {
+                const updated = await window.lavray.updateCloudProfile({ avatarUrl: dataUrl });
+                setStatus(updated);
+              }
+              pushToast('Profile picture updated', 'success');
+            } catch (err) {
+              pushToast(err instanceof Error ? err.message : 'Failed to update photo', 'danger');
+            }
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          title="Change profile picture"
+          className="group relative flex h-14 w-14 items-center justify-center rounded-full p-[2.5px] bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 shadow-sm"
+        >
+          <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-lavray-surface text-lg font-semibold text-lavray-text">
+            {avatarSrc ? (
               <img
-                src={status.avatarUrl}
+                src={avatarSrc}
                 alt={displayName}
                 className="h-full w-full rounded-full object-cover"
               />
@@ -72,7 +109,10 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
               initial
             )}
           </div>
-        </div>
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+            <Camera className="h-4 w-4" />
+          </span>
+        </button>
 
         <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-400/30 px-2.5 py-0.5 text-[10.5px] font-semibold text-lavray-accent">
           {status?.e2eeEnabled ? 'E2EE' : status?.authenticated ? 'LAVRAY Account' : 'Local'}
@@ -99,8 +139,8 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
         />
         <ProfileMenuRow
           icon={<Pencil className="h-4 w-4" strokeWidth={1.75} />}
-          label="Customize profile"
-          onClick={openAccount}
+          label="Customize profile & photo"
+          onClick={() => fileInputRef.current?.click()}
         />
         <ProfileMenuRow
           icon={<RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} strokeWidth={1.75} />}

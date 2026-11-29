@@ -601,6 +601,8 @@ export interface AppSettings {
   cloudModeEnabled?: boolean;
   cloudEndpointUrl?: string;
   cloudConsent?: CloudConsentSettings;
+  localProfileName?: string | null;
+  localProfileAvatarUrl?: string | null;
   budgets: BudgetConfig;
   mcp: McpConfig;
 }

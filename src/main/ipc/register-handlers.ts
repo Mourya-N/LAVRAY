@@ -718,6 +718,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
         ...DEFAULT_CLOUD_CONSENT,
         ...platformRepo.getSetting('cloud.consent', DEFAULT_CLOUD_CONSENT)
       },
+      localProfileName: platformRepo.getSetting<string | null>('profile.localName', null),
+      localProfileAvatarUrl: platformRepo.getSetting<string | null>('profile.localAvatarUrl', null),
       budgets: platformRepo.getSetting('agent.budgets', DEFAULT_BUDGETS),
       mcp: platformRepo.getSetting('mcp.config', DEFAULT_MCP_CONFIG)
     };
@@ -749,6 +751,10 @@ export function registerAllIpcHandlers(services: MainServices): void {
       platformRepo.setSetting('agent.voiceSpokenResponsesEnabled', patch.voiceSpokenResponsesEnabled);
     if (patch.telemetryEnabled !== undefined)
       platformRepo.setSetting('privacy.telemetryEnabled', patch.telemetryEnabled);
+    if (patch.localProfileName !== undefined)
+      platformRepo.setSetting('profile.localName', patch.localProfileName);
+    if (patch.localProfileAvatarUrl !== undefined)
+      platformRepo.setSetting('profile.localAvatarUrl', patch.localProfileAvatarUrl);
     if (patch.activeProfileId !== undefined)
       platformRepo.setSetting('memory.activeProfileId', patch.activeProfileId);
     platformRepo.setSetting('agent.defaultProvider', 'self_hosted');
