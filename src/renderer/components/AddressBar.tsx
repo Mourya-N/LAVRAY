@@ -129,7 +129,7 @@ export const AddressBar: React.FC = () => {
 
   return (
     <header
-      className={`relative flex h-11 items-center justify-between gap-2.5 border-b border-lavray-border bg-lavray-surface px-3 select-none ${
+      className={`glass-primary relative flex h-11 items-center justify-between gap-2.5 border-b px-3 select-none ${
         verticalTabs ? 'pl-20 app-drag-region' : ''
       }`}
     >
@@ -211,10 +211,10 @@ export const AddressBar: React.FC = () => {
             e.preventDefault();
             void navigateTo(inputValue);
           }}
-          className={`relative flex items-center gap-2 rounded-[9px] border px-2.5 h-[30px] transition-colors duration-150 ease-lavray ${
+          className={`relative flex items-center gap-2 rounded-xl border px-3 h-[32px] transition-all duration-150 ease-lavray ${
             focused
-              ? 'border-lavray-accent/80 bg-lavray-surface ring-2 ring-lavray-accent/15'
-              : 'border-lavray-border bg-lavray-shell/70 hover:bg-lavray-shell hover:border-lavray-border-strong'
+              ? 'glass-primary border-lavray-accent/80 ring-2 ring-lavray-accent/20'
+              : 'glass-subtle hover:border-lavray-border-strong'
           }`}
         >
           {/* Connection Status */}
@@ -328,7 +328,7 @@ export const AddressBar: React.FC = () => {
 
         {/* Liquid Glass Omnibox Suggestions */}
         {focused && suggestions.length > 0 && (
-          <div className="lavray-glass absolute left-0 right-0 top-9 z-40 rounded-xl border border-lavray-border p-1.5 shadow-lavray-float">
+          <div className="glass-popover absolute left-0 right-0 top-9 z-40 rounded-xl border p-1.5">
             <button
               type="button"
               onMouseDown={(e) => {

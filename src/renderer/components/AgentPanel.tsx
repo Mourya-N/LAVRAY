@@ -251,7 +251,7 @@ export const AgentPanel: React.FC = () => {
   );
 
   return (
-    <aside className="flex h-full w-[372px] shrink-0 flex-col border-l border-lavray-border bg-lavray-surface text-lavray-text select-text">
+    <aside className="glass-secondary flex h-full w-[372px] shrink-0 flex-col border-l text-lavray-text select-text">
       {/* Quiet Header */}
       <div className="flex h-10 items-center justify-between border-b border-lavray-border px-3">
         <select
@@ -338,7 +338,7 @@ export const AgentPanel: React.FC = () => {
       </div>
 
       {/* Browser Context Strip */}
-      <div className="border-b border-lavray-border bg-lavray-shell/45 px-3 py-2 space-y-1.5">
+      <div className="glass-subtle border-b px-3 py-2 space-y-1.5">
         <div className="flex items-center justify-between gap-2 text-[11.5px]">
           <div className="flex items-center gap-1.5 min-w-0">
             {activeTab?.isPrivate ? (
@@ -671,7 +671,7 @@ export const AgentPanel: React.FC = () => {
       </div>
 
       {/* Focused Composer */}
-      <form onSubmit={(e) => void handleSubmit(e)} className="border-t border-lavray-border bg-lavray-shell/40 p-2.5 space-y-2">
+      <form onSubmit={(e) => void handleSubmit(e)} className="glass-subtle border-t p-2.5 space-y-2">
         {goalInput.startsWith('/') && (
           <div className="flex flex-wrap gap-1">
             {SLASH_HINTS.filter((h) => h.cmd.startsWith(goalInput.split(' ')[0])).map((h) => (
@@ -748,7 +748,7 @@ export const AgentPanel: React.FC = () => {
 
         {voiceError && <div className="text-[11px] text-lavray-warning px-1">{voiceError}</div>}
 
-        <div className="rounded-xl border border-lavray-border bg-lavray-surface px-2.5 py-2 focus-within:border-lavray-accent/75 focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+        <div className="glass-primary rounded-2xl border px-3 py-2 focus-within:border-lavray-accent/75 focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
           <textarea
             rows={2}
             value={goalInput}

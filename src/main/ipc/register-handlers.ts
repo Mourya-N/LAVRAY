@@ -22,6 +22,7 @@ import {
 import {
   DEFAULT_CLOUD_CONSENT,
   type AppSettings,
+  type LiquidGlassPreset,
   type McpConfig,
   type MemoryCategory,
   type ProviderStatusInfo,
@@ -690,6 +691,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
     const model = getConfiguredModel();
     return {
       theme: platformRepo.getSetting('ui.theme', 'light'),
+      liquidGlassPreset: platformRepo.getSetting<LiquidGlassPreset>('ui.liquidGlassPreset', 'extreme'),
+      liquidGlassIntensity: platformRepo.getSetting<number>('ui.liquidGlassIntensity', 100),
       searchEngine: platformRepo.getSetting('browser.searchEngine', 'lavray'),
       autoIndexVisitedPages: platformRepo.getSetting('browser.autoIndexVisitedPages', true),
       searxngEndpointUrl: platformRepo.getSetting('search.searxngEndpointUrl', ''),
@@ -729,6 +732,13 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.SETTINGS_GET, () => getSettings());
   handleTrusted(IPC_CHANNELS.SETTINGS_UPDATE, async (_e, patch: Partial<AppSettings>) => {
     if (patch.theme !== undefined) platformRepo.setSetting('ui.theme', patch.theme);
+    if (patch.liquidGlassPreset !== undefined)
+      platformRepo.setSetting('ui.liquidGlassPreset', patch.liquidGlassPreset);
+    if (patch.liquidGlassIntensity !== undefined)
+      platformRepo.setSetting(
+        'ui.liquidGlassIntensity',
+        Math.max(0, Math.min(100, Math.round(patch.liquidGlassIntensity)))
+      );
     if (patch.searchEngine !== undefined) platformRepo.setSetting('browser.searchEngine', patch.searchEngine);
     if (patch.autoIndexVisitedPages !== undefined)
       platformRepo.setSetting('browser.autoIndexVisitedPages', patch.autoIndexVisitedPages);

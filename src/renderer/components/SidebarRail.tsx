@@ -45,10 +45,10 @@ export const SidebarRail: React.FC = () => {
       onClick={onClick}
       title={title}
       aria-label={title}
-      className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
+      className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-150 ${
         active
-          ? 'bg-lavray-surface text-lavray-accent border border-lavray-border'
-          : 'text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text'
+          ? 'glass-primary border text-lavray-accent'
+          : 'text-lavray-muted hover:bg-lavray-hover/50 hover:text-lavray-text'
       }`}
     >
       {icon}
@@ -67,7 +67,7 @@ export const SidebarRail: React.FC = () => {
   return (
     <nav
       aria-label="LAVRAY Workspace Sidebar"
-      className="flex h-full w-11 shrink-0 flex-col items-center justify-between border-r border-lavray-border bg-lavray-shell py-2.5 select-none"
+      className="glass-secondary flex h-full w-11 shrink-0 flex-col items-center justify-between border-r py-2.5 select-none"
     >
       {/* Primary Views */}
       <div className="flex flex-col items-center gap-1">

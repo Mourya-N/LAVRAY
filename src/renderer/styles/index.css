@@ -4,57 +4,89 @@
 
 :root {
   color-scheme: light;
-  /* Light Theme (Primary): Warm Architectural Paper + Deep LAVRAY Iris */
-  --lavray-bg: 250 250 248;
-  --lavray-shell: 242 242 240;
+  /* Light Theme (Default): Soft Ivory Alabaster + Cool Lavender / Periwinkle + LAVRAY Iris */
+  --lavray-bg: 246 246 250;
+  --lavray-shell: 238 239 246;
   --lavray-surface: 255 255 255;
-  --lavray-elevated: 235 235 233;
-  --lavray-hover: 226 226 223;
-  --lavray-border: 221 221 217;
-  --lavray-border-strong: 196 196 191;
-  --lavray-text: 24 24 27;
-  --lavray-secondary: 74 75 83;
-  --lavray-muted: 113 114 122;
+  --lavray-elevated: 231 232 242;
+  --lavray-hover: 221 223 236;
+  --lavray-border: 212 214 228;
+  --lavray-border-strong: 182 186 206;
+  --lavray-text: 20 21 28;
+  --lavray-secondary: 70 73 88;
+  --lavray-muted: 110 114 130;
   --lavray-accent: 82 67 194;
   --lavray-accent-fg: 255 255 255;
+  --lavray-cyan: 56 189 248;
+  --lavray-periwinkle: 129 140 248;
   --lavray-danger: 185 45 45;
   --lavray-warning: 180 105 14;
   --lavray-success: 22 128 67;
 
-  --lavray-glass: rgb(255 255 255 / 0.86);
-  --lavray-shadow-sm: 0 1px 2px 0 rgb(24 24 27 / 0.05);
-  --lavray-shadow-tab: 0 -1px 0 0 rgb(var(--lavray-border) / 0.4), 0 1px 2px 0 rgb(24 24 27 / 0.04);
-  --lavray-shadow-float: 0 10px 28px -6px rgb(24 24 27 / 0.12), 0 0 0 1px rgb(24 24 27 / 0.06);
+  /* Liquid Glass Design Tokens (Default: Extreme = 1.0) */
+  --lavray-glass-intensity: 1;
+  --lavray-glass-blur: 24px;
+  --lavray-glass-blur-subtle: 12px;
+  --lavray-glass-saturation: 1.65;
+  --lavray-glass-opacity-primary: 0.68;
+  --lavray-glass-opacity-secondary: 0.78;
+  --lavray-glass-opacity-subtle: 0.58;
+  --lavray-glass-border-opacity: 0.58;
+  --lavray-glass-highlight-opacity: 0.72;
+  --lavray-glass-reflection-opacity: 0.34;
+  --lavray-glass-shadow-strength: 1;
+  --lavray-glass-animation-duration: 240ms;
 
-  --lavray-topbar-h: 38px;
-  --lavray-nav-h: 44px;
-  --lavray-rail-w: 44px;
-  --lavray-agent-w: 372px;
+  --lavray-glass-rim: 255 255 255;
+  --lavray-glass-tint: 255 255 255;
+  --lavray-glass-tint-secondary: 244 245 252;
+  --lavray-glass-tint-subtle: 236 238 248;
+
+  --lavray-glass: rgb(var(--lavray-glass-tint) / var(--lavray-glass-opacity-primary));
+  --lavray-shadow-sm: 0 2px 8px -2px rgb(28 24 64 / calc(0.06 + var(--lavray-glass-shadow-strength) * 0.06));
+  --lavray-shadow-tab: 0 -1px 0 0 rgb(var(--lavray-glass-rim) / var(--lavray-glass-highlight-opacity)),
+    0 4px 12px -4px rgb(28 24 64 / calc(0.05 + var(--lavray-glass-shadow-strength) * 0.08));
+  --lavray-shadow-float: 0 18px 42px -12px rgb(24 22 58 / calc(0.10 + var(--lavray-glass-shadow-strength) * 0.14)),
+    0 0 0 1px rgb(var(--lavray-border-strong) / calc(0.28 + var(--lavray-glass-border-opacity) * 0.25));
+
+  --lavray-topbar-h: 40px;
+  --lavray-nav-h: 46px;
+  --lavray-rail-w: 48px;
+  --lavray-agent-w: 376px;
 }
 
 html.dark {
   color-scheme: dark;
-  /* Dark Theme Companion: Obsidian Ink + Luminous LAVRAY Lavender */
-  --lavray-bg: 15 16 22;
-  --lavray-shell: 21 22 29;
-  --lavray-surface: 27 29 37;
-  --lavray-elevated: 37 39 49;
-  --lavray-hover: 46 49 62;
-  --lavray-border: 47 50 61;
-  --lavray-border-strong: 68 72 86;
-  --lavray-text: 238 239 244;
-  --lavray-secondary: 176 180 192;
-  --lavray-muted: 122 126 140;
-  --lavray-accent: 155 140 255;
-  --lavray-accent-fg: 15 16 24;
+  /* Dark Theme Companion: Deep Obsidian Navy + Luminous Lavender / Periwinkle + Soft Cyan */
+  --lavray-bg: 11 13 21;
+  --lavray-shell: 17 20 31;
+  --lavray-surface: 23 27 40;
+  --lavray-elevated: 32 37 54;
+  --lavray-hover: 42 48 69;
+  --lavray-border: 48 54 76;
+  --lavray-border-strong: 74 82 114;
+  --lavray-text: 240 242 248;
+  --lavray-secondary: 180 186 206;
+  --lavray-muted: 124 131 154;
+  --lavray-accent: 152 138 255;
+  --lavray-accent-fg: 12 13 22;
+  --lavray-cyan: 56 189 248;
+  --lavray-periwinkle: 129 140 248;
   --lavray-danger: 229 83 83;
   --lavray-warning: 229 159 54;
   --lavray-success: 56 178 107;
 
-  --lavray-glass: rgb(26 28 32 / 0.88);
-  --lavray-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.22);
-  --lavray-shadow-tab: 0 1px 2px 0 rgb(0 0 0 / 0.25);
-  --lavray-shadow-float: 0 14px 32px -8px rgb(0 0 0 / 0.48), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --lavray-glass-rim: 214 220 255;
+  --lavray-glass-tint: 24 28 42;
+  --lavray-glass-tint-secondary: 18 21 33;
+  --lavray-glass-tint-subtle: 30 35 52;
+
+  --lavray-glass: rgb(var(--lavray-glass-tint) / var(--lavray-glass-opacity-primary));
+  --lavray-shadow-sm: 0 2px 10px -2px rgb(0 0 0 / calc(0.24 + var(--lavray-glass-shadow-strength) * 0.16));
+  --lavray-shadow-tab: inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.22)),
+    0 4px 14px -4px rgb(0 0 0 / calc(0.26 + var(--lavray-glass-shadow-strength) * 0.22));
+  --lavray-shadow-float: 0 22px 48px -12px rgb(0 0 0 / calc(0.42 + var(--lavray-glass-shadow-strength) * 0.24)),
+    0 0 0 1px rgb(var(--lavray-glass-rim) / calc(0.06 + var(--lavray-glass-highlight-opacity) * 0.12));
 }
 
 * {
@@ -69,7 +101,7 @@ a:focus:not(:focus-visible),
 
 button:focus-visible,
 [role='button']:focus-visible {
-  outline: 1.5px solid rgb(var(--lavray-accent) / 0.7);
+  outline: 1.5px solid rgb(var(--lavray-accent) / 0.78);
   outline-offset: 1px;
 }
 
@@ -83,14 +115,161 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
-/* Selective Liquid Glass for floating popovers, palettes, and ephemeral controls */
+/* ============================================================================
+   LAVRAY Extreme Liquid Glass Material System
+   Three deliberate hierarchy levels + floating/popover + ambient canvas
+   ============================================================================ */
+
+/* Primary Glass: Main navigation toolbar, address/search bar, primary floating controls */
+.glass-primary {
+  background-color: rgb(var(--lavray-glass-tint) / var(--lavray-glass-opacity-primary));
+  background-image: linear-gradient(
+    180deg,
+    rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.28)) 0%,
+    rgb(var(--lavray-glass-rim) / 0) 58%
+  );
+  border-color: rgb(var(--lavray-glass-rim) / var(--lavray-glass-border-opacity));
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.65)),
+    var(--lavray-shadow-sm);
+  backdrop-filter: blur(var(--lavray-glass-blur)) saturate(var(--lavray-glass-saturation));
+  -webkit-backdrop-filter: blur(var(--lavray-glass-blur)) saturate(var(--lavray-glass-saturation));
+  transition:
+    background-color var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    border-color var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    box-shadow var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Secondary Glass: Sidebar rail, tab strip, settings cards, HAYA Agent panels */
+.glass-secondary {
+  background-color: rgb(var(--lavray-glass-tint-secondary) / var(--lavray-glass-opacity-secondary));
+  background-image: linear-gradient(
+    165deg,
+    rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.16)) 0%,
+    rgb(var(--lavray-glass-rim) / 0) 50%
+  );
+  border-color: rgb(var(--lavray-border) / calc(0.55 + (1 - var(--lavray-glass-intensity)) * 0.45));
+  box-shadow: inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.38));
+  backdrop-filter: blur(var(--lavray-glass-blur-subtle)) saturate(calc(1 + var(--lavray-glass-intensity) * 0.35));
+  -webkit-backdrop-filter: blur(var(--lavray-glass-blur-subtle)) saturate(calc(1 + var(--lavray-glass-intensity) * 0.35));
+  transition:
+    background-color var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    border-color var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Subtle Glass: Small buttons, icons, menus, hover states (no nested backdrop-filter for 60fps) */
+.glass-subtle {
+  background-color: rgb(var(--lavray-glass-tint-subtle) / var(--lavray-glass-opacity-subtle));
+  border-color: rgb(var(--lavray-border) / calc(0.45 + (1 - var(--lavray-glass-intensity)) * 0.45));
+  box-shadow: inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.28));
+  transition:
+    background-color var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    border-color var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    transform var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Floating & Popover Glass: Command palette, modals, popovers, context menus, toast stack */
+.glass-floating,
+.glass-popover,
 .lavray-glass {
-  background-color: var(--lavray-glass);
-  backdrop-filter: blur(14px) saturate(1.15);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  background-color: rgb(var(--lavray-glass-tint) / calc(var(--lavray-glass-opacity-primary) + 0.08));
+  background-image: linear-gradient(
+    145deg,
+    rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-reflection-opacity) * 0.65)) 0%,
+    rgb(var(--lavray-glass-rim) / 0) 46%,
+    rgb(var(--lavray-periwinkle) / calc(var(--lavray-glass-reflection-opacity) * 0.14)) 100%
+  );
+  border-color: rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-border-opacity) * 0.85));
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.7)),
+    var(--lavray-shadow-float);
+  backdrop-filter: blur(var(--lavray-glass-blur)) saturate(var(--lavray-glass-saturation));
+  -webkit-backdrop-filter: blur(var(--lavray-glass-blur)) saturate(var(--lavray-glass-saturation));
+  transition:
+    opacity var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    transform var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Restrained LAVRAY Ambient Aura for chrome & New Tab / Search backdrops */
+.glass-ambient-canvas {
+  background-image:
+    radial-gradient(
+      62% 52% at 14% 8%,
+      rgb(var(--lavray-periwinkle) / calc(var(--lavray-glass-reflection-opacity) * 0.38)) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      48% 46% at 86% 12%,
+      rgb(var(--lavray-cyan) / calc(var(--lavray-glass-reflection-opacity) * 0.24)) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      54% 48% at 50% 94%,
+      rgb(var(--lavray-accent) / calc(var(--lavray-glass-reflection-opacity) * 0.20)) 0%,
+      transparent 74%
+    );
+}
+
+/* Dark mode border & rim refinement so edges remain luminous rather than chalky */
+html.dark .glass-primary {
+  border-color: rgb(var(--lavray-glass-rim) / calc(0.08 + var(--lavray-glass-border-opacity) * 0.24));
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.26)),
+    var(--lavray-shadow-sm);
+}
+
+html.dark .glass-secondary {
+  border-color: rgb(var(--lavray-glass-rim) / calc(0.06 + var(--lavray-glass-border-opacity) * 0.16));
+  box-shadow: inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.14));
+}
+
+html.dark .glass-floating,
+html.dark .glass-popover,
+html.dark .lavray-glass {
+  border-color: rgb(var(--lavray-glass-rim) / calc(0.08 + var(--lavray-glass-border-opacity) * 0.24));
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.28)),
+    var(--lavray-shadow-float);
+}
+
+/* Off Mode: Clean, premium solid UI with zero decorative blur or reflections */
+html[data-glass-preset='off'] .glass-primary,
+html[data-glass-preset='off'] .glass-secondary,
+html[data-glass-preset='off'] .glass-subtle,
+html[data-glass-preset='off'] .glass-floating,
+html[data-glass-preset='off'] .glass-popover,
+html[data-glass-preset='off'] .lavray-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-image: none !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  border-color: rgb(var(--lavray-border));
+}
+
+html[data-glass-preset='off'] .glass-primary,
+html[data-glass-preset='off'] .glass-floating,
+html[data-glass-preset='off'] .glass-popover,
+html[data-glass-preset='off'] .lavray-glass {
+  background-color: rgb(var(--lavray-surface));
+}
+
+html[data-glass-preset='off'] .glass-secondary {
+  background-color: rgb(var(--lavray-shell));
+}
+
+html[data-glass-preset='off'] .glass-subtle {
+  background-color: rgb(var(--lavray-elevated));
+}
+
+html[data-glass-preset='off'] .glass-ambient-canvas {
+  background-image: none !important;
 }
 
 @supports not (backdrop-filter: blur(1px)) {
+  .glass-primary,
+  .glass-secondary,
+  .glass-floating,
+  .glass-popover,
   .lavray-glass {
     background-color: rgb(var(--lavray-surface));
   }
@@ -147,5 +326,6 @@ body,
   }
   * {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

@@ -277,7 +277,7 @@ export const SearchView: React.FC = () => {
   return (
     <div className="flex h-full flex-col bg-lavray-bg text-lavray-text select-text">
       {/* Header */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-lavray-border bg-lavray-surface px-6">
+      <div className="glass-primary flex h-12 shrink-0 items-center justify-between border-b px-6">
         <div className="flex flex-wrap items-center gap-2.5">
           <Search className="h-4 w-4 text-lavray-accent" strokeWidth={1.75} />
           <h1 className="text-[14px] font-semibold tracking-[-0.01em]">LAVRAY Intelligent Search</h1>
@@ -389,7 +389,7 @@ export const SearchView: React.FC = () => {
       )}
 
       {/* Search Bar & Modes */}
-      <div className="border-b border-lavray-border bg-lavray-surface/60 px-6 py-4 space-y-3">
+      <div className="glass-secondary border-b px-6 py-4 space-y-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -401,7 +401,7 @@ export const SearchView: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search LAVRAY Index, external web providers, non-private tabs, and personal knowledge..."
-            className="flex-1 rounded-xl border border-lavray-border bg-lavray-bg px-4 py-2.5 text-sm outline-none focus:border-lavray-accent"
+            className="glass-primary flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none focus:border-lavray-accent focus:ring-2 focus:ring-lavray-accent/20 transition-all"
           />
           <button
             type="submit"

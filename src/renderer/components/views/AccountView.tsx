@@ -247,8 +247,8 @@ export const AccountView: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full flex-col bg-lavray-bg text-lavray-text overflow-y-auto">
-      <div className="flex items-center justify-between border-b border-lavray-border px-6 py-4 bg-lavray-shell">
+    <div className="flex h-full flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text overflow-y-auto">
+      <div className="glass-primary flex items-center justify-between border-b px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-lavray-accent/15 text-lavray-accent">
             <UserCheck className="h-5 w-5" />
@@ -297,7 +297,7 @@ export const AccountView: React.FC = () => {
             </div>
 
             {authScreen === 'welcome' && (
-              <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-6 space-y-5">
+              <div className="glass-secondary rounded-2xl border p-6 space-y-5">
                 <div className="space-y-1.5">
                   <h2 className="text-lg font-semibold">
                     Welcome to <LavrayWordmark /> Account
@@ -348,7 +348,7 @@ export const AccountView: React.FC = () => {
             {(authScreen === 'signin' || authScreen === 'signup') && (
               <form
                 onSubmit={authScreen === 'signin' ? handleSignIn : handleSignUp}
-                className="rounded-2xl border border-lavray-border bg-lavray-surface p-6 space-y-4 max-w-lg"
+                className="glass-secondary rounded-2xl border p-6 space-y-4 max-w-lg"
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold">
@@ -438,7 +438,7 @@ export const AccountView: React.FC = () => {
             )}
 
             {authScreen === 'forgot' && (
-              <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-6 space-y-4 max-w-lg">
+              <div className="glass-secondary rounded-2xl border p-6 space-y-4 max-w-lg">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold">Reset Password</h2>
                   <button

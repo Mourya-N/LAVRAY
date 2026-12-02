@@ -471,7 +471,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
 
   if (!tabQuery.trim() && !response && !loading) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-lavray-bg px-6 text-lavray-text select-text">
+      <div className="flex h-full w-full flex-col items-center justify-center bg-lavray-bg glass-ambient-canvas px-6 text-lavray-text select-text">
         <div className="w-full max-w-2xl -mt-12 space-y-6 text-center">
           <div className="inline-flex items-center gap-3.5">
             <LavrayMark className="h-16 w-16 shrink-0" />
@@ -487,7 +487,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative text-left"
           >
-            <div className="flex items-center gap-3 rounded-full border border-lavray-border bg-lavray-surface px-5 py-3.5 shadow-lavray-sm focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+            <div className="glass-primary flex items-center gap-3 rounded-full border px-5 py-3.5 focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
               <LavrayMark className="h-7 w-7 shrink-0" />
               <input
                 ref={inputRef}
@@ -634,7 +634,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative flex-1 max-w-2xl"
           >
-            <div className="flex items-center gap-2.5 rounded-full border border-lavray-border bg-lavray-bg px-4 py-1.5 shadow-lavray-sm focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+            <div className="glass-primary flex items-center gap-2.5 rounded-full border px-4 py-1.5 focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
               <LavrayMark className="h-5 w-5 shrink-0" />
               <input
                 ref={inputRef}

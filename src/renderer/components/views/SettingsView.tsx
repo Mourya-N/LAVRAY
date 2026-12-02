@@ -11,20 +11,28 @@ import {
   Settings as SettingsIcon,
   Shield,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   X,
   XCircle
 } from 'lucide-react';
-import type {
-  AppSettings,
-  CloudConnectionStatus,
-  CloudConsentSettings,
-  ProviderTestResult,
-  SearchEngineId,
-  SelfHostedRuntimeStatus,
-  ThemeMode
+import {
+  LIQUID_GLASS_PRESET_INTENSITY,
+  type AppSettings,
+  type CloudConnectionStatus,
+  type CloudConsentSettings,
+  type LiquidGlassPreset,
+  type ProviderTestResult,
+  type SearchEngineId,
+  type SelfHostedRuntimeStatus,
+  type ThemeMode
 } from '@shared/types';
 import { useLavrayStore } from '../../store/useLavrayStore';
+import {
+  applyLiquidGlassTokens,
+  inferPresetFromIntensity,
+  resolveLiquidGlassIntensity
+} from '../../utils/liquid-glass';
 
 type SettingsSection =
   | 'appearance'
@@ -71,22 +79,48 @@ export const SettingsView: React.FC = () => {
 
   if (!local) return null;
 
-  const update = async (patch: Partial<AppSettings>) => {
+  const update = async (patch: Partial<AppSettings>, opts?: { silent?: boolean }) => {
     const updated = await window.lavray.updateSettings(patch);
     setSettings(updated);
     setLocal(updated);
     if (patch.verticalTabs !== undefined) {
       setVerticalTabs(updated.verticalTabs);
     }
-    const st = await window.lavray.getProviderStatus();
-    setProviderStatus(st);
-    pushToast('Preferences saved', 'success');
+    if (!opts?.silent) {
+      const st = await window.lavray.getProviderStatus();
+      setProviderStatus(st);
+      pushToast('Preferences saved', 'success');
+    }
+  };
+
+  const glassResolved = resolveLiquidGlassIntensity(local.liquidGlassPreset, local.liquidGlassIntensity);
+
+  const handleSelectGlassPreset = (preset: LiquidGlassPreset) => {
+    const intensity = LIQUID_GLASS_PRESET_INTENSITY[preset];
+    applyLiquidGlassTokens(preset, intensity);
+    setLocal((prev) => (prev ? { ...prev, liquidGlassPreset: preset, liquidGlassIntensity: intensity } : prev));
+    void update({ liquidGlassPreset: preset, liquidGlassIntensity: intensity });
+  };
+
+  const handleGlassSliderChange = (nextIntensity: number, commit: boolean) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(nextIntensity)));
+    const inferredPreset = inferPresetFromIntensity(clamped);
+    applyLiquidGlassTokens(inferredPreset, clamped);
+    setLocal((prev) =>
+      prev ? { ...prev, liquidGlassPreset: inferredPreset, liquidGlassIntensity: clamped } : prev
+    );
+    if (commit) {
+      void update(
+        { liquidGlassPreset: inferredPreset, liquidGlassIntensity: clamped },
+        { silent: true }
+      );
+    }
   };
 
   return (
-    <div className="flex h-full flex-col bg-lavray-bg text-lavray-text select-text">
+    <div className="flex h-full flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text select-text">
       {/* Top Bar */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-lavray-border bg-lavray-surface px-6">
+      <div className="glass-primary flex h-12 shrink-0 items-center justify-between border-b px-6">
         <div className="flex items-center gap-2.5">
           <SettingsIcon className="h-4 w-4 text-lavray-accent" strokeWidth={1.75} />
           <h1 className="text-[14px] font-semibold tracking-[-0.01em]">Settings</h1>
@@ -94,7 +128,7 @@ export const SettingsView: React.FC = () => {
         <button
           type="button"
           onClick={() => setOverlayView(null)}
-          className="rounded-lg p-1.5 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text transition-colors"
+          className="glass-subtle rounded-lg border p-1.5 text-lavray-muted hover:text-lavray-text transition-colors"
           aria-label="Close Settings"
         >
           <X className="h-4 w-4" strokeWidth={1.75} />
@@ -104,7 +138,7 @@ export const SettingsView: React.FC = () => {
       {/* Two-Pane Settings Layout */}
       <div className="flex flex-1 min-h-0">
         {/* Left Navigation Rail */}
-        <aside className="w-52 shrink-0 border-r border-lavray-border bg-lavray-shell/55 p-3 space-y-0.5 select-none">
+        <aside className="glass-secondary w-52 shrink-0 border-r p-3 space-y-0.5 select-none">
           {SECTIONS.map((s) => {
             const active = section === s.id;
             return (
@@ -112,10 +146,10 @@ export const SettingsView: React.FC = () => {
                 key={s.id}
                 type="button"
                 onClick={() => setSection(s.id)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium transition-colors ${
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12.5px] font-medium transition-all ${
                   active
-                    ? 'bg-lavray-surface text-lavray-accent border border-lavray-border shadow-lavray-sm'
-                    : 'text-lavray-secondary hover:bg-lavray-elevated/70 hover:text-lavray-text'
+                    ? 'glass-primary border text-lavray-accent'
+                    : 'text-lavray-secondary hover:bg-lavray-hover/50 hover:text-lavray-text'
                 }`}
               >
                 <span className={active ? 'text-lavray-accent' : 'text-lavray-muted'}>{s.icon}</span>
@@ -219,6 +253,112 @@ export const SettingsView: React.FC = () => {
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+
+                <div className="border-t border-lavray-border/70 pt-5 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="h-4 w-4 text-lavray-accent" />
+                        <label className="text-[13px] font-semibold text-lavray-text">
+                          Liquid Glass
+                        </label>
+                      </div>
+                      <p className="mt-0.5 text-[12px] text-lavray-muted">
+                        Control translucency, material blur, specular highlights, and depth across LAVRAY.
+                      </p>
+                    </div>
+                    <span className="glass-subtle rounded-full border px-2.5 py-0.5 text-[11px] font-semibold text-lavray-accent">
+                      {glassResolved.intensity}%
+                    </span>
+                  </div>
+
+                  {/* Live Glass Preview Strip */}
+                  <div className="glass-ambient-canvas relative overflow-hidden rounded-2xl border border-lavray-border/80 p-4">
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div className="glass-primary rounded-xl border p-2.5">
+                        <div className="text-[10.5px] font-semibold text-lavray-text">Primary Glass</div>
+                        <div className="text-[10px] text-lavray-muted mt-0.5">Toolbar &amp; Omnibox</div>
+                      </div>
+                      <div className="glass-secondary rounded-xl border p-2.5">
+                        <div className="text-[10.5px] font-semibold text-lavray-text">Secondary Glass</div>
+                        <div className="text-[10px] text-lavray-muted mt-0.5">Sidebar &amp; Panels</div>
+                      </div>
+                      <div className="glass-subtle rounded-xl border p-2.5">
+                        <div className="text-[10.5px] font-semibold text-lavray-text">Subtle Glass</div>
+                        <div className="text-[10px] text-lavray-muted mt-0.5">Controls &amp; Pills</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Presets: Extreme, Balanced, Minimal, Off */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="radiogroup" aria-label="Liquid Glass preset">
+                    {(
+                      [
+                        { id: 'extreme', title: 'Extreme', desc: 'Full depth & reflections' },
+                        { id: 'balanced', title: 'Balanced', desc: 'Calmer blur & sheen' },
+                        { id: 'minimal', title: 'Minimal', desc: 'Subtle translucency' },
+                        { id: 'off', title: 'Off', desc: 'Clean solid surfaces' }
+                      ] as Array<{ id: LiquidGlassPreset; title: string; desc: string }>
+                    ).map((preset) => {
+                      const active = glassResolved.preset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          data-glass-preset-option={preset.id}
+                          onClick={() => handleSelectGlassPreset(preset.id)}
+                          className={`rounded-xl border p-3 text-left transition-all ${
+                            active
+                              ? 'glass-primary border-lavray-accent ring-2 ring-lavray-accent/20'
+                              : 'glass-secondary hover:border-lavray-border-strong'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-[12.5px] font-semibold text-lavray-text">{preset.title}</span>
+                            <span className="text-[10px] font-medium text-lavray-muted">
+                              {LIQUID_GLASS_PRESET_INTENSITY[preset.id]}%
+                            </span>
+                          </div>
+                          <div className="mt-1 text-[11px] text-lavray-muted">{preset.desc}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Continuous Intensity Slider */}
+                  <div className="glass-secondary rounded-xl border p-3.5 space-y-2">
+                    <div className="flex items-center justify-between text-[12px]">
+                      <label htmlFor="lavray-glass-slider" className="font-medium text-lavray-secondary">
+                        Glass Intensity
+                      </label>
+                      <span className="font-mono text-[11.5px] text-lavray-text">
+                        {glassResolved.intensity}% ({glassResolved.preset})
+                      </span>
+                    </div>
+                    <input
+                      id="lavray-glass-slider"
+                      data-testid="liquid-glass-slider"
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={glassResolved.intensity}
+                      onChange={(e) => handleGlassSliderChange(Number(e.target.value), false)}
+                      onMouseUp={(e) => handleGlassSliderChange(Number((e.target as HTMLInputElement).value), true)}
+                      onTouchEnd={(e) => handleGlassSliderChange(Number((e.target as HTMLInputElement).value), true)}
+                      onKeyUp={(e) => handleGlassSliderChange(Number((e.target as HTMLInputElement).value), true)}
+                      className="w-full accent-lavray-accent cursor-pointer"
+                    />
+                    <div className="flex justify-between text-[10.5px] text-lavray-muted">
+                      <span>Off (0%)</span>
+                      <span>Minimal (25%)</span>
+                      <span>Balanced (60%)</span>
+                      <span>Extreme (100%)</span>
+                    </div>
                   </div>
                 </div>
 

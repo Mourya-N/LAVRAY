@@ -57,7 +57,7 @@ export const NewTabView: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full w-full flex-col overflow-y-auto bg-lavray-bg text-lavray-text select-text">
+    <div className="flex h-full w-full flex-col overflow-y-auto bg-lavray-bg glass-ambient-canvas text-lavray-text select-text">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-8 py-12">
         {/* Identity Header */}
         <div className="mb-8 flex items-center justify-between gap-4">
@@ -102,7 +102,7 @@ export const NewTabView: React.FC = () => {
 
         {/* Focused Search & URL Entry */}
         <form onSubmit={(e) => void handleSearchSubmit(e)} className="mb-8">
-          <div className="flex items-center gap-2.5 rounded-xl border border-lavray-border bg-lavray-surface px-3.5 py-2.5 shadow-lavray-sm focus-within:border-lavray-accent/80 focus-within:ring-2 focus-within:ring-lavray-accent/15 transition-all">
+          <div className="glass-primary flex items-center gap-3 rounded-2xl border px-4 py-3 focus-within:border-lavray-accent/80 focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
             <LavrayMark className="h-5 w-5 shrink-0" />
             <input
               autoFocus
@@ -135,7 +135,7 @@ export const NewTabView: React.FC = () => {
         {!isPrivateWindow && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Primary Left Bento Panel (8 cols): Frequently Visited */}
-            <div className="md:col-span-8 rounded-xl border border-lavray-border bg-lavray-surface p-4">
+            <div className="glass-secondary md:col-span-8 rounded-2xl border p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-lavray-muted">
                   Frequently Visited
@@ -191,7 +191,7 @@ export const NewTabView: React.FC = () => {
             </div>
 
             {/* Secondary Right Bento Panel (4 cols): Saved Reading & Shortcuts */}
-            <div className="md:col-span-4 flex flex-col justify-between rounded-xl border border-lavray-border bg-lavray-surface p-4">
+            <div className="glass-secondary md:col-span-4 flex flex-col justify-between rounded-2xl border p-4">
               <div>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-[11px] font-semibold uppercase tracking-wider text-lavray-muted">

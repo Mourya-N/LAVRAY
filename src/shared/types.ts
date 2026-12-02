@@ -3,6 +3,15 @@ import type { CloudConsentSettings } from './cloud-types';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type LiquidGlassPreset = 'extreme' | 'balanced' | 'minimal' | 'off';
+
+export const LIQUID_GLASS_PRESET_INTENSITY: Record<LiquidGlassPreset, number> = {
+  extreme: 100,
+  balanced: 60,
+  minimal: 25,
+  off: 0
+};
+
 export type AgentMode = 'ask' | 'assist' | 'agent' | 'takeover';
 
 export type PermissionTier = 'read_only' | 'interact' | 'sensitive';
@@ -575,6 +584,8 @@ export interface McpServerStatus {
 
 export interface AppSettings {
   theme: ThemeMode;
+  liquidGlassPreset?: LiquidGlassPreset;
+  liquidGlassIntensity?: number;
   searchEngine: SearchEngineId;
   autoIndexVisitedPages?: boolean;
   searxngEndpointUrl?: string;

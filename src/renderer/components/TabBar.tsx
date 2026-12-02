@@ -78,23 +78,23 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
             setContextMenu({ tab, x: e.clientX, y: e.clientY });
           }}
           title={displayTitle}
-          className={`group app-no-drag relative flex items-center gap-2 select-none cursor-pointer transition-colors duration-150 ease-lavray ${
+          className={`group app-no-drag relative flex items-center gap-2 select-none cursor-pointer transition-all duration-150 ease-lavray ${
             vertical
-              ? `w-full rounded-lg px-2.5 h-8 ${
+              ? `w-full rounded-xl px-2.5 h-8 ${
                   active
-                    ? 'bg-lavray-surface text-lavray-text border border-lavray-border shadow-lavray-sm'
-                    : 'text-lavray-secondary hover:bg-lavray-elevated/70 hover:text-lavray-text'
+                    ? 'glass-primary border text-lavray-text shadow-lavray-tab'
+                    : 'text-lavray-secondary hover:bg-lavray-hover/45 hover:text-lavray-text'
                 }`
               : tab.isPinned
               ? `h-[32px] mt-auto px-2.5 ${
                   active
-                    ? 'rounded-t-[8px] border-x border-t border-lavray-border bg-lavray-surface text-lavray-text -mb-[1px] pb-[1px] z-10'
-                    : 'my-auto rounded-[7px] text-lavray-secondary hover:bg-lavray-elevated/70 hover:text-lavray-text'
+                    ? 'glass-primary rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
+                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/45 hover:text-lavray-text'
                 }`
               : `h-[32px] w-44 min-w-[116px] max-w-[208px] px-2.5 ${
                   active
-                    ? 'mt-auto rounded-t-[8px] border-x border-t border-lavray-border bg-lavray-surface text-lavray-text -mb-[1px] pb-[1px] z-10'
-                    : 'my-auto rounded-[7px] text-lavray-secondary hover:bg-lavray-elevated/70 hover:text-lavray-text'
+                    ? 'glass-primary mt-auto rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
+                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/45 hover:text-lavray-text'
                 }`
           }`}
           style={
@@ -181,8 +181,8 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
       <div
         className={
           vertical
-            ? 'flex flex-col h-full w-56 bg-lavray-shell border-r border-lavray-border p-2 gap-1.5 select-none'
-            : 'app-drag-region flex items-end h-[38px] bg-lavray-shell border-b border-lavray-border pr-2.5 gap-1 select-none pl-20'
+            ? 'glass-secondary flex flex-col h-full w-56 border-r p-2 gap-1.5 select-none'
+            : 'app-drag-region glass-secondary flex items-end h-[38px] border-b pr-2.5 gap-1 select-none pl-20'
         }
       >
         {/* Private indicator (typographic pill, zero neon) */}
@@ -306,7 +306,7 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
         >
           <div
             style={{ left: contextMenu.x, top: contextMenu.y }}
-            className="lavray-glass fixed w-52 rounded-xl border border-lavray-border p-1.5 shadow-lavray-float text-xs text-lavray-text"
+            className="glass-popover fixed w-52 rounded-xl border p-1.5 text-xs text-lavray-text"
             onClick={(e) => e.stopPropagation()}
           >
             <CtxItem

@@ -21,6 +21,7 @@ import { AccountView } from './components/views/AccountView';
 import { DevWorkbenchView } from './components/views/DevWorkbenchView';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { WebSearchView } from './components/WebSearchView';
+import { applyLiquidGlassTokens } from './utils/liquid-glass';
 
 export const App: React.FC = () => {
   const {
@@ -177,6 +178,11 @@ export const App: React.FC = () => {
     };
   }, []);
 
+  // Liquid Glass intensity application (Extreme default)
+  useEffect(() => {
+    applyLiquidGlassTokens(settings?.liquidGlassPreset, settings?.liquidGlassIntensity);
+  }, [settings?.liquidGlassPreset, settings?.liquidGlassIntensity]);
+
   // Theme application (light default)
   useEffect(() => {
     const theme = settings?.theme ?? 'light';
@@ -324,7 +330,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-lavray-bg text-lavray-text overflow-hidden">
+    <div className="flex h-screen w-screen flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text overflow-hidden">
       {!verticalTabs && <TabBar vertical={false} />}
       <AddressBar />
       <HitlBanner />
