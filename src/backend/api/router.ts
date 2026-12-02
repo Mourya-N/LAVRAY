@@ -9,6 +9,7 @@ import type { BackendLogger } from '../observability/logger';
 import type { MetricsRegistry } from '../observability/metrics';
 import type { RateLimiter } from '../security/rate-limiter';
 import { AuthError, IdentityService } from '../modules/identity/identity-service';
+import { isValidLoopbackRedirect, OAuthService, parseOAuthProvider } from '../modules/identity/oauth-service';
 import type { AiOrchestrator } from '../modules/ai/ai-orchestrator';
 import type { HybridIndexService } from '../modules/knowledge/hybrid-index-service';
 import type { ResearchExtractorService } from '../modules/research/research-extractor';
@@ -131,6 +132,7 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
     userData,
     worker
   } = services;
+  const oauth = new OAuthService(config, identity);
 
   async function readJsonBody(req: http.IncomingMessage, maxBytes = 1024 * 1024): Promise<unknown> {
     const chunks: Buffer[] = [];
@@ -362,6 +364,90 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
           appVersion: z.string().max(32).optional()
         }).parse(await readJsonBody(req));
         const session = await identity.login(body);
+        sendJson(res, 200, session, requestId);
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/v1/auth/oauth/providers') {
+        sendJson(res, 200, { providers: oauth.listProviders() }, requestId);
+        return;
+      }
+
+      const oauthStartMatch = pathname.match(/^\/api\/v1\/auth\/oauth\/([^/]+)\/start$/);
+      if (method === 'GET' && oauthStartMatch) {
+        const provider = parseOAuthProvider(oauthStartMatch[1]);
+        if (!provider) throw new AuthError('Unsupported OAuth provider', 400);
+        const redirectUri = url.searchParams.get('redirectUri') || '';
+        const proto =
+          (typeof req.headers['x-forwarded-proto'] === 'string' && req.headers['x-forwarded-proto'].split(',')[0].trim()) ||
+          'http';
+        const host = req.headers.host || `127.0.0.1:${config.port}`;
+        const publicBaseUrl = `${proto}://${host}`;
+        try {
+          const { redirectTo } = oauth.startAuthorization({
+            provider,
+            redirectUri,
+            publicBaseUrl,
+            deviceId: url.searchParams.get('deviceId') || undefined,
+            deviceName: url.searchParams.get('deviceName') || undefined,
+            platform: url.searchParams.get('platform') || undefined,
+            appVersion: url.searchParams.get('appVersion') || undefined
+          });
+          res.statusCode = 302;
+          res.setHeader('Location', redirectTo);
+          res.setHeader('X-Request-Id', requestId);
+          res.end();
+        } catch (err) {
+          if (isValidLoopbackRedirect(redirectUri)) {
+            const errUrl = new URL(redirectUri);
+            errUrl.searchParams.set('error', err instanceof Error ? err.message : 'OAuth start failed');
+            res.statusCode = 302;
+            res.setHeader('Location', errUrl.toString());
+            res.setHeader('X-Request-Id', requestId);
+            res.end();
+            return;
+          }
+          throw err;
+        }
+        return;
+      }
+
+      const oauthDevConsentMatch = pathname.match(/^\/api\/v1\/auth\/oauth\/([^/]+)\/dev-consent$/);
+      if (method === 'GET' && oauthDevConsentMatch) {
+        const provider = parseOAuthProvider(oauthDevConsentMatch[1]);
+        if (!provider) throw new AuthError('Unsupported OAuth provider', 400);
+        const state = url.searchParams.get('state') || '';
+        const html = oauth.renderDevConsentHtml(provider, state);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('X-Request-Id', requestId);
+        res.end(html);
+        return;
+      }
+
+      const oauthCallbackMatch = pathname.match(/^\/api\/v1\/auth\/oauth\/([^/]+)\/callback$/);
+      if (method === 'GET' && oauthCallbackMatch) {
+        const provider = parseOAuthProvider(oauthCallbackMatch[1]);
+        if (!provider) throw new AuthError('Unsupported OAuth provider', 400);
+        const { redirectTo } = await oauth.handleCallback({
+          provider,
+          state: url.searchParams.get('state') || '',
+          code: url.searchParams.get('code') || undefined,
+          error: url.searchParams.get('error') || undefined,
+          errorDescription: url.searchParams.get('error_description') || undefined,
+          mockEmail: url.searchParams.get('mock_email') || undefined,
+          mockName: url.searchParams.get('mock_name') || undefined
+        });
+        res.statusCode = 302;
+        res.setHeader('Location', redirectTo);
+        res.setHeader('X-Request-Id', requestId);
+        res.end();
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/auth/oauth/exchange') {
+        const body = z.object({ code: z.string().min(6).max(256) }).parse(await readJsonBody(req));
+        const session = oauth.exchangeOneTimeCode(body.code);
         sendJson(res, 200, session, requestId);
         return;
       }

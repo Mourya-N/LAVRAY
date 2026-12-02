@@ -6,6 +6,7 @@ import type {
   CloudConsentSettings,
   CloudDevice,
   CloudNoteRecord,
+  CloudOAuthProvider,
   CloudProfile,
   CloudSearchHistoryRecord,
   CloudUser,
@@ -48,6 +49,16 @@ export interface StoredAccountToken {
   createdAt: number;
 }
 
+export interface StoredOAuthAccount {
+  id: string;
+  userId: string;
+  provider: CloudOAuthProvider;
+  providerUserId: string;
+  email?: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface CloudAuditEventRecord {
   id: string;
   userId?: string | null;
@@ -83,6 +94,9 @@ export interface CloudRepository {
   }): Promise<void>;
   findUserByEmail(email: string): Promise<StoredUserRecord | null>;
   findUserById(userId: string): Promise<StoredUserRecord | null>;
+  findOAuthAccount(provider: CloudOAuthProvider, providerUserId: string): Promise<StoredOAuthAccount | null>;
+  linkOAuthAccount(account: StoredOAuthAccount): Promise<StoredOAuthAccount>;
+  listOAuthAccounts(userId: string): Promise<StoredOAuthAccount[]>;
   getAuthSessionState(
     userId: string,
     deviceId?: string | null

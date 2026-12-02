@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import http from 'node:http';
 import type {
   AiCitedAnswer,
   LavrayIndexStats,
@@ -7,6 +8,8 @@ import type {
   CloudConsentSettings,
   CloudDevice,
   CloudNoteRecord,
+  CloudOAuthProvider,
+  CloudOAuthProviderInfo,
   CloudSearchHistoryRecord,
   CloudSyncState,
   CloudUser,
@@ -74,6 +77,7 @@ export class CloudClientService {
   private cachedDisplayName: string | null = null;
   private cachedAvatarUrl: string | null = null;
   private cachedEmailVerified = false;
+  private cachedAuthProviders: CloudOAuthProvider[] = [];
   private cachedE2eeEnabled = false;
   private cachedProfileId: string | null = null;
   private syncState: CloudSyncState = 'idle';
@@ -188,6 +192,7 @@ export class CloudClientService {
       displayName: this.cachedDisplayName,
       avatarUrl: this.cachedAvatarUrl,
       emailVerified: this.cachedEmailVerified,
+      authProviders: this.cachedAuthProviders,
       profileId: this.cachedProfileId,
       deviceId,
       e2eeEnabled: this.cachedE2eeEnabled || consent.e2eeEnabled,
@@ -206,6 +211,7 @@ export class CloudClientService {
     this.cachedDisplayName = user.displayName;
     this.cachedAvatarUrl = user.avatarUrl ?? null;
     this.cachedEmailVerified = Boolean(user.emailVerified);
+    this.cachedAuthProviders = user.authProviders ?? [];
     this.cachedE2eeEnabled = Boolean(user.e2eeEnabled);
     this.cachedProfileId = profileId;
   }
@@ -272,6 +278,136 @@ export class CloudClientService {
         ...body.profile.consent
       });
     }
+    return this.getStatus();
+  }
+
+  public async getOAuthProviders(): Promise<CloudOAuthProviderInfo[]> {
+    const fallback: CloudOAuthProviderInfo[] = [
+      { provider: 'google', label: 'Google', configured: false },
+      { provider: 'microsoft', label: 'Microsoft', configured: false },
+      { provider: 'github', label: 'GitHub', configured: false }
+    ];
+    try {
+      const res = await fetch(`${this.getEndpointUrl()}/api/v1/auth/oauth/providers`, {
+        signal: AbortSignal.timeout(3000)
+      });
+      if (!res.ok) return fallback;
+      const data = (await res.json()) as { providers?: CloudOAuthProviderInfo[] };
+      return Array.isArray(data.providers) && data.providers.length > 0 ? data.providers : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  public async oauthLogin(provider: CloudOAuthProvider): Promise<CloudConnectionStatus> {
+    const endpoint = this.getEndpointUrl();
+    const deviceId = this.vault.getOrCreateDeviceId();
+    const deviceName = process.env.HOSTNAME || 'LAVRAY Desktop';
+
+    const exchangeCode = await new Promise<string>((resolve, reject) => {
+      let settled = false;
+      const server = http.createServer((req, res) => {
+        const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+        if (reqUrl.pathname !== '/callback') {
+          res.statusCode = 404;
+          res.end('Not found');
+          return;
+        }
+        const errParam = reqUrl.searchParams.get('error');
+        const codeParam = reqUrl.searchParams.get('code');
+
+        const ok = Boolean(codeParam && !errParam);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(`<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>LAVRAY Account</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0f1117;color:#f3f4f6;display:grid;place-items:center;min-height:100vh;margin:0}.card{max-width:420px;background:#181b24;border:1px solid #2b3040;border-radius:16px;padding:24px;text-align:center}h1{font-size:18px;margin:0 0 8px}p{font-size:13px;color:#9ca3af;margin:0;line-height:1.5}</style>
+</head>
+<body><div class="card">
+<h1>${ok ? 'Signed in to LAVRAY' : 'Sign-in could not be completed'}</h1>
+<p>${ok ? 'You can close this tab and return to LAVRAY Browser.' : 'Please return to LAVRAY Browser to see the error details.'}</p>
+</div></body></html>`);
+
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        server.close();
+        if (errParam) {
+          reject(new Error(errParam));
+        } else if (!codeParam) {
+          reject(new Error('OAuth callback missing exchange code'));
+        } else {
+          resolve(codeParam);
+        }
+      });
+
+      const timeout = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        server.close();
+        reject(new Error('OAuth sign-in timed out. Please try again.'));
+      }, 3 * 60 * 1000);
+
+      server.on('error', (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        reject(err);
+      });
+
+      server.listen(0, '127.0.0.1', async () => {
+        try {
+          const addr = server.address();
+          if (!addr || typeof addr === 'string') {
+            throw new Error('Failed to bind local OAuth callback port');
+          }
+          const redirectUri = `http://127.0.0.1:${addr.port}/callback`;
+          const startUrl = new URL(`${endpoint}/api/v1/auth/oauth/${provider}/start`);
+          startUrl.searchParams.set('redirectUri', redirectUri);
+          startUrl.searchParams.set('deviceId', deviceId);
+          startUrl.searchParams.set('deviceName', deviceName);
+          startUrl.searchParams.set('platform', process.platform);
+          startUrl.searchParams.set('appVersion', '1.0.0');
+
+          const { shell } = await import('electron');
+          await shell.openExternal(startUrl.toString());
+        } catch (err) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            server.close();
+            reject(err);
+          }
+        }
+      });
+    });
+
+    const res = await fetch(`${endpoint}/api/v1/auth/oauth/exchange`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: exchangeCode })
+    });
+    const body = (await res.json()) as CloudAuthSession & { error?: string };
+    if (!res.ok) throw new Error(body.error || `OAuth sign-in failed (${res.status})`);
+
+    this.vault.setCloudTokens(body.accessToken, body.refreshToken);
+    this.applyCachedUser(body.user, body.profile.id);
+    this.syncState = 'idle';
+    this.lastError = null;
+    this.platformRepo.setSetting('cloud.enabled', true);
+    if (body.profile.consent) {
+      this.platformRepo.setSetting('cloud.consent', {
+        ...DEFAULT_CLOUD_CONSENT,
+        ...body.profile.consent
+      });
+    }
+    this.auditLogger.log({
+      category: 'security',
+      action: 'cloud_account_oauth_login',
+      actor: 'user',
+      details: { provider, endpoint }
+    });
     return this.getStatus();
   }
 

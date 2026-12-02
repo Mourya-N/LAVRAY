@@ -4,6 +4,7 @@ import {
   type CloudAuthSession,
   type CloudConsentSettings,
   type CloudDevice,
+  type CloudOAuthProvider,
   type CloudProfile,
   type CloudUser,
   type E2eeKeyEnvelope
@@ -63,7 +64,7 @@ export class IdentityService {
     }
   }
 
-  private toPublicUser(u: StoredUserRecord): CloudUser {
+  private toPublicUser(u: StoredUserRecord, authProviders?: CloudOAuthProvider[]): CloudUser {
     return {
       id: u.id,
       email: u.email,
@@ -71,6 +72,7 @@ export class IdentityService {
       avatarUrl: u.avatarUrl ?? null,
       emailVerified: Boolean(u.emailVerified),
       emailVerifiedAt: u.emailVerifiedAt ?? null,
+      authProviders: authProviders ?? u.authProviders ?? [],
       e2eeEnabled: Boolean(u.e2eeEnabled),
       e2eeKeyVersion: u.e2eeKeyVersion ?? 1,
       createdAt: u.createdAt,
@@ -190,6 +192,12 @@ export class IdentityService {
     const user = await this.repo.findUserByEmail(cleanEmail);
     if (!user) {
       throw new AuthError('Invalid email or password', 401);
+    }
+    if (user.passwordHash.startsWith('oauth_only:')) {
+      throw new AuthError(
+        'This account uses Google, Microsoft, or GitHub sign-in. Continue with your connected provider or reset your password.',
+        401
+      );
     }
     const valid = await verifyPassword(input.password, user.passwordHash);
     if (!valid) {
@@ -585,6 +593,141 @@ export class IdentityService {
     };
   }
 
+  public async authenticateWithOAuth(input: {
+    provider: CloudOAuthProvider;
+    providerUserId: string;
+    email: string;
+    emailVerified: boolean;
+    displayName?: string;
+    avatarUrl?: string | null;
+    deviceId?: string;
+    deviceName?: string;
+    platform?: string;
+    appVersion?: string;
+  }): Promise<CloudAuthSession> {
+    const cleanEmail = input.email.trim().toLowerCase();
+    if (!cleanEmail) {
+      throw new AuthError('OAuth provider did not return an email address', 400);
+    }
+    if (!input.emailVerified) {
+      throw new AuthError('OAuth provider email must be verified', 403);
+    }
+
+    const now = Date.now();
+    let user: StoredUserRecord | null = null;
+    let createdNewUser = false;
+
+    const existingOAuth = await this.repo.findOAuthAccount(input.provider, input.providerUserId);
+    if (existingOAuth) {
+      user = await this.repo.findUserById(existingOAuth.userId);
+    }
+
+    if (!user) {
+      user = await this.repo.findUserByEmail(cleanEmail);
+      if (user) {
+        await this.repo.linkOAuthAccount({
+          id: randomUUID(),
+          userId: user.id,
+          provider: input.provider,
+          providerUserId: input.providerUserId,
+          email: cleanEmail,
+          createdAt: now,
+          updatedAt: now
+        });
+        if (!user.emailVerified) {
+          user = (await this.repo.markEmailVerified(user.id, now)) ?? user;
+        }
+        if (!user.avatarUrl && input.avatarUrl) {
+          user = (await this.repo.updateUserProfile(user.id, { avatarUrl: input.avatarUrl })) ?? user;
+        }
+      }
+    }
+
+    if (!user) {
+      createdNewUser = true;
+      const userId = randomUUID();
+      const profileId = randomUUID();
+      const displayName = (input.displayName || cleanEmail.split('@')[0] || 'LAVRAY User').trim();
+      const profile: CloudProfile = {
+        id: profileId,
+        userId,
+        name: 'Default Profile',
+        settings: {},
+        consent: { ...DEFAULT_CLOUD_CONSENT },
+        createdAt: now,
+        updatedAt: now
+      };
+      const userRecord: StoredUserRecord = {
+        id: userId,
+        email: cleanEmail,
+        passwordHash: `oauth_only:${randomBytes(24).toString('hex')}`,
+        displayName,
+        avatarUrl: input.avatarUrl ?? null,
+        emailVerified: true,
+        emailVerifiedAt: now,
+        e2eeEnabled: false,
+        e2eeKeyVersion: 1,
+        e2eeKeyEnvelope: null,
+        createdAt: now,
+        updatedAt: now
+      };
+      await this.repo.createUserWithProfile({ user: userRecord, profile });
+      await this.repo.linkOAuthAccount({
+        id: randomUUID(),
+        userId,
+        provider: input.provider,
+        providerUserId: input.providerUserId,
+        email: cleanEmail,
+        createdAt: now,
+        updatedAt: now
+      });
+      user = userRecord;
+    }
+
+    const profiles = await this.repo.listProfiles(user.id);
+    const profile = profiles[0];
+    if (!profile) {
+      throw new AuthError('No active profile found for user', 500);
+    }
+
+    const deviceId = input.deviceId?.trim() || (input.deviceName ? randomUUID() : null);
+    if (deviceId) {
+      await this.repo.registerDevice({
+        id: deviceId,
+        userId: user.id,
+        profileId: profile.id,
+        deviceName: input.deviceName || 'LAVRAY Desktop',
+        platform: input.platform || process.platform,
+        appVersion: input.appVersion || '1.0.0',
+        lastSeenAt: now,
+        revokedAt: null,
+        createdAt: now
+      });
+    }
+
+    const linkedProviders = (await this.repo.listOAuthAccounts(user.id)).map((a) => a.provider);
+
+    await this.repo.logAudit({
+      id: randomUUID(),
+      userId: user.id,
+      profileId: profile.id,
+      category: 'identity',
+      action: createdNewUser ? 'user_registered_oauth' : 'user_logged_in_oauth',
+      details: { provider: input.provider, email: cleanEmail, deviceId },
+      createdAt: now
+    });
+
+    const session = await this.issueSession({
+      user: this.toPublicUser(user, linkedProviders),
+      profile,
+      deviceId
+    });
+    return {
+      ...session,
+      verificationRequired: false
+    };
+  }
+
   public async getUserAndProfile(
     userId: string,
     profileId: string
@@ -592,7 +735,8 @@ export class IdentityService {
     const user = await this.repo.findUserById(userId);
     const profile = await this.repo.getProfile(userId, profileId);
     if (!user || !profile) throw new AuthError('User or profile not found', 404);
-    return { user: this.toPublicUser(user), profile };
+    const linkedProviders = (await this.repo.listOAuthAccounts(userId)).map((a) => a.provider);
+    return { user: this.toPublicUser(user, linkedProviders), profile };
   }
 
   public async exportUserData(userId: string): Promise<Record<string, unknown>> {

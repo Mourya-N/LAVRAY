@@ -366,6 +366,14 @@ export const DEFAULT_CLOUD_CONSENT: CloudConsentSettings = {
   allowCloudAi: false
 };
 
+export type CloudOAuthProvider = 'google' | 'microsoft' | 'github';
+
+export interface CloudOAuthProviderInfo {
+  provider: CloudOAuthProvider;
+  label: string;
+  configured: boolean;
+}
+
 export interface CloudUser {
   id: string;
   email: string;
@@ -373,6 +381,7 @@ export interface CloudUser {
   avatarUrl?: string | null;
   emailVerified?: boolean;
   emailVerifiedAt?: number | null;
+  authProviders?: CloudOAuthProvider[];
   e2eeEnabled?: boolean;
   e2eeKeyVersion?: number;
   createdAt: number;
@@ -426,6 +435,7 @@ export interface CloudConnectionStatus {
   displayName?: string | null;
   avatarUrl?: string | null;
   emailVerified?: boolean;
+  authProviders?: CloudOAuthProvider[];
   profileId?: string | null;
   deviceId?: string | null;
   e2eeEnabled?: boolean;

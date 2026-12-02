@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   AgentStartRunSchema,
   CloudAuthSchema,
+  CloudOAuthSchema,
   ConfirmationRespondSchema,
   ContentSelectionSchema,
   DomainRuleSetSchema,
@@ -1125,6 +1126,17 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (!cloudClient) throw new Error('Cloud client unavailable');
     const data = CloudAuthSchema.omit({ displayName: true }).parse(raw);
     return cloudClient.login(data);
+  });
+
+  handleTrusted(IPC_CHANNELS.CLOUD_OAUTH_PROVIDERS, async () => {
+    if (!cloudClient) throw new Error('Cloud client unavailable');
+    return cloudClient.getOAuthProviders();
+  });
+
+  handleTrusted(IPC_CHANNELS.CLOUD_OAUTH_LOGIN, async (_e, raw) => {
+    if (!cloudClient) throw new Error('Cloud client unavailable');
+    const data = CloudOAuthSchema.parse(raw);
+    return cloudClient.oauthLogin(data.provider);
   });
 
   handleTrusted(IPC_CHANNELS.CLOUD_LOGOUT, async () => {

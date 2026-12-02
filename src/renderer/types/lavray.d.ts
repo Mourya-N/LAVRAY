@@ -12,6 +12,8 @@ import type {
   CloudConnectionStatus,
   CloudConsentSettings,
   CloudNoteRecord,
+  CloudOAuthProvider,
+  CloudOAuthProviderInfo,
   CloudSearchHistoryRecord,
   ConfirmationRequest,
   ConfirmationResponse,
@@ -260,6 +262,8 @@ export interface LavrayBridge {
     displayName?: string;
   }) => Promise<CloudConnectionStatus & { devVerificationToken?: string | null }>;
   cloudLogin: (payload: { email: string; password: string }) => Promise<CloudConnectionStatus>;
+  getCloudOAuthProviders: () => Promise<CloudOAuthProviderInfo[]>;
+  cloudOAuthLogin: (provider: CloudOAuthProvider) => Promise<CloudConnectionStatus>;
   cloudLogout: () => Promise<CloudConnectionStatus>;
   updateCloudConsent: (patch: Partial<CloudConsentSettings>) => Promise<CloudConnectionStatus>;
   syncCloudNow: () => Promise<{

@@ -256,6 +256,9 @@ const lavrayApi = {
     invoke(IPC_CHANNELS.CLOUD_REGISTER, payload),
   cloudLogin: (payload: { email: string; password: string }) =>
     invoke(IPC_CHANNELS.CLOUD_LOGIN, payload),
+  getCloudOAuthProviders: () => invoke(IPC_CHANNELS.CLOUD_OAUTH_PROVIDERS),
+  cloudOAuthLogin: (provider: 'google' | 'microsoft' | 'github') =>
+    invoke(IPC_CHANNELS.CLOUD_OAUTH_LOGIN, { provider }),
   cloudLogout: () => invoke(IPC_CHANNELS.CLOUD_LOGOUT),
   updateCloudConsent: (patch: Record<string, boolean>) =>
     invoke(IPC_CHANNELS.CLOUD_UPDATE_CONSENT, patch),

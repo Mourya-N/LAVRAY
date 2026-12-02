@@ -9,6 +9,7 @@ import type {
   CloudConsentSettings,
   CloudDevice,
   CloudNoteRecord,
+  CloudOAuthProvider,
   CloudProfile,
   CloudSearchHistoryRecord,
   CrawlCheckpoint,
@@ -29,6 +30,7 @@ import type {
   CloudRepository,
   SavedSourceRecord,
   StoredAccountToken,
+  StoredOAuthAccount,
   StoredRefreshToken,
   StoredUserRecord
 } from './repository';
@@ -103,13 +105,16 @@ export class PostgresCloudRepository implements CloudRepository {
     try {
       await client.query('BEGIN');
       await client.query(
-        `INSERT INTO users (id, email, password_hash, display_name, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
+        `INSERT INTO users (id, email, password_hash, display_name, avatar_url, email_verified, email_verified_at, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           params.user.id,
           params.user.email.toLowerCase(),
           params.user.passwordHash,
           params.user.displayName,
+          params.user.avatarUrl ?? null,
+          Boolean(params.user.emailVerified),
+          params.user.emailVerifiedAt ?? null,
           params.user.createdAt,
           params.user.updatedAt
         ]
@@ -162,6 +167,71 @@ export class PostgresCloudRepository implements CloudRepository {
   public async findUserById(userId: string): Promise<StoredUserRecord | null> {
     const res = await this.pool.query('SELECT * FROM users WHERE id = $1 LIMIT 1', [userId]);
     return res.rows[0] ? this.mapUserRow(res.rows[0]) : null;
+  }
+
+  public async findOAuthAccount(
+    provider: CloudOAuthProvider,
+    providerUserId: string
+  ): Promise<StoredOAuthAccount | null> {
+    const res = await this.pool.query(
+      'SELECT * FROM oauth_accounts WHERE provider = $1 AND provider_user_id = $2 LIMIT 1',
+      [provider, providerUserId]
+    );
+    const row = res.rows[0];
+    if (!row) return null;
+    return {
+      id: row.id,
+      userId: row.user_id,
+      provider: row.provider as CloudOAuthProvider,
+      providerUserId: row.provider_user_id,
+      email: row.email ?? null,
+      createdAt: Number(row.created_at),
+      updatedAt: Number(row.updated_at)
+    };
+  }
+
+  public async linkOAuthAccount(account: StoredOAuthAccount): Promise<StoredOAuthAccount> {
+    const res = await this.pool.query(
+      `INSERT INTO oauth_accounts (id, user_id, provider, provider_user_id, email, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (provider, provider_user_id)
+       DO UPDATE SET email = COALESCE(EXCLUDED.email, oauth_accounts.email), updated_at = EXCLUDED.updated_at
+       RETURNING *`,
+      [
+        account.id,
+        account.userId,
+        account.provider,
+        account.providerUserId,
+        account.email ?? null,
+        account.createdAt,
+        account.updatedAt
+      ]
+    );
+    const row = res.rows[0];
+    return {
+      id: row.id,
+      userId: row.user_id,
+      provider: row.provider as CloudOAuthProvider,
+      providerUserId: row.provider_user_id,
+      email: row.email ?? null,
+      createdAt: Number(row.created_at),
+      updatedAt: Number(row.updated_at)
+    };
+  }
+
+  public async listOAuthAccounts(userId: string): Promise<StoredOAuthAccount[]> {
+    const res = await this.pool.query('SELECT * FROM oauth_accounts WHERE user_id = $1 ORDER BY created_at ASC', [
+      userId
+    ]);
+    return res.rows.map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      provider: row.provider as CloudOAuthProvider,
+      providerUserId: row.provider_user_id,
+      email: row.email ?? null,
+      createdAt: Number(row.created_at),
+      updatedAt: Number(row.updated_at)
+    }));
   }
 
   public async getAuthSessionState(

@@ -33,6 +33,13 @@ export interface BackendConfig {
   resendApiKey: string | null;
   emailWebhookUrl: string | null;
   emailWebhookBearer: string | null;
+  oauth: {
+    google: { clientId: string | null; clientSecret: string | null };
+    microsoft: { clientId: string | null; clientSecret: string | null; tenantId: string };
+    github: { clientId: string | null; clientSecret: string | null };
+    publicBaseUrl: string | null;
+    allowMockOAuth: boolean;
+  };
 }
 
 export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig {
@@ -99,6 +106,23 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     emailFrom: env.LAVRAY_EMAIL_FROM?.trim() || 'LAVRAY Account <no-reply@lavray.app>',
     resendApiKey: env.RESEND_API_KEY?.trim() || null,
     emailWebhookUrl: env.LAVRAY_EMAIL_WEBHOOK_URL?.trim() || null,
-    emailWebhookBearer: env.LAVRAY_EMAIL_WEBHOOK_BEARER?.trim() || null
+    emailWebhookBearer: env.LAVRAY_EMAIL_WEBHOOK_BEARER?.trim() || null,
+    oauth: {
+      google: {
+        clientId: env.LAVRAY_GOOGLE_CLIENT_ID?.trim() || env.GOOGLE_CLIENT_ID?.trim() || null,
+        clientSecret: env.LAVRAY_GOOGLE_CLIENT_SECRET?.trim() || env.GOOGLE_CLIENT_SECRET?.trim() || null
+      },
+      microsoft: {
+        clientId: env.LAVRAY_MICROSOFT_CLIENT_ID?.trim() || env.MICROSOFT_CLIENT_ID?.trim() || null,
+        clientSecret: env.LAVRAY_MICROSOFT_CLIENT_SECRET?.trim() || env.MICROSOFT_CLIENT_SECRET?.trim() || null,
+        tenantId: env.LAVRAY_MICROSOFT_TENANT_ID?.trim() || 'common'
+      },
+      github: {
+        clientId: env.LAVRAY_GITHUB_CLIENT_ID?.trim() || env.GITHUB_CLIENT_ID?.trim() || null,
+        clientSecret: env.LAVRAY_GITHUB_CLIENT_SECRET?.trim() || env.GITHUB_CLIENT_SECRET?.trim() || null
+      },
+      publicBaseUrl: env.LAVRAY_PUBLIC_BASE_URL?.trim() || null,
+      allowMockOAuth: nodeEnv !== 'production' && env.LAVRAY_ALLOW_MOCK_OAUTH === 'true'
+    }
   };
 }

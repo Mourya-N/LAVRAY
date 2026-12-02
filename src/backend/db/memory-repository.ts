@@ -6,6 +6,7 @@ import type {
   CloudConsentSettings,
   CloudDevice,
   CloudNoteRecord,
+  CloudOAuthProvider,
   CloudProfile,
   CloudSearchHistoryRecord,
   CrawlCheckpoint,
@@ -26,6 +27,7 @@ import type {
   CloudRepository,
   SavedSourceRecord,
   StoredAccountToken,
+  StoredOAuthAccount,
   StoredRefreshToken,
   StoredUserRecord
 } from './repository';
@@ -43,6 +45,7 @@ export class InMemoryCloudRepository implements CloudRepository {
 
   private readonly users = new Map<string, StoredUserRecord>();
   private readonly usersByEmail = new Map<string, string>();
+  private readonly oauthAccounts = new Map<string, StoredOAuthAccount>();
   private readonly profiles = new Map<string, CloudProfile>();
   private readonly devices = new Map<string, CloudDevice>();
   private readonly refreshTokens = new Map<string, StoredRefreshToken>();
@@ -90,6 +93,31 @@ export class InMemoryCloudRepository implements CloudRepository {
 
   public async findUserById(userId: string): Promise<StoredUserRecord | null> {
     return this.users.get(userId) ?? null;
+  }
+
+  public async findOAuthAccount(
+    provider: CloudOAuthProvider,
+    providerUserId: string
+  ): Promise<StoredOAuthAccount | null> {
+    return this.oauthAccounts.get(`${provider}:${providerUserId}`) ?? null;
+  }
+
+  public async linkOAuthAccount(account: StoredOAuthAccount): Promise<StoredOAuthAccount> {
+    const key = `${account.provider}:${account.providerUserId}`;
+    const existing = this.oauthAccounts.get(key);
+    const saved: StoredOAuthAccount = existing
+      ? {
+          ...existing,
+          email: account.email ?? existing.email ?? null,
+          updatedAt: account.updatedAt
+        }
+      : { ...account };
+    this.oauthAccounts.set(key, saved);
+    return saved;
+  }
+
+  public async listOAuthAccounts(userId: string): Promise<StoredOAuthAccount[]> {
+    return Array.from(this.oauthAccounts.values()).filter((a) => a.userId === userId);
   }
 
   public async getAuthSessionState(

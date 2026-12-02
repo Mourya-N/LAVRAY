@@ -172,6 +172,8 @@ export const IPC_CHANNELS = {
   CLOUD_STATUS: 'lavray:cloud:status',
   CLOUD_REGISTER: 'lavray:cloud:register',
   CLOUD_LOGIN: 'lavray:cloud:login',
+  CLOUD_OAUTH_PROVIDERS: 'lavray:cloud:oauth-providers',
+  CLOUD_OAUTH_LOGIN: 'lavray:cloud:oauth-login',
   CLOUD_LOGOUT: 'lavray:cloud:logout',
   CLOUD_UPDATE_CONSENT: 'lavray:cloud:update-consent',
   CLOUD_SYNC_NOW: 'lavray:cloud:sync-now',
@@ -302,4 +304,8 @@ export const CloudAuthSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(8).max(256),
   displayName: z.string().min(1).max(120).optional()
+});
+
+export const CloudOAuthSchema = z.object({
+  provider: z.enum(['google', 'microsoft', 'github'])
 });
