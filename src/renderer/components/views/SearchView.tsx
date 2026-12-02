@@ -401,7 +401,7 @@ export const SearchView: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search LAVRAY Index, external web providers, non-private tabs, and personal knowledge..."
-            className="glass-primary flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none focus:border-lavray-accent focus:ring-2 focus:ring-lavray-accent/20 transition-all"
+            className="glass-capsule flex-1 rounded-full border px-4 py-2.5 text-sm outline-none"
           />
           <button
             type="submit"

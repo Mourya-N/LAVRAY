@@ -487,7 +487,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative text-left"
           >
-            <div className="glass-primary flex items-center gap-3 rounded-full border px-5 py-3.5 focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
+            <div className="glass-capsule flex items-center gap-3 rounded-full border px-5 py-3.5">
               <LavrayMark className="h-7 w-7 shrink-0" />
               <input
                 ref={inputRef}
@@ -612,9 +612,9 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
   const isLongOverview = (aiOverview?.summary.length ?? 0) > 260 || overviewBullets.length > 2;
 
   return (
-    <div className="flex h-full w-full flex-col bg-lavray-bg text-lavray-text select-text overflow-y-auto">
-      {/* Google-style Sticky Search Header */}
-      <div className="sticky top-0 z-10 border-b border-lavray-border bg-lavray-surface px-6 pt-3.5">
+    <div className="flex h-full w-full flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text select-text overflow-y-auto">
+      {/* Sticky Search Header */}
+      <div className="glass-frosted sticky top-0 z-10 border-b px-6 pt-3.5">
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="button"
@@ -634,7 +634,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative flex-1 max-w-2xl"
           >
-            <div className="glass-primary flex items-center gap-2.5 rounded-full border px-4 py-1.5 focus-within:border-lavray-accent focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
+            <div className="glass-capsule flex items-center gap-2.5 rounded-full border px-4 py-1.5">
               <LavrayMark className="h-5 w-5 shrink-0" />
               <input
                 ref={inputRef}

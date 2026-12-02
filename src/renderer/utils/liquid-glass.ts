@@ -24,6 +24,13 @@ export function inferPresetFromIntensity(intensity: number): LiquidGlassPreset {
   return 'extreme';
 }
 
+/**
+ * Applies the 4-tier LAVRAY Liquid Glass material tokens to documentElement:
+ * - Material A (Liquid Glass): primary floating surfaces, omnibox, search capsules
+ * - Material B (Frosted Glass): sidebar, settings panels, search results, HAYA Agent
+ * - Material C (Clear Glass): toolbar icon buttons, inactive tabs, subtle pills
+ * - Material D (Solid Material): Off mode & high-contrast fallback
+ */
 export function applyLiquidGlassTokens(preset?: LiquidGlassPreset, intensity?: number): void {
   const root = document.documentElement;
   const resolved = resolveLiquidGlassIntensity(preset, intensity);
@@ -31,15 +38,26 @@ export function applyLiquidGlassTokens(preset?: LiquidGlassPreset, intensity?: n
 
   root.dataset.glassPreset = resolved.preset;
   root.style.setProperty('--lavray-glass-intensity', n.toFixed(3));
-  root.style.setProperty('--lavray-glass-blur', `${(n * 24).toFixed(1)}px`);
-  root.style.setProperty('--lavray-glass-blur-subtle', `${(n * 12).toFixed(1)}px`);
-  root.style.setProperty('--lavray-glass-saturation', (1 + n * 0.65).toFixed(2));
-  root.style.setProperty('--lavray-glass-opacity-primary', (1 - n * 0.32).toFixed(3));
-  root.style.setProperty('--lavray-glass-opacity-secondary', (1 - n * 0.22).toFixed(3));
-  root.style.setProperty('--lavray-glass-opacity-subtle', (1 - n * 0.42).toFixed(3));
-  root.style.setProperty('--lavray-glass-border-opacity', (0.16 + n * 0.42).toFixed(3));
-  root.style.setProperty('--lavray-glass-highlight-opacity', (n * 0.72).toFixed(3));
-  root.style.setProperty('--lavray-glass-reflection-opacity', (n * 0.34).toFixed(3));
+
+  // Material A — Liquid Glass (richer diffusion + saturation + specular rim)
+  root.style.setProperty('--lavray-glass-blur', `${(n * 26).toFixed(1)}px`);
+  root.style.setProperty('--lavray-glass-saturation', (1 + n * 0.72).toFixed(2));
+  root.style.setProperty('--lavray-glass-brightness', (1 + n * 0.03).toFixed(3));
+  root.style.setProperty('--lavray-glass-opacity-primary', (1 - n * 0.36).toFixed(3));
+
+  // Material B — Frosted Glass (calmer, higher opacity for text legibility)
+  root.style.setProperty('--lavray-glass-blur-frosted', `${(n * 16).toFixed(1)}px`);
+  root.style.setProperty('--lavray-glass-blur-subtle', `${(n * 16).toFixed(1)}px`);
+  root.style.setProperty('--lavray-glass-opacity-secondary', (1 - n * 0.20).toFixed(3));
+
+  // Material C — Clear Glass (lightweight, minimal/no heavy blur)
+  root.style.setProperty('--lavray-glass-opacity-subtle', (1 - n * 0.48).toFixed(3));
+
+  // Edge lighting, specular rim, transmission, and depth
+  root.style.setProperty('--lavray-glass-border-opacity', (0.16 + n * 0.46).toFixed(3));
+  root.style.setProperty('--lavray-glass-highlight-opacity', (n * 0.80).toFixed(3));
+  root.style.setProperty('--lavray-glass-reflection-opacity', (n * 0.38).toFixed(3));
+  root.style.setProperty('--lavray-glass-thickness-opacity', (n * 0.14).toFixed(3));
   root.style.setProperty('--lavray-glass-shadow-strength', n.toFixed(3));
-  root.style.setProperty('--lavray-glass-animation-duration', `${Math.round(140 + n * 100)}ms`);
+  root.style.setProperty('--lavray-glass-animation-duration', `${Math.round(130 + n * 95)}ms`);
 }

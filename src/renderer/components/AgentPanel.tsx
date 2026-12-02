@@ -748,7 +748,7 @@ export const AgentPanel: React.FC = () => {
 
         {voiceError && <div className="text-[11px] text-lavray-warning px-1">{voiceError}</div>}
 
-        <div className="glass-primary rounded-2xl border px-3 py-2 focus-within:border-lavray-accent/75 focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
+        <div className="glass-capsule rounded-2xl border px-3 py-2">
           <textarea
             rows={2}
             value={goalInput}

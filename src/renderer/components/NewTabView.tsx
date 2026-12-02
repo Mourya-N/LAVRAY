@@ -13,6 +13,7 @@ import {
 import type { HistoryEntry, ReadingListItem } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
+import { GlassSearchCapsule } from './GlassPrimitives';
 
 export const NewTabView: React.FC = () => {
   const { activeTabId, isPrivateWindow, setOverlayView, openLavraySearch, setAgentPanelOpen } = useLavrayStore();
@@ -102,7 +103,7 @@ export const NewTabView: React.FC = () => {
 
         {/* Focused Search & URL Entry */}
         <form onSubmit={(e) => void handleSearchSubmit(e)} className="mb-8">
-          <div className="glass-primary flex items-center gap-3 rounded-2xl border px-4 py-3 focus-within:border-lavray-accent/80 focus-within:ring-2 focus-within:ring-lavray-accent/20 transition-all">
+          <GlassSearchCapsule rounded="full" size="lg">
             <LavrayMark className="h-5 w-5 shrink-0" />
             <input
               autoFocus
@@ -128,14 +129,14 @@ export const NewTabView: React.FC = () => {
             >
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
             </button>
-          </div>
+          </GlassSearchCapsule>
         </form>
 
         {/* Purposeful Asymmetric Bento: Top Sites + Reading / Workspace */}
         {!isPrivateWindow && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Primary Left Bento Panel (8 cols): Frequently Visited */}
-            <div className="glass-secondary md:col-span-8 rounded-2xl border p-4">
+            <div className="glass-frosted md:col-span-8 rounded-2xl border p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-lavray-muted">
                   Frequently Visited
@@ -191,7 +192,7 @@ export const NewTabView: React.FC = () => {
             </div>
 
             {/* Secondary Right Bento Panel (4 cols): Saved Reading & Shortcuts */}
-            <div className="glass-secondary md:col-span-4 flex flex-col justify-between rounded-2xl border p-4">
+            <div className="glass-frosted md:col-span-4 flex flex-col justify-between rounded-2xl border p-4">
               <div>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-[11px] font-semibold uppercase tracking-wider text-lavray-muted">

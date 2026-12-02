@@ -275,18 +275,26 @@ export const SettingsView: React.FC = () => {
                   </div>
 
                   {/* Live Glass Preview Strip */}
-                  <div className="glass-ambient-canvas relative overflow-hidden rounded-2xl border border-lavray-border/80 p-4">
+                  <div
+                    className="relative overflow-hidden rounded-2xl border border-lavray-border/80 p-4"
+                    style={{
+                      backgroundImage:
+                        glassResolved.preset === 'off'
+                          ? 'none'
+                          : `radial-gradient(60% 90% at 15% 20%, rgb(var(--lavray-periwinkle) / ${(glassResolved.normalized * 0.36).toFixed(3)}), transparent 70%), radial-gradient(55% 85% at 85% 75%, rgb(var(--lavray-cyan) / ${(glassResolved.normalized * 0.28).toFixed(3)}), transparent 72%)`
+                    }}
+                  >
                     <div className="grid grid-cols-3 gap-2.5">
-                      <div className="glass-primary rounded-xl border p-2.5">
-                        <div className="text-[10.5px] font-semibold text-lavray-text">Primary Glass</div>
+                      <div className="glass-liquid rounded-xl border p-2.5">
+                        <div className="text-[10.5px] font-semibold text-lavray-text">Liquid Glass</div>
                         <div className="text-[10px] text-lavray-muted mt-0.5">Toolbar &amp; Omnibox</div>
                       </div>
-                      <div className="glass-secondary rounded-xl border p-2.5">
-                        <div className="text-[10.5px] font-semibold text-lavray-text">Secondary Glass</div>
+                      <div className="glass-frosted rounded-xl border p-2.5">
+                        <div className="text-[10.5px] font-semibold text-lavray-text">Frosted Glass</div>
                         <div className="text-[10px] text-lavray-muted mt-0.5">Sidebar &amp; Panels</div>
                       </div>
-                      <div className="glass-subtle rounded-xl border p-2.5">
-                        <div className="text-[10.5px] font-semibold text-lavray-text">Subtle Glass</div>
+                      <div className="glass-clear rounded-xl border p-2.5">
+                        <div className="text-[10.5px] font-semibold text-lavray-text">Clear Glass</div>
                         <div className="text-[10px] text-lavray-muted mt-0.5">Controls &amp; Pills</div>
                       </div>
                     </div>

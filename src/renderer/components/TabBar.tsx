@@ -82,19 +82,19 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
             vertical
               ? `w-full rounded-xl px-2.5 h-8 ${
                   active
-                    ? 'glass-primary border text-lavray-text shadow-lavray-tab'
-                    : 'text-lavray-secondary hover:bg-lavray-hover/45 hover:text-lavray-text'
+                    ? 'glass-liquid border text-lavray-text shadow-lavray-tab'
+                    : 'text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
                 }`
               : tab.isPinned
               ? `h-[32px] mt-auto px-2.5 ${
                   active
-                    ? 'glass-primary rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
-                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/45 hover:text-lavray-text'
+                    ? 'glass-liquid rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
+                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
                 }`
               : `h-[32px] w-44 min-w-[116px] max-w-[208px] px-2.5 ${
                   active
-                    ? 'glass-primary mt-auto rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
-                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/45 hover:text-lavray-text'
+                    ? 'glass-liquid mt-auto rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
+                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
                 }`
           }`}
           style={
@@ -181,8 +181,8 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
       <div
         className={
           vertical
-            ? 'glass-secondary flex flex-col h-full w-56 border-r p-2 gap-1.5 select-none'
-            : 'app-drag-region glass-secondary flex items-end h-[38px] border-b pr-2.5 gap-1 select-none pl-20'
+            ? 'glass-frosted flex flex-col h-full w-56 border-r p-2 gap-1.5 select-none'
+            : 'app-drag-region glass-frosted flex items-end h-[38px] border-b pr-2.5 gap-1 select-none pl-20'
         }
       >
         {/* Private indicator (typographic pill, zero neon) */}

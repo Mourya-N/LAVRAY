@@ -69,7 +69,7 @@ export class WindowManager {
       minHeight: 620,
       title: isPrivate ? 'LAVRAY Browser — Private' : 'LAVRAY Browser',
       icon: windowIconPath,
-      backgroundColor: isDarkWindow ? '#0f1016' : '#fafaf8',
+      backgroundColor: isDarkWindow ? '#0b0e17' : '#f6f7fb',
       titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
       trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 14 } : undefined,
       webPreferences: {
