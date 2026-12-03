@@ -67,7 +67,7 @@ export const SidebarRail: React.FC = () => {
   return (
     <nav
       aria-label="LAVRAY Workspace Sidebar"
-      className="glass-frosted flex h-full w-11 shrink-0 flex-col items-center justify-between border-r py-2.5 select-none"
+      className="glass-frosted relative z-20 flex h-full w-11 shrink-0 flex-col items-center justify-between border-r py-2.5 select-none"
     >
       {/* Primary Views */}
       <div className="flex flex-col items-center gap-1">

@@ -209,6 +209,10 @@ export function registerAllIpcHandlers(services: MainServices): void {
   const confirmationBridges = new Map<string, (resp: { requestId: string; approved: boolean; rememberForDomain?: boolean; domainRuleMode?: 'allow' | 'deny' | 'read_only' | 'interact' }) => void>();
 
   // Untrusted content preload only sends selection coords -> forwarded to trusted UI shell
+  ipcMain.on('lavray:adblock:get-scriptlets', (event, pageUrl) => {
+    event.returnValue = typeof pageUrl === 'string' ? adBlocker.getScriptletsForUrl(pageUrl) : null;
+  });
+
   ipcMain.on(IPC_CHANNELS.CONTENT_SELECTION, (event, rawPayload) => {
     const parsed = ContentSelectionSchema.safeParse(rawPayload);
     if (!parsed.success) return;

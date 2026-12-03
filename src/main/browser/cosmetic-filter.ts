@@ -43,7 +43,29 @@ const DEFAULT_COSMETIC_RULES = [
   'youtube.com##ytd-action-companion-ad-renderer',
   'youtube.com##ytd-statement-banner-renderer',
   'youtube.com##.ytp-ad-overlay-container',
-  'youtube.com##.ytp-ad-text-overlay'
+  'youtube.com##.ytp-ad-text-overlay',
+  'youtube.com##.ytp-ad-module',
+  'youtube.com##.ytp-ad-player-overlay',
+  'youtube.com##.ytp-ad-player-overlay-layout',
+  'youtube.com##.ytp-ad-image-overlay',
+  'youtube.com##ytd-enforcement-message-view-model',
+  'youtube.com##ytd-companion-slot-renderer',
+  // Prime Video ad overlays
+  'primevideo.com##.atvwebplayersdk-ad-timer',
+  'primevideo.com##.atvwebplayersdk-ad-countdown',
+  'primevideo.com##[data-testid="ad-countdown"]',
+  'amazon.com##.atvwebplayersdk-ad-timer',
+  'amazon.in##.atvwebplayersdk-ad-timer',
+  // Netflix ad overlays
+  'netflix.com##[data-uia="ads-info"]',
+  'netflix.com##[data-uia="ad-countdown"]',
+  // Hotstar / JioHotstar ad overlays
+  'hotstar.com##[data-testid="ad-badge"]',
+  'hotstar.com##[class*="ad-container"]',
+  'hotstar.com##[class*="ad-overlay"]',
+  'jiohotstar.com##[data-testid="ad-badge"]',
+  'jiohotstar.com##[class*="ad-container"]',
+  'jiohotstar.com##[class*="ad-overlay"]'
 ];
 
 /**

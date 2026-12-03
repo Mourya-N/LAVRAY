@@ -90,6 +90,8 @@ interface LavrayState {
   setAdBlockPopoverOpen: (open: boolean) => void;
   profilePopoverOpen: boolean;
   setProfilePopoverOpen: (open: boolean) => void;
+  floatingMenuOpen: boolean;
+  setFloatingMenuOpen: (open: boolean) => void;
   commandPaletteOpen: boolean;
   setCommandPaletteOpen: (open: boolean) => void;
   setConversations: (c: AgentConversation[]) => void;
@@ -132,6 +134,7 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   tabSearchOpen: false,
   adBlockPopoverOpen: false,
   profilePopoverOpen: false,
+  floatingMenuOpen: false,
   commandPaletteOpen: false,
 
   conversations: [],
@@ -179,6 +182,7 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   setTabSearchOpen: (tabSearchOpen) => set({ tabSearchOpen }),
   setAdBlockPopoverOpen: (adBlockPopoverOpen) => set({ adBlockPopoverOpen }),
   setProfilePopoverOpen: (profilePopoverOpen) => set({ profilePopoverOpen }),
+  setFloatingMenuOpen: (floatingMenuOpen) => set({ floatingMenuOpen }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setConversations: (conversations) => set({ conversations }),
   setActiveConversationId: (activeConversationId) => set({ activeConversationId }),

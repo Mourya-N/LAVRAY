@@ -1,4 +1,14 @@
-import { ipcRenderer } from 'electron';
+import { ipcRenderer, webFrame } from 'electron';
+
+// Inject main-world streaming ad-block scriptlets at document_start before page scripts run.
+try {
+  const scriptlet = ipcRenderer.sendSync('lavray:adblock:get-scriptlets', window.location.href) as string | null;
+  if (scriptlet) {
+    void webFrame.executeJavaScript(scriptlet, true).catch(() => {});
+  }
+} catch {
+  // Never interfere with host page behavior
+}
 
 // Minimal isolated preload for untrusted web pages.
 // Exposes ZERO globals onto window and ONLY forwards text selection bounding coordinates to main.

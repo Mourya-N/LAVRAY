@@ -49,6 +49,7 @@ export const AddressBar: React.FC = () => {
     setAdBlockPopoverOpen,
     profilePopoverOpen,
     setProfilePopoverOpen,
+    setFloatingMenuOpen,
     setCommandPaletteOpen,
     settings,
     pushToast
@@ -84,6 +85,10 @@ export const AddressBar: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    setFloatingMenuOpen(menuOpen || (focused && suggestions.length > 0));
+  }, [menuOpen, focused, suggestions.length, setFloatingMenuOpen]);
 
   const handleInputChange = async (val: string) => {
     setInputValue(val);
@@ -129,7 +134,7 @@ export const AddressBar: React.FC = () => {
 
   return (
     <header
-      className={`glass-liquid relative flex h-11 items-center justify-between gap-2.5 border-b px-3 select-none ${
+      className={`glass-liquid relative z-40 flex h-11 items-center justify-between gap-2.5 border-b px-3 select-none ${
         verticalTabs ? 'pl-20 app-drag-region' : ''
       }`}
     >
@@ -253,7 +258,11 @@ export const AddressBar: React.FC = () => {
               <button
                 type="button"
                 data-testid="adblock-shield-btn"
-                onClick={() => setAdBlockPopoverOpen(!adBlockPopoverOpen)}
+                onClick={() => {
+                  setProfilePopoverOpen(false);
+                  setMenuOpen(false);
+                  setAdBlockPopoverOpen(!adBlockPopoverOpen);
+                }}
                 title={`LAVRAY Shield: ${activeTab?.blockedCount ?? 0} blocked on this tab`}
                 className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                   isAllowlisted || !adBlockStats?.globalEnabled
@@ -412,6 +421,7 @@ export const AddressBar: React.FC = () => {
             type="button"
             data-testid="profile-menu-btn"
             onClick={() => {
+              setAdBlockPopoverOpen(false);
               setMenuOpen(false);
               setProfilePopoverOpen(!profilePopoverOpen);
             }}
@@ -451,6 +461,7 @@ export const AddressBar: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              setAdBlockPopoverOpen(false);
               setProfilePopoverOpen(false);
               setMenuOpen((o) => !o);
             }}

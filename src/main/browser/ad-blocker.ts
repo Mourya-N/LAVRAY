@@ -13,6 +13,7 @@ import {
   type ParsedNetworkRule
 } from './filter-parser';
 import { CosmeticFilterEngine, type BrokenSiteReport } from './cosmetic-filter';
+import { getScriptletsForUrl as buildStreamingScriptlets } from './scriptlet-injector';
 
 export type TrackerCategory = 'advertising' | 'analytics' | 'social' | 'fingerprinting' | 'cryptomining';
 
@@ -24,11 +25,23 @@ interface BlockRule {
 const DEFAULT_BLOCK_RULES: BlockRule[] = [
   // Advertising & Ad Networks
   { domain: 'doubleclick.net', category: 'advertising' },
+  { domain: 'pubads.g.doubleclick.net', category: 'advertising' },
+  { domain: 'imasdk.googleapis.com', category: 'advertising' },
   { domain: 'googlesyndication.com', category: 'advertising' },
   { domain: 'googleadservices.com', category: 'advertising' },
   { domain: 'adservice.google.com', category: 'advertising' },
   { domain: 'pagead2.googlesyndication.com', category: 'advertising' },
   { domain: 'amazon-adsystem.com', category: 'advertising' },
+  { domain: 'mads.amazon.com', category: 'advertising' },
+  { domain: 'unagi.amazon.com', category: 'advertising' },
+  { domain: 'fls-na.amazon.com', category: 'analytics' },
+  { domain: 'fls-eu.amazon.com', category: 'analytics' },
+  { domain: 'ads.netflix.com', category: 'advertising' },
+  { domain: 'adserver.netflix.com', category: 'advertising' },
+  { domain: 'hesads.akamaized.net', category: 'advertising' },
+  { domain: 'adserver.hotstar.com', category: 'advertising' },
+  { domain: 'ads.hotstar.com', category: 'advertising' },
+  { domain: 'bifrost-api.hotstar.com', category: 'advertising' },
   { domain: 'adnxs.com', category: 'advertising' },
   { domain: 'rubiconproject.com', category: 'advertising' },
   { domain: 'pubmatic.com', category: 'advertising' },
@@ -165,11 +178,22 @@ const TRACKER_PATH_PATTERNS: RegExp[] = [
 ];
 
 const FIRST_PARTY_AD_PATTERNS: RegExp[] = [
+  // YouTube first-party ad endpoints & ad-tagged videoplayback segments
   /youtube\.com\/youtubei\/v1\/player\/ad_break/i,
   /youtube\.com\/api\/stats\/ads/i,
+  /youtube\.com\/api\/stats\/qoe.*adformat=/i,
   /youtube\.com\/get_midroll_info/i,
   /youtube\.com\/pagead\//i,
-  /youtube\.com\/ptracking/i
+  /youtube\.com\/ptracking/i,
+  /googlevideo\.com\/videoplayback.*[&?]adformat=/i,
+  /googlevideo\.com\/videoplayback.*[&?]ctier=L/i,
+  // Prime Video ad endpoints
+  /(?:primevideo\.com|amazon\.[^/]+)\/.*\/(?:ad_?break|ad_?slot|adinsertion)/i,
+  // Netflix ad endpoints
+  /netflix\.com\/nq\/msl_v1\/cadmium\/pbo_ad/i,
+  // Hotstar / JioHotstar ad endpoints & ad segment CDNs
+  /(?:hotstar|jiohotstar)\.com\/.*(?:\/ads\/|\/adserver\/|\/vast|\/vmap)/i,
+  /hses\d*\.akamaized\.net/i
 ];
 
 const DEFAULT_FILTER_LISTS: FilterListStatus[] = [
@@ -669,6 +693,21 @@ export class AdBlocker {
       return this.cosmetic.shouldRunYouTubeAdHelper(host);
     } catch {
       return false;
+    }
+  }
+
+  public getScriptletsForUrl(pageUrl: string): string | null {
+    if (!this.globalEnabled) return null;
+    try {
+      const parsed = new URL(pageUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+      const host = parsed.hostname.toLowerCase();
+      if (this.isDomainAllowlisted(host) || this.isDomainTempDisabled(host) || this.cosmetic.isDomainDisabled(host)) {
+        return null;
+      }
+      return buildStreamingScriptlets(pageUrl);
+    } catch {
+      return null;
     }
   }
 

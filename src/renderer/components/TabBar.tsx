@@ -25,11 +25,16 @@ interface TabBarProps {
 }
 
 export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
-  const { tabs, activeTabId, groups, isPrivateWindow, setTabSearchOpen, setVerticalTabs } = useLavrayStore();
+  const { tabs, activeTabId, groups, isPrivateWindow, setTabSearchOpen, setVerticalTabs, setFloatingMenuOpen } =
+    useLavrayStore();
   const [contextMenu, setContextMenu] = useState<{ tab: TabInfo; x: number; y: number } | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState('');
   const [dragTabId, setDragTabId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    setFloatingMenuOpen(Boolean(contextMenu));
+  }, [contextMenu, setFloatingMenuOpen]);
 
   const startRename = (tab: TabInfo) => {
     setRenamingId(tab.id);
@@ -181,8 +186,8 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
       <div
         className={
           vertical
-            ? 'glass-frosted flex flex-col h-full w-56 border-r p-2 gap-1.5 select-none'
-            : 'app-drag-region glass-frosted flex items-end h-[38px] border-b pr-2.5 gap-1 select-none pl-20'
+            ? 'glass-frosted relative z-20 flex flex-col h-full w-56 border-r p-2 gap-1.5 select-none'
+            : 'app-drag-region glass-frosted relative z-30 flex items-end h-[38px] border-b pr-2.5 gap-1 select-none pl-20'
         }
       >
         {/* Private indicator (typographic pill, zero neon) */}

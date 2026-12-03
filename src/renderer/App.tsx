@@ -38,6 +38,7 @@ export const App: React.FC = () => {
     adBlockPopoverOpen,
     setAdBlockPopoverOpen,
     profilePopoverOpen,
+    floatingMenuOpen,
     commandPaletteOpen,
     setCommandPaletteOpen,
     hitlPause,
@@ -235,10 +236,11 @@ export const App: React.FC = () => {
         isSearchTab ||
         adBlockPopoverOpen ||
         profilePopoverOpen ||
+        floatingMenuOpen ||
         commandPaletteOpen ||
         tabSearchOpen
     });
-  }, [verticalTabs, sidebarOpen, agentPanelOpen, agentPanelWidth, activeOverlayView, isNewTab, isSearchTab, hitlPause, adBlockPopoverOpen, profilePopoverOpen, commandPaletteOpen, tabSearchOpen]);
+  }, [verticalTabs, sidebarOpen, agentPanelOpen, agentPanelWidth, activeOverlayView, isNewTab, isSearchTab, hitlPause, adBlockPopoverOpen, profilePopoverOpen, floatingMenuOpen, commandPaletteOpen, tabSearchOpen]);
 
   // Global browser keyboard shortcuts
   useEffect(() => {
