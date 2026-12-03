@@ -1,5 +1,11 @@
 import type { SearchFilterOptions, SearchMode, SearchQueryUnderstanding } from '@shared/types';
 import type { RawSearchCandidate } from '../../backend/modules/search/provider';
+import {
+  ArxivSearchAdapter,
+  CrossrefSearchAdapter,
+  EuropePmcSearchAdapter,
+  OpenAlexSearchAdapter
+} from '../../backend/modules/search/scholarly-providers';
 import { evaluateInstantTool, type InstantAnswerPayload } from './instant-tools';
 
 const TECH_QUERY_RE =
@@ -388,10 +394,30 @@ export class WebDiscoveryEngine {
       runSource('github_repos_api', (signal) => this.queryGitHubRepos(query, signal));
     }
 
-    // 7. arXiv + OpenAlex Open Research APIs ONLY for research mode or academic/scientific queries
+    // 7. Scholarly Open Research APIs (arXiv, OpenAlex, Crossref, Europe PMC) for research mode or academic queries
     if (isAcademic) {
-      runSource('arxiv_api', (signal) => this.queryArxiv(query, signal));
-      runSource('openalex_api', (signal) => this.queryOpenAlex(query, signal));
+      const openAlex = new OpenAlexSearchAdapter(this.fetchFn);
+      const arxiv = new ArxivSearchAdapter(this.fetchFn);
+      const crossref = new CrossrefSearchAdapter(this.fetchFn);
+      const europePmc = new EuropePmcSearchAdapter(this.fetchFn);
+      const scholarlyQueries =
+        (params.mode === 'research' || params.understanding?.isComplexResearch) &&
+        (params.understanding?.rewrittenQueries?.length ?? 0) > 1
+          ? params.understanding!.rewrittenQueries.slice(0, 2)
+          : [query];
+
+      for (const sq of scholarlyQueries) {
+        const searchReq = {
+          query: sq,
+          mode: params.mode,
+          filters: params.filters,
+          limit: 10
+        };
+        runSource('arxiv_api', (signal) => arxiv.search({ ...searchReq, signal }));
+        runSource('openalex_api', (signal) => openAlex.search({ ...searchReq, signal }));
+        runSource('crossref_api', (signal) => crossref.search({ ...searchReq, signal }));
+        runSource('europepmc_api', (signal) => europePmc.search({ ...searchReq, signal }));
+      }
     }
 
     await Promise.allSettled(tasks);
@@ -679,45 +705,6 @@ export class WebDiscoveryEngine {
       }));
   }
 
-  private async queryArxiv(query: string, signal: AbortSignal): Promise<RawSearchCandidate[]> {
-    const url = new URL('https://export.arxiv.org/api/query');
-    url.searchParams.set('search_query', `all:${query}`);
-    url.searchParams.set('start', '0');
-    url.searchParams.set('max_results', '5');
-
-    const res = await this.fetchFn(url.toString(), {
-      signal,
-      headers: {
-        Accept: 'application/atom+xml, text/xml',
-        'User-Agent': USER_AGENT
-      }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const xml = await res.text();
-
-    const entries: RawSearchCandidate[] = [];
-    const entryRx = /<entry>([\s\S]*?)<\/entry>/gi;
-    let m: RegExpExecArray | null;
-    while ((m = entryRx.exec(xml)) !== null) {
-      const block = m[1];
-      const titleMatch = /<title>([\s\S]*?)<\/title>/i.exec(block);
-      const idMatch = /<id>([\s\S]*?)<\/id>/i.exec(block);
-      const summaryMatch = /<summary>([\s\S]*?)<\/summary>/i.exec(block);
-      const publishedMatch = /<published>([\s\S]*?)<\/published>/i.exec(block);
-      if (!titleMatch || !idMatch) continue;
-      entries.push({
-        title: `${stripHtmlAndEntities(titleMatch[1])} — arXiv`,
-        url: idMatch[1].trim().replace(/^http:\/\//, 'https://'),
-        snippet: stripHtmlAndEntities(summaryMatch?.[1] || '').slice(0, 320),
-        sourceProvider: 'arxiv_api',
-        publishedAt: publishedMatch?.[1]?.trim() ?? null,
-        contentType: 'research',
-        rawRank: entries.length + 1
-      });
-    }
-    return entries;
-  }
-
   private async querySearxng(
     endpointBase: string,
     query: string,
@@ -840,49 +827,6 @@ export class WebDiscoveryEngine {
         contentType: 'web',
         rawRank: idx + 1
       }));
-  }
-
-  private async queryOpenAlex(query: string, signal: AbortSignal): Promise<RawSearchCandidate[]> {
-    const url = new URL('https://api.openalex.org/works');
-    url.searchParams.set('search', query);
-    url.searchParams.set('per-page', '5');
-
-    const data = await this.fetchJson<{
-      results?: Array<{
-        id?: string;
-        doi?: string | null;
-        title?: string;
-        publication_date?: string;
-        cited_by_count?: number;
-        abstract_inverted_index?: Record<string, number[]> | null;
-      }>;
-    }>(url.toString(), signal);
-
-    return (data.results ?? [])
-      .filter((w) => Boolean(w.title && (w.doi || w.id)))
-      .map((w, idx) => {
-        let abstractText = '';
-        if (w.abstract_inverted_index) {
-          const words: string[] = [];
-          for (const [word, positions] of Object.entries(w.abstract_inverted_index)) {
-            for (const pos of positions) {
-              if (pos < 80) words[pos] = word;
-            }
-          }
-          abstractText = words.filter(Boolean).join(' ');
-        }
-        return {
-          title: `${stripHtmlAndEntities(w.title || '')} — OpenAlex`,
-          url: w.doi || w.id || '',
-          snippet:
-            abstractText ||
-            `Scholarly work (${w.cited_by_count ?? 0} citations${w.publication_date ? `, ${w.publication_date}` : ''}).`,
-          sourceProvider: 'openalex_api',
-          publishedAt: w.publication_date ?? null,
-          contentType: 'research',
-          rawRank: idx + 1
-        };
-      });
   }
 
   private async queryDictionary(

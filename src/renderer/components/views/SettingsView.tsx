@@ -118,7 +118,7 @@ export const SettingsView: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text select-text">
+    <div className="flex h-full flex-col lavray-view-canvas glass-ambient-canvas text-lavray-text select-text">
       {/* Top Bar */}
       <div className="glass-primary flex h-12 shrink-0 items-center justify-between border-b px-6">
         <div className="flex items-center gap-2.5">

@@ -207,7 +207,15 @@ app.whenReady().then(async () => {
   const resolver = new ElementResolver(cdp);
   const perception = new PerceptionEngine(cdp, injectionGuard);
   const toolRegistry = new ToolRegistry(permissionGate, auditLogger);
-  registerAllBrowserTools(toolRegistry);
+  let cloudClientRef: CloudClientService | undefined;
+  let researchEngineRef: ResearchEngine | undefined;
+  let getProviderRef: (() => ModelProvider) | undefined;
+  registerAllBrowserTools(toolRegistry, () => ({
+    cloudClient: cloudClientRef,
+    researchEngine: researchEngineRef,
+    injectionGuard,
+    getModel: getProviderRef
+  }));
 
   const selfHostedProvider = new SelfHostedOpenAiProvider({
     getEndpointUrl: () => platformRepo.getSetting<string>('agent.selfHostedEndpointUrl', 'http://127.0.0.1:11434/v1'),
@@ -244,6 +252,8 @@ app.whenReady().then(async () => {
   const memoryService = new MemoryService(platformRepo);
   const extractionEngine = new StructuredExtractionEngine(getProvider, injectionGuard);
   const researchEngine = new ResearchEngine(getProvider, agentRepo, injectionGuard);
+  researchEngineRef = researchEngine;
+  getProviderRef = getProvider;
   const pageUnderstanding = new PageUnderstandingEngine(getProvider, platformRepo, injectionGuard);
   const crossTab = new CrossTabIntelligence(getProvider, injectionGuard);
   const proactiveAssistant = new ProactiveAssistant(agentRepo);
@@ -342,6 +352,7 @@ app.whenReady().then(async () => {
     localSearchIndex,
     selfHostedProvider
   );
+  cloudClientRef = cloudClient;
 
   orchestrator.setOfflineFallbackHandler(async (goal) => {
     const res = await cloudClient.executeSearch({

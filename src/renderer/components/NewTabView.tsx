@@ -58,7 +58,7 @@ export const NewTabView: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full w-full flex-col overflow-y-auto bg-lavray-bg glass-ambient-canvas text-lavray-text select-text">
+    <div className="flex h-full w-full flex-col overflow-y-auto lavray-view-canvas glass-ambient-canvas text-lavray-text select-text">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-8 py-12">
         {/* Identity Header */}
         <div className="mb-8 flex items-center justify-between gap-4">
@@ -103,7 +103,7 @@ export const NewTabView: React.FC = () => {
 
         {/* Focused Search & URL Entry */}
         <form onSubmit={(e) => void handleSearchSubmit(e)} className="mb-8">
-          <GlassSearchCapsule rounded="full" size="lg">
+          <GlassSearchCapsule rounded="2xl" size="lg">
             <LavrayMark className="h-5 w-5 shrink-0" />
             <input
               autoFocus

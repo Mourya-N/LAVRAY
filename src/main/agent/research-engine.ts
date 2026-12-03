@@ -7,6 +7,8 @@ import type {
 } from '@shared/types';
 import type { AgentRepository } from '@main/db/repositories/agent-repo';
 import type { InjectionGuard } from '@main/security/injection-guard';
+import { verifyClaimAgainstPassages } from '../../backend/modules/search/citation-pipeline';
+import type { SearchEvidencePassage } from '@shared/types';
 import type { ModelProvider } from './providers/model-provider';
 
 export interface ResearchSourceInput {
@@ -131,18 +133,82 @@ export class ResearchEngine {
         notes?: string;
       };
 
-      // Filter out any hallucinated source URLs not present in validSources
-      const verifiedClaims: ResearchClaim[] = (parsed.claims ?? [])
-        .filter((c) => allowedUrls.has(c.sourceUrl) || c.kind === 'analysis')
-        .map((c) => ({
-          id: randomUUID(),
-          claim: c.claim,
-          kind: c.kind === 'fact' && allowedUrls.has(c.sourceUrl) ? 'fact' : 'analysis',
-          supportingQuote: c.supportingQuote || '',
-          sourceUrl: allowedUrls.has(c.sourceUrl) ? c.sourceUrl : validSources[0].url,
-          sourceTitle: c.sourceTitle || validSources[0].title,
-          confidence: Math.min(1, Math.max(0, Number(c.confidence ?? 0.75)))
-        }));
+      // Build per-source evidence passages for deterministic claim-level citation verification
+      const passagesByUrl = new Map<string, SearchEvidencePassage[]>();
+      for (const s of validSources) {
+        let host = 'unknown';
+        try {
+          host = new URL(s.url).hostname;
+        } catch {
+          host = 'unknown';
+        }
+        const chunks: SearchEvidencePassage[] = [];
+        const cleanText = s.text.slice(0, 8000);
+        const windowSize = 600;
+        for (let offset = 0, idx = 0; offset < cleanText.length; offset += 450, idx += 1) {
+          const excerpt = cleanText.slice(offset, offset + windowSize).trim();
+          if (excerpt.length >= 20) {
+            chunks.push({
+              sourceUrl: s.url,
+              sourceTitle: s.title,
+              domain: host,
+              passageIndex: idx,
+              excerpt,
+              relevance: 1
+            });
+          }
+        }
+        passagesByUrl.set(s.url, chunks);
+      }
+
+      // Deterministic claim-level citation validation: never fabricate URLs or unverified quotes
+      const verifiedClaims: ResearchClaim[] = [];
+      for (const c of parsed.claims ?? []) {
+        const hasValidUrl = Boolean(c.sourceUrl && allowedUrls.has(c.sourceUrl));
+        if (!hasValidUrl && c.kind === 'fact') continue;
+
+        if (c.kind === 'fact' && hasValidUrl) {
+          const passages = passagesByUrl.get(c.sourceUrl) ?? [];
+          const check = verifyClaimAgainstPassages(
+            { statement: c.claim, supportingQuote: c.supportingQuote || '' },
+            passages
+          );
+          if (!check.verified) {
+            // Downgrade unverified factual claim to unattributed analysis rather than faking a quote
+            verifiedClaims.push({
+              id: randomUUID(),
+              claim: `[Unverified against source excerpt] ${c.claim}`,
+              kind: 'analysis',
+              supportingQuote: '',
+              sourceUrl: c.sourceUrl,
+              sourceTitle: c.sourceTitle || validSources.find((v) => v.url === c.sourceUrl)?.title || '',
+              confidence: 0.35
+            });
+            continue;
+          }
+          verifiedClaims.push({
+            id: randomUUID(),
+            claim: c.claim,
+            kind: 'fact',
+            supportingQuote: c.supportingQuote || check.matchedPassage?.excerpt.slice(0, 200) || '',
+            sourceUrl: c.sourceUrl,
+            sourceTitle: c.sourceTitle || validSources.find((v) => v.url === c.sourceUrl)?.title || '',
+            confidence: Math.min(1, Math.max(0.5, Number(c.confidence ?? 0.85)))
+          });
+        } else {
+          verifiedClaims.push({
+            id: randomUUID(),
+            claim: c.claim,
+            kind: 'analysis',
+            supportingQuote: '',
+            sourceUrl: hasValidUrl ? c.sourceUrl : '',
+            sourceTitle: hasValidUrl
+              ? c.sourceTitle || validSources.find((v) => v.url === c.sourceUrl)?.title || ''
+              : 'Synthesis / Inference',
+            confidence: Math.min(0.75, Math.max(0.1, Number(c.confidence ?? 0.55)))
+          });
+        }
+      }
 
       report = {
         id: randomUUID(),

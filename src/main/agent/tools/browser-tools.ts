@@ -3,8 +3,20 @@ import os from 'node:os';
 import path from 'node:path';
 import type { WebContents } from 'electron';
 import { isAllowedNavigationUrl } from '@main/browser/tab-manager';
+import type { CloudClientService } from '@main/cloud/cloud-client';
+import type { InjectionGuard } from '@main/security/injection-guard';
 import { isSensitiveTarget } from '@main/security/permission-gate';
+import type { SearchFilterOptions, SearchMode } from '@shared/types';
+import type { ModelProvider } from '../providers/model-provider';
+import type { ResearchEngine } from '../research-engine';
 import type { RegisteredTool, ToolExecutionContext, ToolOutcome, ToolRegistry } from '../tool-registry';
+
+export interface BrowserToolsResearchDeps {
+  cloudClient?: CloudClientService;
+  researchEngine?: ResearchEngine;
+  injectionGuard?: InjectionGuard;
+  getModel?: () => ModelProvider;
+}
 
 function requireTabWc(ctx: ToolExecutionContext, requestedTabId?: unknown): { tabId: string; wc: WebContents } {
   const tabId = typeof requestedTabId === 'string' && requestedTabId ? requestedTabId : ctx.tabId;
@@ -58,7 +70,10 @@ async function resolveAndVerifyElement(
   return check;
 }
 
-export function registerAllBrowserTools(registry: ToolRegistry): void {
+export function registerAllBrowserTools(
+  registry: ToolRegistry,
+  getResearchDeps?: () => BrowserToolsResearchDeps
+): void {
   const tools: RegisteredTool[] = [
     {
       name: 'navigate',
@@ -1103,6 +1118,242 @@ export function registerAllBrowserTools(registry: ToolRegistry): void {
           success: filledCount === fields.length,
           data: { filledCount, totalFields: fields.length },
           pageDiff: ctx.perception.computeDiff(before, after)
+        };
+      }
+    },
+    {
+      name: 'lavray_search',
+      description:
+        'Execute LAVRAY intelligent & scholarly search across web, academic papers (OpenAlex, arXiv, Crossref, Europe PMC), docs, news, or personal knowledge. Returns ranked results with scholarly metadata and grounded citations.',
+      baseTier: 'read_only',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', minLength: 1, maxLength: 1000 },
+          mode: {
+            type: 'string',
+            enum: ['web', 'research', 'docs', 'news', 'personal_knowledge', 'cross_tab']
+          },
+          limit: { type: 'number', minimum: 1, maximum: 20 },
+          publicationYearFrom: { type: 'number', minimum: 1800, maximum: 2100 },
+          publicationYearTo: { type: 'number', minimum: 1800, maximum: 2100 },
+          openAccessOnly: { type: 'boolean' },
+          peerReviewedOnly: { type: 'boolean' },
+          author: { type: 'string', maxLength: 200 },
+          venue: { type: 'string', maxLength: 200 }
+        },
+        required: ['query'],
+        additionalProperties: false
+      },
+      execute: async (args, ctx) => {
+        if (ctx.abortSignal?.aborted) {
+          return { success: false, error: 'Search cancelled' };
+        }
+        const deps = getResearchDeps?.();
+        const cloudClient = ctx.cloudClient ?? deps?.cloudClient;
+        if (!cloudClient) {
+          return { success: false, error: 'LAVRAY search service is not available in this context' };
+        }
+        const guard = ctx.injectionGuard ?? deps?.injectionGuard;
+        const filters: SearchFilterOptions = {
+          limit: typeof args.limit === 'number' ? Math.min(20, Math.max(1, args.limit)) : 10,
+          includeAiAnswer: false,
+          includePersonalKnowledge: !ctx.isPrivate,
+          includeOpenTabs: !ctx.isPrivate,
+          publicationYearFrom: typeof args.publicationYearFrom === 'number' ? args.publicationYearFrom : undefined,
+          publicationYearTo: typeof args.publicationYearTo === 'number' ? args.publicationYearTo : undefined,
+          openAccessOnly: typeof args.openAccessOnly === 'boolean' ? args.openAccessOnly : undefined,
+          peerReviewedOnly: typeof args.peerReviewedOnly === 'boolean' ? args.peerReviewedOnly : undefined,
+          author: typeof args.author === 'string' ? args.author : undefined,
+          venue: typeof args.venue === 'string' ? args.venue : undefined
+        };
+        const resp = await cloudClient.executeSearch({
+          query: String(args.query),
+          mode: typeof args.mode === 'string' ? (args.mode as SearchMode) : undefined,
+          filters
+        });
+        const safeResults = resp.results.map((r, idx) => {
+          const rawText = r.scholarly?.abstract || r.snippet || '';
+          const wrappedText = guard ? guard.wrapUntrustedContent(r.url, rawText) : rawText;
+          return {
+            index: idx + 1,
+            title: r.title,
+            url: r.url,
+            domain: r.domain,
+            sourceProvider: r.sourceProvider,
+            publishedAt: r.publishedAt,
+            relevanceScore: r.relevanceScore,
+            scholarly: r.scholarly ?? null,
+            evidenceText: wrappedText
+          };
+        });
+        return {
+          success: true,
+          data: {
+            query: resp.query,
+            mode: resp.mode,
+            totalResults: resp.pagination.totalResults,
+            providersQueried: resp.providersQueried,
+            understanding: {
+              intent: resp.understanding.intent,
+              isComplexResearch: resp.understanding.isComplexResearch ?? false,
+              researchSubIntent: resp.understanding.researchSubIntent ?? null,
+              subquestions: resp.understanding.subquestions ?? []
+            },
+            results: safeResults
+          }
+        };
+      }
+    },
+    {
+      name: 'deep_research',
+      description:
+        'Conduct bounded multi-query scholarly & web research, retrieve trusted sources, wrap untrusted content against prompt injection, and synthesize a structured evidence-based report with grounded citations.',
+      baseTier: 'read_only',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', minLength: 1, maxLength: 1000 },
+          subqueries: {
+            type: 'array',
+            items: { type: 'string', minLength: 1, maxLength: 400 },
+            maxItems: 3
+          },
+          openAccessOnly: { type: 'boolean' },
+          peerReviewedOnly: { type: 'boolean' },
+          publicationYearFrom: { type: 'number', minimum: 1800, maximum: 2100 },
+          maxSources: { type: 'number', minimum: 2, maximum: 12 }
+        },
+        required: ['query'],
+        additionalProperties: false
+      },
+      execute: async (args, ctx) => {
+        if (ctx.abortSignal?.aborted) {
+          return { success: false, error: 'Deep research cancelled' };
+        }
+        const deps = getResearchDeps?.();
+        const cloudClient = ctx.cloudClient ?? deps?.cloudClient;
+        if (!cloudClient) {
+          return { success: false, error: 'LAVRAY search service is not available for deep_research' };
+        }
+        const guard = ctx.injectionGuard ?? deps?.injectionGuard;
+        const researchEngine = ctx.researchEngine ?? deps?.researchEngine;
+        const mainQuery = String(args.query);
+        const maxSources = typeof args.maxSources === 'number' ? Math.min(12, Math.max(2, args.maxSources)) : 8;
+        const extraSubs = Array.isArray(args.subqueries)
+          ? args.subqueries.map((s) => String(s)).filter(Boolean).slice(0, 3)
+          : [];
+
+        const primaryResp = await cloudClient.executeSearch({
+          query: mainQuery,
+          mode: 'research',
+          filters: {
+            limit: maxSources,
+            includeAiAnswer: false,
+            includePersonalKnowledge: !ctx.isPrivate,
+            includeOpenTabs: false,
+            openAccessOnly: typeof args.openAccessOnly === 'boolean' ? args.openAccessOnly : undefined,
+            peerReviewedOnly: typeof args.peerReviewedOnly === 'boolean' ? args.peerReviewedOnly : undefined,
+            publicationYearFrom: typeof args.publicationYearFrom === 'number' ? args.publicationYearFrom : undefined
+          }
+        });
+
+        const queriesToRun =
+          extraSubs.length > 0
+            ? extraSubs
+            : (primaryResp.understanding.subquestions ?? []).slice(0, 2);
+
+        const seenUrls = new Set<string>();
+        const collected = [...primaryResp.results];
+        for (const r of collected) seenUrls.add(r.canonicalUrl || r.url);
+
+        for (const sq of queriesToRun) {
+          if (ctx.abortSignal?.aborted || collected.length >= maxSources * 2) break;
+          const subResp = await cloudClient.executeSearch({
+            query: sq,
+            mode: 'research',
+            filters: {
+              limit: 6,
+              includeAiAnswer: false,
+              includePersonalKnowledge: false,
+              includeOpenTabs: false,
+              openAccessOnly: typeof args.openAccessOnly === 'boolean' ? args.openAccessOnly : undefined,
+              peerReviewedOnly: typeof args.peerReviewedOnly === 'boolean' ? args.peerReviewedOnly : undefined,
+              publicationYearFrom: typeof args.publicationYearFrom === 'number' ? args.publicationYearFrom : undefined
+            }
+          });
+          for (const item of subResp.results) {
+            const key = item.canonicalUrl || item.url;
+            if (!seenUrls.has(key)) {
+              seenUrls.add(key);
+              collected.push(item);
+            }
+          }
+        }
+
+        if (ctx.abortSignal?.aborted) {
+          return { success: false, error: 'Deep research cancelled' };
+        }
+
+        const topSources = collected.slice(0, maxSources).map((r) => ({
+          url: r.url,
+          title: r.title,
+          text: guard
+            ? guard.wrapUntrustedContent(r.url, r.scholarly?.abstract || r.snippet || r.title)
+            : (r.scholarly?.abstract || r.snippet || r.title),
+          scholarly: r.scholarly ?? null
+        }));
+
+        if (researchEngine) {
+          try {
+            const report = await researchEngine.buildReport({
+              query: mainQuery,
+              sources: topSources.map((s) => ({ url: s.url, title: s.title, text: s.text, headings: [] })),
+              model: 'default',
+              isPrivate: ctx.isPrivate
+            });
+            return {
+              success: true,
+              data: {
+                report,
+                queriesExecuted: [mainQuery, ...queriesToRun],
+                sources: topSources.map((s, i) => ({
+                  index: i + 1,
+                  title: s.title,
+                  url: s.url,
+                  scholarly: s.scholarly
+                }))
+              }
+            };
+          } catch {
+            // Fall through to deterministic grounded evidence synthesis if LLM is offline
+          }
+        }
+
+        return {
+          success: true,
+          data: {
+            report: {
+              title: `Research Evidence: ${mainQuery}`,
+              executiveSummary:
+                topSources.length > 0
+                  ? `Retrieved ${topSources.length} sources across ${primaryResp.providersQueried.join(', ') || 'search providers'}.`
+                  : 'No matching sources were found.',
+              keyFindings: topSources.slice(0, 5).map((s, idx) => ({
+                claim: `${s.title} (${s.scholarly?.publicationYear ?? 'n.d.'})`,
+                sourceUrls: [s.url],
+                evidenceIndex: idx + 1
+              })),
+              generatedOfflineFallback: true
+            },
+            queriesExecuted: [mainQuery, ...queriesToRun],
+            sources: topSources.map((s, i) => ({
+              index: i + 1,
+              title: s.title,
+              url: s.url,
+              scholarly: s.scholarly
+            }))
+          }
         };
       }
     }

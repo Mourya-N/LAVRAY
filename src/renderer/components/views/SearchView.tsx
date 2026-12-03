@@ -4,6 +4,7 @@ import {
   BookOpenCheck,
   CheckCircle2,
   Cloud,
+  Copy,
   Cpu,
   Database,
   ExternalLink,
@@ -12,6 +13,7 @@ import {
   Globe,
   HardDrive,
   History,
+  MessageSquare,
   RefreshCw,
   Search,
   Sparkles,
@@ -21,10 +23,12 @@ import {
 import type {
   LavrayIndexStats,
   CloudSearchHistoryRecord,
+  NormalizedSearchResult,
   SafeSearchLevel,
   SearchMode,
   SearchResponse
 } from '@shared/types';
+import { formatCitation, type CitationFormat } from '@shared/citation-format';
 import { useLavrayStore } from '../../store/useLavrayStore';
 
 const MODES: Array<{ id: SearchMode; label: string }> = [
@@ -74,7 +78,8 @@ const STARTER_PACKS = [
 ];
 
 export const SearchView: React.FC = () => {
-  const { activeTabId, searchInitialQuery, setOverlayView, pushToast } = useLavrayStore();
+  const { activeTabId, activeConversationId, searchInitialQuery, setOverlayView, setAgentPanelOpen, pushToast } =
+    useLavrayStore();
 
   const [query, setQuery] = useState(searchInitialQuery || '');
   const [mode, setMode] = useState<SearchMode>('research');
@@ -82,6 +87,10 @@ export const SearchView: React.FC = () => {
   const [timeRange, setTimeRange] = useState<'any' | 'day' | 'week' | 'month' | 'year'>('any');
   const [safeSearch, setSafeSearch] = useState<SafeSearchLevel>('moderate');
   const [domainFilter, setDomainFilter] = useState('');
+  const [publicationYearFrom, setPublicationYearFrom] = useState('');
+  const [openAccessOnly, setOpenAccessOnly] = useState(false);
+  const [peerReviewedOnly, setPeerReviewedOnly] = useState(false);
+  const [citationFormat, setCitationFormat] = useState<CitationFormat>('bibtex');
   const [includeOpenTabs, setIncludeOpenTabs] = useState(true);
   const [includePersonalKnowledge, setIncludePersonalKnowledge] = useState(true);
   const [includeAiAnswer, setIncludeAiAnswer] = useState(true);
@@ -125,6 +134,7 @@ export const SearchView: React.FC = () => {
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
+      const parsedYearFrom = Number.parseInt(publicationYearFrom.trim(), 10);
       const baseFilters = {
         domains: domains.length > 0 ? domains : undefined,
         timeRange,
@@ -132,6 +142,9 @@ export const SearchView: React.FC = () => {
         page: targetPage,
         includeOpenTabs,
         includePersonalKnowledge,
+        publicationYearFrom: Number.isFinite(parsedYearFrom) && parsedYearFrom >= 1800 ? parsedYearFrom : undefined,
+        openAccessOnly: openAccessOnly || undefined,
+        peerReviewedOnly: peerReviewedOnly || undefined,
         limit: 10
       };
       // Phase 1: Render ranked search results immediately without waiting for HAYA LLM synthesis
@@ -401,18 +414,18 @@ export const SearchView: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search LAVRAY Index, external web providers, non-private tabs, and personal knowledge..."
-            className="glass-capsule flex-1 rounded-full border px-4 py-2.5 text-sm outline-none"
+            className="glass-capsule flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
           />
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="rounded-xl bg-lavray-accent px-5 py-2.5 text-xs font-semibold text-lavray-accent-fg disabled:opacity-50"
+            className="rounded-xl bg-lavray-accent px-5 py-2.5 text-xs font-semibold text-lavray-accent-fg shadow-lavray-sm hover:opacity-95 disabled:opacity-50 transition-opacity"
           >
             {loading ? 'Searching...' : 'Search'}
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-1.5 text-xs max-w-5xl">
+        <div className="glass-clear inline-flex flex-wrap items-center gap-0.5 rounded-xl border p-1 text-xs max-w-5xl">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -421,10 +434,10 @@ export const SearchView: React.FC = () => {
                 setMode(m.id);
                 if (query.trim()) void runSearch(query, m.id, 1);
               }}
-              className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+              className={`rounded-lg px-3 py-1 font-medium transition-all ${
                 mode === m.id
-                  ? 'bg-lavray-accent text-lavray-accent-fg'
-                  : 'bg-lavray-elevated text-lavray-muted hover:text-lavray-text'
+                  ? 'glass-liquid border text-lavray-accent font-semibold'
+                  : 'text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
               }`}
             >
               {m.label}
@@ -488,6 +501,45 @@ export const SearchView: React.FC = () => {
             />
             Cited AI answer
           </label>
+
+          {mode === 'research' && (
+            <>
+              <input
+                value={publicationYearFrom}
+                onChange={(e) => setPublicationYearFrom(e.target.value)}
+                placeholder="Year >= (e.g. 2022)"
+                className="w-32 rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1 text-lavray-text outline-none"
+              />
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={openAccessOnly}
+                  onChange={(e) => setOpenAccessOnly(e.target.checked)}
+                />
+                Open Access
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={peerReviewedOnly}
+                  onChange={(e) => setPeerReviewedOnly(e.target.checked)}
+                />
+                Peer-Reviewed
+              </label>
+              <select
+                value={citationFormat}
+                onChange={(e) => setCitationFormat(e.target.value as CitationFormat)}
+                aria-label="Citation export format"
+                className="rounded-lg border border-lavray-border bg-lavray-bg px-2 py-1 text-lavray-text"
+              >
+                <option value="bibtex">Cite: BibTeX</option>
+                <option value="ris">Cite: RIS</option>
+                <option value="apa">Cite: APA</option>
+                <option value="ieee">Cite: IEEE</option>
+                <option value="mla">Cite: MLA</option>
+              </select>
+            </>
+          )}
         </div>
 
         {searchHistory.length > 0 && (
@@ -660,6 +712,39 @@ export const SearchView: React.FC = () => {
 
                             <p className="text-lavray-muted leading-relaxed">{r.snippet}</p>
 
+                            {r.scholarly && (
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-lavray-secondary pt-0.5">
+                                {r.scholarly.authors && r.scholarly.authors.length > 0 && (
+                                  <span>
+                                    {r.scholarly.authors.slice(0, 3).join(', ')}
+                                    {r.scholarly.authors.length > 3 ? ' et al.' : ''}
+                                  </span>
+                                )}
+                                {r.scholarly.venue && <span>• {r.scholarly.venue}</span>}
+                                {r.scholarly.publicationYear && <span>• {r.scholarly.publicationYear}</span>}
+                                {r.scholarly.doi && <span>• DOI: {r.scholarly.doi}</span>}
+                                {r.scholarly.citationCount != null && (
+                                  <span>• {r.scholarly.citationCount.toLocaleString()} citations</span>
+                                )}
+                                {r.scholarly.openAccess && (
+                                  <span className="rounded bg-lavray-success/15 px-1.5 py-0.5 text-[10px] text-lavray-success font-medium">
+                                    Open Access
+                                  </span>
+                                )}
+                                {r.scholarly.publicationStatus === 'preprint' && (
+                                  <span className="rounded bg-lavray-warning/15 px-1.5 py-0.5 text-[10px] text-lavray-warning font-medium">
+                                    Preprint
+                                  </span>
+                                )}
+                                {(r.scholarly.publicationStatus === 'peer_reviewed' ||
+                                  r.scholarly.publicationStatus === 'conference') && (
+                                  <span className="rounded bg-lavray-accent/15 px-1.5 py-0.5 text-[10px] text-lavray-accent font-medium">
+                                    Peer-Reviewed
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
                             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px]">
                               {r.publishedAt && (
                                 <span className="text-lavray-muted">Date: {r.publishedAt}</span>
@@ -677,6 +762,37 @@ export const SearchView: React.FC = () => {
                                 className="flex items-center gap-1 text-lavray-text hover:text-lavray-accent"
                               >
                                 <ExternalLink className="h-3 w-3" /> New tab
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const formatted = formatCitation(r as NormalizedSearchResult, citationFormat);
+                                  await navigator.clipboard.writeText(formatted);
+                                  pushToast(`Copied ${citationFormat.toUpperCase()} citation`, 'success');
+                                }}
+                                className="flex items-center gap-1 text-lavray-text hover:text-lavray-accent"
+                              >
+                                <Copy className="h-3 w-3" /> Copy {citationFormat.toUpperCase()}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!activeConversationId || !activeTabId) {
+                                    pushToast('Open a tab first to ask HAYA', 'info');
+                                    return;
+                                  }
+                                  setOverlayView(null);
+                                  setAgentPanelOpen(true);
+                                  await window.lavray.startAgentRun({
+                                    conversationId: activeConversationId,
+                                    tabId: activeTabId,
+                                    mode: 'ask',
+                                    goal: `Analyze this source and summarize its key methodology, findings, limitations, and evidence:\nTitle: ${r.title}\nURL: ${r.url}${r.scholarly?.doi ? `\nDOI: ${r.scholarly.doi}` : ''}\nExcerpt: ${r.scholarly?.abstract || r.snippet}`
+                                  });
+                                }}
+                                className="flex items-center gap-1 text-lavray-accent hover:underline"
+                              >
+                                <MessageSquare className="h-3 w-3" /> Ask HAYA
                               </button>
                             </div>
                           </div>

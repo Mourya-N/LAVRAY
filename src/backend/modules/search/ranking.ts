@@ -297,7 +297,9 @@ const PROVIDER_RRF_WEIGHTS: Record<string, number> = {
   wikipedia_api: 1.15,
   marginalia_api: 1.05,
   duckduckgo_instant: 1.0,
-  openalex_api: 1.05,
+  openalex_api: 1.08,
+  crossref_api: 1.05,
+  europepmc_api: 1.05,
   arxiv_api: 1.0,
   stackoverflow_api: 1.0,
   github_repos_api: 1.0,
@@ -389,12 +391,53 @@ export class SearchRankingPipeline {
         }
       }
 
+      // Research-specific filters (year range, open access, peer reviewed, author, venue)
+      const pubYear =
+        raw.scholarly?.publicationYear ??
+        (raw.publishedAt ? new Date(Date.parse(raw.publishedAt)).getUTCFullYear() : undefined);
+      if (params.filters?.publicationYearFrom != null) {
+        if (!pubYear || Number.isNaN(pubYear) || pubYear < params.filters.publicationYearFrom) {
+          continue;
+        }
+      }
+      if (params.filters?.publicationYearTo != null) {
+        if (!pubYear || Number.isNaN(pubYear) || pubYear > params.filters.publicationYearTo) {
+          continue;
+        }
+      }
+      if (params.filters?.openAccessOnly) {
+        const isOa = Boolean(raw.scholarly?.openAccess || raw.scholarly?.pdfUrl);
+        if (!isOa) continue;
+      }
+      if (params.filters?.peerReviewedOnly) {
+        const st = raw.scholarly?.publicationStatus;
+        const isPr = Boolean(
+          st === 'peer_reviewed' ||
+            st === 'conference' ||
+            (raw.scholarly && st !== 'preprint' && Boolean(raw.scholarly.venue))
+        );
+        if (!isPr) continue;
+      }
+      if (params.filters?.author) {
+        const authorNeedle = params.filters.author.trim().toLowerCase();
+        const authorsHay = (raw.scholarly?.authors ?? []).join(' ').toLowerCase();
+        if (!authorNeedle || !authorsHay.includes(authorNeedle)) continue;
+      }
+      if (params.filters?.venue) {
+        const venueNeedle = params.filters.venue.trim().toLowerCase();
+        const venueHay = (raw.scholarly?.venue ?? '').toLowerCase();
+        if (!venueNeedle || !venueHay.includes(venueNeedle)) continue;
+      }
+
       const quality = assessLowQualityPenalty(title, snippet, check.domain, check.url);
       if (quality.drop) continue;
 
       const titleTokens = tokenizeText(title);
       const urlTokens = tokenizeText(check.displayUrl);
-      const snippetTokens = tokenizeText(snippet);
+      const metaText = raw.scholarly
+        ? `${raw.scholarly.authors?.join(' ') ?? ''} ${raw.scholarly.venue ?? ''} ${raw.scholarly.doi ?? ''}`
+        : '';
+      const snippetTokens = tokenizeText(`${snippet} ${metaText}`);
       const docUnique = new Set([...titleTokens, ...urlTokens, ...snippetTokens]);
       for (const qt of coreTokens) {
         if (docUnique.has(qt)) dfCounts.set(qt, (dfCounts.get(qt) ?? 0) + 1);
@@ -545,6 +588,12 @@ export class SearchRankingPipeline {
       const freshnessWeight = params.understanding.temporalIntent.hasTemporalConstraint ? 0.14 : 0.07;
       const lexicalWeight = params.understanding.temporalIntent.hasTemporalConstraint ? 0.33 : 0.39;
 
+      // Exact DOI match boost when query explicitly contains a DOI
+      const itemDoiLower = raw.scholarly?.doi?.trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '');
+      const exactDoiMatch = Boolean(
+        itemDoiLower && params.understanding.originalQuery.toLowerCase().includes(itemDoiLower)
+      );
+
       let baseScore =
         lexical * lexicalWeight +
         semantic * 0.19 +
@@ -552,7 +601,8 @@ export class SearchRankingPipeline {
         authority * 0.11 +
         freshness * freshnessWeight +
         rrfPrior * 0.08 +
-        navBoost -
+        navBoost +
+        (exactDoiMatch ? 0.32 : 0) -
         spamPenalty;
 
       // Penalize multi-term queries where candidate covers <35% of core terms and weak semantic match
@@ -589,6 +639,7 @@ export class SearchRankingPipeline {
         videoPlatform: inferVideoPlatform(check.domain, raw.videoPlatform),
         priceText: raw.priceText ?? null,
         coordinates: raw.coordinates ?? null,
+        scholarly: raw.scholarly ?? null,
         relevanceScore: Number(Math.max(0, Math.min(1.5, baseScore)).toFixed(4)),
         scoreBreakdown: {
           lexical: Number(lexical.toFixed(3)),
@@ -618,57 +669,106 @@ export class SearchRankingPipeline {
 
     const deduped: Array<NormalizedSearchResult & { _rootDomain: string; _rrfSum: number; _providersSeen: Set<string> }> = [];
     const seenDedupKeys = new Map<string, number>();
-    const keptTokenSets: Array<{ idx: number; tokens: Set<string>; titleTokens: Set<string> }> = [];
+    const seenDois = new Map<string, number>();
+    const keptTokenSets: Array<{ idx: number; tokens: Set<string>; titleTokens: Set<string>; doi: string | null }> = [];
+
+    const normalizeDoi = (doi?: string | null): string | null => {
+      if (!doi) return null;
+      const clean = doi.trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '');
+      return clean || null;
+    };
+
+    const mergeScholarlyDuplicate = (
+      parent: NormalizedSearchResult & { _rootDomain: string; _rrfSum: number; _providersSeen: Set<string> },
+      item: NormalizedSearchResult & { _rrfContrib: number }
+    ): void => {
+      parent.clusterCount = (parent.clusterCount ?? 1) + 1;
+      if (!parent._providersSeen.has(item.sourceProvider)) {
+        parent._providersSeen.add(item.sourceProvider);
+        parent._rrfSum += item._rrfContrib;
+        parent.relevanceScore = Number(Math.min(1.5, parent.relevanceScore + item._rrfContrib * 3.5).toFixed(4));
+      }
+      if (item.snippet.length > parent.snippet.length) {
+        parent.snippet = item.snippet;
+      }
+      if (item.scholarly) {
+        const pSch = parent.scholarly;
+        const iSch = item.scholarly;
+        const itemIsPublishedUpgrade = Boolean(
+          pSch?.publicationStatus === 'preprint' &&
+            (iSch.publicationStatus === 'peer_reviewed' || iSch.publicationStatus === 'conference')
+        );
+        if (!pSch) {
+          parent.scholarly = { ...iSch };
+        } else {
+          parent.scholarly = {
+            ...pSch,
+            doi: pSch.doi ?? iSch.doi ?? null,
+            authors: (pSch.authors?.length ?? 0) >= (iSch.authors?.length ?? 0) ? pSch.authors : iSch.authors,
+            venue: itemIsPublishedUpgrade ? (iSch.venue ?? pSch.venue) : (pSch.venue ?? iSch.venue ?? null),
+            publicationYear: pSch.publicationYear ?? iSch.publicationYear ?? null,
+            citationCount:
+              pSch.citationCount != null && iSch.citationCount != null
+                ? Math.max(pSch.citationCount, iSch.citationCount)
+                : (pSch.citationCount ?? iSch.citationCount ?? null),
+            openAccess: Boolean(pSch.openAccess || iSch.openAccess),
+            pdfUrl: pSch.pdfUrl ?? iSch.pdfUrl ?? null,
+            codeRepoUrl: pSch.codeRepoUrl ?? iSch.codeRepoUrl ?? null,
+            publicationStatus: itemIsPublishedUpgrade
+              ? iSch.publicationStatus
+              : (pSch.publicationStatus ?? iSch.publicationStatus),
+            abstract:
+              (pSch.abstract?.length ?? 0) >= (iSch.abstract?.length ?? 0) ? pSch.abstract : iSch.abstract
+          };
+        }
+        if (itemIsPublishedUpgrade) {
+          parent.url = item.url;
+          parent.canonicalUrl = item.canonicalUrl;
+          parent.displayUrl = item.displayUrl;
+          parent.domain = item.domain;
+        }
+      }
+      if (!parent.thumbnailUrl && item.thumbnailUrl) parent.thumbnailUrl = item.thumbnailUrl;
+      if (!parent.mediaUrl && item.mediaUrl) parent.mediaUrl = item.mediaUrl;
+      if (parent.durationSeconds == null && item.durationSeconds != null) parent.durationSeconds = item.durationSeconds;
+      if (!parent.videoPlatform && item.videoPlatform) parent.videoPlatform = item.videoPlatform;
+      if (!parent.priceText && item.priceText) parent.priceText = item.priceText;
+      if (!parent.coordinates && item.coordinates) parent.coordinates = item.coordinates;
+    };
 
     for (const item of sortedInitial) {
-      const existingByUrlIdx = seenDedupKeys.get(item._dedupKey);
-      if (existingByUrlIdx !== undefined) {
-        const parent = deduped[existingByUrlIdx];
-        parent.clusterCount = (parent.clusterCount ?? 1) + 1;
-        if (!parent._providersSeen.has(item.sourceProvider)) {
-          parent._providersSeen.add(item.sourceProvider);
-          parent._rrfSum += item._rrfContrib;
-          // Consensus boost across independent providers via RRF
-          parent.relevanceScore = Number(Math.min(1.5, parent.relevanceScore + item._rrfContrib * 3.5).toFixed(4));
-        }
-        if (item.snippet.length > parent.snippet.length) {
-          parent.snippet = item.snippet;
-        }
-        if (!parent.thumbnailUrl && item.thumbnailUrl) parent.thumbnailUrl = item.thumbnailUrl;
-        if (!parent.mediaUrl && item.mediaUrl) parent.mediaUrl = item.mediaUrl;
-        if (parent.durationSeconds == null && item.durationSeconds != null) parent.durationSeconds = item.durationSeconds;
-        if (!parent.videoPlatform && item.videoPlatform) parent.videoPlatform = item.videoPlatform;
-        if (!parent.priceText && item.priceText) parent.priceText = item.priceText;
-        if (!parent.coordinates && item.coordinates) parent.coordinates = item.coordinates;
+      const itemDoi = normalizeDoi(item.scholarly?.doi);
+
+      const existingIdx =
+        seenDedupKeys.get(item._dedupKey) ??
+        (itemDoi ? seenDois.get(itemDoi) : undefined);
+
+      if (existingIdx !== undefined) {
+        mergeScholarlyDuplicate(deduped[existingIdx], item);
+        const parentDoi = normalizeDoi(deduped[existingIdx].scholarly?.doi);
+        if (parentDoi) seenDois.set(parentDoi, existingIdx);
         continue;
       }
 
       const sigTokens = new Set(tokenizeText(`${item.title} ${item.snippet}`));
       const titleTokens = new Set(tokenizeText(item.title));
-      const dupMatch = keptTokenSets.find(
-        (k) =>
+      const dupMatch = keptTokenSets.find((k) => {
+        // Never merge two papers that have distinct known DOIs
+        if (itemDoi && k.doi && itemDoi !== k.doi) return false;
+        return (
           jaccardSimilarity(k.tokens, sigTokens) >= 0.72 ||
           (titleTokens.size >= 4 && jaccardSimilarity(k.titleTokens, titleTokens) >= 0.85)
-      );
+        );
+      });
       if (dupMatch) {
-        const parent = deduped[dupMatch.idx];
-        parent.clusterCount = (parent.clusterCount ?? 1) + 1;
-        if (!parent._providersSeen.has(item.sourceProvider)) {
-          parent._providersSeen.add(item.sourceProvider);
-          parent._rrfSum += item._rrfContrib;
-          parent.relevanceScore = Number(Math.min(1.5, parent.relevanceScore + item._rrfContrib * 3.0).toFixed(4));
-        }
-        if (!parent.thumbnailUrl && item.thumbnailUrl) parent.thumbnailUrl = item.thumbnailUrl;
-        if (!parent.mediaUrl && item.mediaUrl) parent.mediaUrl = item.mediaUrl;
-        if (parent.durationSeconds == null && item.durationSeconds != null) parent.durationSeconds = item.durationSeconds;
-        if (!parent.videoPlatform && item.videoPlatform) parent.videoPlatform = item.videoPlatform;
-        if (!parent.priceText && item.priceText) parent.priceText = item.priceText;
-        if (!parent.coordinates && item.coordinates) parent.coordinates = item.coordinates;
+        mergeScholarlyDuplicate(deduped[dupMatch.idx], item);
         continue;
       }
 
-      seenDedupKeys.set(item._dedupKey, deduped.length);
-      keptTokenSets.push({ idx: deduped.length, tokens: sigTokens, titleTokens });
+      const newIdx = deduped.length;
+      seenDedupKeys.set(item._dedupKey, newIdx);
+      if (itemDoi) seenDois.set(itemDoi, newIdx);
+      keptTokenSets.push({ idx: newIdx, tokens: sigTokens, titleTokens, doi: itemDoi });
       deduped.push({
         ...item,
         _rrfSum: item._rrfContrib,
@@ -694,6 +794,15 @@ export class SearchRankingPipeline {
       delete cleanRecord._rrfContrib;
       return {
         ...cleanRecord,
+        scoreBreakdown: {
+          lexical: cleanRecord.scoreBreakdown?.lexical ?? 0,
+          semantic: cleanRecord.scoreBreakdown?.semantic ?? 0,
+          intent: cleanRecord.scoreBreakdown?.intent ?? 0,
+          authority: cleanRecord.scoreBreakdown?.authority ?? 0,
+          freshness: cleanRecord.scoreBreakdown?.freshness ?? 0,
+          rerank: cleanRecord.scoreBreakdown?.rerank,
+          rrf: Number(_rs.toFixed(4))
+        },
         relevanceScore: Number((cleanRecord.relevanceScore * diversityMultiplier).toFixed(4))
       };
     });

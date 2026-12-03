@@ -220,7 +220,8 @@ export const useLavrayStore = create<LavrayState>((set) => ({
       setTimeout(() => {
         useLavrayStore.getState().dismissToast(id);
       }, 4500);
-      return { toasts: [...s.toasts.slice(-4), { id, title, tone }] };
+      const deduped = s.toasts.filter((t) => t.title !== title);
+      return { toasts: [...deduped.slice(-3), { id, title, tone }] };
     }),
   dismissToast: (id) =>
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))

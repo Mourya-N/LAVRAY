@@ -35,6 +35,35 @@ export interface SearchFilterOptions {
   includeAiAnswer?: boolean;
   disableTypoCorrection?: boolean;
   limit?: number;
+  publicationYearFrom?: number;
+  publicationYearTo?: number;
+  openAccessOnly?: boolean;
+  peerReviewedOnly?: boolean;
+  author?: string;
+  venue?: string;
+}
+
+export type ResearchSubIntent =
+  | 'literature_review'
+  | 'paper_discovery'
+  | 'methodology_comparison'
+  | 'evidence_verification'
+  | 'gap_exploration'
+  | 'general';
+
+export interface ScholarlyMetadata {
+  authors: string[];
+  publicationYear?: number | null;
+  venue?: string | null;
+  doi?: string | null;
+  abstract?: string | null;
+  keywords?: string[];
+  citationCount?: number | null;
+  publicationStatus?: 'peer_reviewed' | 'preprint' | 'conference' | 'technical_report' | 'unknown';
+  openAccess?: boolean | null;
+  pdfUrl?: string | null;
+  codeRepoUrl?: string | null;
+  matchReason?: string | null;
 }
 
 export interface SearchQueryUnderstanding {
@@ -48,6 +77,9 @@ export interface SearchQueryUnderstanding {
   excludedTerms?: string[];
   technicalTokens?: string[];
   isExactMatchQuery?: boolean;
+  isComplexResearch?: boolean;
+  researchSubIntent?: ResearchSubIntent;
+  subquestions?: string[];
   rewrittenQueries: string[];
   expandedTerms: string[];
   intent: SearchIntent;
@@ -102,9 +134,11 @@ export interface NormalizedSearchResult {
     intent: number;
     authority: number;
     freshness: number;
+    rrf?: number;
     rerank?: number;
   };
   clusterCount?: number;
+  scholarly?: ScholarlyMetadata | null;
 }
 
 export interface SearchSuggestion {

@@ -247,7 +247,7 @@ export const AccountView: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text overflow-y-auto">
+    <div className="flex h-full flex-col lavray-view-canvas glass-ambient-canvas text-lavray-text overflow-y-auto">
       <div className="glass-primary flex items-center justify-between border-b px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-lavray-accent/15 text-lavray-accent">

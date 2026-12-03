@@ -1,4 +1,4 @@
-import type { SearchIntent, SearchMode, SearchQueryUnderstanding } from '@shared/types';
+import type { ResearchSubIntent, SearchIntent, SearchMode, SearchQueryUnderstanding } from '@shared/types';
 import { editDistanceBounded, tokenizeText } from '@shared/text-utils';
 import type { AiOrchestrator } from '../ai/ai-orchestrator';
 
@@ -20,6 +20,19 @@ const SYNONYM_EXPANSIONS: Record<string, string[]> = {
   container: ['docker', 'kubernetes', 'oci'],
   containers: ['docker', 'kubernetes'],
   llm: ['language model', 'inference'],
+  slm: ['small language model', 'edge llm'],
+  rag: ['retrieval augmented generation', 'dense retrieval'],
+  bm25: ['lexical retrieval', 'okapi bm25'],
+  cot: ['chain of thought', 'reasoning'],
+  rlhf: ['reinforcement learning from human feedback', 'alignment'],
+  dpo: ['direct preference optimization', 'preference alignment'],
+  vlm: ['vision language model', 'multimodal'],
+  moe: ['mixture of experts', 'sparse routing'],
+  lora: ['low rank adaptation', 'parameter efficient fine tuning'],
+  gnn: ['graph neural network'],
+  ner: ['named entity recognition'],
+  ir: ['information retrieval'],
+  nlp: ['natural language processing'],
   ai: ['artificial intelligence', 'model'],
   js: ['javascript', 'ecmascript'],
   ts: ['typescript'],
@@ -38,6 +51,63 @@ const TEMPORAL_RE =
   /\b(today|breaking|just\s+now|this\s+week|recent|latest|newest|current|release\s+notes|news|202[4-9]|2030)\b/i;
 
 const PERSONAL_RE = /\b(my\s+bookmarks|my\s+notes|saved|remembered|in\s+my\s+memory|open\s+tabs)\b/i;
+
+const RESEARCH_LIT_REVIEW_RE =
+  /\b(literature\s+review|systematic\s+review|survey|state\s+of\s+the\s+art|sota|meta-analysis|overview\s+of\s+studies)\b/i;
+const RESEARCH_PAPER_RE =
+  /\b(papers?|arxiv|doi|preprints?|journal|proceedings|citation|cited\s+by|et\s+al|benchmark\s+dataset)\b/i;
+const RESEARCH_METHOD_COMPARE_RE =
+  /\b(compare|comparison|versus|vs\.?|trade-?offs?|ablation|outperform|benchmarking|methodolog(?:y|ies)|architecture\s+comparison)\b/i;
+const RESEARCH_EVIDENCE_RE =
+  /\b(evidence|empirical|clinical\s+trial|randomized|p-value|confidence\s+interval|replicate|reproduc|verify|contradict|limitation)\b/i;
+const RESEARCH_GAP_RE =
+  /\b(research\s+gap|open\s+problem|future\s+work|unsolved|unresolved|challenge|bottleneck|failure\s+mode)\b/i;
+
+function classifyResearchSubIntent(lower: string, explicitMode?: SearchMode): ResearchSubIntent | null {
+  if (RESEARCH_GAP_RE.test(lower)) return 'gap_exploration';
+  if (RESEARCH_EVIDENCE_RE.test(lower)) return 'evidence_verification';
+  if (RESEARCH_METHOD_COMPARE_RE.test(lower)) return 'methodology_comparison';
+  if (RESEARCH_LIT_REVIEW_RE.test(lower)) return 'literature_review';
+  if (RESEARCH_PAPER_RE.test(lower) || explicitMode === 'research') return 'paper_discovery';
+  return null;
+}
+
+function buildResearchSubquestions(
+  cleanQuery: string,
+  subIntent: ResearchSubIntent | null,
+  coreTokens: string[]
+): string[] {
+  if (!subIntent) return [];
+  const topic = coreTokens.slice(0, 6).join(' ') || cleanQuery;
+  const subquestions: string[] = [];
+
+  if (subIntent === 'methodology_comparison') {
+    const vsParts = cleanQuery.split(/\b(?:vs\.?|versus|compared\s+to|and)\b/i).map((s) => s.trim()).filter(Boolean);
+    if (vsParts.length >= 2) {
+      subquestions.push(`${vsParts[0]} architecture methodology benchmarks`);
+      subquestions.push(`${vsParts[1]} architecture methodology benchmarks`);
+      subquestions.push(`${vsParts[0]} vs ${vsParts[1]} empirical evaluation limitations`);
+    } else {
+      subquestions.push(`${topic} methodology comparison`);
+      subquestions.push(`${topic} empirical benchmarks limitations`);
+    }
+  } else if (subIntent === 'literature_review') {
+    subquestions.push(`${topic} survey systematic review`);
+    subquestions.push(`${topic} key papers foundational methods`);
+    subquestions.push(`${topic} recent benchmarks open challenges`);
+  } else if (subIntent === 'evidence_verification') {
+    subquestions.push(`${topic} empirical results study`);
+    subquestions.push(`${topic} limitations replication failure cases`);
+  } else if (subIntent === 'gap_exploration') {
+    subquestions.push(`${topic} open problems limitations`);
+    subquestions.push(`${topic} future directions recent papers`);
+  } else if (subIntent === 'paper_discovery' && coreTokens.length >= 3) {
+    subquestions.push(`${topic} paper arxiv`);
+    subquestions.push(`${topic} benchmark evaluation`);
+  }
+
+  return Array.from(new Set(subquestions.map((s) => s.trim()).filter(Boolean))).slice(0, 3);
+}
 
 const NAVIGATIONAL_BRAND_HINTS = new Set([
   'github', 'wikipedia', 'stackoverflow', 'mdn', 'postgresql', 'electron', 'kubernetes',
@@ -183,7 +253,17 @@ export class QueryUnderstandingEngine {
       technical_docs: 'docs',
       personal_knowledge: 'personal_knowledge'
     };
-    const recommendedMode = explicitMode ?? modeByIntent[intent];
+    const researchSubIntent = classifyResearchSubIntent(lower, explicitMode);
+    const isComplexResearch =
+      Boolean(researchSubIntent) &&
+      (explicitMode === 'research' ||
+        intent === 'comparative' ||
+        nonStopTokens.length >= 5 ||
+        RESEARCH_LIT_REVIEW_RE.test(lower) ||
+        RESEARCH_EVIDENCE_RE.test(lower) ||
+        RESEARCH_GAP_RE.test(lower));
+
+    const recommendedMode = explicitMode ?? (isComplexResearch ? 'research' : modeByIntent[intent]);
 
     // 6. Entity extraction (capitalized phrases, dotted hosts, tech acronyms)
     const entities: string[] = [];
@@ -223,14 +303,24 @@ export class QueryUnderstandingEngine {
       }
     }
 
+    const subquestions = isComplexResearch
+      ? buildResearchSubquestions(cleanQuery || trimmed, researchSubIntent, coreTokens)
+      : [];
+
     const rewrittenQueries: string[] = [cleanQuery || trimmed];
     if (hadTypoCorrection && normalizedQuery) {
       rewrittenQueries.unshift(normalizedQuery);
     } else if (normalizedQuery && normalizedQuery !== lower) {
       rewrittenQueries.push(normalizedQuery);
     }
-    if (expandedTerms.length > 0 && coreTokens.length <= 5) {
+    if (expandedTerms.length > 0 && (coreTokens.length <= 5 || isComplexResearch)) {
       rewrittenQueries.push(`${normalizedQuery} ${expandedTerms.slice(0, 2).join(' ')}`);
+    }
+    if (!isExactMatchQuery) {
+      for (const sq of subquestions) {
+        if (rewrittenQueries.length >= 4) break;
+        if (!rewrittenQueries.includes(sq)) rewrittenQueries.push(sq);
+      }
     }
 
     const hasNonAscii = /[^\x00-\x7F]/.test(trimmed);
@@ -247,10 +337,13 @@ export class QueryUnderstandingEngine {
       excludedTerms,
       technicalTokens,
       isExactMatchQuery,
-      rewrittenQueries: Array.from(new Set(rewrittenQueries.filter(Boolean))),
+      rewrittenQueries: Array.from(new Set(rewrittenQueries.filter(Boolean))).slice(0, 4),
       expandedTerms: expandedTerms.slice(0, 6),
       intent,
       recommendedMode,
+      isComplexResearch,
+      researchSubIntent: researchSubIntent ?? undefined,
+      subquestions,
       entities: entities.slice(0, 8),
       temporalIntent: {
         hasTemporalConstraint: Boolean(timeHint || yearMatches.length > 0),
@@ -299,7 +392,7 @@ export class QueryUnderstandingEngine {
         ...base,
         rewrittenQueries: Array.from(
           new Set([...base.rewrittenQueries, ...(parsed.rewrittenQueries ?? []).slice(0, 2)])
-        ),
+        ).slice(0, 4),
         entities: Array.from(new Set([...base.entities, ...(parsed.entities ?? [])])).slice(0, 10),
         usedLlm: true
       };

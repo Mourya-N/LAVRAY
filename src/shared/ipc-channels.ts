@@ -294,7 +294,13 @@ export const SearchExecuteSchema = z.object({
       includePersonalKnowledge: z.boolean().optional(),
       includeAiAnswer: z.boolean().optional(),
       disableTypoCorrection: z.boolean().optional(),
-      limit: z.number().int().min(1).max(50).optional()
+      limit: z.number().int().min(1).max(50).optional(),
+      publicationYearFrom: z.number().int().min(1800).max(2100).optional(),
+      publicationYearTo: z.number().int().min(1800).max(2100).optional(),
+      openAccessOnly: z.boolean().optional(),
+      peerReviewedOnly: z.boolean().optional(),
+      author: z.string().max(200).optional(),
+      venue: z.string().max(200).optional()
     })
     .optional(),
   selectedTabIds: z.array(z.string().min(1).max(128)).max(20).optional()

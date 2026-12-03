@@ -182,29 +182,38 @@ export class SearchOrchestrator {
       // 3c. Configured external search providers (unless strictly tab/knowledge-only mode)
       const needWebProviders = !['current_page', 'cross_tab', 'personal_knowledge'].includes(activeMode);
       if (needWebProviders) {
+        const dispatchQueries =
+          (activeMode === 'research' || understanding.isComplexResearch) && understanding.rewrittenQueries.length > 1
+            ? understanding.rewrittenQueries.slice(0, 3)
+            : [understanding.rewrittenQueries[0] || understanding.originalQuery];
+
         for (const provider of this.providers) {
           if (!provider.isConfigured() || !provider.supportsMode(activeMode)) continue;
           providersQueried.push(provider.id);
-          tasks.push(
-            provider
-              .search({
-                query: understanding.rewrittenQueries[0] || understanding.originalQuery,
-                mode: activeMode,
-                filters: input.filters,
-                limit: Math.min(20, limit * 2),
-                signal: input.signal
-              })
-              .then((items) => {
-                allCandidates.push(...items);
-              })
-              .catch((err) => {
-                this.metrics.recordProviderError(provider.id);
-                providerErrors.push({
-                  providerId: provider.id,
-                  error: err instanceof Error ? err.message : String(err)
-                });
-              })
-          );
+          for (const qVariant of dispatchQueries) {
+            tasks.push(
+              provider
+                .search({
+                  query: qVariant,
+                  mode: activeMode,
+                  filters: input.filters,
+                  limit: Math.min(20, limit * 2),
+                  signal: input.signal
+                })
+                .then((items) => {
+                  allCandidates.push(...items);
+                })
+                .catch((err) => {
+                  this.metrics.recordProviderError(provider.id);
+                  if (!providerErrors.some((e) => e.providerId === provider.id)) {
+                    providerErrors.push({
+                      providerId: provider.id,
+                      error: err instanceof Error ? err.message : String(err)
+                    });
+                  }
+                })
+            );
+          }
         }
       }
 

@@ -28,6 +28,12 @@ import { SsrfGuard } from './security/ssrf-guard';
 import { IdentityService } from './modules/identity/identity-service';
 import { AiOrchestrator } from './modules/ai/ai-orchestrator';
 import { ResearchExtractorService } from './modules/research/research-extractor';
+import {
+  ArxivSearchAdapter,
+  CrossrefSearchAdapter,
+  EuropePmcSearchAdapter,
+  OpenAlexSearchAdapter
+} from './modules/search/scholarly-providers';
 import { HybridIndexService } from './modules/knowledge/hybrid-index-service';
 import { UserDataService } from './modules/userdata/user-data-service';
 import {
@@ -125,6 +131,10 @@ export async function createBackendContainer(opts?: {
         new BraveSearchAdapter(config.braveSearchApiKey),
         new GoogleCseSearchAdapter(config.googleCseApiKey, config.googleCseCx),
         new BingSearchAdapter(config.bingSearchApiKey),
+        new OpenAlexSearchAdapter(),
+        new ArxivSearchAdapter(),
+        new CrossrefSearchAdapter(),
+        new EuropePmcSearchAdapter(),
         ...(config.allowMockSearch ? [new MockSearchProvider()] : [])
       ];
 

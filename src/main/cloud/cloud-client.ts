@@ -1173,7 +1173,8 @@ export class CloudClientService {
                 publishedAt: r.publishedAt,
                 contentType: r.contentType,
                 language: r.language,
-                favicon: r.favicon
+                favicon: r.favicon,
+                scholarly: r.scholarly ?? null
               })),
               ...localCandidates
             ],

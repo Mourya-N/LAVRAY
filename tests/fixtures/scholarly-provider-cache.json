@@ -1,0 +1,1770 @@
+{
+  "mode": "cached",
+  "retrievedAt": "2026-12-03T18:18:45.129Z",
+  "queries": [
+    "retrieval augmented generation",
+    "reciprocal rank fusion information retrieval",
+    "vitamin D cardiovascular disease randomized trial",
+    "AlphaFold protein structure prediction"
+  ],
+  "perQueryCandidates": {
+    "retrieval augmented generation": [
+      {
+        "title": "AR-RAG: Autoregressive Retrieval Augmentation for Image Generation",
+        "url": "https://arxiv.org/abs/2506.06962v3",
+        "snippet": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level. Unlike prior methods that perform a single, static retrieval before generation and condition the entire generation on fixed reference images, AR-RAG performs context-aware retrievals at each generation step, using prior-generate",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-06-08T01:33:05Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Jingyuan Qi",
+            "Zhiyang Xu",
+            "Qifan Wang",
+            "Lifu Huang"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level. Unlike prior methods that perform a single, static retrieval before generation and condition the entire generation on fixed reference images, AR-RAG performs context-aware retrievals at each generation step, using prior-generated patches as queries to retrieve and incorporate the most relevant patch-level visual references, enabling the model to respond to evolving generation needs while avoiding limitations (e.g., over-copying, stylistic bias, etc.) prevalent in existing methods. To realize AR-RAG, we propose two parallel frameworks: (1) Distribution-Augmentation in Decoding (DAiD), a training-free plug-and-use decoding strategy that directly merges the distribution of model-predicted patches with the distribution of retrieved patches, and (2) Feature-Augmentation in Decoding (FAiD), a parameter-efficient fine-tuning method that progressively smooths the features of retrieved patches via multi-scale convolution operations and leverages them to augment the image generation process. We validate the effectiveness of AR-RAG on widely adopted benchmarks, including Midjourney-30K, GenEval and DPG-Bench, demonstrating significant performance gains over state-of-the-art image generation models.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2506.06962v3"
+        }
+      },
+      {
+        "title": "Intelligent Interaction Strategies for Context-Aware Cognitive Augmentation",
+        "url": "https://arxiv.org/abs/2504.13684v1",
+        "snippet": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making. Large Language Models (LLMs) present an opportunity for cognitive augmentation, but their current reactive nature limits their real-world applicability. This position paper explores the potential of context-aware cognitive augmentation, where LLMs dynamically adapt to ",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-04-18T13:35:21Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Xiangrong",
+            "Zhu",
+            "Yuan Xu",
+            "Tianjian Liu",
+            "Jingwei Sun",
+            "Yu Zhang",
+            "Xin Tong"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making. Large Language Models (LLMs) present an opportunity for cognitive augmentation, but their current reactive nature limits their real-world applicability. This position paper explores the potential of context-aware cognitive augmentation, where LLMs dynamically adapt to users' cognitive states and task environments to provide appropriate support. Through a think-aloud study in an exhibition setting, we examine how individuals interact with multi-modal information and identify key cognitive challenges in structuring, retrieving, and applying knowledge. Our findings highlight the need for AI-driven cognitive support systems that integrate real-time contextual awareness, personalized reasoning assistance, and socially adaptive interactions. We propose a framework for AI augmentation that seamlessly transitions between real-time cognitive support and post-experience knowledge organization, contributing to the design of more effective human-centered AI systems.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2504.13684v1"
+        }
+      },
+      {
+        "title": "Factually: Exploring Wearable Fact-Checking for Augmented Truth Discernment",
+        "url": "https://arxiv.org/abs/2504.17204v1",
+        "snippet": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions. In this position paper, we propose a voice-based, interactive learning companion designed to amplify and extend cognitive abilities through informal learning. Our vision is threefold: (1) to enable users to discover new knowledge on-the-go through contextual interactive quizzes, fostering critical thinking and mindfulne",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-04-24T02:29:50Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Chitralekha Gupta",
+            "Hanjun Wu",
+            "Praveen Sasikumar",
+            "Shreyas Sridhar",
+            "Priambudi Bagaskara",
+            "Suranga Nanayakkara"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions. In this position paper, we propose a voice-based, interactive learning companion designed to amplify and extend cognitive abilities through informal learning. Our vision is threefold: (1) to enable users to discover new knowledge on-the-go through contextual interactive quizzes, fostering critical thinking and mindfulness, (2) to proactively detect misinformation, empowering users to critically assess information in real time, and (3) to provide spoken language correction and prompting hints for second language learning and effective communication. As an initial step toward this vision, we present Factually - a proactive, wearable fact-checking system integrated into devices like smartwatches or rings. Factually discreetly alerts users to potential falsehoods via vibrotactile feedback, helping them assess information critically. We demonstrate its utility through three illustrative scenarios, highlighting its potential to extend cognitive abilities for real-time misinformation detection. Early qualitative feedback suggests that Factually can enhance users' fact-checking capabilities, offering both practical and experiential benefits.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2504.17204v1"
+        }
+      },
+      {
+        "title": "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking",
+        "url": "https://arxiv.org/abs/2504.14689v1",
+        "snippet": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information. While the advantages brought by these systems seemingly improve the performance or efficiency of human activities, they do not necessarily enhance human capabilities. Recent research has started to examine the impact of generative AI on individuals' cognitive abilities, especially critical thinking. Based on",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-04-20T17:40:28Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Katelyn Xiaoying Mei",
+            "Nic Weber"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information. While the advantages brought by these systems seemingly improve the performance or efficiency of human activities, they do not necessarily enhance human capabilities. Recent research has started to examine the impact of generative AI on individuals' cognitive abilities, especially critical thinking. Based on definitions of critical thinking across psychology and education, this position paper proposes the distinction between demonstrated and performed critical thinking in the era of generative AI and discusses the implication of this distinction in research and development of AI systems that aim to augment human critical thinking.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2504.14689v1"
+        }
+      },
+      {
+        "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+        "url": "https://arxiv.org/abs/2411.18583v1",
+        "snippet": "This research presents and compares multiple approaches to automate the generation of literature reviews using several Natural Language Processing (NLP) techniques and retrieval-augmented generation (RAG) with a Large Language Model (LLM). The ever-increasing number of research articles provides a huge challenge for manual literature review. It has resulted in an increased demand for automation. Developing a system c",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2024-11-27T18:27:07Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Nurshat Fateh Ali",
+            "Md. Mahdi Mohtasim",
+            "Shakil Mosharrof",
+            "T. Gopi Krishna"
+          ],
+          "publicationYear": 2024,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "This research presents and compares multiple approaches to automate the generation of literature reviews using several Natural Language Processing (NLP) techniques and retrieval-augmented generation (RAG) with a Large Language Model (LLM). The ever-increasing number of research articles provides a huge challenge for manual literature review. It has resulted in an increased demand for automation. Developing a system capable of automatically generating the literature reviews from only the PDF files as input is the primary objective of this research work. The effectiveness of several Natural Language Processing (NLP) strategies, such as the frequency-based method (spaCy), the transformer model (Simple T5), and retrieval-augmented generation (RAG) with Large Language Model (GPT-3.5-turbo), is evaluated to meet the primary objective. The SciTLDR dataset is chosen for this research experiment and three distinct techniques are utilized to implement three different systems for auto-generating the literature reviews. The ROUGE scores are used for the evaluation of all three systems. Based on the evaluation, the Large Language Model GPT-3.5-turbo achieved the highest ROUGE-1 score, 0.364. The transformer model comes in second place and spaCy is at the last position. Finally, a graphical user interface is created for the best system based on the large language model.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2411.18583v1"
+        }
+      },
+      {
+        "title": "Master Retrieval-Augmented Generation (RAG) Systems",
+        "url": "https://doi.org/10.5040/9781350865778",
+        "snippet": "Master Retrieval-Augmented Generation (RAG) Systems (2024)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2024-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [],
+          "publicationYear": 2024,
+          "venue": "Master Retrieval-Augmented Generation (RAG) Systems",
+          "doi": "10.5040/9781350865778",
+          "abstract": null,
+          "citationCount": 1,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Retrieval‐Augmented Generation",
+        "url": "https://doi.org/10.1002/9781394374717.ch03",
+        "snippet": "Advanced Retrieval‐Augmented Generation (2026)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [],
+          "publicationYear": 2026,
+          "venue": "Advanced Retrieval‐Augmented Generation",
+          "doi": "10.1002/9781394374717.ch03",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Graph‐based Retrieval‐augmented Generation",
+        "url": "https://doi.org/10.1002/9781394374717.ch07",
+        "snippet": "Advanced Retrieval‐Augmented Generation (2026)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [],
+          "publicationYear": 2026,
+          "venue": "Advanced Retrieval‐Augmented Generation",
+          "doi": "10.1002/9781394374717.ch07",
+          "abstract": null,
+          "citationCount": 1,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Efficient Information Retrieval and Response Generation with Retrieval-Augmented Generation (RAG)",
+        "url": "https://doi.org/10.59350/q2pq3-0fv85",
+        "snippet": "<strong> How to efficiently retrieve information for different applications </strong> Author Wenyi Pi (ORCID: 0009-0002-2884-2771) This article aims to explore various ways in which Retrieval-Augmented Generation (RAG) can be utilised to retrieve information and generate responses effectively within the dialogue system. The rationale behind utilising RAG as well as potential ways in which it can be employed effective",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2024-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Wenyi Pi"
+          ],
+          "publicationYear": 2024,
+          "venue": null,
+          "doi": "10.59350/q2pq3-0fv85",
+          "abstract": "<strong> How to efficiently retrieve information for different applications </strong> Author Wenyi Pi (ORCID: 0009-0002-2884-2771) This article aims to explore various ways in which Retrieval-Augmented Generation (RAG) can be utilised to retrieve information and generate responses effectively within the dialogue system. The rationale behind utilising RAG as well as potential ways in which it can be employed effectively will be covered.",
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Why Retrieval Augmented Generation?",
+        "url": "https://doi.org/10.5040/bci-0kgd.ch-1",
+        "snippet": "RAG-Driven Generative AI (2024)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2024-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [],
+          "publicationYear": 2024,
+          "venue": "RAG-Driven Generative AI",
+          "doi": "10.5040/bci-0kgd.ch-1",
+          "abstract": null,
+          "citationCount": 1,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "On the Computational Complexity of Retrieval-Augmented Generation",
+        "url": "https://doi.org/10.20944/preprints202611.2579.v1",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Majumdar A."
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.20944/preprints202611.2579.v1",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "Biomedical retrieval-augmented generation for relation classification.",
+        "url": "https://europepmc.org/article/PMC/13657966",
+        "snippet": "Front Res Metr Anal (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Jannat",
+            "Dil C",
+            "Arodz T",
+            "McInnes BT."
+          ],
+          "publicationYear": 2026,
+          "venue": "Front Res Metr Anal",
+          "doi": "10.3389/frma.2026.1919972",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://europepmc.org/articles/PMC13657966?pdf=render"
+        }
+      },
+      {
+        "title": "A Comprehensive Survey of Retrieval-Augmented Generation: From Foundations to Frontiers",
+        "url": "https://doi.org/10.20944/preprints202611.1771.v1",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Kamat A",
+            "Mayer MC",
+            "Fedeli M",
+            "Santamaría L",
+            "Bugbee EH",
+            "dos Santos Junior JC",
+            "Kropf B",
+            "Register Y"
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.20944/preprints202611.1771.v1",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "FGAO: Feedback-Greedy Agentic Orchestration for Budgeted Retrieval-Augmented Generation",
+        "url": "https://doi.org/10.20944/preprints202611.2613.v1",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Majumdar A."
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.20944/preprints202611.2613.v1",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "Provenance-Aware PCR6 for Conflicting Evidence in Retrieval-Augmented Generation",
+        "url": "https://doi.org/10.1590/scielopreprints.18188",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Smarandache F",
+            "Leyva Vázquez MY",
+            "Dezert J."
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.1590/scielopreprints.18188",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "Active Retrieval Augmented Generation",
+        "url": "https://doi.org/10.18653/v1/2023.emnlp-main.495",
+        "snippet": "Despite the remarkable ability of large language models (LMs) to comprehend and generate language, they have a tendency to hallucinate and create factually inaccurate output. Augmenting LMs by retrieving information from external knowledge resources is one promising solution. Most existing retrieval augmented LMs employ a retrieve-and-generate setup that only retrieves information once based on the input. This is lim",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2023-01-01",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Zhengbao Jiang",
+            "Frank F. Xu",
+            "Luyu Gao",
+            "Zhiqing Sun",
+            "Qian Liu",
+            "Jane Dwivedi-Yu",
+            "Yiming Yang",
+            "Jamie Callan"
+          ],
+          "publicationYear": 2023,
+          "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+          "doi": "10.18653/v1/2023.emnlp-main.495",
+          "abstract": "Despite the remarkable ability of large language models (LMs) to comprehend and generate language, they have a tendency to hallucinate and create factually inaccurate output. Augmenting LMs by retrieving information from external knowledge resources is one promising solution. Most existing retrieval augmented LMs employ a retrieve-and-generate setup that only retrieves information once based on the input. This is limiting, however, in more general scenarios involving generation of long texts, where continually gathering information throughout generation is essential. In this work, we provide a generalized view of active retrieval augmented generation, methods that actively decide when and what to retrieve across the course of the generation. We propose Forward-Looking Active REtrieval augmented generation (FLARE), a generic method which iteratively uses a prediction of the upcoming sentence to anticipate future content, which is then utilized as a query to retrieve relevant documents to regenerate the sentence if it contains low-confidence tokens. We test FLARE along with baselines comprehensively over 4 long-form knowledge-intensive generation tasks/datasets. FLARE achieves superior or competitive performance on all tasks, demonstrating the effectiveness of our method.",
+          "keywords": [
+            "Computer science",
+            "Artificial intelligence",
+            "Natural language processing"
+          ],
+          "citationCount": 2023,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://aclanthology.org/2023.emnlp-main.495.pdf"
+        }
+      },
+      {
+        "title": "Corrective Retrieval Augmented Generation",
+        "url": "https://doi.org/10.18653/2026.findings-aacl.151",
+        "snippet": "Large language models (LLMs) inevitably exhibit hallucinations since the accuracy of generated texts cannot be secured solely by the parametric knowledge they encapsulate. Although retrieval-augmented generation (RAG) is a practicable complement to LLMs, it relies heavily on the relevance of retrieved documents, raising concerns about how the model behaves if retrieval goes wrong. To this end, we propose Corrective R",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2026-01-01",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Shi-Qi Yan",
+            "Jia-Chen Gu",
+            "Yun Zhu",
+            "Zhen-Hua Ling"
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.18653/2026.findings-aacl.151",
+          "abstract": "Large language models (LLMs) inevitably exhibit hallucinations since the accuracy of generated texts cannot be secured solely by the parametric knowledge they encapsulate. Although retrieval-augmented generation (RAG) is a practicable complement to LLMs, it relies heavily on the relevance of retrieved documents, raising concerns about how the model behaves if retrieval goes wrong. To this end, we propose Corrective Retrieval Augmented Generation (CRAG), an autonomous agent that dynamically corrects and refines the retrieval content. Specifically, an agent core is introduced that perceives, decides, and executes in a closed loop. It dynamically selects and orchestrates tools, including internal retrieval, web search, keyword evaluators, semantic evaluators, and LLM evaluators, to perform multi-dimensional contextual quality evaluation and knowledge supplementation, thereby constructing accurate and precise retrieval content. Furthermore, because CRAG refines and corrects retrieved context without requiring modifications to the underlying system, it naturally serves as a plug-and-play framework that can be seamlessly integrated with a wide range of RAG-based approaches. Experiments on five datasets demonstrate that CRAG outperforms previous approaches, while its autonomous decision-making capabilities improve tool-calling efficiency and retrieval context quality.",
+          "keywords": [
+            "Computer science",
+            "Information retrieval"
+          ],
+          "citationCount": 826,
+          "publicationStatus": "unknown",
+          "openAccess": true,
+          "pdfUrl": "https://aclanthology.org/2026.findings-aacl.151.pdf"
+        }
+      },
+      {
+        "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+        "url": "https://doi.org/10.18653/v1/2024.findings-acl.372",
+        "snippet": "While large language models (LLMs) have achieved state-of-the-art performance on a wide range of medical question answering (QA) tasks, they still face challenges with hallucinations and outdated knowledge. Retrieval-augmented generation (RAG) is a promising solution and has been widely adopted. However, a RAG system can involve multiple flexible components, and there is a lack of best practices regarding the optimal",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2024-01-01",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Guangzhi Xiong",
+            "Qiao Jin",
+            "Zhiyong Lu",
+            "Aidong Zhang"
+          ],
+          "publicationYear": 2024,
+          "venue": "Findings of the Association for Computational Linguistics: ACL (Findings of ACL)",
+          "doi": "10.18653/v1/2024.findings-acl.372",
+          "abstract": "While large language models (LLMs) have achieved state-of-the-art performance on a wide range of medical question answering (QA) tasks, they still face challenges with hallucinations and outdated knowledge. Retrieval-augmented generation (RAG) is a promising solution and has been widely adopted. However, a RAG system can involve multiple flexible components, and there is a lack of best practices regarding the optimal RAG setting for various medical purposes. To systematically evaluate such systems, we propose the Medical Information Retrieval-Augmented Generation Evaluation (MIRAGE), a first-of-its-kind benchmark including 7,663 questions from five medical QA datasets. Using MIRAGE, we conducted large-scale experiments with over 1.8 trillion prompt tokens on 41 combinations of different corpora, retrievers, and backbone LLMs through the MedRAG toolkit introduced in this work. Overall, MedRAG improves the accuracy of six different LLMs by up to 18% over chain-of-thought prompting, elevating the performance of GPT-3.5 and Mixtral to GPT-4-level. Our results show that the combination of various medical corpora and retrievers achieves the best performance. In addition, we discovered a log-linear scaling property and the “lost-in-the-middle” effects in medical RAG. We believe our comprehensive evaluations can serve as practical guidelines for implementing RAG systems for medicine.",
+          "keywords": [
+            "Benchmarking",
+            "Computer science",
+            "Information retrieval",
+            "Artificial intelligence",
+            "Natural language processing",
+            "Business"
+          ],
+          "citationCount": 973,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://aclanthology.org/2024.findings-acl.372.pdf"
+        }
+      },
+      {
+        "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+        "url": "https://doi.org/10.18653/v1/2024.eacl-demo.16",
+        "snippet": "We introduce RAGAs (Retrieval Augmented Generation Assessment), a framework for reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines. RAGAs is available at [https://github.com/explodinggradients/ragas]. RAG systems are composed of a retrieval and an LLM based generation module. They provide LLMs with knowledge from a reference textual database, enabling them to act as a natural language layer b",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2024-01-01",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Shahul Es",
+            "Jithin James",
+            "Luis Espinosa-Anke",
+            "Steven Schockaert"
+          ],
+          "publicationYear": 2024,
+          "venue": "Conference of the European Chapter of the Association for Computational Linguistics",
+          "doi": "10.18653/v1/2024.eacl-demo.16",
+          "abstract": "We introduce RAGAs (Retrieval Augmented Generation Assessment), a framework for reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines. RAGAs is available at [https://github.com/explodinggradients/ragas]. RAG systems are composed of a retrieval and an LLM based generation module. They provide LLMs with knowledge from a reference textual database, enabling them to act as a natural language layer between a user and textual databases, thus reducing the risk of hallucinations. Evaluating RAG architectures is challenging due to several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages faithfully, and the quality of the generation itself. With RAGAs, we introduce a suite of metrics that can evaluate these different dimensions without relying on ground truth human annotations. We posit that such a framework can contribute crucially to faster evaluation cycles of RAG architectures, which is especially important given the fast adoption of LLMs.",
+          "keywords": [
+            "Computer science",
+            "Information retrieval",
+            "Artificial intelligence"
+          ],
+          "citationCount": 2108,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://aclanthology.org/2024.eacl-demo.16.pdf"
+        }
+      },
+      {
+        "title": "Graph Retrieval-Augmented Generation: A Survey",
+        "url": "https://doi.org/10.1145/3777378",
+        "snippet": "Recently, Retrieval-Augmented Generation (RAG) has achieved remarkable success in addressing the challenges of Large Language Models (LLMs) without necessitating retraining. By referencing an external knowledge base, RAG refines LLM outputs, effectively mitigating issues such as “hallucination,” lack of domain-specific knowledge, and outdated information. However, the complex structure of relationships among differen",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2025-12-23",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Boci Peng",
+            "Yun Zhu",
+            "Yongchao Liu",
+            "Xiaohe Bo",
+            "Haizhou Shi",
+            "Chuntao Hong",
+            "Yan Zhang",
+            "Siliang Tang"
+          ],
+          "publicationYear": 2025,
+          "venue": "ACM Transactions on Information Systems",
+          "doi": "10.1145/3777378",
+          "abstract": "Recently, Retrieval-Augmented Generation (RAG) has achieved remarkable success in addressing the challenges of Large Language Models (LLMs) without necessitating retraining. By referencing an external knowledge base, RAG refines LLM outputs, effectively mitigating issues such as “hallucination,” lack of domain-specific knowledge, and outdated information. However, the complex structure of relationships among different entities in databases presents challenges for RAG systems. In response, GraphRAG leverages structural information across entities to enable more precise and comprehensive retrieval, capturing relational knowledge and facilitating more accurate, context-aware responses. Given the novelty and potential of GraphRAG, a systematic review of current technologies is imperative. This article provides the first comprehensive overview of GraphRAG methodologies. We formalize the GraphRAG workflow, encompassing Graph-Based Indexing, Graph-Guided Retrieval, and Graph-Enhanced Generation. We then outline the core technologies and training methods at each stage. Additionally, we examine downstream tasks, application domains, evaluation methodologies, and industrial use cases of GraphRAG. Finally, we explore future research directions to inspire further inquiries and advance progress in the field. In order to track recent progress, we set up a repository at https://github.com/pengboci/GraphRAG-Survey.",
+          "keywords": [
+            "Computer science",
+            "Novelty",
+            "Data science",
+            "Knowledge graph",
+            "Set (abstract data type)",
+            "Core (optical fiber)"
+          ],
+          "citationCount": 1032,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2408.08921"
+        }
+      }
+    ],
+    "reciprocal rank fusion information retrieval": [
+      {
+        "title": "Domain-specific information retrieval",
+        "url": "https://arxiv.org/abs/2611.08228v1",
+        "snippet": "Information Retrieval (IR) is much more than ad hoc web search: a large portion of the information seeking activities takes place in specific domains, often addressing work-related tasks. Examples are lawyers finding relevant prior cases for a legal case and academic researchers studying the background material for a paper. In Chapter 2 we outline the most common domain-specific tasks, datasets and applications. Doma",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2026-11-05T16:12:53Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Suzan Verberne",
+            "Florina Piroi",
+            "Allan Hanbury"
+          ],
+          "publicationYear": 2026,
+          "venue": "arXiv",
+          "doi": "10.1108/FTINR-09-2025-0088",
+          "abstract": "Information Retrieval (IR) is much more than ad hoc web search: a large portion of the information seeking activities takes place in specific domains, often addressing work-related tasks. Examples are lawyers finding relevant prior cases for a legal case and academic researchers studying the background material for a paper. In Chapter 2 we outline the most common domain-specific tasks, datasets and applications. Domain-specific IR has a number of challenges that make set it apart from simple web search tasks: they often deal with long documents, long queries and long sessions with specific user needs. We discuss these in Chapter 3. We also address issues related to bias and fairness of models. In Chapter 4, we describe the models and methods developed for domain-specific tasks and data, addressing the specific challenges, including user aspects related to domain-specific IR tasks, dealing with queries, user models, and user interactions. We show that many of the methodological advances in domain-specific IR are transferable to other domains and even to open-domain web search. We conclude with the main takeaways and propose research directions for the near future.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2611.08228v1"
+        }
+      },
+      {
+        "title": "Arithmetic Average Density Fusion -- Part I: Some Statistic and Information-theoretic Results",
+        "url": "https://arxiv.org/abs/2110.01440v4",
+        "snippet": "Finite mixture such as the Gaussian mixture is a flexible and powerful probabilistic modeling tool for representing the multimodal distribution widely involved in many estimation and learning problems. The core of it is representing the target distribution by the arithmetic average (AA) of a finite number of sub-distributions which constitute a mixture. While the mixture has been widely used for single sensor filter ",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2021-10-01T17:15:19Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Tiancheng Li",
+            "Yan Song",
+            "Enbin Song",
+            "Hongqi Fan"
+          ],
+          "publicationYear": 2021,
+          "venue": "arXiv",
+          "doi": "10.1016/j.inffus.2023.102199",
+          "abstract": "Finite mixture such as the Gaussian mixture is a flexible and powerful probabilistic modeling tool for representing the multimodal distribution widely involved in many estimation and learning problems. The core of it is representing the target distribution by the arithmetic average (AA) of a finite number of sub-distributions which constitute a mixture. While the mixture has been widely used for single sensor filter design, it is only recent that the AA fusion demonstrates compelling performance for multi-sensor filter design. In this paper, some statistic and information-theoretic results are given on the covariance consistency, mean square error, mode-preservation capacity, and the information divergence of the AA fusion approach. In particular, based on the concept of conservative fusion, the relationship of the AA fusion with the existing conservative fusion approaches such as covariance union and covariance intersection is exposed. A suboptimal weighting approach has been proposed, which jointly with the best mixture-fit property of the AA fusion leads to a max-min optimization problem. Linear Gaussian models are considered for algorithm illustration and simulation comparison, resulting in the first-ever AA fusion-based multi-sensor Kalman filter.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2110.01440v4"
+        }
+      },
+      {
+        "title": "Information Fusion in the Immune System",
+        "url": "https://arxiv.org/abs/1003.1598v1",
+        "snippet": "Biologically-inspired methods such as evolutionary algorithms and neural networks are proving useful in the field of information fusion. Artificial Immune Systems (AISs) are a biologically-inspired approach which take inspiration from the biological immune system. Interestingly, recent research has show how AISs which use multi-level information sources as input data can be used to build effective algorithms for real",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2010-03-08T11:18:01Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Jamie Twycross",
+            "Uwe Aickelin"
+          ],
+          "publicationYear": 2010,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "Biologically-inspired methods such as evolutionary algorithms and neural networks are proving useful in the field of information fusion. Artificial Immune Systems (AISs) are a biologically-inspired approach which take inspiration from the biological immune system. Interestingly, recent research has show how AISs which use multi-level information sources as input data can be used to build effective algorithms for real time computer intrusion detection. This research is based on biological information fusion mechanisms used by the human immune system and as such might be of interest to the information fusion community. The aim of this paper is to present a summary of some of the biological information fusion mechanisms seen in the human immune system, and of how these mechanisms have been implemented as AISs",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/1003.1598v1"
+        }
+      },
+      {
+        "title": "Unsupervised Visual and Textual Information Fusion in Multimedia Retrieval - A Graph-based Point of View",
+        "url": "https://arxiv.org/abs/1401.6891v1",
+        "snippet": "Multimedia collections are more than ever growing in size and diversity. Effective multimedia retrieval systems are thus critical to access these datasets from the end-user perspective and in a scalable way. We are interested in repositories of image/text multimedia objects and we study multimodal information fusion techniques in the context of content based multimedia information retrieval. We focus on graph based m",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2014-01-27T15:29:14Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Gabriela Csurka",
+            "Julien Ah-Pine",
+            "Stéphane Clinchant"
+          ],
+          "publicationYear": 2014,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "Multimedia collections are more than ever growing in size and diversity. Effective multimedia retrieval systems are thus critical to access these datasets from the end-user perspective and in a scalable way. We are interested in repositories of image/text multimedia objects and we study multimodal information fusion techniques in the context of content based multimedia information retrieval. We focus on graph based methods which have proven to provide state-of-the-art performances. We particularly examine two of such methods : cross-media similarities and random walk based scores. From a theoretical viewpoint, we propose a unifying graph based framework which encompasses the two aforementioned approaches. Our proposal allows us to highlight the core features one should consider when using a graph based technique for the combination of visual and textual information. We compare cross-media and random walk based results using three different real-world datasets. From a practical standpoint, our extended empirical analysis allow us to provide insights and guidelines about the use of graph based methods for multimodal information fusion in content based multimedia information retrieval.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/1401.6891v1"
+        }
+      },
+      {
+        "title": "Lightweight and Direct Document Relevance Optimization for Generative Information Retrieval",
+        "url": "https://arxiv.org/abs/2504.05181v2",
+        "snippet": "Generative information retrieval (GenIR) is a promising neural retrieval paradigm that formulates document retrieval as a document identifier (docid) generation task, allowing for end-to-end optimization toward a unified global retrieval objective. However, existing GenIR models suffer from token-level misalignment, where models trained to predict the next token often fail to capture document-level relevance effectiv",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-04-07T15:27:37Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Kidist Amde Mekonnen",
+            "Yubao Tang",
+            "Maarten de Rijke"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": "10.1145/3726302.3730023",
+          "abstract": "Generative information retrieval (GenIR) is a promising neural retrieval paradigm that formulates document retrieval as a document identifier (docid) generation task, allowing for end-to-end optimization toward a unified global retrieval objective. However, existing GenIR models suffer from token-level misalignment, where models trained to predict the next token often fail to capture document-level relevance effectively. While reinforcement learning-based methods, such as reinforcement learning from relevance feedback (RLRF), aim to address this misalignment through reward modeling, they introduce significant complexity, requiring the optimization of an auxiliary reward function followed by reinforcement fine-tuning, which is computationally expensive and often unstable. To address these challenges, we propose direct document relevance optimization (DDRO), which aligns token-level docid generation with document-level relevance estimation through direct optimization via pairwise ranking, eliminating the need for explicit reward modeling and reinforcement learning. Experimental results on benchmark datasets, including MS MARCO document and Natural Questions, show that DDRO outperforms reinforcement learning-based methods, achieving a 7.4% improvement in MRR@10 for MS MARCO and a 19.9% improvement for Natural Questions. These findings highlight DDRO's potential to enhance retrieval effectiveness with a simplified optimization approach. By framing alignment as a direct optimization problem, DDRO simplifies the ranking optimization pipeline of GenIR models while offering a viable alternative to reinforcement learning-based methods.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2504.05181v2"
+        }
+      },
+      {
+        "title": "Remember What Matters: Utility-Aware Adaptive Memory Management for Long-Term LLM Agents",
+        "url": "https://doi.org/10.21203/rs.3.rs-11870850/v1",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Hechmi M."
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.21203/rs.3.rs-11870850/v1",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "A retrieval-augmented multi-stage prompting framework for legal analysis in the Indian judicial system.",
+        "url": "https://europepmc.org/article/PMC/13724461",
+        "snippet": "Front Big Data (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "P K",
+            "S G",
+            "N M."
+          ],
+          "publicationYear": 2026,
+          "venue": "Front Big Data",
+          "doi": "10.3389/fdata.2026.1933830",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://europepmc.org/articles/PMC13724461?pdf=render"
+        }
+      },
+      {
+        "title": "A Knowledge-Augmented Multi-Agent AI System for Context-Aware Legal Reasoning and Case Outcome Prediction",
+        "url": "https://doi.org/10.20944/preprints202610.1791.v1",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Alibiyeva Z",
+            "Mamyrbayev O",
+            "Akhmediyarova A",
+            "Mukazhanov N",
+            "Yessimbekov B",
+            "Raimbek N",
+            "Kozhakov A."
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.20944/preprints202610.1791.v1",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "Evidence-grounded decision support for cleantech innovation scouting: a system-oriented design-science study.",
+        "url": "https://europepmc.org/article/PMC/13778057",
+        "snippet": "Front Artif Intell (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Gerber AO",
+            "Lipenkova J",
+            "Rao SX",
+            "Lu G."
+          ],
+          "publicationYear": 2026,
+          "venue": "Front Artif Intell",
+          "doi": "10.3389/frai.2026.1890105",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://europepmc.org/articles/PMC13778057?pdf=render"
+        }
+      },
+      {
+        "title": "Bilingual Retrieval-Augmented Access to ANVISA Regulatory Documents: A Technical Evaluation Using Drug-Development and Health-Product Questions",
+        "url": "https://doi.org/10.21203/rs.3.rs-10438674/v1",
+        "snippet": "Biomedical literature (2026)",
+        "sourceProvider": "europepmc_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Montefusco-Pereira CV",
+            "Junior HLR."
+          ],
+          "publicationYear": 2026,
+          "venue": null,
+          "doi": "10.21203/rs.3.rs-10438674/v1",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "preprint",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      },
+      {
+        "title": "Reciprocal rank fusion outperforms condorcet and individual rank learning methods",
+        "url": "https://doi.org/10.1145/1571941.1572114",
+        "snippet": "Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval (2009)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2009-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Gordon V. Cormack",
+            "Charles L A Clarke",
+            "Stefan Buettcher"
+          ],
+          "publicationYear": 2009,
+          "venue": "Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval",
+          "doi": "10.1145/1571941.1572114",
+          "abstract": null,
+          "citationCount": 811,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Sparse-Dense Fusion with Reciprocal Rank Fusion for HallucinationMitigated Clinical Knowledge Retrieval",
+        "url": "https://doi.org/10.25258/ijddt.16.59s.94",
+        "snippet": "Large language models (LLMs) hallucinate—they generate confident but unverifiable medical information, a critical failure in healthcare where accuracy directly impacts patient outcomes. This paper presents a hybrid RetrievalAugmented Generation (RAG) framework that mitigates hallucination by grounding generated answers in verified medical context. The system integrates sparse BM25 retrieval for precise medical term m",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Abhay Nautiyal",
+            "Ramesh Kumar",
+            "V. M. Thakkar"
+          ],
+          "publicationYear": 2026,
+          "venue": "International Journal of Drug Delivery Technology",
+          "doi": "10.25258/ijddt.16.59s.94",
+          "abstract": "Large language models (LLMs) hallucinate—they generate confident but unverifiable medical information, a critical failure in healthcare where accuracy directly impacts patient outcomes. This paper presents a hybrid RetrievalAugmented Generation (RAG) framework that mitigates hallucination by grounding generated answers in verified medical context. The system integrates sparse BM25 retrieval for precise medical term matching with dense FAISS retrieval for semantic similarity through Reciprocal Rank Fusion (RRF), ensuring that neither exact terminology nor conceptual relatedness is overlooked. A cross-encoder reranker refines the fused results, and Llama 3.1 8B Instant is conditioned on top-ranked documents to produce answers with explicit source attribution. Evaluated on 16,412 questionanswer pairs from the MedQuAD dataset covering 138 medical focus areas, the hybrid approach achieves Precision@10 = 63.80%, Recall@10 = 61.84%, NDCG@10 = 78.07%, and Mean Reciprocal Rank = 94.87%—significantly outperforming individual BM25 and FAISS baselines (p < 0.01, bootstrap test). Analysis reveals that 83% of retrieved items change rank after cross-encoder reranking, with the top-1 document changing in 55% of queries, while method overlap analysis demonstrates complementary retrieval behavior with only 42% agreement across methods. The complete system is deployed as an interactive Gradio web application enabling real-time multi-method comparison for clinical decision support.",
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Comparing Rank and Score Combination Methods for Data Fusion in Information Retrieval",
+        "url": "https://doi.org/10.1007/s10791-005-6994-4",
+        "snippet": "Information Retrieval (2005)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2005-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "D. Frank Hsu",
+            "Isak Taksa"
+          ],
+          "publicationYear": 2005,
+          "venue": "Information Retrieval",
+          "doi": "10.1007/s10791-005-6994-4",
+          "abstract": null,
+          "citationCount": 149,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Learning to Rank by Optimizing Expected Reciprocal Rank",
+        "url": "https://doi.org/10.1007/978-3-642-25631-8_9",
+        "snippet": "Lecture Notes in Computer Science (2011)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2011-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Ping Zhang",
+            "Hongfei Lin",
+            "Yuan Lin",
+            "Jiajin Wu"
+          ],
+          "publicationYear": 2011,
+          "venue": "Lecture Notes in Computer Science",
+          "doi": "10.1007/978-3-642-25631-8_9",
+          "abstract": null,
+          "citationCount": 1,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "A rank fusion approach based on score distributions for prioritizing relevance assessments in information retrieval evaluation",
+        "url": "https://doi.org/10.1016/j.inffus.2017.04.001",
+        "snippet": "Information Fusion (2018)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2018-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "David E. Losada",
+            "Javier Parapar",
+            "Alvaro Barreiro"
+          ],
+          "publicationYear": 2018,
+          "venue": "Information Fusion",
+          "doi": "10.1016/j.inffus.2017.04.001",
+          "abstract": null,
+          "citationCount": 18,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Reciprocal Rank Fusion Based Hybrid Dense–Sparse Information Retrieval on Code-Mixed Banglish Social Media Text",
+        "url": "https://ceur-ws.org/Vol-4173/T3-7.pdf",
+        "snippet": "Social media platforms generate vast amounts of code-mixed text, such as Banglish (Bengali-English), which poses unique challenges for information retrieval due to spelling variations, transliterations, and informal usage. Traditional sparse retrieval methods like BM25 fail to fully capture semantic meaning, while dense embedding models such as Sentence Transformers may overlook lexical matches. In this work, we prop",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2026-02-24",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Burhanuddin Merchant",
+            "Ashwaq Khazi",
+            "Sheetal S. Sonawane"
+          ],
+          "publicationYear": 2026,
+          "venue": "CEUR Workshop Proceedings",
+          "doi": null,
+          "abstract": "Social media platforms generate vast amounts of code-mixed text, such as Banglish (Bengali-English), which poses unique challenges for information retrieval due to spelling variations, transliterations, and informal usage. Traditional sparse retrieval methods like BM25 fail to fully capture semantic meaning, while dense embedding models such as Sentence Transformers may overlook lexical matches. In this work, we propose a hybrid retrieval framework that integrates BM25 and a triplet-tuned Sentence Transformer model using Reciprocal Rank Fusion (RRF). Our approach leverages the complementary strengths of sparse and dense retrieval, ensuring robust performance on noisy Banglish social media data. We evaluate our system on the FIRE 2025 code-mixed information retrieval shared task, achieving 6th place with a MAP score of 0.123, NDCG score of 0.376, P@5 of 0.293, and P@10 of 0.21. The results demonstrate that RRF fusion significantly improves retrieval effectiveness compared to standalone methods, making it a promising strategy for code-mixed information retrieval.",
+          "keywords": [
+            "Computer science",
+            "Information retrieval",
+            "Mean reciprocal rank",
+            "Artificial intelligence",
+            "Social media",
+            "Reciprocal"
+          ],
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://ceur-ws.org/Vol-4173/T3-7.pdf"
+        }
+      },
+      {
+        "title": "Sparse-Dense Fusion with Reciprocal Rank Fusion for HallucinationMitigated Clinical Knowledge Retrieval",
+        "url": "https://doi.org/10.25258/ijddt.16.59s.94",
+        "snippet": "Large language models (LLMs) hallucinate—they generate confident but unverifiable medical information, a critical failure in healthcare where accuracy directly impacts patient outcomes. This paper presents a hybrid RetrievalAugmented Generation (RAG) framework that mitigates hallucination by grounding generated answers in verified medical context. The system integrates sparse BM25 retrieval for precise medical term m",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2026-06-29",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Abhay Nautiyal",
+            "Ramesh Kumar",
+            "V. M. Thakkar"
+          ],
+          "publicationYear": 2026,
+          "venue": "International Journal of Drug Delivery Technology",
+          "doi": "10.25258/ijddt.16.59s.94",
+          "abstract": "Large language models (LLMs) hallucinate—they generate confident but unverifiable medical information, a critical failure in healthcare where accuracy directly impacts patient outcomes. This paper presents a hybrid RetrievalAugmented Generation (RAG) framework that mitigates hallucination by grounding generated answers in verified medical context. The system integrates sparse BM25 retrieval for precise medical term matching with dense FAISS retrieval for semantic similarity through Reciprocal Rank Fusion (RRF), ensuring that neither exact terminology nor conceptual relatedness is overlooked. A cross-encoder reranker refines the fused results, and Llama 3.1 8B Instant is conditioned on top-ranked documents to produce answers with explicit source attribution. Evaluated on 16,412 questionanswer pairs from the MedQuAD dataset covering 138 medical focus areas, the hybrid approach achieves Precision@10 = 63.80%, Recall@10 = 61.84%, NDCG@10 = 78.07%, and Mean Reciprocal Rank = 94.87%—significantly outperforming individual BM25 and FAISS baselines (p < 0.01, bootstrap test). Analysis reveals that 83% of retrieved items change rank after cross-encoder reranking, with the top-1 document changing in 55% of queries, while method overlap analysis demonstrates complementary retrieval behavior with only 42% agreement across methods. The complete system is deployed as an interactive Gradio web application enabling real-time multi-method comparison for clinical decision support.",
+          "keywords": [
+            "Mean reciprocal rank",
+            "Computer science",
+            "Reciprocal",
+            "Rank (graph theory)",
+            "Information retrieval",
+            "Artificial intelligence"
+          ],
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://doi.org/10.25258/ijddt.16.59s.94"
+        }
+      },
+      {
+        "title": "Rag-Fusion: A New Take on Retrieval Augmented Generation",
+        "url": "https://doi.org/10.5121/ijnlc.2024.13103",
+        "snippet": "Infineon has identified a need for engineers, account managers, and customers to rapidly obtain product information. This problem is traditionally addressed with retrieval-augmented generation (RAG) chatbots, but in this study, I evaluated the use of the newly popularized RAG-Fusion method. RAG-Fusion combines RAG and reciprocal rank fusion (RRF) by generating multiple queries, reranking them with reciprocal scores a",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2024-02-28",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Zackary Rackauckas"
+          ],
+          "publicationYear": 2024,
+          "venue": "International Journal on Natural Language Computing",
+          "doi": "10.5121/ijnlc.2024.13103",
+          "abstract": "Infineon has identified a need for engineers, account managers, and customers to rapidly obtain product information. This problem is traditionally addressed with retrieval-augmented generation (RAG) chatbots, but in this study, I evaluated the use of the newly popularized RAG-Fusion method. RAG-Fusion combines RAG and reciprocal rank fusion (RRF) by generating multiple queries, reranking them with reciprocal scores and fusing the documents and scores. Through manually evaluating answers on accuracy, relevance, and comprehensiveness, I found that RAG-Fusion was able to provide accurate and comprehensive answers due to the generated queries contextualizing the original query from various perspectives. However, some answers strayed off topic when the generated queries' relevance to the original query is insufficient. This research marks significant progress in artificial intelligence (AI) and natural language processing (NLP) applications and demonstrates transformations in a global and multiindustry context.",
+          "keywords": [
+            "Fusion",
+            "Computer science",
+            "Information retrieval",
+            "Artificial intelligence",
+            "Philosophy",
+            "Linguistics"
+          ],
+          "citationCount": 246,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://doi.org/10.5121/ijnlc.2024.13103"
+        }
+      },
+      {
+        "title": "MMMORRF: Multimodal Multilingual MOdularized Reciprocal Rank Fusion",
+        "url": "https://doi.org/10.1145/3726302.3730157",
+        "snippet": "Videos inherently contain multiple modalities, including visual events, text overlays, sounds, and speech, all of which are important for retrieval. However, state-of-the-art multimodal language models like VAST and LanguageBind are built on vision-language models (VLMs), and thus overly prioritize visual signals. Retrieval benchmarks further reinforce this bias by focusing on visual queries and neglecting other moda",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2025-07-13",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Saron Samuel",
+            "Dan DeGenaro",
+            "Jimena Guallar-Blasco",
+            "Kate Sanders",
+            "Seun Eisape",
+            "Arun Reddy",
+            "Alexander A. Martin",
+            "Andrew Yates"
+          ],
+          "publicationYear": 2025,
+          "venue": "International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)",
+          "doi": "10.1145/3726302.3730157",
+          "abstract": "Videos inherently contain multiple modalities, including visual events, text overlays, sounds, and speech, all of which are important for retrieval. However, state-of-the-art multimodal language models like VAST and LanguageBind are built on vision-language models (VLMs), and thus overly prioritize visual signals. Retrieval benchmarks further reinforce this bias by focusing on visual queries and neglecting other modalities. We create a search system MMMORRF that extracts text and features from both visual and audio modalities and integrates them with a novel modality-aware weighted reciprocal rank fusion. MMMORRF is both effective and efficient, demonstrating practicality in searching videos based on users' information needs instead of visual descriptive queries. We evaluate MMMORRF on MultiVENT 2.0 and TVR, two multimodal benchmarks designed for more targeted information needs, and find that it improves nDCG@20 by 81% over leading multimodal encoders and 37% over single-modality retrieval.",
+          "keywords": [
+            "Reciprocal",
+            "Computer science",
+            "Rank (graph theory)",
+            "Fusion",
+            "Natural language processing",
+            "Artificial intelligence"
+          ],
+          "citationCount": 27,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://dl.acm.org/doi/pdf/10.1145/3726302.3730157"
+        }
+      },
+      {
+        "title": "Comparing BM25, Multilingual-E5, and Reciprocal Rank Fusion for Retrieval-Augmented Generation",
+        "url": "https://doi.org/10.30871/jaic.v10i5.14174",
+        "snippet": "Retrieval-Augmented Generation (RAG) incorporates externally retrieved information as contextual knowledge to improve the quality of responses generated by language models. However, a RAG system's effectiveness depends heavily on the retrieval method's ability to identify and rank relevant documents. This study compares BM25, Multilingual-E5, and a hybrid approach based on Reciprocal Rank Fusion (RRF) using a product",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2026-10-17",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "M. Sulthan Mahir Fadha",
+            "Yunita Ardila",
+            "Noor Wahyudi"
+          ],
+          "publicationYear": 2026,
+          "venue": "Journal of Applied Informatics and Computing",
+          "doi": "10.30871/jaic.v10i5.14174",
+          "abstract": "Retrieval-Augmented Generation (RAG) incorporates externally retrieved information as contextual knowledge to improve the quality of responses generated by language models. However, a RAG system's effectiveness depends heavily on the retrieval method's ability to identify and rank relevant documents. This study compares BM25, Multilingual-E5, and a hybrid approach based on Reciprocal Rank Fusion (RRF) using a product and service catalog corpus consisting of 145 documents and 40 benchmark queries. The evaluation was conducted in two stages: retrieval performance was assessed using Hit@1, Hit@3, Hit@5, and MRR@5, while RAG answer quality was evaluated using Faithfulness, Answer Relevancy, and Answer Accuracy. The results show that BM25 achieved the highest Hit@1 score (0.775) and MRR@5 (0.8279), whereas Multilingual-E5 achieved the highest Hit@5 score (0.950). For answer quality, Multilingual-E5 obtained the highest Faithfulness score (0.9667), while the hybrid RRF approach achieved the highest Answer Relevancy score (0.8451); both achieved an Answer Accuracy score (0.7938). Statistical tests revealed no significant differences among the retrieval methods. Answer Relevancy and Answer Accuracy were descriptively lower when the target document was absent from the Top-5 context, whereas the target's exact position within ranks 1-5 showed no significant correlation with answer quality. A context-size robustness analysis further showed descriptive improvements in Answer Relevancy and Answer Accuracy from Top-1 to Top-3 and Top-5, although none of the nine context-size effects remained statistically significant after Holm correction. Under a criterion emphasizing Top-5 target coverage and downstream answer quality, Multilingual-E5 showed a favorable operational profile under the evaluated configuration.",
+          "keywords": [
+            "Mean reciprocal rank",
+            "Reciprocal",
+            "Rank (graph theory)",
+            "Robustness (evolution)",
+            "Rank correlation",
+            "Mathematics"
+          ],
+          "citationCount": 1,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://jurnal.polibatam.ac.id/index.php/JAIC/article/download/14174/4024"
+        }
+      }
+    ],
+    "vitamin D cardiovascular disease randomized trial": [
+      {
+        "title": "Test of lepton flavour universality using $B^0 \\to D^{*-}τ^+ν_τ$ decays with hadronic $τ$ channels",
+        "url": "https://arxiv.org/abs/2305.01463v2",
+        "snippet": "The branching fraction $\\mathcal{B}(B^0 \\to D^{*-}τ^+ν_τ)$ is measured relative to that of the normalization mode $B^0 \\to D^{*-}π^+π^-π^+$ using hadronic $τ^+ \\to π^+π^-π^+(π^0)\\overlineν_τ$ decays in proton-proton collision data at a center-of-mass energy of 13 TeV collected by the LHCb experiment, corresponding to an integrated luminosity of 2 fb$^{-1}$. The measured ratio is $\\mathcal{B}(B^0 \\to D^{*-}τ^+ν_τ)/\\ma",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2023-05-02T14:43:12Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "LHCb collaboration",
+            "R. Aaij",
+            "A. S. W. Abdelmotteleb",
+            "C. Abellan Beteta",
+            "F. Abudinén",
+            "T. Ackernley",
+            "B. Adeva",
+            "M. Adinolfi"
+          ],
+          "publicationYear": 2023,
+          "venue": "arXiv",
+          "doi": "10.1103/PhysRevD.108.012018",
+          "abstract": "The branching fraction $\\mathcal{B}(B^0 \\to D^{*-}τ^+ν_τ)$ is measured relative to that of the normalization mode $B^0 \\to D^{*-}π^+π^-π^+$ using hadronic $τ^+ \\to π^+π^-π^+(π^0)\\overlineν_τ$ decays in proton-proton collision data at a center-of-mass energy of 13 TeV collected by the LHCb experiment, corresponding to an integrated luminosity of 2 fb$^{-1}$. The measured ratio is $\\mathcal{B}(B^0 \\to D^{*-}τ^+ν_τ)/\\mathcal{B}(B^0 \\to D^{*-}π^+π^-π^+) = 1.79 \\pm 0.11 \\pm 0.11$, where the first uncertainty is statistical and the second is related to systematic effects. Using established branching fractions for the $B^0 \\to D^{*-}π^+π^-π^+$ and $B^0 \\to D^{*-}μ^+ν_μ$ modes, the lepton universality test, $\\mathcal{R}(D^{*-}) \\equiv \\mathcal{B}(B^0 \\to D^{*-}τ^+ν_τ)/\\mathcal{B}(B^0 \\to D^{*-}μ^+ν_μ)$ is calculated, $$ \\mathcal{R}(D^{*-}) = 0.260 \\pm 0.015 \\pm 0.016 \\pm 0.012\\, , $$ where the third uncertainty is due to the uncertainties on the external branching fractions. This result is consistent with the Standard Model prediction and with previous measurements.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2305.01463v2"
+        }
+      },
+      {
+        "title": "Measurement of the CKM angle $γ$ in $B^{\\pm} \\rightarrow D(\\rightarrow K^{0}_{\\rm S} h^{\\prime+}h^{\\prime-})h^{\\pm}$ decays with a novel approach",
+        "url": "https://arxiv.org/abs/2604.05701v1",
+        "snippet": "A measurement of the CKM angle $γ$ and related strong-phase parameters is performed using a novel, model-independent approach in ${B^{\\pm}\\rightarrow D(\\rightarrow K^{0}_{\\rm S} h^{\\prime+}h^{\\prime-}) h^{\\pm}}$ decays, where $h^{(\\prime)} \\equiv π, K$. The analysis uses a joint data sample of electron-positron collisions collected by the BESIII experiment at the Beijing Electron-Positron Collider II during 2010--201",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2026-04-07T10:54:39Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "The BESIII",
+            "LHCb Collaborations",
+            ":",
+            "M. Ablikim",
+            "M. N. Achasov",
+            "P. Adlarson",
+            "X. C. Ai",
+            "C. S. Akondi"
+          ],
+          "publicationYear": 2026,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "A measurement of the CKM angle $γ$ and related strong-phase parameters is performed using a novel, model-independent approach in ${B^{\\pm}\\rightarrow D(\\rightarrow K^{0}_{\\rm S} h^{\\prime+}h^{\\prime-}) h^{\\pm}}$ decays, where $h^{(\\prime)} \\equiv π, K$. The analysis uses a joint data sample of electron-positron collisions collected by the BESIII experiment at the Beijing Electron-Positron Collider II during 2010--2011 and 2021--2022, corresponding to an integrated luminosity of 8 fb$^{-1}$, and proton-proton collisions collected by the LHCb experiment at the Large Hadron Collider during 2011--2018, corresponding to an integrated luminosity of 9 fb$^{-1}$. The two datasets are analyzed simultaneously by applying per-event weights based on the amplitude variation over the $D$-decay phase space to enhance the sensitivity to $C\\!P$-violating observables. The CKM angle $γ$ is determined to be $γ= (71.3\\pm 5.0)^{\\circ}$, which constitutes the most precise single measurement to date.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2604.05701v1"
+        }
+      },
+      {
+        "title": "Determination of quantum numbers for several excited charmed mesons observed in $B^- \\to D^{*+} π^- π^-$ decays",
+        "url": "https://arxiv.org/abs/1911.05957v2",
+        "snippet": "A four-body amplitude analysis of the $B^- \\to D^{*+} π^- π^-$ decay is performed, where fractions and relative phases of the various resonances contributing to the decay are measured. Several quasi-model-independent analyses are performed aimed at searching for the presence of new states and establishing the quantum numbers of previously observed charmed meson resonances. In particular the resonance parameters and q",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2019-11-14T06:20:53Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "LHCb collaboration",
+            "R. Aaij",
+            "C. Abellán Beteta",
+            "T. Ackernley",
+            "B. Adeva",
+            "M. Adinolfi",
+            "H. Afsharnia",
+            "C. A. Aidala"
+          ],
+          "publicationYear": 2019,
+          "venue": "arXiv",
+          "doi": "10.1103/PhysRevD.101.032005",
+          "abstract": "A four-body amplitude analysis of the $B^- \\to D^{*+} π^- π^-$ decay is performed, where fractions and relative phases of the various resonances contributing to the decay are measured. Several quasi-model-independent analyses are performed aimed at searching for the presence of new states and establishing the quantum numbers of previously observed charmed meson resonances. In particular the resonance parameters and quantum numbers are determined for the $D_1(2420)$, $D_1(2430)$, $D_0(2550)$, $D^*_1(2600)$, $D_2(2740)$ and $D^*_3(2750)$ states. The mixing between the $D_1(2420)$ and $D_1(2430)$ resonances is studied and the mixing parameters are measured. The dataset corresponds to an integrated luminosity of 4.7 $fb^{-1}$, collected in proton-proton collisions at center-of-mass energies of 7, 8 and 13 TeV with the LHCb detector.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/1911.05957v2"
+        }
+      },
+      {
+        "title": "Search for lepton-number-violating $B^-\\to D^{(*)+}μ^-μ^-$ decays",
+        "url": "https://arxiv.org/abs/2601.07657v2",
+        "snippet": "A search is performed for lepton-number-violating $B^-\\to D^{(*)+}μ^-μ^-$ decays, using data collected by the LHCb experiment in proton-proton collisions at a center-of-mass energy of 13 TeV, corresponding to an integrated luminosity of 5.4 fb$^{-1}$. No significant signal is observed, and upper limits are set on the branching fractions, ${\\cal B}(B^-\\to D^{+}μ^-μ^-) < 4.6 \\times 10^{-8}$ and ${\\cal B}(B^-\\to D^{*+}μ",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2026-01-12T15:37:54Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "LHCb collaboration",
+            "R. Aaij",
+            "A. S. W. Abdelmotteleb",
+            "C. Abellan Beteta",
+            "F. Abudinén",
+            "T. Ackernley",
+            "A. A. Adefisoye",
+            "B. Adeva"
+          ],
+          "publicationYear": 2026,
+          "venue": "arXiv",
+          "doi": "10.1103/r27c-9ghw",
+          "abstract": "A search is performed for lepton-number-violating $B^-\\to D^{(*)+}μ^-μ^-$ decays, using data collected by the LHCb experiment in proton-proton collisions at a center-of-mass energy of 13 TeV, corresponding to an integrated luminosity of 5.4 fb$^{-1}$. No significant signal is observed, and upper limits are set on the branching fractions, ${\\cal B}(B^-\\to D^{+}μ^-μ^-) < 4.6 \\times 10^{-8}$ and ${\\cal B}(B^-\\to D^{*+}μ^-μ^-) < 5.9 \\times 10^{-8}$, at the 95% confidence level.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2601.07657v2"
+        }
+      },
+      {
+        "title": "Measurement of the $D^{*}$ longitudinal polarization in $B^0\\to D^{*-}τ^{+}ν_τ$ decays",
+        "url": "https://arxiv.org/abs/2311.05224v2",
+        "snippet": "The longitudinal polarization fraction of the $D^{*}$ meson is measured in $B^0\\to D^{*-}τ^{+}ν_τ$ decays, where the $τ$ lepton decays to three charged pions and a neutrino, using proton-proton collision data collected by the LHCb experiment at center-of-mass energies of 7, 8 and 13 TeV and corresponding to an integrated luminosity of 5 fb$^{-1}$. The $D^{*}$ polarization fraction $F_{L}^{D^{*}}$ is measured in two $",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2023-11-09T09:13:19Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "LHCb collaboration",
+            "R. Aaij",
+            "A. S. W. Abdelmotteleb",
+            "C. Abellan Beteta",
+            "F. Abudinén",
+            "T. Ackernley",
+            "B. Adeva",
+            "M. Adinolfi"
+          ],
+          "publicationYear": 2023,
+          "venue": "arXiv",
+          "doi": "10.1103/PhysRevD.110.092007",
+          "abstract": "The longitudinal polarization fraction of the $D^{*}$ meson is measured in $B^0\\to D^{*-}τ^{+}ν_τ$ decays, where the $τ$ lepton decays to three charged pions and a neutrino, using proton-proton collision data collected by the LHCb experiment at center-of-mass energies of 7, 8 and 13 TeV and corresponding to an integrated luminosity of 5 fb$^{-1}$. The $D^{*}$ polarization fraction $F_{L}^{D^{*}}$ is measured in two $q^{2}$ regions, below and above 7 GeV$^{2}/c^{4}$, where $q^{2}$ is defined as the squared invariant mass of the $τν_τ$ system. The $F_{L}^{D^{*}}$ values are measured to be $0.52 \\pm 0.07 \\pm 0.04$ and $0.34 \\pm 0.08 \\pm 0.02$ for the lower and higher $q^{2}$ regions, respectively. The first uncertainties are statistical and the second systematic. The average value over the whole $q^{2}$ range is: $$F_{L}^{D^{*}} = 0.41 \\pm 0.06 \\pm 0.03.$$ These results are compatible with the Standard Model predictions.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2311.05224v2"
+        }
+      },
+      {
+        "title": "Faculty Opinions recommendation of Effect of Monthly High-Dose Vitamin D Supplementation on Cardiovascular Disease in the Vitamin D Assessment Study : A Randomized Clinical Trial.",
+        "url": "https://doi.org/10.3410/f.727489342.793533825",
+        "snippet": "Faculty Opinions – Post-Publication Peer Review of the Biomedical Literature (2017)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2017-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Wilbert Aronow"
+          ],
+          "publicationYear": 2017,
+          "venue": "Faculty Opinions – Post-Publication Peer Review of the Biomedical Literature",
+          "doi": "10.3410/f.727489342.793533825",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Faculty Opinions recommendation of Effect of Monthly High-Dose Vitamin D Supplementation on Cardiovascular Disease in the Vitamin D Assessment Study : A Randomized Clinical Trial.",
+        "url": "https://doi.org/10.3410/f.727489342.793530544",
+        "snippet": "Faculty Opinions – Post-Publication Peer Review of the Biomedical Literature (2017)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2017-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Jerome Fleg"
+          ],
+          "publicationYear": 2017,
+          "venue": "Faculty Opinions – Post-Publication Peer Review of the Biomedical Literature",
+          "doi": "10.3410/f.727489342.793530544",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Vitamin E in the Primary Prevention of Cardiovascular Disease and Cancer: The Women’s Health Study: A Randomized Controlled Trial",
+        "url": "https://doi.org/10.1097/01.aog.0000177769.02037.59",
+        "snippet": "Obstetrics &amp; Gynecology (2005)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2005-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [],
+          "publicationYear": 2005,
+          "venue": "Obstetrics &amp; Gynecology",
+          "doi": "10.1097/01.aog.0000177769.02037.59",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Vitamin E in the Primary Prevention of Cardiovascular Disease and Cancer: The Women's Health Study: A Randomized Controlled Trial",
+        "url": "https://doi.org/10.1016/s0084-3873(08)70418-8",
+        "snippet": "Yearbook of Medicine (2006)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2006-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "P.J. Loehrer"
+          ],
+          "publicationYear": 2006,
+          "venue": "Yearbook of Medicine",
+          "doi": "10.1016/s0084-3873(08)70418-8",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Vitamin E in the Primary Prevention of Cardiovascular Disease and Cancer: The Women's Health Study: A Randomized Controlled Trial",
+        "url": "https://doi.org/10.1016/s1040-1741(08)70009-5",
+        "snippet": "Yearbook of Oncology (2006)",
+        "sourceProvider": "crossref_api",
+        "publishedAt": "2006-01-01T00:00:00Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "P.J. Loehrer"
+          ],
+          "publicationYear": 2006,
+          "venue": "Yearbook of Oncology",
+          "doi": "10.1016/s1040-1741(08)70009-5",
+          "abstract": null,
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": null
+        }
+      },
+      {
+        "title": "Vitamin D supplementation and prevention of cardiovascular disease and cancer in the Finnish Vitamin D Trial: a randomized controlled trial",
+        "url": "https://doi.org/10.1093/ajcn/nqab419",
+        "snippet": "BACKGROUND: Vitamin D insufficiency is associated with risks of cardiovascular diseases (CVD) and cancer in observational studies, but evidence for benefits with vitamin D supplementation is limited. OBJECTIVES: To investigate the effects of vitamin D3 supplementation on CVD and cancer incidences. METHODS: The study was a 5-year, randomized, placebo-controlled trial among 2495 male participants ≥60 years and post-men",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2021-12-30",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Jyrki K. Virtanen",
+            "Tarja Nurmi",
+            "Antti Aro",
+            "Elizabeth R. Bertone‐Johnson",
+            "Elina Hyppönen",
+            "Heikki Kröger",
+            "Christel J. E. Lamberg-Allardt",
+            "JoAnn Elisabeth Manson"
+          ],
+          "publicationYear": 2021,
+          "venue": "American Journal of Clinical Nutrition",
+          "doi": "10.1093/ajcn/nqab419",
+          "abstract": "BACKGROUND: Vitamin D insufficiency is associated with risks of cardiovascular diseases (CVD) and cancer in observational studies, but evidence for benefits with vitamin D supplementation is limited. OBJECTIVES: To investigate the effects of vitamin D3 supplementation on CVD and cancer incidences. METHODS: The study was a 5-year, randomized, placebo-controlled trial among 2495 male participants ≥60 years and post-menopausal female participants ≥65 years from a general Finnish population who were free of prior CVD or cancer. The study had 3 arms: placebo, 1600 IU/day, or 3200 IU/day vitamin D3. Follow-up was by annual study questionnaires and national registry data. A representative subcohort of 551 participants had more detailed in-person investigations. The primary endpoints were incident major CVD and invasive cancer. Secondary endpoints included the individual components of the primary CVD endpoint (myocardial infarction, stroke, and CVD mortality), site-specific cancers, and cancer death. RESULTS: During the follow-up, there were 41 (4.9%), 42 (5.0%), and 36 (4.3%) major CVD events in the placebo, 1600 IU/d (compared with placebo: HR: 0.97; 95% CI: 0.63-1.49; P = 0.89), and 3200 IU/d (HR: 0.84; 95% CI: 0.54-1.31; P = 0.44) arms, respectively. Invasive cancer was diagnosed in 41 (4.9%), 48 (5.8%), and 40 (4.8%) participants in the placebo, 1600 IU/d (HR: 1.14; 95% CI: 0.75-1.72; P = 0.55), and 3200 IU/d (HR: 0.95; 95% CI: 0.61-1.47; P = 0.81) arms, respectively. There were no significant differences in the secondary endpoints or total mortality. In the subcohort, the mean baseline serum 25-hydroxyvitamin D concentration was 75 nmol/L (SD, 18 nmol/L). After 12 months, the concentrations were 73 nmol/L (SD, 18 nmol/L), 100 nmol/L (SD, 21 nmol/L), and 120 nmol/L (SD, 22 nmol/L) in the placebo, 1600 IU/d, and 3200 IU/d arms, respectively. CONCLUSIONS: Vitamin D3 supplementation did not lower the incidences of major CVD events or invasive cancer among older adults, possibly due to sufficient vitamin D status in most participants at baseline.",
+          "keywords": [
+            "Medicine",
+            "Placebo",
+            "Clinical endpoint",
+            "Internal medicine",
+            "Cancer",
+            "Vitamin D and neurology"
+          ],
+          "citationCount": 156,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://doi.org/10.1093/ajcn/nqab419"
+        }
+      },
+      {
+        "title": "Effect of Monthly High-Dose Vitamin D Supplementation on Cardiovascular Disease in the Vitamin D Assessment Study: A Randomized Clinical Trial",
+        "url": "https://doi.org/10.1001/jamacardio.2017.0175",
+        "snippet": "Importance: Cohort studies have reported increased incidence of cardiovascular disease (CVD) among individuals with low vitamin D status. To date, randomized clinical trials of vitamin D supplementation have not found an effect, possibly because of using too low a dose of vitamin D. Objective: To examine whether monthly high-dose vitamin D supplementation prevents CVD in the general population. Design, Setting, and P",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2017-04-06",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Robert K.R. Scragg",
+            "Alistair W. Stewart",
+            "Debbie Waayer",
+            "Carlene M.M. Lawes",
+            "Les J Toop",
+            "John Sluyter",
+            "Judy Murphy",
+            "Kay‐Tee Khaw"
+          ],
+          "publicationYear": 2017,
+          "venue": "JAMA Cardiology",
+          "doi": "10.1001/jamacardio.2017.0175",
+          "abstract": "Importance: Cohort studies have reported increased incidence of cardiovascular disease (CVD) among individuals with low vitamin D status. To date, randomized clinical trials of vitamin D supplementation have not found an effect, possibly because of using too low a dose of vitamin D. Objective: To examine whether monthly high-dose vitamin D supplementation prevents CVD in the general population. Design, Setting, and Participants: The Vitamin D Assessment Study is a randomized, double-blind, placebo-controlled trial that recruited participants mostly from family practices in Auckland, New Zealand, from April 5, 2011, through November 6, 2012, with follow-up until July 2015. Participants were community-resident adults aged 50 to 84 years. Of 47 905 adults invited from family practices and 163 from community groups, 5110 participants were randomized to receive vitamin D3 (n = 2558) or placebo (n = 2552). Two participants retracted consent, and all others (n = 5108) were included in the primary analysis. Interventions: Oral vitamin D3 in an initial dose of 200 000 IU, followed a month later by monthly doses of 100 000 IU, or placebo for a median of 3.3 years (range, 2.5-4.2 years). Main Outcomes and Measures: The primary outcome was the number of participants with incident CVD and death, including a prespecified subgroup analysis in participants with vitamin D deficiency (baseline deseasonalized 25-hydroxyvitamin D [25(OH)D] levels <20 ng/mL). Secondary outcomes were myocardial infarction, angina, heart failure, hypertension, arrhythmias, arteriosclerosis, stroke, and venous thrombosis. Results: Of the 5108 participants included in the analysis, the mean (SD) age was 65.9 (8.3) years, 2969 (58.1%) were male, and 4253 (83.3%) were of European or other ethnicity, with the remainder being Polynesian or South Asian. Mean (SD) baseline deseasonalized 25(OH)D concentration was 26.5 (9.0) ng/mL, with 1270 participants (24.9%) being vitamin D deficient. In a random sample of 438 participants, the mean follow-up 25(OH)D level was greater than 20 ng/mL higher in the vitamin D group than in the placebo group. The primary outcome of CVD occurred in 303 participants (11.8%) in the vitamin D group and 293 participants (11.5%) in the placebo group, yielding an adjusted hazard ratio of 1.02 (95% CI, 0.87-1.20). Similar results were seen for participants with baseline vitamin D deficiency and for secondary outcomes. Conclusions and Relevance: Monthly high-dose vitamin D supplementation does not prevent CVD. This result does not support the use of monthly vitamin D supplementation for this purpose. The effects of daily or weekly dosing require further study. Trial Registration: clinicaltrials.gov Identifier: ACTRN12611000402943.",
+          "keywords": [
+            "Medicine",
+            "Placebo",
+            "Vitamin D and neurology",
+            "Population",
+            "Internal medicine",
+            "Myocardial infarction"
+          ],
+          "citationCount": 572,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://jamanetwork.com/journals/jamacardiology/articlepdf/2615260/jamacardiology_scragg_2017_oi_170007.pdf"
+        }
+      },
+      {
+        "title": "A Prospective Randomized Controlled Trial of the Effects of Vitamin D Supplementation on Cardiovascular Disease Risk",
+        "url": "https://doi.org/10.1371/journal.pone.0036617",
+        "snippet": "Vitamin D (VitD) supplementation has been advocated for cardiovascular risk reduction; however, supporting data are sparse. The objective of this study was to determine whether VitD supplementation reduces cardiovascular risk. Subjects in this prospective, randomized, double-blind, placebo-controlled trial of post-menopausal women with serum 25-hydroxyvitamin D concentrations >10 and <60 ng/mL were randomized to Vita",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2012-05-07",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Adam D. Gepner",
+            "Rekha Ramamurthy",
+            "Diane C. Krueger",
+            "Claudia E. Korcarz",
+            "Neil Binkley",
+            "James H. Stein"
+          ],
+          "publicationYear": 2012,
+          "venue": "PLoS ONE",
+          "doi": "10.1371/journal.pone.0036617",
+          "abstract": "Vitamin D (VitD) supplementation has been advocated for cardiovascular risk reduction; however, supporting data are sparse. The objective of this study was to determine whether VitD supplementation reduces cardiovascular risk. Subjects in this prospective, randomized, double-blind, placebo-controlled trial of post-menopausal women with serum 25-hydroxyvitamin D concentrations >10 and <60 ng/mL were randomized to Vitamin D3 2500 IU or placebo, daily for 4 months. Primary endpoints were changes in brachial artery flow-mediated vasodilation (FMD), carotid-femoral pulse wave velocity (PWV), and aortic augmentation index (AIx). The 114 subjects were mean (standard deviation) 63.9 (3.0) years old with a 25-hydroxyvitamin D level of 31.3 (10.6) ng/mL. Low VitD (<30 ng/mL) was present in 47% and was associated with higher body-mass index, systolic blood pressure, glucose, CRP, and lower FMD (all p<0.05). After 4 months, 25-hydroxyvitamin D levels increased by 15.7 (9.3) ng/mL on vitamin D3 vs. -0.2 (6.1) ng/mL on placebo (p<0.001). There were no significant differences between groups in changes in FMD (0.3 [3.4] vs. 0.3 [2.6] %, p = 0.77), PWV (0.00 [1.06] vs. 0.05 [0.92] m/s, p = 0.65), AIx (2.7 [6.3] vs. 0.9 [5.6] %, p = 0.10), or CRP (0.3 [1.9] vs. 0.3 [4.2] mg/L, p = 0.97). Multivariable models showed no significant interactions between treatment group and low VitD status (<30 ng/mL) for changes in FMD (p = 0.65), PWV (p = 0.93), AIx (p = 0.97), or CRP (p = 0.26). In conclusion, VitD supplementation did not improve endothelial function, arterial stiffness, or inflammation. These observations do not support use of VitD supplementation to reduce cardiovascular disease risk.",
+          "keywords": [
+            "Medicine",
+            "Vitamin D and neurology",
+            "Pulse wave velocity",
+            "Placebo",
+            "Internal medicine",
+            "Blood pressure"
+          ],
+          "citationCount": 206,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0036617&type=printable"
+        }
+      },
+      {
+        "title": "The VITamin D and OmegA-3 TriaL (VITAL): Rationale and design of a large randomized controlled trial of vitamin D and marine omega-3 fatty acid supplements for the primary prevention of cancer and cardiovascular disease",
+        "url": "https://doi.org/10.1016/j.cct.2011.09.009",
+        "snippet": "Contemporary Clinical Trials (2011)",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2011-10-03",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "JoAnn Elisabeth Manson",
+            "Shari S. Bassuk",
+            "I-min M Lee",
+            "Nancy R. Cook",
+            "Michelle Asha Albert",
+            "David Gordon",
+            "Elaine Zaharris",
+            "Jean G. MacFadyen"
+          ],
+          "publicationYear": 2011,
+          "venue": "Contemporary Clinical Trials",
+          "doi": "10.1016/j.cct.2011.09.009",
+          "abstract": null,
+          "keywords": [
+            "Medicine",
+            "Population",
+            "Vitamin D and neurology",
+            "Internal medicine",
+            "Docosahexaenoic acid",
+            "Randomized controlled trial"
+          ],
+          "citationCount": 584,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "http://europepmc.org/articles/PMC3253961"
+        }
+      },
+      {
+        "title": "Vitamin D Supplementation and Cardiovascular Disease Risks in More Than 83 000 Individuals in 21 Randomized Clinical Trials: A Meta-analysis",
+        "url": "https://doi.org/10.1001/jamacardio.2019.1870",
+        "snippet": "Importance: Observational studies have reported an association between low serum vitamin D levels and elevated risk of cardiovascular disease (CVD) events, but such studies cannot prove causation because of possible unmeasured confounding. Objective: We conducted a meta-analysis of randomized clinical trials that tested the association of vitamin D supplementation with reduced CVD events and all-cause mortality. Data",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2019-06-19",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Mahmoud Barbarawi",
+            "Babikir Kheiri",
+            "Yazan Zayed",
+            "Owais Barbarawi",
+            "Harsukh Dhillon",
+            "Bakr Swaid",
+            "Anitha Yelangi",
+            "Saira Sundus"
+          ],
+          "publicationYear": 2019,
+          "venue": "JAMA Cardiology",
+          "doi": "10.1001/jamacardio.2019.1870",
+          "abstract": "Importance: Observational studies have reported an association between low serum vitamin D levels and elevated risk of cardiovascular disease (CVD) events, but such studies cannot prove causation because of possible unmeasured confounding. Objective: We conducted a meta-analysis of randomized clinical trials that tested the association of vitamin D supplementation with reduced CVD events and all-cause mortality. Data Sources: Literature search through PubMed, the Cochrane Library, and Embase was completed by 2 reviewers from each database's inception to December 15, 2018. Study Selection: Inclusion criteria were randomized clinical trials that reported the effect of long-term (≥1 year) vitamin D supplementation on CVD events and all-cause mortality. Studies that did not include cardiovascular outcomes were excluded. Data Extraction and Synthesis: Data were abstracted independently by 2 authors. Random-effects models were used to report the risk ratios (RRs) and 95% CIs. Main Outcomes and Measures: Major adverse cardiovascular events was the primary outcome, and rates of myocardial infarction, stroke or cerebrovascular accident, CVD mortality, and all-cause mortality were the secondary end points. Results: Twenty-one randomized clinical trials were included (including 83 291 patients, of whom 41 669 received vitamin D and 41 622 received placebos). The mean (SD) age of trial participants was 65.8 (8.4) years; 61 943 (74.4%) were female. Only 4 trials had prespecified CVD as a primary end point. Vitamin D supplementation compared with placebo was not associated with reduced major adverse cardiovascular events (RR, 1.00 [95% CI, 0.95-1.06]; P = .85) nor the secondary end points of myocardial infarction (RR, 1.00 [95% CI, 0.93-1.08]; P = .92), stroke (RR, 1.06 [95% CI, 0.98-1.15]; P = .16), CVD mortality (RR, 0.98 [95% CI, 0.90-1.07]; P = .68), or all-cause mortality (RR, 0.97 [95% CI, 0.93-1.02]; P = .23). Results were generally consistent by sex, baseline 25-hydroxyvitamin D level, vitamin D dosage, formulation (daily vs bolus dosing), and presence or absence of concurrent calcium administration. Conclusions and Relevance: In this updated meta-analysis, vitamin D supplementation was not associated with reduced major adverse cardiovascular events, individual CVD end points (myocardial infarction, stroke, CVD mortality), or all-cause mortality. The findings suggest that vitamin D supplementation does not confer cardiovascular protection and is not indicated for this purpose.",
+          "keywords": [
+            "Medicine",
+            "Randomized controlled trial",
+            "Internal medicine",
+            "Observational study",
+            "Stroke (engine)",
+            "Clinical trial"
+          ],
+          "citationCount": 452,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://jamanetwork.com/journals/jamacardiology/articlepdf/2735646/jamacardiology_barbarawi_2019_oi_190030.pdf"
+        }
+      }
+    ],
+    "AlphaFold protein structure prediction": [
+      {
+        "title": "AlphaFold predicts the most complex protein knot and composite protein knots",
+        "url": "https://arxiv.org/abs/2207.07410v1",
+        "snippet": "The computer artificial intelligence system AlphaFold has recently predicted previously unknown three-dimensional structures of thousands of proteins. Focusing on the subset with high-confidence scores, we algorithmically analyze these predictions for cases where the protein backbone exhibits rare topological complexity, i.e. knotting. Amongst others, we discovered a $7_1$-knot, the most topologically complex knot ev",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2022-07-15T11:38:45Z",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Maarten A. Brems",
+            "Robert Runkel",
+            "Todd O. Yeates",
+            "Peter Virnau"
+          ],
+          "publicationYear": 2022,
+          "venue": "arXiv",
+          "doi": "10.1002/pro.4380",
+          "abstract": "The computer artificial intelligence system AlphaFold has recently predicted previously unknown three-dimensional structures of thousands of proteins. Focusing on the subset with high-confidence scores, we algorithmically analyze these predictions for cases where the protein backbone exhibits rare topological complexity, i.e. knotting. Amongst others, we discovered a $7_1$-knot, the most topologically complex knot ever found in a protein, as well several 6-crossing composite knots comprised of two methyltransferase or carbonic anhydrase domains, each containing a simple trefoil knot. These deeply embedded composite knots occur evidently by gene duplication and interconnection of knotted dimers. Finally, we report two new five-crossing knots including the first $5_1$-knot. Our list of analyzed structures forms the basis for future experimental studies to confirm these novel knotted topologies and to explore their complex folding mechanisms.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2207.07410v1"
+        }
+      },
+      {
+        "title": "From Prediction to Simulation: AlphaFold 3 as a Differentiable Framework for Structural Biology",
+        "url": "https://arxiv.org/abs/2508.18446v1",
+        "snippet": "AlphaFold 3 represents a transformative advancement in computational biology, enhancing protein structure prediction through novel multi-scale transformer architectures, biologically informed cross-attention mechanisms, and geometry-aware optimization strategies. These innovations dramatically improve predictive accuracy and generalization across diverse protein families, surpassing previous methods. Crucially, Alpha",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-08-25T19:49:28Z",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "Alireza Abbaszadeh",
+            "Armita Shahlaee"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "AlphaFold 3 represents a transformative advancement in computational biology, enhancing protein structure prediction through novel multi-scale transformer architectures, biologically informed cross-attention mechanisms, and geometry-aware optimization strategies. These innovations dramatically improve predictive accuracy and generalization across diverse protein families, surpassing previous methods. Crucially, AlphaFold 3 embodies a paradigm shift toward differentiable simulation, bridging traditional static structural modeling with dynamic molecular simulations. By reframing protein folding predictions as a differentiable process, AlphaFold 3 serves as a foundational framework for integrating deep learning with physics-based molecular",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2508.18446v1"
+        }
+      },
+      {
+        "title": "A Novel Approach for Protein Structure Prediction",
+        "url": "https://arxiv.org/abs/1206.3509v1",
+        "snippet": "The idea of this project is to study the protein structure and sequence relationship using the hidden markov model and artificial neural network. In this context we have assumed two hidden markov models. In first model we have taken protein secondary structures as hidden and protein sequences as observed. In second model we have taken protein sequences as hidden and protein structures as observed. The efficiencies fo",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2012-06-15T16:31:45Z",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Saurabh Sarkar",
+            "Prateek Malhotra",
+            "Virender Guman"
+          ],
+          "publicationYear": 2012,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "The idea of this project is to study the protein structure and sequence relationship using the hidden markov model and artificial neural network. In this context we have assumed two hidden markov models. In first model we have taken protein secondary structures as hidden and protein sequences as observed. In second model we have taken protein sequences as hidden and protein structures as observed. The efficiencies for both the hidden markov models have been calculated. The results show that the efficiencies of first model is greater that the second one .These efficiencies are cross validated using artificial neural network. This signifies the importance of protein secondary structures as the main hidden controlling factors due to which we observe a particular amino acid sequence. This also signifies that protein secondary structure is more conserved in comparison to amino acid sequence.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/1206.3509v1"
+        }
+      },
+      {
+        "title": "Proteins with alternative folds reveal blind spots in AlphaFold-based protein structure prediction",
+        "url": "https://arxiv.org/abs/2410.14898v1",
+        "snippet": "In recent years, advances in artificial intelligence (AI) have transformed structural biology, particularly protein structure prediction. Though AI-based methods, such as AlphaFold (AF), often predict single conformations of proteins with high accuracy and confidence, predictions of alternative folds are often inaccurate, low-confidence, or simply not predicted at all. Here, we review three blind spots that alternati",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2024-10-18T22:52:17Z",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Devlina Chakravarty",
+            "Myeongsang Lee",
+            "Lauren L. Porter"
+          ],
+          "publicationYear": 2024,
+          "venue": "arXiv",
+          "doi": null,
+          "abstract": "In recent years, advances in artificial intelligence (AI) have transformed structural biology, particularly protein structure prediction. Though AI-based methods, such as AlphaFold (AF), often predict single conformations of proteins with high accuracy and confidence, predictions of alternative folds are often inaccurate, low-confidence, or simply not predicted at all. Here, we review three blind spots that alternative conformations reveal about AF-based protein structure prediction. First, proteins that assume conformations distinct from their training-set homologs can be mispredicted. Second, AF overrelies on its training set to predict alternative conformations. Third, degeneracies in pairwise representations can lead to high-confidence predictions inconsistent with experiment. These weaknesses suggest approaches to predict alternative folds more reliably.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2410.14898v1"
+        }
+      },
+      {
+        "title": "Mass Balance Approximation of Unfolding Improves Potential-Like Methods for Protein Stability Predictions",
+        "url": "https://arxiv.org/abs/2504.06806v1",
+        "snippet": "The prediction of protein stability changes following single-point mutations plays a pivotal role in computational biology, particularly in areas like drug discovery, enzyme reengineering, and genetic disease analysis. Although deep-learning strategies have pushed the field forward, their use in standard workflows remains limited due to resource demands. Conversely, potential-like methods are fast, intuitive, and eff",
+        "sourceProvider": "arxiv_api",
+        "publishedAt": "2025-04-09T11:53:02Z",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "Ivan Rossi",
+            "Guido Barducci",
+            "Tiziana Sanavia",
+            "Paola Turina",
+            "Emidio Capriotti",
+            "Piero Fariselli"
+          ],
+          "publicationYear": 2025,
+          "venue": "arXiv",
+          "doi": "10.1002/pro.70134",
+          "abstract": "The prediction of protein stability changes following single-point mutations plays a pivotal role in computational biology, particularly in areas like drug discovery, enzyme reengineering, and genetic disease analysis. Although deep-learning strategies have pushed the field forward, their use in standard workflows remains limited due to resource demands. Conversely, potential-like methods are fast, intuitive, and efficient. Yet, these typically estimate Gibbs free energy shifts without considering the free-energy variations in the unfolded protein state, an omission that may breach mass balance and diminish accuracy. This study shows that incorporating a mass-balance correction (MBC) to account for the unfolded state significantly enhances these methods. While many machine learning models partially model this balance, our analysis suggests that a refined representation of the unfolded state may improve the predictive performance.",
+          "citationCount": null,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://arxiv.org/pdf/2504.06806v1"
+        }
+      },
+      {
+        "title": "KubeFold: Kubernetes-native automation of AlphaFold protein structure prediction workflows",
+        "url": "https://doi.org/10.1016/j.softx.2026.102805",
+        "snippet": "KubeFold is a Kubernetes-native software platform for automating AlphaFold-based protein structure prediction workflows in cloud and cluster environments. The system introduces a declarative model for managing reference databases and prediction jobs through custom Kubernetes resources. It automates database preparation, workflow orchestration, storage integration, and artifact handling, reducing the operational compl",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2026-07-02",
+        "contentType": "research",
+        "rawRank": 1,
+        "scholarly": {
+          "authors": [
+            "Paweł Skrzyński",
+            "Mateusz Wozniak"
+          ],
+          "publicationYear": 2026,
+          "venue": "SoftwareX",
+          "doi": "10.1016/j.softx.2026.102805",
+          "abstract": "KubeFold is a Kubernetes-native software platform for automating AlphaFold-based protein structure prediction workflows in cloud and cluster environments. The system introduces a declarative model for managing reference databases and prediction jobs through custom Kubernetes resources. It automates database preparation, workflow orchestration, storage integration, and artifact handling, reducing the operational complexity of large-scale prediction workloads. KubeFold is intended for universities, public research institutions, bioinformatics centers, and non-profit scientific infrastructures that require scalable and reproducible execution of protein structure prediction pipelines under non-commercial use conditions.",
+          "keywords": [
+            "Workflow",
+            "Computer science",
+            "Scalability",
+            "Cloud computing",
+            "Artifact (error)",
+            "Automation"
+          ],
+          "citationCount": 0,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://doi.org/10.1016/j.softx.2026.102805"
+        }
+      },
+      {
+        "title": "Highly accurate protein structure prediction with AlphaFold",
+        "url": "https://doi.org/10.1038/s41586-021-03819-2",
+        "snippet": "Proteins are essential to life, and understanding their structure can facilitate a mechanistic understanding of their function. Through an enormous experimental effort1-4, the structures of around 100,000 unique proteins have been determined5, but this represents a small fraction of the billions of known protein sequences6,7. Structural coverage is bottlenecked by the months to years of painstaking effort required to",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2021-07-15",
+        "contentType": "research",
+        "rawRank": 2,
+        "scholarly": {
+          "authors": [
+            "John Jumper",
+            "Richard Evans",
+            "Alexander Pritzel",
+            "Tim Green",
+            "Michael Figurnov",
+            "Olaf Ronneberger",
+            "Kathryn Tunyasuvunakool",
+            "Russ Bates"
+          ],
+          "publicationYear": 2021,
+          "venue": "Nature",
+          "doi": "10.1038/s41586-021-03819-2",
+          "abstract": "Proteins are essential to life, and understanding their structure can facilitate a mechanistic understanding of their function. Through an enormous experimental effort1-4, the structures of around 100,000 unique proteins have been determined5, but this represents a small fraction of the billions of known protein sequences6,7. Structural coverage is bottlenecked by the months to years of painstaking effort required to determine a single protein structure. Accurate computational approaches are needed to address this gap and to enable large-scale structural bioinformatics. Predicting the three-dimensional structure that a protein will adopt based solely on its amino acid sequence-the structure prediction component of the 'protein folding problem'8-has been an important open research problem for more than 50 years9. Despite recent progress10-14, existing methods fall far short of atomic accuracy, especially when no homologous structure is available. Here we provide the first computational method that can regularly predict protein structures with atomic accuracy even in cases in which no similar structure is known. We validated an entirely redesigned version of our neural network-based model, AlphaFold, in the challenging 14th Critical Assessment of protein Structure Prediction (CASP14)15, demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods. Underpinning the latest version of AlphaFold is a novel machine learning approach that incorporates physical and biological knowledge about protein structure, leveraging multi-sequence alignments, into the design of the deep learning algorithm.",
+          "keywords": [
+            "Protein structure prediction",
+            "Computer science",
+            "CASP",
+            "Protein structure",
+            "Threading (protein sequence)",
+            "Artificial intelligence"
+          ],
+          "citationCount": 52035,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://www.nature.com/articles/s41586-021-03819-2.pdf"
+        }
+      },
+      {
+        "title": "Receptor- ligand interactions in plant inmate immunity revealed by AlphaFold protein structure prediction",
+        "url": "https://doi.org/10.1101/2024.06.12.598632",
+        "snippet": "One of the common mechanisms to trigger plant innate immunity is recognition of pathogen avirulence gene products directly by products of major resistance (R) genes in a gene for gene manner. In the USA, the R genes, Pik-s, PiKh/m, and Pi-ta, Pi-39(t), and Ptr genes have been effectively deployed to prevent the infections of M. oryzae races, IB49, and IC17 for some time. Pi-9 is only recently being deployed to provid",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2024-06-12",
+        "contentType": "research",
+        "rawRank": 3,
+        "scholarly": {
+          "authors": [
+            "Li Wang",
+            "Yulin Jia",
+            "Osakina Aron",
+            "Kenneth M. Olsen",
+            "Yixiao Huang",
+            "Melissa H. Jia",
+            "Sathish K. Ponniah",
+            "Rodrigo Pedrozo"
+          ],
+          "publicationYear": 2024,
+          "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+          "doi": "10.1101/2024.06.12.598632",
+          "abstract": "One of the common mechanisms to trigger plant innate immunity is recognition of pathogen avirulence gene products directly by products of major resistance (R) genes in a gene for gene manner. In the USA, the R genes, Pik-s, PiKh/m, and Pi-ta, Pi-39(t), and Ptr genes have been effectively deployed to prevent the infections of M. oryzae races, IB49, and IC17 for some time. Pi-9 is only recently being deployed to provide overlapped and complimentary resistance to Magnaporthe oryzae races IB49, IC17 and IE1k in the USA. Pi-ta, Pi-39(t), Pi9 are major nuclear binding site-leucine rich (NLR) proteins, and Ptr is an atypical R protein with 4 armadillo repeats. AlphaFold is an artificial intelligence system that predicts a protein 3D structure from its amino acid sequence. Here we report genome sequence analyses of the effectors and avirulence (AVR) genes, AVR-Pita and AVR-Pik, and AVR-Pi9, in 3 differential M. oryzae races. Using AlphaFold 2 and 3 we find strong evidence of direct interactions of products of resistance genes Pi-ta and Pik with M. oryzae avirulence (AVR) genes, AVR-Pita and AVR-Pik respectively. We also found that AVR-Pita interacts with Pi-39(t) and Ptr, and Pi9 interacts with both AVR-Pi9 and AVR-Pik. Validation of direct interactions of two pairs of R and AVR proteins supported a direct interaction mechanism of plant innate immunity. Detecting interaction of both Ptr and Pi39(t) with AVR-Pita, and Pi-9 with both AVR-Pi9 and AVR-Pik, revealed a new insight into recognition of pathogen signaling molecules by these host R genes in triggering plant innate immunity.",
+          "keywords": [
+            "R gene",
+            "Gene",
+            "Biology",
+            "Genetics",
+            "Effector",
+            "Plant disease resistance"
+          ],
+          "citationCount": 9,
+          "publicationStatus": "preprint",
+          "openAccess": true,
+          "pdfUrl": "https://www.biorxiv.org/content/biorxiv/early/2024/06/12/2024.06.12.598632.full.pdf"
+        }
+      },
+      {
+        "title": "Protein structure prediction beyond AlphaFold",
+        "url": "https://doi.org/10.1038/s42256-019-0086-4",
+        "snippet": "Nature Machine Intelligence (2019)",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2019-08-09",
+        "contentType": "research",
+        "rawRank": 4,
+        "scholarly": {
+          "authors": [
+            "Guo‐Wei Wei"
+          ],
+          "publicationYear": 2019,
+          "venue": "Nature Machine Intelligence",
+          "doi": "10.1038/s42256-019-0086-4",
+          "abstract": null,
+          "keywords": [
+            "Protein structure prediction",
+            "Deep learning",
+            "Computer science",
+            "Artificial intelligence",
+            "Artificial neural network",
+            "Fragment (logic)"
+          ],
+          "citationCount": 92,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": true,
+          "pdfUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10956386/pdf/nihms-1972073.pdf"
+        }
+      },
+      {
+        "title": "Protein structure predictions to atomic accuracy with AlphaFold",
+        "url": "https://doi.org/10.1038/s41592-021-01362-6",
+        "snippet": "Nature Methods (2022)",
+        "sourceProvider": "openalex_api",
+        "publishedAt": "2022-01-01",
+        "contentType": "research",
+        "rawRank": 5,
+        "scholarly": {
+          "authors": [
+            "John Jumper",
+            "Demis Hassabis"
+          ],
+          "publicationYear": 2022,
+          "venue": "Nature Methods",
+          "doi": "10.1038/s41592-021-01362-6",
+          "abstract": null,
+          "keywords": [
+            "Computer science",
+            "Computational biology",
+            "Field (mathematics)",
+            "Protein structure prediction",
+            "Artificial neural network",
+            "Protein structure"
+          ],
+          "citationCount": 273,
+          "publicationStatus": "peer_reviewed",
+          "openAccess": false,
+          "pdfUrl": null
+        }
+      }
+    ]
+  }
+}

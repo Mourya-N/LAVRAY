@@ -332,7 +332,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-lavray-bg glass-ambient-canvas text-lavray-text overflow-hidden">
+    <div className="lavray-app-shell flex h-screen w-screen flex-col text-lavray-text overflow-hidden">
       {!verticalTabs && <TabBar vertical={false} />}
       <AddressBar />
       <HitlBanner />
@@ -341,7 +341,7 @@ export const App: React.FC = () => {
         <SidebarRail />
         {verticalTabs && <TabBar vertical={true} />}
 
-        <main className="relative flex-1 min-w-0 bg-lavray-bg">
+        <main className="relative flex-1 min-w-0">
           {activeOverlayView ? (
             <div className="absolute inset-0 z-20">{renderOverlay()}</div>
           ) : isNewTab ? (

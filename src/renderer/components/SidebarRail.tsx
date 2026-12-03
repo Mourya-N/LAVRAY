@@ -45,7 +45,7 @@ export const SidebarRail: React.FC = () => {
       onClick={onClick}
       title={title}
       aria-label={title}
-      className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-150 ${
+      className={`relative flex h-8 w-8 items-center justify-center rounded-[10px] transition-all duration-150 ${
         active
           ? 'glass-liquid border text-lavray-accent'
           : 'text-lavray-muted hover:bg-lavray-hover/45 hover:text-lavray-text'

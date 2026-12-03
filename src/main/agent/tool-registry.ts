@@ -13,6 +13,9 @@ import type { BrowserRepository } from '@main/db/repositories/browser-repo';
 import type { CDPManager } from '@main/cdp/cdp-manager';
 import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
+import type { CloudClientService } from '@main/cloud/cloud-client';
+import type { InjectionGuard } from '@main/security/injection-guard';
+import type { ResearchEngine } from './research-engine';
 import type { ModelToolDeclaration } from './providers/model-provider';
 
 export interface ToolExecutionContext {
@@ -31,6 +34,10 @@ export interface ToolExecutionContext {
   updateLastPerception: (p: PagePerception) => void;
   setActiveTabId: (tabId: string) => void;
   onScreenshotCaptured?: (base64: string, url: string, width: number, height: number) => void;
+  cloudClient?: CloudClientService;
+  researchEngine?: ResearchEngine;
+  injectionGuard?: InjectionGuard;
+  abortSignal?: AbortSignal;
 }
 
 export interface ToolOutcome {

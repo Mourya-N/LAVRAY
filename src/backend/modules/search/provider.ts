@@ -1,4 +1,4 @@
-import type { SearchFilterOptions, SearchMode, SearchProviderHealth } from '@shared/types';
+import type { ScholarlyMetadata, SearchFilterOptions, SearchMode, SearchProviderHealth } from '@shared/types';
 
 export interface RawSearchCandidate {
   title: string;
@@ -21,6 +21,7 @@ export interface RawSearchCandidate {
     category?: string;
   } | null;
   rawRank?: number;
+  scholarly?: ScholarlyMetadata | null;
 }
 
 export interface ProviderSearchParams {
