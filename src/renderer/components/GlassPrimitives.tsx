@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type GlassMaterial = 'liquid' | 'frosted' | 'clear' | 'floating' | 'popover';
 
@@ -56,5 +57,68 @@ export const GlassSearchCapsule: React.FC<GlassSearchCapsuleProps> = ({
     >
       {children}
     </div>
+  );
+};
+
+interface AnchoredPopoverPortalProps {
+  anchorRef: React.RefObject<HTMLElement | null>;
+  align?: 'left' | 'right' | 'stretch';
+  offsetY?: number;
+  withScrim?: boolean;
+  onDismiss?: () => void;
+  children: React.ReactNode;
+}
+
+/**
+ * Portals a dropdown/popover to document.body outside any parent backdrop-filter stacking context
+ * so Chromium's backdrop-filter and the blurred overlay scrim genuinely blur underlying text.
+ */
+export const AnchoredPopoverPortal: React.FC<AnchoredPopoverPortalProps> = ({
+  anchorRef,
+  align = 'right',
+  offsetY = 6,
+  withScrim = true,
+  onDismiss,
+  children
+}) => {
+  const [rect, setRect] = useState<DOMRect | null>(null);
+
+  useLayoutEffect(() => {
+    const update = () => {
+      if (anchorRef.current) {
+        setRect(anchorRef.current.getBoundingClientRect());
+      }
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [anchorRef]);
+
+  if (!rect || typeof document === 'undefined') return null;
+
+  const posStyle: React.CSSProperties =
+    align === 'stretch'
+      ? { top: rect.bottom + offsetY, left: rect.left, width: rect.width }
+      : align === 'left'
+      ? { top: rect.bottom + offsetY, left: rect.left }
+      : { top: rect.bottom + offsetY, right: Math.max(8, window.innerWidth - rect.right) };
+
+  return createPortal(
+    <>
+      {withScrim && (
+        <div
+          className="lavray-overlay-scrim fixed inset-0 z-[55]"
+          onClick={onDismiss}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            onDismiss?.();
+          }}
+        />
+      )}
+      <div style={posStyle} className="fixed z-[60]">
+        {children}
+      </div>
+    </>,
+    document.body
   );
 };

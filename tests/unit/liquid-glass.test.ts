@@ -51,24 +51,29 @@ describe('LAVRAY Extreme Liquid Glass Design System & Persistence', () => {
     expect(fakeRoot.dataset.glassPreset).toBe('extreme');
     expect(props.get('--lavray-glass-blur')).toBe('24.0px');
     expect(props.get('--lavray-glass-blur-frosted')).toBe('16.0px');
+    expect(props.get('--lavray-glass-opacity-menu')).toBe('0.955');
+    expect(props.get('--lavray-glass-blur-menu')).toBe('28.0px');
     expect(props.get('--lavray-glass-intensity')).toBe('1.000');
 
     applyLiquidGlassTokens('balanced', 60);
     expect(fakeRoot.dataset.glassPreset).toBe('balanced');
     expect(props.get('--lavray-glass-blur')).toBe('14.4px');
     expect(props.get('--lavray-glass-blur-frosted')).toBe('9.6px');
+    expect(props.get('--lavray-glass-opacity-menu')).toBe('0.973');
     expect(props.get('--lavray-glass-intensity')).toBe('0.600');
 
     applyLiquidGlassTokens('minimal', 25);
     expect(fakeRoot.dataset.glassPreset).toBe('minimal');
     expect(props.get('--lavray-glass-blur')).toBe('6.0px');
     expect(props.get('--lavray-glass-blur-frosted')).toBe('4.0px');
+    expect(props.get('--lavray-glass-opacity-menu')).toBe('0.989');
     expect(props.get('--lavray-glass-intensity')).toBe('0.250');
 
     applyLiquidGlassTokens('off', 0);
     expect(fakeRoot.dataset.glassPreset).toBe('off');
     expect(props.get('--lavray-glass-blur')).toBe('0.0px');
     expect(props.get('--lavray-glass-blur-frosted')).toBe('0.0px');
+    expect(props.get('--lavray-glass-opacity-menu')).toBe('1.000');
     expect(props.get('--lavray-glass-intensity')).toBe('0.000');
   });
 

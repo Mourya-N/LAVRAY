@@ -65,7 +65,7 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
   return (
     <div
       data-testid="profile-popover"
-      className="lavray-glass absolute right-0 top-9 z-50 w-[308px] rounded-2xl border border-lavray-border p-3 shadow-lavray-float text-[12.5px] text-lavray-text"
+      className="glass-popover lavray-popover-enter w-[308px] rounded-2xl border p-3 text-[12.5px] text-lavray-text"
     >
       {/* Top Profile Card */}
       <div className="rounded-xl bg-lavray-elevated/70 border border-lavray-border/70 px-4 py-4 flex flex-col items-center text-center">

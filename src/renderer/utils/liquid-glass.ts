@@ -53,10 +53,14 @@ export function applyLiquidGlassTokens(preset?: LiquidGlassPreset, intensity?: n
   // Material C — Clear Glass (visually quiet until hovered/selected)
   root.style.setProperty('--lavray-glass-opacity-subtle', (1 - n * 0.56).toFixed(3));
 
+  // Material E — Menu / Popover Glass (high-opacity optical glass so underlying text never bleeds through)
+  root.style.setProperty('--lavray-glass-opacity-menu', (1 - n * 0.045).toFixed(3));
+  root.style.setProperty('--lavray-glass-blur-menu', `${(n * 28).toFixed(1)}px`);
+
   // Directional edge lighting, specular rim, and elevation depth
   root.style.setProperty('--lavray-glass-border-opacity', (0.14 + n * 0.44).toFixed(3));
-  root.style.setProperty('--lavray-glass-highlight-opacity', (n * 0.82).toFixed(3));
-  root.style.setProperty('--lavray-glass-reflection-opacity', (n * 0.32).toFixed(3));
+  root.style.setProperty('--lavray-glass-highlight-opacity', (n * 0.72).toFixed(3));
+  root.style.setProperty('--lavray-glass-reflection-opacity', (n * 0.26).toFixed(3));
   root.style.setProperty('--lavray-glass-thickness-opacity', (n * 0.12).toFixed(3));
   root.style.setProperty('--lavray-glass-shadow-strength', n.toFixed(3));
   root.style.setProperty('--lavray-glass-animation-duration', `${Math.round(120 + n * 90)}ms`);

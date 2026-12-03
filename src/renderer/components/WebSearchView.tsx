@@ -527,7 +527,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             </div>
 
             {focused && suggestions.length > 0 && (
-              <div className="lavray-glass absolute left-0 right-0 top-14 z-30 rounded-2xl border border-lavray-border p-1.5 shadow-lavray-float">
+              <div className="glass-popover lavray-popover-enter absolute left-0 right-0 top-14 z-[60] rounded-2xl border p-1.5">
                 {suggestions.map((s, idx) => (
                   <button
                     key={`${s.url}-${idx}`}
@@ -680,7 +680,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             </div>
 
             {focused && suggestions.length > 0 && (
-              <div className="lavray-glass absolute left-0 right-0 top-10 z-30 rounded-2xl border border-lavray-border p-1.5 shadow-lavray-float">
+              <div className="glass-popover lavray-popover-enter absolute left-0 right-0 top-10 z-[60] rounded-2xl border p-1.5">
                 {suggestions.map((s, idx) => (
                   <button
                     key={`${s.url}-${idx}`}

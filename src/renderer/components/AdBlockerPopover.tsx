@@ -44,7 +44,7 @@ export const AdBlockerPopover: React.FC<Props> = ({ activeTab, currentDomain, on
   return (
     <div
       data-testid="adblock-popover"
-      className="lavray-glass absolute right-0 top-9 z-50 w-80 rounded-xl border border-lavray-border p-3.5 shadow-lavray-float text-xs space-y-3"
+      className="glass-popover lavray-popover-enter w-80 rounded-xl border p-3.5 text-xs space-y-3"
     >
       {/* Header + Global Toggle */}
       <div className="flex items-center justify-between border-b border-lavray-border pb-2.5">

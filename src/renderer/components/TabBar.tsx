@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronDown,
   ChevronRight,
@@ -300,20 +301,23 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
       </div>
 
       {/* Selective Liquid Glass Tab Context Menu */}
-      {contextMenu && (
-        <div
-          className="fixed inset-0 z-50"
-          onClick={() => setContextMenu(null)}
-          onContextMenu={(e) => {
-            e.preventDefault();
-            setContextMenu(null);
-          }}
-        >
-          <div
-            style={{ left: contextMenu.x, top: contextMenu.y }}
-            className="glass-popover fixed w-52 rounded-xl border p-1.5 text-xs text-lavray-text"
-            onClick={(e) => e.stopPropagation()}
-          >
+      {contextMenu &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <div
+              className="lavray-overlay-scrim fixed inset-0 z-[55]"
+              onClick={() => setContextMenu(null)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setContextMenu(null);
+              }}
+            />
+            <div
+              style={{ left: contextMenu.x, top: contextMenu.y }}
+              className="glass-popover lavray-popover-enter fixed z-[60] w-52 rounded-xl border p-1.5 text-xs text-lavray-text"
+              onClick={(e) => e.stopPropagation()}
+            >
             <CtxItem
               icon={<Copy className="h-3.5 w-3.5" />}
               label="Duplicate Tab"
@@ -372,9 +376,10 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
                 setContextMenu(null);
               }}
             />
-          </div>
-        </div>
-      )}
+            </div>
+          </>,
+          document.body
+        )}
     </>
   );
 };

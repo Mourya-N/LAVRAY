@@ -30,6 +30,7 @@ import { useLavrayStore } from '../store/useLavrayStore';
 import { AdBlockerPopover } from './AdBlockerPopover';
 import { ProfilePopover } from './ProfilePopover';
 import { AskHayaLoopLabel, HayaMark, LavrayMark } from './BrandMarks';
+import { AnchoredPopoverPortal } from './GlassPrimitives';
 
 export const AddressBar: React.FC = () => {
   const {
@@ -51,6 +52,7 @@ export const AddressBar: React.FC = () => {
     setProfilePopoverOpen,
     setFloatingMenuOpen,
     setCommandPaletteOpen,
+    activeConversationId,
     settings,
     pushToast
   } = useLavrayStore();
@@ -62,6 +64,10 @@ export const AddressBar: React.FC = () => {
   const [suggestions, setSuggestions] = useState<OmniboxSuggestion[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const omniboxWrapRef = useRef<HTMLDivElement>(null);
+  const adBlockBtnRef = useRef<HTMLButtonElement>(null);
+  const profileBtnRef = useRef<HTMLButtonElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   const agentBusy = Boolean(
     activeRun && ['planning', 'executing', 'verifying', 'paused', 'awaiting_hitl'].includes(activeRun.status)
@@ -80,15 +86,23 @@ export const AddressBar: React.FC = () => {
         e.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
+      } else if (e.key === 'Escape') {
+        if (adBlockPopoverOpen) setAdBlockPopoverOpen(false);
+        if (profilePopoverOpen) setProfilePopoverOpen(false);
+        if (menuOpen) setMenuOpen(false);
+        if (focused) {
+          setFocused(false);
+          inputRef.current?.blur();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [adBlockPopoverOpen, profilePopoverOpen, menuOpen, focused, setAdBlockPopoverOpen, setProfilePopoverOpen]);
 
   useEffect(() => {
-    setFloatingMenuOpen(menuOpen || (focused && suggestions.length > 0));
-  }, [menuOpen, focused, suggestions.length, setFloatingMenuOpen]);
+    setFloatingMenuOpen(menuOpen || (focused && (suggestions.length > 0 || inputValue.trim().length > 0)));
+  }, [menuOpen, focused, suggestions.length, inputValue, setFloatingMenuOpen]);
 
   const handleInputChange = async (val: string) => {
     setInputValue(val);
@@ -210,7 +224,7 @@ export const AddressBar: React.FC = () => {
       </div>
 
       {/* Centered Precision Omnibox */}
-      <div className="app-no-drag relative flex-1 max-w-2xl mx-auto">
+      <div ref={omniboxWrapRef} className="app-no-drag relative flex-1 max-w-2xl mx-auto">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -252,10 +266,29 @@ export const AddressBar: React.FC = () => {
             className="flex-1 min-w-0 bg-transparent text-[13px] text-lavray-text placeholder:text-lavray-muted outline-none select-text"
           />
 
+          {/* Contextual Clear Button (visible only when focused with text) */}
+          {focused && inputValue.length > 0 && (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setInputValue('');
+                setSuggestions([]);
+                inputRef.current?.focus();
+              }}
+              title="Clear address or search"
+              aria-label="Clear address or search"
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text transition-colors"
+            >
+              <X className="h-3 w-3" strokeWidth={2} />
+            </button>
+          )}
+
           {/* Compact Inline Page Controls */}
           <div className="flex items-center gap-0.5 shrink-0">
             <div className="relative">
               <button
+                ref={adBlockBtnRef}
                 type="button"
                 data-testid="adblock-shield-btn"
                 onClick={() => {
@@ -280,17 +313,17 @@ export const AddressBar: React.FC = () => {
                 {(activeTab?.blockedCount ?? 0) > 0 && <span>{activeTab?.blockedCount}</span>}
               </button>
               {adBlockPopoverOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setAdBlockPopoverOpen(false)}
-                  />
+                <AnchoredPopoverPortal
+                  anchorRef={adBlockBtnRef}
+                  align="right"
+                  onDismiss={() => setAdBlockPopoverOpen(false)}
+                >
                   <AdBlockerPopover
                     activeTab={activeTab}
                     currentDomain={currentDomain}
                     onClose={() => setAdBlockPopoverOpen(false)}
                   />
-                </>
+                </AnchoredPopoverPortal>
               )}
             </div>
 
@@ -331,43 +364,87 @@ export const AddressBar: React.FC = () => {
           )}
         </form>
 
-        {/* Liquid Glass Omnibox Suggestions */}
-        {focused && suggestions.length > 0 && (
-          <div className="glass-popover absolute left-0 right-0 top-9 z-40 rounded-xl border p-1.5">
-            <button
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                void navigateTo(`lavray://search?q=${encodeURIComponent(inputValue.trim())}`);
-              }}
-              className="flex w-full items-center justify-between gap-3 rounded-lg bg-lavray-accent/10 px-3 py-2 text-left text-xs text-lavray-accent hover:bg-lavray-accent/15 transition-colors"
-            >
-              <span className="flex items-center gap-2 truncate font-medium">
-                <Search className="h-3.5 w-3.5 shrink-0" />
-                Search LAVRAY for &ldquo;{inputValue}&rdquo;
-              </span>
-              <span className="shrink-0 text-[10.5px] font-medium opacity-80">LAVRAY Search</span>
-            </button>
-            <div className="mt-1 space-y-0.5">
-              {suggestions.map((s, idx) => (
-                <button
-                  key={`${s.url}-${idx}`}
-                  type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    void navigateTo(s.url);
-                  }}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left text-xs hover:bg-lavray-elevated/80 transition-colors"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium text-lavray-text">{s.title}</div>
-                    <div className="truncate text-[11px] text-lavray-muted">{s.url}</div>
-                  </div>
-                  <span className="shrink-0 text-[10.5px] text-lavray-muted">{s.subtitle || s.type}</span>
-                </button>
-              ))}
+        {/* Liquid Glass Omnibox Contextual Controls & Suggestions (portaled outside header backdrop-filter) */}
+        {focused && (suggestions.length > 0 || inputValue.trim().length > 0) && (
+          <AnchoredPopoverPortal
+            anchorRef={omniboxWrapRef}
+            align="stretch"
+            withScrim={false}
+            onDismiss={() => setFocused(false)}
+          >
+            <div className="glass-popover lavray-popover-enter rounded-xl border p-1.5">
+              {inputValue.trim().length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 px-1.5 pb-1.5 mb-1 border-b border-lavray-border/70">
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      void navigateTo(`lavray://search?q=${encodeURIComponent(inputValue.trim())}`);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-lavray-accent/12 px-2.5 py-1 text-[11px] font-medium text-lavray-accent hover:bg-lavray-accent/20 transition-colors"
+                  >
+                    <Search className="h-3 w-3" />
+                    <span>Web Search</span>
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      openLavraySearch(inputValue.trim());
+                      setFocused(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-lavray-elevated/80 px-2.5 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover transition-colors"
+                  >
+                    <Sparkles className="h-3 w-3 text-lavray-accent" />
+                    <span>Research</span>
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      const q = inputValue.trim();
+                      setFocused(false);
+                      setAgentPanelOpen(true);
+                      if (activeConversationId && activeTabId) {
+                        void window.lavray.startAgentRun({
+                          conversationId: activeConversationId,
+                          tabId: activeTabId,
+                          goal: q,
+                          mode: 'ask'
+                        });
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-lavray-elevated/80 px-2.5 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover transition-colors"
+                  >
+                    <HayaMark className="h-3 w-3 text-lavray-accent" />
+                    <span>Ask HAYA</span>
+                  </button>
+                </div>
+              )}
+
+              {suggestions.length > 0 && (
+                <div className="space-y-0.5">
+                  {suggestions.map((s, idx) => (
+                    <button
+                      key={`${s.url}-${idx}`}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        void navigateTo(s.url);
+                      }}
+                      className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left text-xs hover:bg-lavray-elevated/80 transition-colors"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-medium text-lavray-text">{s.title}</div>
+                        <div className="truncate text-[11px] text-lavray-muted">{s.url}</div>
+                      </div>
+                      <span className="shrink-0 text-[10.5px] text-lavray-muted">{s.subtitle || s.type}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
+          </AnchoredPopoverPortal>
         )}
       </div>
 
@@ -418,6 +495,7 @@ export const AddressBar: React.FC = () => {
         {/* Profile Icon & Dropdown between Ask HAYA and Hamburger Menu */}
         <div className="relative">
           <button
+            ref={profileBtnRef}
             type="button"
             data-testid="profile-menu-btn"
             onClick={() => {
@@ -447,18 +525,19 @@ export const AddressBar: React.FC = () => {
           </button>
 
           {profilePopoverOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setProfilePopoverOpen(false)}
-              />
+            <AnchoredPopoverPortal
+              anchorRef={profileBtnRef}
+              align="right"
+              onDismiss={() => setProfilePopoverOpen(false)}
+            >
               <ProfilePopover onClose={() => setProfilePopoverOpen(false)} />
-            </>
+            </AnchoredPopoverPortal>
           )}
         </div>
 
         <div className="relative">
           <button
+            ref={menuBtnRef}
             type="button"
             onClick={() => {
               setAdBlockPopoverOpen(false);
@@ -477,10 +556,12 @@ export const AddressBar: React.FC = () => {
           </button>
 
           {menuOpen && (
-            <div
-              onMouseLeave={() => setMenuOpen(false)}
-              className="lavray-glass absolute right-0 top-9 z-50 w-60 rounded-xl border border-lavray-border p-1.5 shadow-lavray-float text-xs"
+            <AnchoredPopoverPortal
+              anchorRef={menuBtnRef}
+              align="right"
+              onDismiss={() => setMenuOpen(false)}
             >
+              <div className="glass-popover lavray-popover-enter w-60 rounded-xl border p-1.5 text-xs">
               <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-lavray-muted">
                 Library
               </div>
@@ -514,7 +595,8 @@ export const AddressBar: React.FC = () => {
               <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Developer Workbench (JSON / JWT / Regex)" onClick={() => { setOverlayView('devworkbench'); setMenuOpen(false); }} />
               <MenuBtn icon={<Search className="h-3.5 w-3.5" />} label="Command Palette (Cmd/Ctrl+K)" onClick={() => { setCommandPaletteOpen(true); setMenuOpen(false); }} />
               <MenuBtn icon={<Settings className="h-3.5 w-3.5" />} label="Settings" onClick={() => { setOverlayView('settings'); setMenuOpen(false); }} />
-            </div>
+              </div>
+            </AnchoredPopoverPortal>
           )}
         </div>
       </div>

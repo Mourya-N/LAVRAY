@@ -34,9 +34,11 @@
   --lavray-glass-opacity-primary: 0.62;
   --lavray-glass-opacity-secondary: 0.84;
   --lavray-glass-opacity-subtle: 0.44;
+  --lavray-glass-opacity-menu: 0.955;
+  --lavray-glass-blur-menu: 28px;
   --lavray-glass-border-opacity: 0.58;
-  --lavray-glass-highlight-opacity: 0.82;
-  --lavray-glass-reflection-opacity: 0.32;
+  --lavray-glass-highlight-opacity: 0.72;
+  --lavray-glass-reflection-opacity: 0.26;
   --lavray-glass-thickness-opacity: 0.12;
   --lavray-glass-shadow-strength: 1;
   --lavray-glass-animation-duration: 210ms;
@@ -234,21 +236,76 @@ html[data-glass-preset='off'] .lavray-view-canvas {
   transform: scale(0.97);
 }
 
-/* Floating & Popover Liquid Glass: Command palette, modals, popovers, context menus */
-.glass-floating,
-.glass-popover,
-.lavray-glass {
-  background-color: rgb(var(--lavray-glass-tint) / calc(var(--lavray-glass-opacity-primary) + 0.18));
+/* Floating HUDs & Cards (FindBar, SelectionOverlay, floating strips) */
+.glass-floating {
+  background-color: rgb(var(--lavray-glass-tint) / calc(var(--lavray-glass-opacity-primary) + 0.24));
   border-color: rgb(var(--lavray-border-strong) / calc(0.28 + (1 - var(--lavray-glass-intensity)) * 0.36));
   box-shadow:
-    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.84)),
-    inset 0 -1px 0 0 rgb(var(--lavray-glass-depth-ink) / calc(var(--lavray-glass-thickness-opacity) * 0.32)),
+    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.76)),
+    inset 0 -1px 0 0 rgb(var(--lavray-glass-depth-ink) / calc(var(--lavray-glass-thickness-opacity) * 0.28)),
     var(--lavray-shadow-float);
   backdrop-filter: blur(var(--lavray-glass-blur)) saturate(var(--lavray-glass-saturation));
   -webkit-backdrop-filter: blur(var(--lavray-glass-blur)) saturate(var(--lavray-glass-saturation));
   transition:
     opacity var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
     transform var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Popovers, Dropdowns, Context Menus & Modals: High-opacity optical glass (prevents background text bleed) */
+.glass-popover,
+.glass-menu,
+.lavray-glass {
+  isolation: isolate;
+  background-color: rgb(var(--lavray-glass-tint) / var(--lavray-glass-opacity-menu));
+  border-color: rgb(var(--lavray-border-strong) / calc(0.32 + (1 - var(--lavray-glass-intensity)) * 0.36));
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--lavray-glass-rim) / calc(var(--lavray-glass-highlight-opacity) * 0.72)),
+    inset 0 -1px 0 0 rgb(var(--lavray-glass-depth-ink) / calc(var(--lavray-glass-thickness-opacity) * 0.24)),
+    var(--lavray-shadow-float);
+  backdrop-filter: blur(var(--lavray-glass-blur-menu)) saturate(calc(1 + var(--lavray-glass-intensity) * 0.45));
+  -webkit-backdrop-filter: blur(var(--lavray-glass-blur-menu)) saturate(calc(1 + var(--lavray-glass-intensity) * 0.45));
+  transition:
+    opacity var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1),
+    transform var(--lavray-glass-animation-duration) cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes lavrayPopoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lavray-popover-enter {
+  animation: lavrayPopoverEnter 150ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* Blurred backdrop scrim behind open dropdowns & context menus (must be portaled outside backdrop-filter parents) */
+.lavray-overlay-scrim {
+  background-color: rgb(var(--lavray-glass-depth-ink) / calc(0.03 + var(--lavray-glass-intensity) * 0.05));
+  backdrop-filter: blur(calc(var(--lavray-glass-intensity) * 6px));
+  -webkit-backdrop-filter: blur(calc(var(--lavray-glass-intensity) * 6px));
+  transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html.dark .lavray-overlay-scrim {
+  background-color: rgb(0 0 0 / calc(0.14 + var(--lavray-glass-intensity) * 0.14));
+}
+
+html[data-glass-preset='off'] .lavray-overlay-scrim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgb(0 0 0 / 0.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lavray-popover-enter {
+    animation: none;
+  }
 }
 
 /* Restrained LAVRAY Ambient Light Field for New Tab & Search canvases */
