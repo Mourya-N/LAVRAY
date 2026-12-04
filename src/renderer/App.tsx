@@ -123,6 +123,14 @@ export const App: React.FC = () => {
 
     const unsubContextAction = window.lavray.onContentContextAction(async (data) => {
       const state = useLavrayStore.getState();
+      if (data.action === 'open_reading_mode') {
+        setOverlayView('reader');
+        return;
+      }
+      if (data.action === 'search_selection') {
+        state.openLavraySearch(data.selectedText || '');
+        return;
+      }
       if (!state.activeConversationId) return;
       setAgentPanelOpen(true);
       const goalMap: Record<string, string> = {

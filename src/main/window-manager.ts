@@ -1,4 +1,4 @@
-import { BrowserWindow, app, nativeTheme } from 'electron';
+import { BrowserWindow, Menu, app, nativeTheme, type MenuItemConstructorOptions } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PlatformRepository } from '@main/db/repositories/platform-repo';
@@ -99,6 +99,48 @@ export class WindowManager {
     });
 
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+    // Native Chrome/Brave-style right-click context menu for the browser UI shell
+    win.webContents.on('context-menu', (_ev, params) => {
+      const template: MenuItemConstructorOptions[] = [];
+      if (params.isEditable) {
+        template.push(
+          { role: 'undo', enabled: params.editFlags.canUndo },
+          { role: 'redo', enabled: params.editFlags.canRedo },
+          { type: 'separator' },
+          { role: 'cut', enabled: params.editFlags.canCut },
+          { role: 'copy', enabled: params.editFlags.canCopy },
+          { role: 'paste', enabled: params.editFlags.canPaste },
+          { role: 'delete', enabled: params.editFlags.canDelete },
+          { type: 'separator' },
+          { role: 'selectAll', enabled: params.editFlags.canSelectAll }
+        );
+      } else if ((params.selectionText || '').trim()) {
+        template.push(
+          { role: 'copy', enabled: params.editFlags.canCopy },
+          { role: 'selectAll', enabled: params.editFlags.canSelectAll }
+        );
+      } else {
+        template.push({
+          label: 'Reload UI',
+          click: () => {
+            if (!win.isDestroyed()) win.webContents.reload();
+          }
+        });
+      }
+      template.push(
+        { type: 'separator' },
+        {
+          label: 'Inspect Element',
+          click: () => {
+            if (!win.isDestroyed()) win.webContents.inspectElement(params.x, params.y);
+          }
+        }
+      );
+      if (!win.isDestroyed()) {
+        Menu.buildFromTemplate(template).popup({ window: win });
+      }
+    });
 
     this.windows.set(win.id, { win, isPrivate });
     if (!isPrivate && !this.mainWindow) {

@@ -50,7 +50,10 @@ export function resolveNavigationInput(input: string, searchEngine: SearchEngine
     return trimmed;
   }
 
-  // Explicit scheme
+  // Explicit scheme (including safe view-source: wrapping http/https/file)
+  if (/^view-source:(https?|file):\/\//i.test(trimmed)) {
+    return trimmed;
+  }
   if (/^(https?|file|data):\/\//i.test(trimmed)) {
     return trimmed;
   }

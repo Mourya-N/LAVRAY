@@ -1,4 +1,4 @@
-import { Menu, WebContentsView, session, type BrowserWindow, type WebContents } from 'electron';
+import { Menu, WebContentsView, clipboard, dialog, session, type BrowserWindow, type MenuItemConstructorOptions, type WebContents } from 'electron';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type {
@@ -35,6 +35,10 @@ const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'about:', 'data:', 'file:'
 export function isAllowedNavigationUrl(url: string): boolean {
   if (!url) return false;
   if (url === 'about:blank' || url.startsWith('lavray://')) return true;
+  if (url.startsWith('view-source:')) {
+    const inner = url.slice('view-source:'.length);
+    return /^https?:\/\//i.test(inner) || /^file:\/\//i.test(inner);
+  }
   try {
     const parsed = new URL(url);
     return ALLOWED_PROTOCOLS.has(parsed.protocol);
@@ -476,7 +480,169 @@ export class TabManager {
 
     wc.on('context-menu', (_ev, params) => {
       const selected = (params.selectionText || '').trim();
-      const menu = Menu.buildFromTemplate([
+      const winMeta = this.windows.get(info.windowId);
+      const template: MenuItemConstructorOptions[] = [];
+
+      if (winMeta && !winMeta.win.isDestroyed() && winMeta.win.isFullScreen()) {
+        template.push(
+          {
+            label: 'Exit Full Screen',
+            click: () => {
+              if (!winMeta.win.isDestroyed()) winMeta.win.setFullScreen(false);
+            }
+          },
+          { type: 'separator' }
+        );
+      }
+
+      if (params.linkURL) {
+        template.push(
+          {
+            label: 'Open link in new tab',
+            click: () =>
+              this.createTab(info.windowId, {
+                url: params.linkURL,
+                activate: true
+              })
+          },
+          {
+            label: 'Copy link address',
+            click: () => clipboard.writeText(params.linkURL)
+          },
+          { type: 'separator' }
+        );
+      }
+
+      if (params.mediaType === 'image' && params.srcURL) {
+        template.push(
+          {
+            label: 'Open image in new tab',
+            click: () =>
+              this.createTab(info.windowId, {
+                url: params.srcURL,
+                activate: true
+              })
+          },
+          {
+            label: 'Save image as...',
+            click: () => {
+              if (!wc.isDestroyed()) wc.downloadURL(params.srcURL);
+            }
+          },
+          {
+            label: 'Copy image',
+            click: () => {
+              if (!wc.isDestroyed()) wc.copyImageAt(params.x, params.y);
+            }
+          },
+          {
+            label: 'Copy image address',
+            click: () => clipboard.writeText(params.srcURL)
+          },
+          { type: 'separator' }
+        );
+      }
+
+      if (params.isEditable) {
+        template.push(
+          { role: 'undo', enabled: params.editFlags.canUndo },
+          { role: 'redo', enabled: params.editFlags.canRedo },
+          { type: 'separator' },
+          { role: 'cut', enabled: params.editFlags.canCut },
+          { role: 'copy', enabled: params.editFlags.canCopy },
+          { role: 'paste', enabled: params.editFlags.canPaste },
+          { role: 'delete', enabled: params.editFlags.canDelete },
+          { type: 'separator' },
+          { role: 'selectAll', enabled: params.editFlags.canSelectAll },
+          { type: 'separator' }
+        );
+      } else if (selected) {
+        const shortSel = selected.length > 32 ? `${selected.slice(0, 32)}…` : selected;
+        template.push(
+          { role: 'copy', enabled: params.editFlags.canCopy },
+          {
+            label: `Search LAVRAY for "${shortSel}"`,
+            click: () => this.emitContextAction('search_selection', info.id, info.url, selected)
+          },
+          {
+            label: 'Explain selected text',
+            click: () => this.emitContextAction('explain_selection', info.id, info.url, selected)
+          },
+          {
+            label: 'Translate selected text',
+            click: () => this.emitContextAction('translate_selection', info.id, info.url, selected)
+          },
+          { type: 'separator' }
+        );
+      }
+
+      template.push(
+        {
+          label: 'Back',
+          enabled: wc.navigationHistory.canGoBack(),
+          click: () => {
+            if (!wc.isDestroyed() && wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();
+          }
+        },
+        {
+          label: 'Forward',
+          enabled: wc.navigationHistory.canGoForward(),
+          click: () => {
+            if (!wc.isDestroyed() && wc.navigationHistory.canGoForward()) wc.navigationHistory.goForward();
+          }
+        },
+        {
+          label: 'Reload',
+          click: () => {
+            if (!wc.isDestroyed()) wc.reload();
+          }
+        },
+        { type: 'separator' },
+        {
+          label: 'Save As...',
+          enabled:
+            info.url.startsWith('http://') ||
+            info.url.startsWith('https://') ||
+            info.url.startsWith('file://'),
+          click: async () => {
+            if (wc.isDestroyed() || !winMeta || winMeta.win.isDestroyed()) return;
+            const safeBase = (info.title || 'page').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 60) || 'page';
+            const res = await dialog.showSaveDialog(winMeta.win, {
+              title: 'Save Page As',
+              defaultPath: `${safeBase}.html`,
+              filters: [
+                { name: 'Webpage, Complete', extensions: ['html', 'htm'] }
+              ]
+            });
+            if (!res.canceled && res.filePath && !wc.isDestroyed()) {
+              await wc.savePage(res.filePath, 'HTMLComplete').catch(() => {});
+            }
+          }
+        },
+        {
+          label: 'Print...',
+          click: () => {
+            if (!wc.isDestroyed()) wc.print();
+          }
+        },
+        {
+          label: 'Open in Reading Mode',
+          enabled: info.url.startsWith('http://') || info.url.startsWith('https://'),
+          click: () => this.emitContextAction('open_reading_mode', info.id, info.url)
+        },
+        {
+          label: 'View Page Source',
+          enabled: Boolean(info.url) && !info.url.startsWith('view-source:'),
+          click: () => {
+            if (info.url && !info.url.startsWith('view-source:')) {
+              this.createTab(info.windowId, {
+                url: `view-source:${info.url}`,
+                activate: true
+              });
+            }
+          }
+        },
+        { type: 'separator' },
         {
           label: 'Ask HAYA about this page',
           click: () => this.emitContextAction('ask_page', info.id, info.url, selected)
@@ -485,35 +651,20 @@ export class TabManager {
           label: 'Summarize this page',
           click: () => this.emitContextAction('summarize_page', info.id, info.url, selected)
         },
-        ...(selected
-          ? [
-              {
-                label: 'Explain selected text',
-                click: () => this.emitContextAction('explain_selection', info.id, info.url, selected)
-              },
-              {
-                label: 'Translate selected text',
-                click: () => this.emitContextAction('translate_selection', info.id, info.url, selected)
-              }
-            ]
-          : []),
         {
           label: 'Extract information',
           click: () => this.emitContextAction('extract_info', info.id, info.url, selected)
         },
         { type: 'separator' },
-        { role: 'copy', enabled: params.editFlags.canCopy },
-        { role: 'paste', enabled: params.editFlags.canPaste },
-        { role: 'selectAll' },
-        { type: 'separator' },
         {
-          label: 'Inspect Element (DevTools)',
+          label: 'Inspect',
           click: () => {
             if (!wc.isDestroyed()) wc.inspectElement(params.x, params.y);
           }
         }
-      ]);
-      const winMeta = this.windows.get(info.windowId);
+      );
+
+      const menu = Menu.buildFromTemplate(template);
       if (winMeta && !winMeta.win.isDestroyed()) {
         menu.popup({ window: winMeta.win });
       }
