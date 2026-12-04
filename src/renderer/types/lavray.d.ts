@@ -85,6 +85,50 @@ export interface LavrayBridge {
   viewPageSource: (tabId: string) => Promise<TabInfo | null>;
   toggleFullscreen: () => Promise<boolean>;
   extractReaderArticle: (tabId: string) => Promise<ReaderArticle | null>;
+  startDevInspector: (tabId: string) => Promise<{ started: boolean }>;
+  getDevInspectorData: (tabId: string) => Promise<{
+    network: Array<{
+      requestId: string;
+      method: string;
+      url: string;
+      resourceType: string;
+      status: number | null;
+      statusText: string;
+      mimeType: string;
+      requestHeaders: Record<string, string>;
+      responseHeaders: Record<string, string>;
+      durationMs: number | null;
+      failed: boolean;
+      errorText?: string;
+      timestamp: number;
+    }>;
+    console: Array<{
+      level: 'log' | 'info' | 'warn' | 'error' | 'debug';
+      text: string;
+      sourceUrl?: string;
+      lineNumber?: number;
+      stackTrace?: string;
+      timestamp: number;
+    }>;
+  }>;
+  clearDevInspector: (tabId: string) => Promise<{ cleared: boolean }>;
+  exportDevInspectorHar: (tabId: string) => Promise<Record<string, unknown>>;
+  sendDevHttpRequest: (req: {
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
+    url: string;
+    headers?: Record<string, string>;
+    body?: string;
+    timeoutMs?: number;
+  }) => Promise<{
+    ok: boolean;
+    status: number;
+    statusText: string;
+    durationMs: number;
+    sizeBytes: number;
+    headers: Record<string, string>;
+    body: string;
+    truncated: boolean;
+  }>;
 
   listHistory: (query?: string) => Promise<HistoryEntry[]>;
   deleteHistory: (id: string) => Promise<void>;

@@ -8,6 +8,7 @@ import {
   CloudOAuthSchema,
   ConfirmationRespondSchema,
   ContentSelectionSchema,
+  DevHttpRequestSchema,
   DomainRuleSetSchema,
   IPC_CHANNELS,
   LayoutSchema,
@@ -56,6 +57,7 @@ import type { JobScheduler } from '@main/scheduler/job-scheduler';
 import { DEFAULT_MCP_CONFIG, type LocalMcpServer } from '@main/mcp/mcp-server';
 import type { SecretVault } from '@main/security/secrets';
 import type { CDPManager } from '@main/cdp/cdp-manager';
+import type { DevInspectorService } from '@main/cdp/dev-inspector';
 import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
 
@@ -85,6 +87,7 @@ export interface MainServices {
   mcpServer: LocalMcpServer;
   vault: SecretVault;
   cdp: CDPManager;
+  devInspector?: DevInspectorService;
   resolver: ElementResolver;
   perception: PerceptionEngine;
   screenshotsDir: string;
@@ -117,6 +120,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
     mcpServer,
     vault,
     cdp,
+    devInspector,
     resolver,
     perception,
     screenshotsDir
@@ -351,6 +355,74 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.BROWSER_READER_EXTRACT, (_e, p) =>
     tabManager.extractReaderArticle(validateIpcPayload(TabIdSchema, p).tabId)
   );
+
+  // --- Developer Inspector & API Request Composer ---
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_START, async (_e, p) => {
+    if (!devInspector) return { started: false };
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    const tab = tabManager.getTab(tabId);
+    if (!tab || tab.info.isPrivate) return { started: false };
+    await devInspector.startInspecting(tabId, tab.view.webContents);
+    return { started: true };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_GET, (_e, p) => {
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    if (!devInspector) return { network: [], console: [] };
+    return {
+      network: devInspector.getNetworkEntries(tabId),
+      console: devInspector.getConsoleEntries(tabId)
+    };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_CLEAR, (_e, p) => {
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    devInspector?.clearTab(tabId);
+    return { cleared: true };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_HAR, (_e, p) => {
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    return devInspector ? devInspector.exportSanitizedHar(tabId) : { log: { version: '1.2', entries: [] } };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_HTTP_REQUEST, async (_e, p) => {
+    const req = validateIpcPayload(DevHttpRequestSchema, p);
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(req.url);
+    } catch {
+      throw new Error('Invalid URL');
+    }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+      throw new Error(`Unsupported protocol: ${parsedUrl.protocol} (only http/https allowed)`);
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), req.timeoutMs ?? 12_000);
+    const started = Date.now();
+    try {
+      const resp = await fetch(parsedUrl.toString(), {
+        method: req.method,
+        headers: req.headers,
+        body: req.method !== 'GET' && req.method !== 'HEAD' ? req.body : undefined,
+        credentials: 'omit',
+        signal: ctrl.signal
+      });
+      const text = await resp.text();
+      const respHeaders: Record<string, string> = {};
+      resp.headers.forEach((v, k) => {
+        respHeaders[k] = v;
+      });
+      return {
+        ok: resp.ok,
+        status: resp.status,
+        statusText: resp.statusText,
+        durationMs: Date.now() - started,
+        sizeBytes: Buffer.byteLength(text, 'utf8'),
+        headers: respHeaders,
+        body: text.slice(0, 524_288),
+        truncated: text.length > 524_288
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  });
 
   // --- History & Bookmarks ---
   handleTrusted(IPC_CHANNELS.HISTORY_LIST, (_e, p: { query?: string }) =>

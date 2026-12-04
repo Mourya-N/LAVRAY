@@ -63,6 +63,17 @@ const lavrayApi = {
   viewPageSource: (tabId: string) => invoke(IPC_CHANNELS.BROWSER_VIEW_SOURCE, { tabId }),
   toggleFullscreen: () => invoke(IPC_CHANNELS.BROWSER_FULLSCREEN),
   extractReaderArticle: (tabId: string) => invoke(IPC_CHANNELS.BROWSER_READER_EXTRACT, { tabId }),
+  startDevInspector: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_START, { tabId }),
+  getDevInspectorData: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_GET, { tabId }),
+  clearDevInspector: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_CLEAR, { tabId }),
+  exportDevInspectorHar: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_HAR, { tabId }),
+  sendDevHttpRequest: (req: {
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
+    url: string;
+    headers?: Record<string, string>;
+    body?: string;
+    timeoutMs?: number;
+  }) => invoke(IPC_CHANNELS.DEV_HTTP_REQUEST, req),
 
   // History & Bookmarks
   listHistory: (query = '') => invoke(IPC_CHANNELS.HISTORY_LIST, { query }),

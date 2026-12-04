@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { useLavrayStore } from './store/useLavrayStore';
 import { TabBar } from './components/TabBar';
 import { AddressBar } from './components/AddressBar';
@@ -11,14 +11,18 @@ import { TabSearchModal } from './components/TabSearchModal';
 import { ConfirmationDialog } from './components/ConfirmationDialog';
 import { SelectionOverlay } from './components/SelectionOverlay';
 import { ReaderView } from './components/ReaderView';
-import { SettingsView } from './components/views/SettingsView';
+const SettingsView = lazy(() => import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })));
+const IntelligenceView = lazy(() =>
+  import('./components/views/IntelligenceView').then((m) => ({ default: m.IntelligenceView }))
+);
+const SearchView = lazy(() => import('./components/views/SearchView').then((m) => ({ default: m.SearchView })));
+const AccountView = lazy(() => import('./components/views/AccountView').then((m) => ({ default: m.AccountView })));
+const DevWorkbenchView = lazy(() =>
+  import('./components/views/DevWorkbenchView').then((m) => ({ default: m.DevWorkbenchView }))
+);
 import { BookmarksView, DownloadsView, HistoryView } from './components/views/BrowserDataViews';
 import { ExtractionView, MemoryView, SkillsView } from './components/views/SkillsAndMemoryViews';
 import { AuditAndRulesView, DashboardView, McpServerView, RunsAndReplayView, SchedulerView } from './components/views/OperationsViews';
-import { IntelligenceView } from './components/views/IntelligenceView';
-import { SearchView } from './components/views/SearchView';
-import { AccountView } from './components/views/AccountView';
-import { DevWorkbenchView } from './components/views/DevWorkbenchView';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { WebSearchView } from './components/WebSearchView';
 import { applyLiquidGlassTokens } from './utils/liquid-glass';
@@ -343,7 +347,17 @@ export const App: React.FC = () => {
 
         <main className="relative flex-1 min-w-0">
           {activeOverlayView ? (
-            <div className="absolute inset-0 z-20">{renderOverlay()}</div>
+            <div className="absolute inset-0 z-20">
+              <Suspense
+                fallback={
+                  <div className="flex h-full items-center justify-center bg-lavray-bg text-xs text-lavray-muted">
+                    Loading developer view...
+                  </div>
+                }
+              >
+                {renderOverlay()}
+              </Suspense>
+            </div>
           ) : isNewTab ? (
             <NewTabView />
           ) : isSearchTab ? (

@@ -1,23 +1,80 @@
 import http from 'node:http';
-import { timingSafeEqual } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { McpConfig, McpServerStatus } from '@shared/types';
 import type { PlatformRepository } from '@main/db/repositories/platform-repo';
+import type { BrowserRepository } from '@main/db/repositories/browser-repo';
+import type { AgentRepository } from '@main/db/repositories/agent-repo';
 import type { AuditLogger } from '@main/security/audit-logger';
 import type { SecretVault } from '@main/security/secrets';
 import type { TabManager } from '@main/browser/tab-manager';
 import type { PerceptionEngine } from '@main/cdp/perception';
+import type { DevInspectorService } from '@main/cdp/dev-inspector';
 import type { AgentOrchestrator } from '@main/agent/orchestrator';
 
 export const DEFAULT_MCP_TOOLS = [
   'list_tabs',
+  'get_active_tab',
+  'get_page_title',
+  'get_page_url',
   'read_tab',
   'navigate',
   'search_tabs',
   'extract_content',
+  'get_console_errors',
+  'get_network_summary',
+  'search_history',
+  'search_bookmarks',
   'run_task',
   'get_task_status',
+  'get_agent_run_details',
   'stop_task'
 ];
+
+const READ_ONLY_MCP_TOOLS = new Set([
+  'list_tabs',
+  'get_active_tab',
+  'get_page_title',
+  'get_page_url',
+  'read_tab',
+  'search_tabs',
+  'extract_content',
+  'get_console_errors',
+  'get_network_summary',
+  'search_history',
+  'search_bookmarks',
+  'get_task_status',
+  'get_agent_run_details'
+]);
+
+function isLoopbackHostHeader(host?: string): boolean {
+  if (!host) return false;
+  const clean = host.trim().toLowerCase();
+  return /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(clean);
+}
+
+function isAllowedOriginHeader(origin?: string): boolean {
+  if (!origin) return true;
+  try {
+    const u = new URL(origin);
+    return ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+function redactAuditArgs(args: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(args)) {
+    if (/token|secret|password|auth|cookie|key/i.test(k)) {
+      out[k] = '[REDACTED]';
+    } else if (typeof v === 'string' && v.length > 300) {
+      out[k] = `${v.slice(0, 300)}...`;
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
 
 export const DEFAULT_MCP_CONFIG: McpConfig = {
   enabled: false, // Disabled by default
@@ -39,7 +96,10 @@ export class LocalMcpServer {
     private readonly auditLogger: AuditLogger,
     private readonly tabManager: TabManager,
     private readonly perception: PerceptionEngine,
-    private readonly orchestrator: AgentOrchestrator
+    private readonly orchestrator: AgentOrchestrator,
+    private readonly devInspector?: DevInspectorService,
+    private readonly browserRepo?: BrowserRepository,
+    private readonly agentRepo?: AgentRepository
   ) {}
 
   public getConfig(): McpConfig {
@@ -139,7 +199,23 @@ export class LocalMcpServer {
   }
 
   private async handleHttpRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+    const requestId = randomUUID();
+    const startedAt = Date.now();
     res.setHeader('Content-Type', 'application/json');
+    res.setHeader('X-Request-Id', requestId);
+
+    // DNS rebinding & cross-origin protection
+    if (!isLoopbackHostHeader(req.headers.host) || !isAllowedOriginHeader(req.headers.origin)) {
+      this.auditLogger.log({
+        category: 'mcp',
+        action: 'mcp_origin_host_rejected',
+        actor: 'external_client',
+        details: { requestId, host: req.headers.host, origin: req.headers.origin }
+      });
+      res.statusCode = 403;
+      res.end(JSON.stringify({ error: 'Forbidden: non-loopback Host or Origin' }));
+      return;
+    }
 
     if (req.method !== 'POST' || req.url !== '/mcp') {
       res.statusCode = 404;
@@ -152,7 +228,7 @@ export class LocalMcpServer {
         category: 'mcp',
         action: 'mcp_auth_failed',
         actor: 'external_client',
-        details: { remoteAddress: req.socket.remoteAddress }
+        details: { requestId, remoteAddress: req.socket.remoteAddress }
       });
       res.statusCode = 401;
       res.end(JSON.stringify({ error: 'Unauthorized: invalid or missing Bearer token' }));
@@ -166,15 +242,20 @@ export class LocalMcpServer {
       return;
     }
 
-    let bodyRaw = '';
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
     for await (const chunk of req) {
-      bodyRaw += chunk;
-      if (bodyRaw.length > 262_144) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > 262_144) {
+        req.destroy();
         res.statusCode = 413;
-        res.end(JSON.stringify({ error: 'Payload too large' }));
+        res.end(JSON.stringify({ error: 'Payload too large (max 256KB)' }));
         return;
       }
+      chunks.push(buf);
     }
+    const bodyRaw = Buffer.concat(chunks).toString('utf8');
 
     let rpc: { id?: string | number; method?: string; params?: Record<string, unknown> };
     try {
@@ -221,18 +302,48 @@ export class LocalMcpServer {
       return;
     }
 
+    const permissionTier = READ_ONLY_MCP_TOOLS.has(toolName) ? 'read_only' : 'write';
     this.auditLogger.log({
       category: 'mcp',
       action: `mcp_tool_call:${toolName}`,
       actor: 'external_client',
-      details: { toolName, args }
+      details: { requestId, toolName, permissionTier, args: redactAuditArgs(args) }
     });
 
     try {
       const result = await this.executeMcpTool(toolName, args);
-      res.statusCode = 200;
-      res.end(JSON.stringify({ jsonrpc: '2.0', id: rpc.id ?? null, result }));
+      const serialized = JSON.stringify({ jsonrpc: '2.0', id: rpc.id ?? null, result });
+      if (serialized.length > 131_072) {
+        res.statusCode = 200;
+        res.end(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: rpc.id ?? null,
+            result: { truncated: true, summary: serialized.slice(0, 32_768) }
+          })
+        );
+      } else {
+        res.statusCode = 200;
+        res.end(serialized);
+      }
+      this.auditLogger.log({
+        category: 'mcp',
+        action: `mcp_tool_ok:${toolName}`,
+        actor: 'external_client',
+        details: { requestId, toolName, durationMs: Date.now() - startedAt }
+      });
     } catch (err) {
+      this.auditLogger.log({
+        category: 'mcp',
+        action: `mcp_tool_error:${toolName}`,
+        actor: 'external_client',
+        details: {
+          requestId,
+          toolName,
+          durationMs: Date.now() - startedAt,
+          error: err instanceof Error ? err.message : String(err)
+        }
+      });
       res.statusCode = 500;
       res.end(
         JSON.stringify({
@@ -248,6 +359,69 @@ export class LocalMcpServer {
     switch (toolName) {
       case 'list_tabs':
         return { tabs: this.tabManager.getAllTabs().filter((t) => !t.isPrivate) };
+
+      case 'get_active_tab':
+      case 'get_page_title':
+      case 'get_page_url': {
+        const publicTabs = this.tabManager.getAllTabs().filter((t) => !t.isPrivate);
+        const active = publicTabs[0] ?? null;
+        if (!active) return { tab: null };
+        if (toolName === 'get_page_title') return { tabId: active.id, title: active.title };
+        if (toolName === 'get_page_url') return { tabId: active.id, url: active.url };
+        return { tab: active };
+      }
+
+      case 'get_console_errors': {
+        const tabId = String(args.tabId || '');
+        const tab = this.tabManager.getTab(tabId);
+        if (!tab || tab.info.isPrivate) throw new Error(`Tab unavailable or private: ${tabId}`);
+        const entries = this.devInspector?.getConsoleEntries(tabId) ?? [];
+        return {
+          tabId,
+          errors: entries.filter((e) => e.level === 'error' || e.level === 'warn').slice(-50)
+        };
+      }
+
+      case 'get_network_summary': {
+        const tabId = String(args.tabId || '');
+        const tab = this.tabManager.getTab(tabId);
+        if (!tab || tab.info.isPrivate) throw new Error(`Tab unavailable or private: ${tabId}`);
+        const entries = this.devInspector?.getNetworkEntries(tabId) ?? [];
+        return {
+          tabId,
+          totalRequests: entries.length,
+          failedCount: entries.filter((e) => e.failed || (e.status !== null && e.status >= 400)).length,
+          requests: entries.slice(-40).map((e) => ({
+            method: e.method,
+            url: e.url,
+            status: e.status,
+            durationMs: e.durationMs,
+            failed: e.failed
+          }))
+        };
+      }
+
+      case 'search_history': {
+        const q = String(args.query || '');
+        const limit = Math.min(30, Math.max(1, Number(args.limit ?? 15)));
+        return { entries: this.browserRepo ? this.browserRepo.searchHistory(q, limit) : [] };
+      }
+
+      case 'search_bookmarks': {
+        const q = String(args.query || '');
+        return this.browserRepo ? this.browserRepo.listBookmarks(q) : { bookmarks: [], folders: [] };
+      }
+
+      case 'get_agent_run_details': {
+        const runId = String(args.runId || '');
+        const active = this.orchestrator.getActiveRuns().find((r) => r.id === runId);
+        if (active) return active;
+        if (this.agentRepo && typeof (this.agentRepo as { getRun?: (id: string) => unknown }).getRun === 'function') {
+          const saved = (this.agentRepo as { getRun: (id: string) => unknown }).getRun(runId);
+          if (saved) return saved;
+        }
+        throw new Error(`Run not found: ${runId}`);
+      }
 
       case 'search_tabs': {
         const q = String(args.query || '').toLowerCase();
@@ -280,17 +454,34 @@ export class LocalMcpServer {
 
       case 'navigate': {
         const tabId = String(args.tabId || '');
-        const url = String(args.url || '');
+        const url = String(args.url || '').trim();
+        let parsed: URL;
+        try {
+          parsed = new URL(url);
+        } catch {
+          throw new Error(`Invalid URL: ${url}`);
+        }
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          throw new Error(`Disallowed protocol for MCP navigate: ${parsed.protocol}`);
+        }
         const tab = this.tabManager.getTab(tabId);
         if (!tab || tab.info.isPrivate) throw new Error(`Tab unavailable: ${tabId}`);
-        const finalUrl = await this.tabManager.navigate(tabId, url);
+        const finalUrl = await this.tabManager.navigate(tabId, parsed.toString());
         return { tabId, url: finalUrl };
       }
 
       case 'run_task': {
         const goal = String(args.goal || '').trim();
         if (!goal) throw new Error('Missing goal');
-        const tabId = args.tabId ? String(args.tabId) : this.tabManager.getAllTabs()[0]?.id ?? null;
+        const publicTabs = this.tabManager.getAllTabs().filter((t) => !t.isPrivate);
+        const requestedTabId = args.tabId ? String(args.tabId) : null;
+        if (requestedTabId) {
+          const requestedTab = this.tabManager.getTab(requestedTabId);
+          if (!requestedTab || requestedTab.info.isPrivate) {
+            throw new Error(`Tab unavailable or private: ${requestedTabId}`);
+          }
+        }
+        const tabId = requestedTabId ?? publicTabs[0]?.id ?? null;
         const run = await this.orchestrator.startRun({
           conversationId: String(args.conversationId || 'mcp-default'),
           tabId,

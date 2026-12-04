@@ -194,6 +194,13 @@ export const IPC_CHANNELS = {
   CLOUD_UNLOCK_E2EE: 'lavray:cloud:unlock-e2ee',
   VOICE_TRANSCRIBE: 'lavray:voice:transcribe',
 
+  // Developer Inspector & API Workbench
+  DEV_INSPECTOR_START: 'lavray:dev:inspector-start',
+  DEV_INSPECTOR_GET: 'lavray:dev:inspector-get',
+  DEV_INSPECTOR_CLEAR: 'lavray:dev:inspector-clear',
+  DEV_INSPECTOR_HAR: 'lavray:dev:inspector-har',
+  DEV_HTTP_REQUEST: 'lavray:dev:http-request',
+
   // Content events (page -> main -> UI)
   CONTENT_SELECTION: 'lavray:content:selection',
   CONTENT_CONTEXT_ACTION: 'lavray:content:context-action'
@@ -207,6 +214,14 @@ export const TabCreateSchema = z.object({
 
 export const TabIdSchema = z.object({
   tabId: z.string().min(1).max(128)
+});
+
+export const DevHttpRequestSchema = z.object({
+  method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']),
+  url: z.string().min(1).max(4096),
+  headers: z.record(z.string(), z.string().max(4096)).optional(),
+  body: z.string().max(262_144).optional(),
+  timeoutMs: z.number().int().min(500).max(30_000).optional()
 });
 
 export const TabReorderSchema = z.object({

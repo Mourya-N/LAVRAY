@@ -22,6 +22,7 @@ import { SessionRestoreService } from './browser/session-restore';
 import { TabManager, resolveContentPreloadPath } from './browser/tab-manager';
 import { WindowManager, resolveUiPreloadPath } from './window-manager';
 import { CDPManager } from './cdp/cdp-manager';
+import { DevInspectorService } from './cdp/dev-inspector';
 import { ElementResolver } from './cdp/element-resolver';
 import { PerceptionEngine } from './cdp/perception';
 import { SelfHostedOpenAiProvider } from './agent/providers/self-hosted-provider';
@@ -204,6 +205,7 @@ app.whenReady().then(async () => {
   windowManagerRef = windowManager;
 
   const cdp = new CDPManager();
+  const devInspector = new DevInspectorService(cdp);
   const resolver = new ElementResolver(cdp);
   const perception = new PerceptionEngine(cdp, injectionGuard);
   const toolRegistry = new ToolRegistry(permissionGate, auditLogger);
@@ -312,7 +314,10 @@ app.whenReady().then(async () => {
     auditLogger,
     tabManager,
     perception,
-    orchestrator
+    orchestrator,
+    devInspector,
+    browserRepo,
+    agentRepo
   );
   if (mcpServer.getConfig().enabled) {
     await mcpServer.start().catch((err) => console.error('[MCP] Failed to auto-start:', err));
@@ -403,6 +408,7 @@ app.whenReady().then(async () => {
     mcpServer,
     vault,
     cdp,
+    devInspector,
     resolver,
     perception,
     screenshotsDir

@@ -28,16 +28,35 @@ export const CommandPaletteModal: React.FC = () => {
     setCommandPaletteOpen,
     tabs,
     activeTabId,
+    activeConversationId,
     verticalTabs,
     setVerticalTabs,
     setOverlayView,
+    setAgentPanelOpen,
+    openLavraySearch,
     setSettings,
     pushToast
   } = useLavrayStore();
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
 
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? null;
+
+  const fuzzyScore = (label: string, q: string): number => {
+    if (!q) return 1;
+    const l = label.toLowerCase();
+    if (l.includes(q)) return 100 - l.indexOf(q);
+    let qi = 0;
+    let score = 0;
+    for (let i = 0; i < l.length && qi < q.length; i++) {
+      if (l[i] === q[qi]) {
+        score += 2;
+        qi += 1;
+      }
+    }
+    return qi === q.length ? score : 0;
+  };
 
   const commands = useMemo<CommandItem[]>(() => {
     const list: CommandItem[] = [
@@ -140,16 +159,87 @@ export const CommandPaletteModal: React.FC = () => {
         run: () => setOverlayView('audit')
       },
       {
+        id: 'mcp-server',
+        label: 'Open Local MCP Server Controls',
+        icon: <Terminal className="h-4 w-4" />,
+        run: () => setOverlayView('mcp')
+      },
+      {
+        id: 'observability',
+        label: 'Open Observability & Costs Dashboard',
+        icon: <Code2 className="h-4 w-4" />,
+        run: () => setOverlayView('dashboard')
+      },
+      {
+        id: 'tech-search',
+        label: 'Open LAVRAY Technical & Research Search',
+        icon: <Search className="h-4 w-4" />,
+        run: () => openLavraySearch('')
+      },
+      {
+        id: 'ask-haya-tab',
+        label: 'Ask HAYA to Explain Active Page / Errors',
+        icon: <Search className="h-4 w-4" />,
+        run: () => {
+          setAgentPanelOpen(true);
+          if (activeConversationId && activeTabId) {
+            void window.lavray.startAgentRun({
+              conversationId: activeConversationId,
+              tabId: activeTabId,
+              mode: 'ask',
+              goal: 'Inspect the current tab, summarize its technical behavior, and highlight any errors or issues.'
+            });
+          }
+        }
+      },
+      {
         id: 'settings',
         label: 'Open Settings',
         icon: <Settings className="h-4 w-4" />,
         run: () => setOverlayView('settings')
-      }
+      },
+      ...tabs
+        .filter((t) => t.id !== activeTabId)
+        .slice(0, 8)
+        .map((t) => ({
+          id: `switch-tab:${t.id}`,
+          label: `Switch Tab: ${t.title || t.url}`,
+          icon: <Search className="h-4 w-4" />,
+          run: () => void window.lavray.activateTab(t.id)
+        }))
     ];
 
     const q = query.trim().toLowerCase();
-    return q ? list.filter((c) => c.label.toLowerCase().includes(q)) : list;
-  }, [query, activeTab, verticalTabs, setOverlayView, setVerticalTabs, setSettings, pushToast]);
+    if (!q) {
+      return [...list].sort((a, b) => {
+        const ai = recentIds.indexOf(a.id);
+        const bi = recentIds.indexOf(b.id);
+        if (ai !== -1 && bi !== -1) return ai - bi;
+        if (ai !== -1) return -1;
+        if (bi !== -1) return 1;
+        return 0;
+      });
+    }
+    return list
+      .map((item) => ({ item, score: fuzzyScore(item.label, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+  }, [
+    query,
+    tabs,
+    activeTabId,
+    activeTab,
+    activeConversationId,
+    verticalTabs,
+    recentIds,
+    setOverlayView,
+    setAgentPanelOpen,
+    openLavraySearch,
+    setVerticalTabs,
+    setSettings,
+    pushToast
+  ]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -159,6 +249,7 @@ export const CommandPaletteModal: React.FC = () => {
 
   const execute = (item?: CommandItem) => {
     if (!item) return;
+    setRecentIds((prev) => [item.id, ...prev.filter((id) => id !== item.id)].slice(0, 8));
     setCommandPaletteOpen(false);
     setQuery('');
     item.run();
