@@ -5,6 +5,7 @@ import {
   Clock,
   Code2,
   Copy,
+  Crosshair,
   Download,
   KeyRound,
   Play,
@@ -27,6 +28,7 @@ import {
   getJsonPointer,
   hmacSha256Hex,
   inspectUnicode,
+  interpolateTemplate,
   jsonToCsv,
   queryJsonPath,
   sha256Hex,
@@ -215,6 +217,10 @@ export const DevWorkbenchView: React.FC = () => {
   const [apiSecretName, setApiSecretName] = useState('default-bearer');
   const [apiSecretValue, setApiSecretValue] = useState('');
   const [apiUseSecret, setApiUseSecret] = useState(false);
+  const [activeEnvName, setActiveEnvName] = useState('default');
+  const [newEnvName, setNewEnvName] = useState('');
+  const [newVarKey, setNewVarKey] = useState('');
+  const [newVarVal, setNewVarVal] = useState('');
   const [apiSavedState, setApiSavedState] = useState<{
     collections: Array<{
       id: string;
@@ -229,9 +235,10 @@ export const DevWorkbenchView: React.FC = () => {
         updatedAt: number;
       }>;
     }>;
+    environments: Record<string, Record<string, string>>;
     history: Array<{ id: string; method: string; url: string; status: number; durationMs: number; sizeBytes: number; timestamp: number }>;
     secretIds: string[];
-  }>({ collections: [], history: [], secretIds: [] });
+  }>({ collections: [], environments: { default: {} }, history: [], secretIds: [] });
   const [apiLoading, setApiLoading] = useState(false);
   const [apiSnippetLang, setApiSnippetLang] = useState<'curl' | 'fetch' | 'python' | 'java'>('curl');
   const [apiResponse, setApiResponse] = useState<{
@@ -251,10 +258,31 @@ export const DevWorkbenchView: React.FC = () => {
   useEffect(() => {
     if (tab === 'api') {
       void window.lavray.getApiWorkbenchState().then((s) => {
-        setApiSavedState({ collections: s.collections, history: s.history, secretIds: s.secretIds });
+        setApiSavedState({
+          collections: s.collections,
+          environments: s.environments && Object.keys(s.environments).length > 0 ? s.environments : { default: {} },
+          history: s.history,
+          secretIds: s.secretIds
+        });
       }).catch(() => {});
     }
   }, [tab]);
+
+  const activeEnvVars = useMemo(
+    () => apiSavedState.environments[activeEnvName] ?? {},
+    [apiSavedState.environments, activeEnvName]
+  );
+
+  const apiUrlPreview = useMemo(() => {
+    const secretPlaceholders: Record<string, string> = {};
+    for (const sid of apiSavedState.secretIds) {
+      secretPlaceholders[sid] = '[SECRET]';
+      if (sid.startsWith(`env:${activeEnvName}:`)) {
+        secretPlaceholders[sid.slice(`env:${activeEnvName}:`.length)] = '[SECRET]';
+      }
+    }
+    return interpolateTemplate(apiUrl, activeEnvVars, secretPlaceholders);
+  }, [apiUrl, activeEnvVars, activeEnvName, apiSavedState.secretIds]);
 
   // --- Live CDP Network & Console Inspector ---
   const [inspectorData, setInspectorData] = useState<{
@@ -284,6 +312,7 @@ export const DevWorkbenchView: React.FC = () => {
   const [inspectorSubTab, setInspectorSubTab] = useState<'network' | 'console' | 'dom'>('network');
   const [inspectorFilter, setInspectorFilter] = useState('');
   const [domSelector, setDomSelector] = useState('body');
+  const [domPicking, setDomPicking] = useState(false);
   const [domNode, setDomNode] = useState<{
     backendNodeId: number;
     tag: string;
@@ -291,12 +320,43 @@ export const DevWorkbenchView: React.FC = () => {
     classes: string[];
     attributes: Record<string, string>;
     childCount: number;
+    cssSelector: string;
+    xpath: string;
     outerHtml: string;
     boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
     computedStyles: Record<string, string>;
     accessibility: { role?: string; name?: string } | null;
   } | null>(null);
   const [domMatches, setDomMatches] = useState<Array<{ backendNodeId: number; tag: string; id: string; classes: string[] }>>([]);
+
+  useEffect(() => {
+    const unsub = window.lavray.onDomNodePicked((payload) => {
+      if (payload.tabId === activeTabId) {
+        setDomPicking(false);
+        setDomNode(payload.node);
+        setDomSelector(payload.node.cssSelector);
+      }
+    });
+    return () => {
+      unsub();
+    };
+  }, [activeTabId]);
+
+  useEffect(() => {
+    if (!domPicking) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && activeTabId) {
+        void window.lavray.stopDomPicker(activeTabId);
+        setDomPicking(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (activeTabId) void window.lavray.stopDomPicker(activeTabId);
+      setDomPicking(false);
+    };
+  }, [domPicking, activeTabId]);
 
   const refreshInspector = async () => {
     if (!activeTabId) return;
@@ -353,6 +413,7 @@ export const DevWorkbenchView: React.FC = () => {
         url: apiUrl.trim(),
         headers,
         secretHeaderRefs: apiUseSecret && apiSecretName ? { Authorization: apiSecretName } : undefined,
+        environmentName: activeEnvName,
         body: apiBodyText || undefined,
         allowLocalhost: apiAllowLocalhost
       });
@@ -1043,14 +1104,139 @@ export const DevWorkbenchView: React.FC = () => {
                 type="button"
                 onClick={() =>
                   copyText(
-                    JSON.stringify({ collections: apiSavedState.collections, exportedWithSecretsRedacted: true }, null, 2),
-                    'Redacted collection exported'
+                    JSON.stringify(
+                      {
+                        version: 2,
+                        exportedAt: new Date().toISOString(),
+                        exportedWithSecretsRedacted: true,
+                        collections: apiSavedState.collections,
+                        environments: apiSavedState.environments
+                      },
+                      null,
+                      2
+                    ),
+                    'Redacted collection & environments exported'
                   )
                 }
                 className="rounded bg-lavray-elevated px-2.5 py-0.5 hover:bg-lavray-hover"
               >
                 Export Redacted
               </button>
+            </div>
+
+            {/* Environment Selector & {{var}} Interpolation */}
+            <div className="rounded-lg border border-lavray-border bg-lavray-surface p-3 space-y-2 text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">Environment:</span>
+                  <select
+                    value={activeEnvName}
+                    onChange={(e) => setActiveEnvName(e.target.value)}
+                    aria-label="Active API Environment"
+                    className="rounded border border-lavray-border bg-lavray-bg px-2 py-0.5 font-mono"
+                  >
+                    {Object.keys(apiSavedState.environments).map((env) => (
+                      <option key={env} value={env}>
+                        {env}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    value={newEnvName}
+                    onChange={(e) => setNewEnvName(e.target.value)}
+                    placeholder="New env name"
+                    className="w-28 rounded border border-lavray-border bg-lavray-bg px-2 py-0.5 font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = newEnvName.trim();
+                      if (!clean) return;
+                      const nextEnvs = { ...apiSavedState.environments, [clean]: { ...(apiSavedState.environments[activeEnvName] ?? {}) } };
+                      setApiSavedState((prev) => ({ ...prev, environments: nextEnvs }));
+                      setActiveEnvName(clean);
+                      setNewEnvName('');
+                      void window.lavray.saveApiWorkbenchState({ environments: nextEnvs });
+                    }}
+                    className="rounded bg-lavray-elevated px-2 py-0.5 hover:bg-lavray-hover"
+                  >
+                    Create / Clone
+                  </button>
+                  {activeEnvName !== 'default' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextEnvs = { ...apiSavedState.environments };
+                        delete nextEnvs[activeEnvName];
+                        setApiSavedState((prev) => ({ ...prev, environments: nextEnvs }));
+                        setActiveEnvName('default');
+                        void window.lavray.saveApiWorkbenchState({ environments: nextEnvs });
+                      }}
+                      className="rounded text-lavray-danger px-2 py-0.5 hover:bg-lavray-danger/10"
+                    >
+                      Delete Env
+                    </button>
+                  )}
+                </div>
+                <span className="font-mono text-lavray-muted truncate max-w-md" title={apiUrlPreview.redactedPreview}>
+                  Resolved: {apiUrlPreview.redactedPreview}
+                </span>
+              </div>
+              {apiUrlPreview.missingVars.length > 0 && (
+                <div className="text-lavray-warning font-medium">
+                  Missing variables: {apiUrlPreview.missingVars.map((v) => `{{${v}}}`).join(', ')}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <input
+                  value={newVarKey}
+                  onChange={(e) => setNewVarKey(e.target.value)}
+                  placeholder="varName (e.g. baseUrl)"
+                  className="w-36 rounded border border-lavray-border bg-lavray-bg px-2 py-0.5 font-mono"
+                />
+                <input
+                  value={newVarVal}
+                  onChange={(e) => setNewVarVal(e.target.value)}
+                  placeholder="value (ordinary non-secret)"
+                  className="flex-1 min-w-[160px] rounded border border-lavray-border bg-lavray-bg px-2 py-0.5 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const k = newVarKey.trim();
+                    if (!k) return;
+                    const nextEnvs = {
+                      ...apiSavedState.environments,
+                      [activeEnvName]: { ...(apiSavedState.environments[activeEnvName] ?? {}), [k]: newVarVal }
+                    };
+                    setApiSavedState((prev) => ({ ...prev, environments: nextEnvs }));
+                    setNewVarKey('');
+                    setNewVarVal('');
+                    void window.lavray.saveApiWorkbenchState({ environments: nextEnvs });
+                  }}
+                  className="rounded bg-lavray-elevated px-2.5 py-0.5 hover:bg-lavray-hover font-medium"
+                >
+                  Set Variable
+                </button>
+                {Object.entries(activeEnvVars).map(([vk, vv]) => (
+                  <span key={vk} className="inline-flex items-center gap-1 rounded bg-lavray-bg px-2 py-0.5 font-mono border border-lavray-border">
+                    {`{{${vk}}}`}=<span className="text-lavray-secondary max-w-[120px] truncate">{vv}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const copy = { ...activeEnvVars };
+                        delete copy[vk];
+                        const nextEnvs = { ...apiSavedState.environments, [activeEnvName]: copy };
+                        setApiSavedState((prev) => ({ ...prev, environments: nextEnvs }));
+                        void window.lavray.saveApiWorkbenchState({ environments: nextEnvs });
+                      }}
+                      className="text-lavray-muted hover:text-lavray-danger"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -1213,6 +1399,31 @@ export const DevWorkbenchView: React.FC = () => {
                     type="button"
                     onClick={async () => {
                       if (!activeTabId) return;
+                      if (domPicking) {
+                        await window.lavray.stopDomPicker(activeTabId);
+                        setDomPicking(false);
+                      } else {
+                        try {
+                          await window.lavray.startDomPicker(activeTabId);
+                          setDomPicking(true);
+                          pushToast('Hover and click an element on the page (Esc to cancel)', 'info');
+                        } catch (err) {
+                          pushToast(err instanceof Error ? err.message : 'Picker failed to start', 'danger');
+                        }
+                      }
+                    }}
+                    aria-pressed={domPicking}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium ${
+                      domPicking ? 'bg-lavray-danger text-white' : 'bg-lavray-elevated hover:bg-lavray-hover'
+                    }`}
+                  >
+                    <Crosshair className="h-3.5 w-3.5" />
+                    {domPicking ? 'Cancel Pick (Esc)' : 'Pick Element'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!activeTabId) return;
                       try {
                         const res = await window.lavray.inspectDom({ tabId: activeTabId, selector: domSelector });
                         if (res.node) setDomNode(res.node);
@@ -1276,19 +1487,45 @@ export const DevWorkbenchView: React.FC = () => {
                 {domNode && (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div className="rounded-xl border border-lavray-border bg-lavray-surface p-3 space-y-2">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono font-semibold text-lavray-accent">
                           &lt;{domNode.tag}
                           {domNode.id ? `#${domNode.id}` : ''}
                           {domNode.classes.length ? `.${domNode.classes.join('.')}` : ''}&gt;
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => copyText(domNode.outerHtml, 'outerHTML copied')}
-                          className="text-lavray-accent hover:underline"
-                        >
-                          Copy outerHTML
-                        </button>
+                        <div className="flex flex-wrap gap-2 text-[11px]">
+                          <button
+                            type="button"
+                            onClick={() => copyText(domNode.cssSelector, 'CSS Selector copied')}
+                            className="text-lavray-accent hover:underline"
+                          >
+                            Copy Selector
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyText(domNode.xpath, 'XPath copied')}
+                            className="text-lavray-accent hover:underline"
+                          >
+                            Copy XPath
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyText(JSON.stringify(domNode, null, 2), 'Node JSON copied')}
+                            className="text-lavray-accent hover:underline"
+                          >
+                            Copy JSON
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyText(domNode.outerHtml, 'outerHTML copied')}
+                            className="text-lavray-accent hover:underline"
+                          >
+                            Copy outerHTML
+                          </button>
+                        </div>
+                      </div>
+                      <div className="text-[10.5px] font-mono text-lavray-muted truncate" title={domNode.cssSelector}>
+                        Selector: {domNode.cssSelector} • XPath: {domNode.xpath}
                       </div>
                       {domNode.boxModel && (
                         <div className="text-[11px] font-mono text-lavray-secondary">

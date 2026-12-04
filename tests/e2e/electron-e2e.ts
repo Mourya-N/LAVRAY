@@ -20,6 +20,8 @@ import { SessionRestoreService } from '@main/browser/session-restore';
 import { TabManager, resolveContentPreloadPath } from '@main/browser/tab-manager';
 import { WindowManager, resolveUiPreloadPath } from '@main/window-manager';
 import { CDPManager } from '@main/cdp/cdp-manager';
+import { DevInspectorService } from '@main/cdp/dev-inspector';
+import { ApiWorkbenchService } from '@main/cloud/api-workbench-service';
 import { ElementResolver } from '@main/cdp/element-resolver';
 import { PerceptionEngine } from '@main/cdp/perception';
 import { MockModelProvider } from '@main/agent/providers/mock-provider';
@@ -943,6 +945,39 @@ app.whenReady().then(async () => {
     } finally {
       await new Promise<void>((resolve) => adServer.close(() => resolve()));
     }
+  });
+
+  await runCase('devtools', 'CDP DOM/CSS Inspector, interactive picker lifecycle, and API {{var}} env interpolation work end-to-end', async () => {
+    const devInspector = new DevInspectorService(cdp);
+    const apiWb = new ApiWorkbenchService(platformRepo, vault);
+    vault.setApiSecret('env:e2e:token', 'e2e-secret-val');
+    platformRepo.setSetting('dev.api.environments', {
+      e2e: { baseUrl: server.baseUrl, pathSeg: '' }
+    });
+
+    const res = await apiWb.executeRequest({
+      method: 'GET',
+      url: '{{baseUrl}}/{{pathSeg}}',
+      headers: { Authorization: 'Bearer {{token}}' },
+      environmentName: 'e2e',
+      allowLocalhost: true
+    });
+    assert.equal(res.status, 200);
+
+    await tabManager.navigate(mainTabId, `${server.baseUrl}/`);
+    await waitForTabLoad(tabManager, mainTabId);
+    const wc = tabManager.getWebContents(mainTabId)!;
+
+    const inspected = await devInspector.inspectDomNode(mainTabId, wc, { selector: 'h1' });
+    assert.equal(inspected.tag, 'h1');
+    assert.ok(inspected.cssSelector.length > 0);
+    assert.ok(inspected.xpath.includes('h1'));
+
+    await devInspector.startDomPicker(mainTabId, wc, () => {});
+    assert.equal(devInspector.isPickerActive(mainTabId), true);
+    devInspector.stopDomPicker(mainTabId);
+    assert.equal(devInspector.isPickerActive(mainTabId), false);
+    devInspector.stopInspecting(mainTabId);
   });
 
   const passedCount = results.filter((r) => r.passed).length;

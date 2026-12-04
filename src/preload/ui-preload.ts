@@ -72,11 +72,16 @@ const lavrayApi = {
     invoke(IPC_CHANNELS.DEV_INSPECTOR_DOM, payload),
   highlightDomNode: (tabId: string, backendNodeId?: number) =>
     invoke(IPC_CHANNELS.DEV_INSPECTOR_HIGHLIGHT, { tabId, backendNodeId }),
+  startDomPicker: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_PICK_START, { tabId }),
+  stopDomPicker: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_PICK_STOP, { tabId }),
+  onDomNodePicked: (cb: (payload: { tabId: string; node: unknown }) => void) =>
+    subscribe(IPC_CHANNELS.DEV_INSPECTOR_PICKED, cb),
   sendDevHttpRequest: (req: {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
     url: string;
     headers?: Record<string, string>;
     secretHeaderRefs?: Record<string, string>;
+    environmentName?: string;
     body?: string;
     timeoutMs?: number;
     maxResponseBytes?: number;

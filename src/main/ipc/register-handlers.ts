@@ -414,6 +414,23 @@ export function registerAllIpcHandlers(services: MainServices): void {
     await devInspector.highlightNode(q.tabId, tab.view.webContents, q.backendNodeId);
     return { ok: true };
   });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_PICK_START, async (_e, p, win) => {
+    if (!devInspector) throw new Error('DevInspector unavailable');
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    const tab = tabManager.getTab(tabId);
+    if (!tab || tab.info.isPrivate) throw new Error('Tab unavailable or private');
+    await devInspector.startDomPicker(tabId, tab.view.webContents, (node) => {
+      if (!win.isDestroyed()) {
+        win.webContents.send(IPC_CHANNELS.DEV_INSPECTOR_PICKED, { tabId, node });
+      }
+    });
+    return { picking: true };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_PICK_STOP, (_e, p) => {
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    devInspector?.stopDomPicker(tabId);
+    return { picking: false };
+  });
   handleTrusted(IPC_CHANNELS.DEV_HTTP_REQUEST, async (_e, p) => {
     const req = validateIpcPayload(DevHttpRequestSchema, p);
     return apiWorkbench.executeRequest(req);

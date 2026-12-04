@@ -122,6 +122,8 @@ export interface LavrayBridge {
       classes: string[];
       attributes: Record<string, string>;
       childCount: number;
+      cssSelector: string;
+      xpath: string;
       outerHtml: string;
       boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
       computedStyles: Record<string, string>;
@@ -130,11 +132,33 @@ export interface LavrayBridge {
     matches?: Array<{ backendNodeId: number; tag: string; id: string; classes: string[] }>;
   }>;
   highlightDomNode: (tabId: string, backendNodeId?: number) => Promise<{ ok: boolean }>;
+  startDomPicker: (tabId: string) => Promise<{ picking: boolean }>;
+  stopDomPicker: (tabId: string) => Promise<{ picking: boolean }>;
+  onDomNodePicked: (
+    cb: (payload: {
+      tabId: string;
+      node: {
+        backendNodeId: number;
+        tag: string;
+        id: string;
+        classes: string[];
+        attributes: Record<string, string>;
+        childCount: number;
+        cssSelector: string;
+        xpath: string;
+        outerHtml: string;
+        boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
+        computedStyles: Record<string, string>;
+        accessibility: { role?: string; name?: string } | null;
+      };
+    }) => void
+  ) => () => void;
   sendDevHttpRequest: (req: {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
     url: string;
     headers?: Record<string, string>;
     secretHeaderRefs?: Record<string, string>;
+    environmentName?: string;
     body?: string;
     timeoutMs?: number;
     maxResponseBytes?: number;

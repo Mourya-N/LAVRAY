@@ -51,6 +51,7 @@ export class DevInspectorService {
     string,
     { webContents: WebContents; onMessage: (event: Electron.Event, method: string, params: Record<string, unknown>) => void }
   >();
+  private pickersByTab = new Map<string, () => void>();
 
   constructor(private readonly cdp: CDPManager) {}
 
@@ -227,6 +228,8 @@ export class DevInspectorService {
     classes: string[];
     attributes: Record<string, string>;
     childCount: number;
+    cssSelector: string;
+    xpath: string;
     outerHtml: string;
     boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
     computedStyles: Record<string, string>;
@@ -326,13 +329,82 @@ export class DevInspectorService {
     }
 
     const axNode = axRes?.nodes?.[0];
+    const tag = described.node.nodeName.toLowerCase();
+    const idAttr = attributes.id || '';
+    const classes = (attributes.class || '').split(/\s+/).filter(Boolean);
+
+    // Compute concise CSS selector & XPath via read-only DOM.resolveNode + Runtime.callFunctionOn
+    let cssSelector = idAttr
+      ? `#${idAttr}`
+      : classes.length > 0
+      ? `${tag}.${classes.slice(0, 3).join('.')}`
+      : tag;
+    let xpath = `//${tag}`;
+    try {
+      const resolved = await this.cdp.sendCommand<{ object?: { objectId?: string } }>(
+        tabId,
+        webContents,
+        'DOM.resolveNode',
+        { backendNodeId }
+      );
+      if (resolved.object?.objectId) {
+        const fnRes = await this.cdp.sendCommand<{
+          result?: { value?: { cssSelector?: string; xpath?: string } };
+        }>(tabId, webContents, 'Runtime.callFunctionOn', {
+          objectId: resolved.object.objectId,
+          returnByValue: true,
+          functionDeclaration: `function() {
+            const el = this;
+            if (!el || el.nodeType !== 1) return {};
+            const getCss = (node) => {
+              if (node.id) return '#' + CSS.escape(node.id);
+              const parts = [];
+              let cur = node;
+              while (cur && cur.nodeType === 1 && parts.length < 5) {
+                let sel = cur.tagName.toLowerCase();
+                if (cur.id) { parts.unshift('#' + CSS.escape(cur.id)); break; }
+                const cls = Array.from(cur.classList || []).slice(0, 2).map((c) => '.' + CSS.escape(c)).join('');
+                if (cls) sel += cls;
+                else if (cur.parentElement) {
+                  const sibs = Array.from(cur.parentElement.children).filter((s) => s.tagName === cur.tagName);
+                  if (sibs.length > 1) sel += ':nth-of-type(' + (sibs.indexOf(cur) + 1) + ')';
+                }
+                parts.unshift(sel);
+                cur = cur.parentElement;
+              }
+              return parts.join(' > ');
+            };
+            const getXpath = (node) => {
+              const segs = [];
+              let cur = node;
+              while (cur && cur.nodeType === 1) {
+                let idx = 1;
+                let sib = cur.previousElementSibling;
+                while (sib) { if (sib.tagName === cur.tagName) idx++; sib = sib.previousElementSibling; }
+                segs.unshift(cur.tagName.toLowerCase() + (idx > 1 ? '[' + idx + ']' : ''));
+                cur = cur.parentElement;
+              }
+              return '/' + segs.join('/');
+            };
+            return { cssSelector: getCss(el), xpath: getXpath(el) };
+          }`
+        });
+        if (fnRes.result?.value?.cssSelector) cssSelector = fnRes.result.value.cssSelector;
+        if (fnRes.result?.value?.xpath) xpath = fnRes.result.value.xpath;
+      }
+    } catch {
+      // Safe fallback to deterministic tag/id/class selector
+    }
+
     return {
       backendNodeId,
-      tag: described.node.nodeName.toLowerCase(),
-      id: attributes.id || '',
-      classes: (attributes.class || '').split(/\s+/).filter(Boolean),
+      tag,
+      id: idAttr,
+      classes,
       attributes,
       childCount: described.node.childNodeCount ?? 0,
+      cssSelector,
+      xpath,
       outerHtml: (outerRes.outerHTML || '').slice(0, 16_384),
       boxModel: boxRes?.model ?? null,
       computedStyles,
@@ -409,6 +481,67 @@ export class DevInspectorService {
         }
       })
       .catch(() => {});
+  }
+
+  public async startDomPicker(
+    tabId: string,
+    webContents: WebContents,
+    onPicked: (node: Awaited<ReturnType<DevInspectorService['inspectDomNode']>>) => void
+  ): Promise<void> {
+    if (webContents.isDestroyed()) throw new Error('Tab WebContents destroyed');
+    this.stopDomPicker(tabId);
+    await this.startInspecting(tabId, webContents);
+    await this.cdp.sendCommand(tabId, webContents, 'DOM.enable', {});
+    await this.cdp.sendCommand(tabId, webContents, 'Overlay.enable', {});
+    await this.cdp.sendCommand(tabId, webContents, 'Overlay.setInspectMode', {
+      mode: 'searchForNode',
+      highlightConfig: {
+        showInfo: true,
+        showStyles: true,
+        contentColor: { r: 111, g: 168, b: 220, a: 0.45 },
+        paddingColor: { r: 147, g: 196, b: 125, a: 0.35 },
+        marginColor: { r: 246, g: 178, b: 107, a: 0.35 }
+      }
+    });
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      this.pickersByTab.delete(tabId);
+      if (!webContents.isDestroyed()) {
+        webContents.debugger.removeListener('message', onOverlayMessage);
+        webContents.removeListener('did-start-navigation', cleanup);
+        void this.cdp
+          .sendCommand(tabId, webContents, 'Overlay.setInspectMode', { mode: 'none' })
+          .catch(() => {});
+      }
+    };
+
+    const onOverlayMessage = (_event: Electron.Event, method: string, params: Record<string, unknown>) => {
+      if (method !== 'Overlay.inspectNodeRequested') return;
+      const backendNodeId = Number(params.backendNodeId || 0);
+      cleanup();
+      if (!backendNodeId || webContents.isDestroyed()) return;
+      void this.inspectDomNode(tabId, webContents, { backendNodeId })
+        .then((node) => onPicked(node))
+        .catch(() => {});
+    };
+
+    this.pickersByTab.set(tabId, cleanup);
+    webContents.debugger.on('message', onOverlayMessage);
+    webContents.once('did-start-navigation', cleanup);
+    webContents.once('destroyed', cleanup);
+    webContents.debugger.once('detach', cleanup);
+  }
+
+  public stopDomPicker(tabId: string): void {
+    const cleanup = this.pickersByTab.get(tabId);
+    if (cleanup) cleanup();
+  }
+
+  public isPickerActive(tabId: string): boolean {
+    return this.pickersByTab.has(tabId);
   }
 
   public getNetworkEntries(tabId: string): InspectedNetworkEntry[] {

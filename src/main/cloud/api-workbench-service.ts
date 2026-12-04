@@ -1,3 +1,4 @@
+import { interpolateTemplate } from '../../shared/dev-workbench-utils';
 import { SsrfGuard } from '../../backend/security/ssrf-guard';
 import { redactHeaders } from '../cdp/dev-inspector';
 import type { PlatformRepository } from '../db/repositories/platform-repo';
@@ -44,6 +45,7 @@ export interface ExecuteApiRequestInput {
   url: string;
   headers?: Record<string, string>;
   secretHeaderRefs?: Record<string, string>;
+  environmentName?: string;
   body?: string;
   timeoutMs?: number;
   maxResponseBytes?: number;
@@ -94,9 +96,33 @@ export class ApiWorkbenchService {
     const maxBytes = Math.min(2_097_152, Math.max(1024, input.maxResponseBytes ?? 524_288));
     const timeoutMs = Math.min(30_000, Math.max(500, input.timeoutMs ?? 12_000));
 
-    let currentUrl = (await this.validateTargetUrl(input.url, allowLocalhost)).toString();
+    // Resolve {{var}} environment variables & Vault secrets immediately before URL validation
+    const envName = input.environmentName?.trim();
+    const allEnvs = this.repo.getSetting<Record<string, Record<string, string>>>('dev.api.environments', { default: {} });
+    const envVars = envName ? (allEnvs[envName] ?? {}) : {};
+    const secretMap: Record<string, string> = {};
+    for (const sid of this.vault.listApiSecretIds()) {
+      const val = this.vault.getApiSecret(sid);
+      if (val !== undefined) {
+        secretMap[sid] = val;
+        if (envName && sid.startsWith(`env:${envName}:`)) {
+          secretMap[sid.slice(`env:${envName}:`.length)] = val;
+        }
+      }
+    }
 
-    const outboundHeaders: Record<string, string> = { ...(input.headers ?? {}) };
+    const urlInterp = interpolateTemplate(input.url, envVars, secretMap);
+    if (urlInterp.missingVars.length > 0) {
+      throw new Error(`Unresolved URL variables: ${urlInterp.missingVars.join(', ')}`);
+    }
+
+    let currentUrl = (await this.validateTargetUrl(urlInterp.resolved, allowLocalhost)).toString();
+
+    const outboundHeaders: Record<string, string> = {};
+    for (const [hk, hv] of Object.entries(input.headers ?? {})) {
+      const hInterp = interpolateTemplate(hv, envVars, secretMap);
+      outboundHeaders[hk] = hInterp.resolved;
+    }
     if (input.secretHeaderRefs) {
       for (const [headerName, secretId] of Object.entries(input.secretHeaderRefs)) {
         const secretVal = this.vault.getApiSecret(secretId);
@@ -105,6 +131,11 @@ export class ApiWorkbenchService {
         }
       }
     }
+
+    const bodyResolved =
+      input.body !== undefined && input.method !== 'GET' && input.method !== 'HEAD'
+        ? interpolateTemplate(input.body, envVars, secretMap).resolved
+        : undefined;
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -117,7 +148,7 @@ export class ApiWorkbenchService {
         resp = await this.fetchFn(currentUrl, {
           method: input.method,
           headers: outboundHeaders,
-          body: input.method !== 'GET' && input.method !== 'HEAD' ? input.body : undefined,
+          body: bodyResolved,
           credentials: 'omit',
           redirect: 'manual',
           signal: ctrl.signal

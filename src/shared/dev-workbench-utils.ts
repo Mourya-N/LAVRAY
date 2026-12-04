@@ -553,3 +553,57 @@ export function collectAllExpandablePaths(root: unknown, maxNodes = 20_000): Set
   visit(root, '$');
   return paths;
 }
+
+export interface InterpolationResult {
+  resolved: string;
+  redactedPreview: string;
+  missingVars: string[];
+  usedSecrets: string[];
+}
+
+const TEMPLATE_VAR_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
+
+/**
+ * Single-pass, non-recursive {{var}} template interpolation.
+ * Prevents circular/recursive expansion and produces a secret-redacted preview.
+ */
+export function interpolateTemplate(
+  template: string,
+  vars: Record<string, string>,
+  secrets: Record<string, string> = {}
+): InterpolationResult {
+  if (!template) {
+    return { resolved: '', redactedPreview: '', missingVars: [], usedSecrets: [] };
+  }
+  const missingSet = new Set<string>();
+  const secretSet = new Set<string>();
+
+  const resolved = template.replace(TEMPLATE_VAR_RE, (full, name: string) => {
+    if (Object.prototype.hasOwnProperty.call(secrets, name)) {
+      secretSet.add(name);
+      return secrets[name];
+    }
+    if (Object.prototype.hasOwnProperty.call(vars, name)) {
+      return vars[name];
+    }
+    missingSet.add(name);
+    return full;
+  });
+
+  const redactedPreview = template.replace(TEMPLATE_VAR_RE, (full, name: string) => {
+    if (Object.prototype.hasOwnProperty.call(secrets, name)) {
+      return `[SECRET:${name}]`;
+    }
+    if (Object.prototype.hasOwnProperty.call(vars, name)) {
+      return vars[name];
+    }
+    return full;
+  });
+
+  return {
+    resolved,
+    redactedPreview,
+    missingVars: Array.from(missingSet),
+    usedSecrets: Array.from(secretSet)
+  };
+}
