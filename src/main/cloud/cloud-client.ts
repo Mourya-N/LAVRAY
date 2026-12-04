@@ -1308,6 +1308,7 @@ export class CloudClientService {
       };
       const shouldDiscoverWeb =
         !['current_page', 'cross_tab', 'personal_knowledge'].includes(activeMode) &&
+        process.env.LAVRAY_DISABLE_EXTERNAL_WEB_DISCOVERY !== 'true' &&
         (this.hasInjectedWebDiscovery || !process.env.VITEST);
 
       if (shouldDiscoverWeb) {

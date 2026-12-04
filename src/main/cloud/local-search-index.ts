@@ -282,7 +282,10 @@ export class LocalSearchIndexService {
     }
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
     const host = parsed.hostname.toLowerCase();
-    if (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local')) {
+    if (
+      process.env.LAVRAY_ALLOW_LOCALHOST_SEARCH_TEST !== 'true' &&
+      (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local'))
+    ) {
       return;
     }
     const cleanText = textContent.replace(/\s+/g, ' ').trim();

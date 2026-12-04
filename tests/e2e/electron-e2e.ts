@@ -213,6 +213,8 @@ app.whenReady().then(async () => {
     localSearchIndex
   );
 
+  const devInspector = new DevInspectorService(cdp);
+
   registerAllIpcHandlers({
     windowManager,
     tabManager,
@@ -234,6 +236,7 @@ app.whenReady().then(async () => {
     mcpServer,
     vault,
     cdp,
+    devInspector,
     resolver,
     perception,
     screenshotsDir
@@ -278,12 +281,26 @@ app.whenReady().then(async () => {
       hasRoot: Boolean(document.getElementById('root')?.children.length),
       hasLavrayBridge: typeof window.lavray === 'object',
       hasAddressInput: Boolean(document.querySelector('input[placeholder*="Search or enter website URL"]')),
+      hasAgentToggle: Boolean(document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]')),
       hasAgentPanel: Boolean(document.querySelector('aside textarea'))
     }))()`);
     assert.equal(uiCheck.hasRoot, true);
     assert.equal(uiCheck.hasLavrayBridge, true);
     assert.equal(uiCheck.hasAddressInput, true);
-    assert.equal(uiCheck.hasAgentPanel, true);
+    assert.equal(uiCheck.hasAgentToggle, true);
+    assert.equal(uiCheck.hasAgentPanel, false);
+
+    // Open HAYA panel via UI toggle, verify textarea mounts, then restore closed state
+    await win.webContents.executeJavaScript(`document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]').click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('aside textarea'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]').click()`);
+    await waitForCondition(
+      async () => !(await win.webContents.executeJavaScript(`Boolean(document.querySelector('aside textarea'))`)),
+      3000
+    );
     assert.equal(rendererErrors.length, 0, `Renderer errors: ${rendererErrors.join('; ')}`);
   });
 
@@ -339,11 +356,11 @@ app.whenReady().then(async () => {
   await runCase('UI', 'Agent panel opens/closes and updates WebContentsView layout bounds', async () => {
     const initialW = tabManager.getTab(mainTabId)!.view.getBounds().width;
     await win.webContents.executeJavaScript(`document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]').click()`);
-    await new Promise((r) => setTimeout(r, 150));
-    const expandedW = tabManager.getTab(mainTabId)!.view.getBounds().width;
-    assert.ok(expandedW > initialW, `Expected WebContentsView width to grow when panel closed (${initialW} -> ${expandedW})`);
+    await waitForCondition(async () => tabManager.getTab(mainTabId)!.view.getBounds().width < initialW, 3000);
+    const panelOpenW = tabManager.getTab(mainTabId)!.view.getBounds().width;
+    assert.ok(panelOpenW < initialW, `Expected WebContentsView width to shrink when panel opened (${initialW} -> ${panelOpenW})`);
     await win.webContents.executeJavaScript(`document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]').click()`);
-    await new Promise((r) => setTimeout(r, 150));
+    await waitForCondition(async () => tabManager.getTab(mainTabId)!.view.getBounds().width === initialW, 3000);
     const restoredW = tabManager.getTab(mainTabId)!.view.getBounds().width;
     assert.equal(restoredW, initialW);
   });
@@ -675,8 +692,24 @@ app.whenReady().then(async () => {
     assert.ok(dbRun.steps.some((s) => s.toolExecution?.toolName === 'click' && s.toolExecution.success));
 
     // Verify UI AgentPanel displays the run timeline & final message
-    const uiState = await win.webContents.executeJavaScript(`document.querySelector('aside')?.innerText || ''`);
-    assert.ok(uiState.includes('OAuth2'), 'AgentPanel UI did not display run output');
+    await win.webContents.executeJavaScript(`
+      (() => {
+        if (!document.querySelector('aside')) {
+          document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]')?.click();
+        }
+      })()
+    `);
+    await waitForCondition(async () => {
+      const uiState = await win.webContents.executeJavaScript(`document.querySelector('aside')?.innerText || ''`);
+      return uiState.includes('OAuth2');
+    }, 3000);
+    await win.webContents.executeJavaScript(`
+      (() => {
+        if (document.querySelector('aside')) {
+          document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]')?.click();
+        }
+      })()
+    `);
   });
 
   await runCase('AGENT-E2E-2', 'Multi-tab comparison task via real WebContentsView tabs and CDP', async () => {
@@ -830,57 +863,92 @@ app.whenReady().then(async () => {
 
   await runCase('UI-SEARCH-1', 'LAVRAY Search UI executes local index search, displays source badges & AI answer, and opens result in Chromium tab', async () => {
     process.env.LAVRAY_ALLOW_LOCALHOST_SEARCH_TEST = 'true';
-    localSearchIndex.indexRawPageForLocalCache(
-      `${server.baseUrl}/form`,
-      'LAVRAY Chromium Search Target Form',
-      'Local test page indexed in SQLite FTS5 for Chromium SearchView verification.'
-    );
-    mockProvider.enqueue([
-      {
-        text: 'Found the LAVRAY Chromium Search Target Form in the local SQLite FTS5 index.',
-        functionCalls: [],
-        usage: { inputTokens: 40, outputTokens: 20, fromProvider: false }
+    process.env.LAVRAY_DISABLE_EXTERNAL_WEB_DISCOVERY = 'true';
+    try {
+      await tabManager.navigate(mainTabId, `${server.baseUrl}/`);
+      await waitForTabLoad(tabManager, mainTabId);
+      localSearchIndex.indexRawPageForLocalCache(
+        `${server.baseUrl}/form`,
+        'LAVRAY Chromium Search Target Form',
+        'Configuration Form local test page indexed in SQLite FTS5 for Chromium SearchView verification and grounded AI answer testing.'
+      );
+      mockProvider.enqueue([
+        {
+          text: JSON.stringify({
+            sufficientEvidence: true,
+            summary: 'Found the LAVRAY Chromium Search Target Form in the local SQLite FTS5 index.',
+            claims: [
+              {
+                statement: 'LAVRAY Chromium Search Target Form is a Configuration Form test page.',
+                kind: 'fact',
+                sourceUrl: `${server.baseUrl}/form`,
+                supportingQuote: 'Configuration Form'
+              }
+            ],
+            contradictions: []
+          }),
+          functionCalls: [],
+          usage: { inputTokens: 40, outputTokens: 20, fromProvider: false }
+        }
+      ]);
+
+      // Open SearchView via toolbar button & wait for React.lazy mount
+      await win.webContents.executeJavaScript(`
+        (() => {
+          const btn = document.querySelector('button[title="LAVRAY Intelligent Search"]');
+          if (!btn) throw new Error('LAVRAY Search button not found');
+          btn.click();
+        })()
+      `);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('input[placeholder*="Search LAVRAY Index"]'))`)),
+        5000
+      );
+
+      await win.webContents.executeJavaScript(`
+        (() => {
+          const input = document.querySelector('input[placeholder*="Search LAVRAY Index"]');
+          if (!input) throw new Error('SearchView input not found');
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          setter.call(input, 'Chromium Search Target Form');
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        })()
+      `);
+      // Allow React to flush setQuery before dispatching form submit
+      await win.webContents.executeJavaScript(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+      await win.webContents.executeJavaScript(`
+        (() => {
+          const input = document.querySelector('input[placeholder*="Search LAVRAY Index"]');
+          const btn = input?.closest('form')?.querySelector('button[type="submit"]');
+          if (!btn || btn.disabled) throw new Error('SearchView submit button missing or disabled');
+          btn.click();
+        })()
+      `);
+
+      try {
+        await waitForCondition(async () => {
+          const txt = await win.webContents.executeJavaScript(`document.body.innerText`);
+          return txt.includes('LAVRAY Chromium Search Target Form') && txt.includes('AI Grounded Answer');
+        }, 6000);
+      } catch (err) {
+        const bodySnap = await win.webContents.executeJavaScript(`document.body.innerText.slice(-900)`);
+        throw new Error(`${err instanceof Error ? err.message : String(err)} | SearchView text: ${bodySnap}`);
       }
-    ]);
 
-    // Open SearchView via toolbar button & submit query inside real React UI
-    await win.webContents.executeJavaScript(`
-      (() => {
-        const btn = document.querySelector('button[title="LAVRAY Intelligent Search"]');
-        if (!btn) throw new Error('LAVRAY Search button not found');
-        btn.click();
-      })()
-    `);
-    await new Promise((r) => setTimeout(r, 250));
-
-    await win.webContents.executeJavaScript(`
-      (() => {
-        const input = document.querySelector('input[placeholder*="Search LAVRAY Index"]');
-        if (!input) throw new Error('SearchView input not found');
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-        setter.call(input, 'Chromium Search Target Form');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        const form = input.closest('form');
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      })()
-    `);
-
-    await waitForCondition(async () => {
-      const txt = await win.webContents.executeJavaScript(`document.body.innerText`);
-      return txt.includes('LAVRAY Chromium Search Target Form') && txt.includes('AI Grounded Answer');
-    }, 6000);
-
-    // Click "Open here" on the result and verify WebContentsView navigates cleanly
-    await win.webContents.executeJavaScript(`
-      (() => {
-        const btns = Array.from(document.querySelectorAll('button'));
-        const openBtn = btns.find((b) => b.textContent === 'Open here');
-        if (!openBtn) throw new Error('Open here button not found');
-        openBtn.click();
-      })()
-    `);
-    await waitForCondition(async () => tabManager.getTab(mainTabId)!.info.url.includes('/form'), 5000);
-    delete process.env.LAVRAY_ALLOW_LOCALHOST_SEARCH_TEST;
+      // Click "Open here" on the result and verify WebContentsView navigates cleanly
+      await win.webContents.executeJavaScript(`
+        (() => {
+          const btns = Array.from(document.querySelectorAll('button'));
+          const openBtn = btns.find((b) => b.textContent === 'Open here');
+          if (!openBtn) throw new Error('Open here button not found');
+          openBtn.click();
+        })()
+      `);
+      await waitForCondition(async () => tabManager.getTab(mainTabId)!.info.url.includes('/form'), 5000);
+    } finally {
+      delete process.env.LAVRAY_ALLOW_LOCALHOST_SEARCH_TEST;
+      delete process.env.LAVRAY_DISABLE_EXTERNAL_WEB_DISCOVERY;
+    }
   });
 
   await runCase('ADBLOCK-NET-1', 'Native AdBlocker cancels ad requests at webRequest network layer, applies cosmetic CSS, and respects allowlist', async () => {
@@ -948,7 +1016,6 @@ app.whenReady().then(async () => {
   });
 
   await runCase('devtools', 'CDP DOM/CSS Inspector, interactive picker lifecycle, and API {{var}} env interpolation work end-to-end', async () => {
-    const devInspector = new DevInspectorService(cdp);
     const apiWb = new ApiWorkbenchService(platformRepo, vault);
     vault.setApiSecret('env:e2e:token', 'e2e-secret-val');
     platformRepo.setSetting('dev.api.environments', {
@@ -978,6 +1045,321 @@ app.whenReady().then(async () => {
     devInspector.stopDomPicker(mainTabId);
     assert.equal(devInspector.isPickerActive(mainTabId), false);
     devInspector.stopInspecting(mainTabId);
+  });
+
+  await runCase('UI-DEVWORKBENCH', 'Real React UI flows for JSON Workbench, API Composer {{var}}, DOM/CSS Picker, and MCP Settings', async () => {
+    await tabManager.navigate(mainTabId, `${server.baseUrl}/`);
+    await waitForTabLoad(tabManager, mainTabId);
+
+    // 1. Open Developer Workbench from Browser Menu
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const menuBtn = document.querySelector('button[aria-label="Browser Menu"]');
+        if (!menuBtn) throw new Error('Browser Menu button not found');
+        menuBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.includes('Developer Workbench'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Developer Workbench'));
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('LAVRAY Developer Workbench')`)),
+      5000
+    );
+
+    // 2. JSON Workbench UI: Valid JSON -> JSON Schema -> Tree Editor search -> Malformed JSON error
+    const jsonOk = await win.webContents.executeJavaScript(`document.body.innerText.includes('Valid JSON')`);
+    assert.equal(jsonOk, true, 'Expected Valid JSON badge');
+
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'JSON Schema');
+        if (!btn) throw new Error('JSON Schema subtab not found');
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.includes('Generate Schema from Sample'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Generate Schema from Sample'));
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('Schema validation passed')`)),
+      3000
+    );
+
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Tree Editor');
+        if (!btn) throw new Error('Tree Editor subtab not found');
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('input[placeholder="Search keys or values in tree..."]'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const expandBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Expand All');
+        expandBtn?.click();
+        const input = document.querySelector('input[placeholder="Search keys or values in tree..."]');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(input, 'mcp');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('mcp')`)),
+      3000
+    );
+
+    // Malformed JSON error feedback, then restore valid JSON
+    const savedJson = await win.webContents.executeJavaScript(`document.querySelector('textarea')?.value || ''`);
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const ta = document.querySelector('textarea');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(ta, '{invalid');
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('Fix JSON syntax errors to inspect tree.')`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const ta = document.querySelector('textarea');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(ta, ${JSON.stringify(savedJson)});
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+
+    // 3. API Composer UI: localhost toggle, env var {{baseUrl}}, live preview, Send -> 200, Save & Export Redacted
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('API Composer'));
+        if (!btn) throw new Error('API Composer tab not found');
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('input[placeholder="https://api.example.com/v1/resource"]'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const labels = Array.from(document.querySelectorAll('label'));
+        const localLbl = labels.find((l) => l.textContent?.includes('Allow localhost dev targets'));
+        const cb = localLbl?.querySelector('input[type="checkbox"]');
+        if (!cb) throw new Error('Allow localhost checkbox not found');
+        if (!cb.checked) cb.click();
+
+        const varKey = document.querySelector('input[placeholder="varName (e.g. baseUrl)"]');
+        const varVal = document.querySelector('input[placeholder="value (ordinary non-secret)"]');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(varKey, 'baseUrl');
+        varKey.dispatchEvent(new Event('input', { bubbles: true }));
+        setter.call(varVal, ${JSON.stringify(server.baseUrl)});
+        varVal.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await win.webContents.executeJavaScript(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const setVarBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Set Variable');
+        if (!setVarBtn) throw new Error('Set Variable button not found');
+        setVarBtn.click();
+
+        const urlInput = document.querySelector('input[placeholder="https://api.example.com/v1/resource"]');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(urlInput, '{{baseUrl}}/');
+        urlInput.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('Resolved: ${server.baseUrl}/')`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const sendBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Send');
+        if (!sendBtn) throw new Error('Send button not found');
+        sendBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('200') && document.body.innerText.includes('LAVRAY')`)),
+      5000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const saveBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Save Request');
+        const exportBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Export Redacted');
+        saveBtn?.click();
+        exportBtn?.click();
+      })()
+    `);
+
+    // 4. DOM/CSS Inspector UI: Inspect Selector h1 + Pick Element toggle
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Network & Console'));
+        if (!btn) throw new Error('Network & Console tab not found');
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'DOM & CSS')`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const domBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'DOM & CSS');
+        domBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('input[placeholder*="CSS selector"]'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const selInput = document.querySelector('input[placeholder*="CSS selector"]');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(selInput, 'h1');
+        selInput.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await win.webContents.executeJavaScript(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const inspectBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Inspect Selector');
+        inspectBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.body.innerText.includes('<h1>') && document.body.innerText.includes('Computed CSS')`)),
+      5000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const pickBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Pick Element'));
+        if (!pickBtn) throw new Error('Pick Element button not found');
+        pickBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent?.includes('Cancel Pick'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const cancelBtn = Array.from(document.querySelectorAll('button')).find((b) => b.getAttribute('aria-pressed') === 'true');
+        cancelBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.getAttribute('aria-pressed') === 'false' && b.textContent?.includes('Pick Element'))`)),
+      3000
+    );
+
+    // 5. MCP Settings UI: Enable & Start, Allow Navigation only, verify HTTP permission enforcement, Disable & Stop
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const menuBtn = document.querySelector('button[aria-label="Browser Menu"]');
+        menuBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Local MCP Server')`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Local MCP Server');
+        btn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Enable & Start')`)),
+      5000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const startBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Enable & Start');
+        startBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Disable & Stop')`)),
+      5000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const labels = Array.from(document.querySelectorAll('label'));
+        const navLbl = labels.find((l) => l.textContent?.includes('Allow Navigation'));
+        const navCb = navLbl?.querySelector('input[type="checkbox"]');
+        if (!navCb) throw new Error('Allow Navigation checkbox not found');
+        if (!navCb.checked) navCb.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`(() => {
+        const labels = Array.from(document.querySelectorAll('label'));
+        const navCb = labels.find((l) => l.textContent?.includes('Allow Navigation'))?.querySelector('input[type="checkbox"]');
+        const autoCb = labels.find((l) => l.textContent?.includes('Allow Agent Automation'))?.querySelector('input[type="checkbox"]');
+        return Boolean(navCb?.checked) && !Boolean(autoCb?.checked);
+      })()`)),
+      3000
+    );
+
+    const mcpStatus = mcpServer.getStatus();
+    assert.equal(mcpStatus.running, true);
+    assert.equal(mcpStatus.allowNavigation, true);
+    assert.equal(mcpStatus.allowAutomation, false);
+    const mcpPort = mcpStatus.port;
+    const mcpToken = vault.getOrCreateMcpToken();
+    assert.ok(mcpToken.length > 0, 'MCP token should be provisioned');
+
+    const getTabRes = await fetch(`http://127.0.0.1:${mcpPort}/mcp`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${mcpToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_tabs', arguments: {} } })
+    });
+    assert.equal(getTabRes.status, 200);
+
+    const runTaskRes = await fetch(`http://127.0.0.1:${mcpPort}/mcp`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${mcpToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'run_task', arguments: { goal: 'test' } } })
+    });
+    assert.equal(runTaskRes.status, 403, 'run_task must be forbidden when Allow Automation is unchecked');
+
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const stopBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Disable & Stop');
+        stopBtn.click();
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Enable & Start')`)),
+      3000
+    );
   });
 
   const passedCount = results.filter((r) => r.passed).length;
