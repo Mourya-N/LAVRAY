@@ -605,6 +605,34 @@ export const McpServerView: React.FC = () => {
               </button>
             </div>
 
+            <div className="border-t border-lavray-border pt-3 space-y-2">
+              <div className="font-semibold">Per-Tier Permission Policy (Read-Only by Default)</div>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(status.allowNavigation)}
+                    onChange={async (e) => {
+                      const next = await window.lavray.configureMcp({ allowNavigation: e.target.checked });
+                      setStatus(next);
+                    }}
+                  />
+                  Allow Navigation (`navigate`)
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(status.allowAutomation)}
+                    onChange={async (e) => {
+                      const next = await window.lavray.configureMcp({ allowAutomation: e.target.checked });
+                      setStatus(next);
+                    }}
+                  />
+                  Allow Agent Automation (`run_task`, `stop_task`)
+                </label>
+              </div>
+            </div>
+
             <div>
               <div className="font-semibold mb-1.5">Allowlisted Tools</div>
               <div className="flex flex-wrap gap-1.5">

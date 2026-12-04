@@ -46,7 +46,11 @@ export class DevInspectorService {
   private networkByTab = new Map<string, InspectedNetworkEntry[]>();
   private consoleByTab = new Map<string, InspectedConsoleEntry[]>();
   private attachedTabs = new Set<string>();
-  private startTimes = new Map<string, number>();
+  private startTimesByTab = new Map<string, Map<string, number>>();
+  private listenersByTab = new Map<
+    string,
+    { webContents: WebContents; onMessage: (event: Electron.Event, method: string, params: Record<string, unknown>) => void }
+  >();
 
   constructor(private readonly cdp: CDPManager) {}
 
@@ -61,13 +65,20 @@ export class DevInspectorService {
     this.attachedTabs.add(tabId);
     if (!this.networkByTab.has(tabId)) this.networkByTab.set(tabId, []);
     if (!this.consoleByTab.has(tabId)) this.consoleByTab.set(tabId, []);
+    if (!this.startTimesByTab.has(tabId)) this.startTimesByTab.set(tabId, new Map());
 
     const onMessage = (_event: Electron.Event, method: string, params: Record<string, unknown>) => {
+      if (webContents.isDestroyed()) return;
+      const tabStarts = this.startTimesByTab.get(tabId);
       if (method === 'Network.requestWillBeSent') {
         const req = (params.request ?? {}) as { url?: string; method?: string; headers?: Record<string, unknown> };
         const requestId = String(params.requestId || '');
         if (!requestId || !req.url) return;
-        this.startTimes.set(requestId, Date.now());
+        tabStarts?.set(requestId, Date.now());
+        if (tabStarts && tabStarts.size > MAX_ENTRIES_PER_TAB * 2) {
+          const oldest = tabStarts.keys().next().value;
+          if (oldest) tabStarts.delete(oldest);
+        }
         const list = this.networkByTab.get(tabId) ?? [];
         list.push({
           requestId,
@@ -100,8 +111,11 @@ export class DevInspectorService {
           entry.statusText = String(resp.statusText || '');
           entry.mimeType = String(resp.mimeType || '');
           entry.responseHeaders = redactHeaders(resp.headers);
-          const st = this.startTimes.get(requestId);
-          if (st) entry.durationMs = Date.now() - st;
+          const st = tabStarts?.get(requestId);
+          if (st) {
+            entry.durationMs = Date.now() - st;
+            tabStarts?.delete(requestId);
+          }
         }
       } else if (method === 'Network.loadingFailed') {
         const requestId = String(params.requestId || '');
@@ -110,8 +124,11 @@ export class DevInspectorService {
         if (entry) {
           entry.failed = true;
           entry.errorText = String(params.errorText || 'Network load failed');
-          const st = this.startTimes.get(requestId);
-          if (st) entry.durationMs = Date.now() - st;
+          const st = tabStarts?.get(requestId);
+          if (st) {
+            entry.durationMs = Date.now() - st;
+            tabStarts?.delete(requestId);
+          }
         }
       } else if (method === 'Runtime.consoleAPICalled') {
         const typeRaw = String(params.type || 'log');
@@ -163,16 +180,235 @@ export class DevInspectorService {
       }
     };
 
+    this.listenersByTab.set(tabId, { webContents, onMessage });
     webContents.debugger.on('message', onMessage);
     webContents.debugger.once('detach', () => {
-      webContents.debugger.removeListener('message', onMessage);
+      if (!webContents.isDestroyed()) {
+        webContents.debugger.removeListener('message', onMessage);
+      }
       this.attachedTabs.delete(tabId);
+      this.listenersByTab.delete(tabId);
     });
     webContents.once('destroyed', () => {
-      this.attachedTabs.delete(tabId);
+      this.stopInspecting(tabId);
       this.networkByTab.delete(tabId);
       this.consoleByTab.delete(tabId);
+      this.startTimesByTab.delete(tabId);
     });
+  }
+
+  public stopInspecting(tabId: string): void {
+    const entry = this.listenersByTab.get(tabId);
+    if (entry && !entry.webContents.isDestroyed()) {
+      entry.webContents.debugger.removeListener('message', entry.onMessage);
+    }
+    this.listenersByTab.delete(tabId);
+    this.attachedTabs.delete(tabId);
+  }
+
+  public isInspecting(tabId: string): boolean {
+    return this.attachedTabs.has(tabId);
+  }
+
+  public clearTab(tabId: string): void {
+    this.networkByTab.set(tabId, []);
+    this.consoleByTab.set(tabId, []);
+    this.startTimesByTab.set(tabId, new Map());
+  }
+
+  public async inspectDomNode(
+    tabId: string,
+    webContents: WebContents,
+    opts?: { selector?: string; backendNodeId?: number }
+  ): Promise<{
+    backendNodeId: number;
+    tag: string;
+    id: string;
+    classes: string[];
+    attributes: Record<string, string>;
+    childCount: number;
+    outerHtml: string;
+    boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
+    computedStyles: Record<string, string>;
+    accessibility: { role?: string; name?: string } | null;
+  }> {
+    if (webContents.isDestroyed()) throw new Error('Tab WebContents destroyed');
+    let nodeId = 0;
+    let backendNodeId = opts?.backendNodeId ?? 0;
+
+    if (backendNodeId) {
+      const resolved = await this.cdp.sendCommand<{ nodeIds?: number[] }>(
+        tabId,
+        webContents,
+        'DOM.pushNodesByBackendIdsToFrontend',
+        { backendNodeIds: [backendNodeId] }
+      );
+      nodeId = resolved.nodeIds?.[0] ?? 0;
+    } else {
+      const doc = await this.cdp.sendCommand<{ root: { nodeId: number } }>(tabId, webContents, 'DOM.getDocument', {
+        depth: 2
+      });
+      const sel = opts?.selector?.trim() || 'body';
+      const queried = await this.cdp.sendCommand<{ nodeId: number }>(tabId, webContents, 'DOM.querySelector', {
+        nodeId: doc.root.nodeId,
+        selector: sel
+      });
+      nodeId = queried.nodeId;
+    }
+
+    if (!nodeId) {
+      throw new Error(`Element not found (${opts?.selector || opts?.backendNodeId || 'body'})`);
+    }
+
+    const described = await this.cdp.sendCommand<{
+      node: {
+        backendNodeId: number;
+        nodeName: string;
+        childNodeCount?: number;
+        attributes?: string[];
+      };
+    }>(tabId, webContents, 'DOM.describeNode', { nodeId, depth: 1 });
+    backendNodeId = described.node.backendNodeId;
+
+    const attrPairs = described.node.attributes ?? [];
+    const attributes: Record<string, string> = {};
+    for (let i = 0; i < attrPairs.length; i += 2) {
+      attributes[attrPairs[i]] = String(attrPairs[i + 1] ?? '').slice(0, 300);
+    }
+
+    const [outerRes, boxRes, cssRes, axRes] = await Promise.all([
+      this.cdp.sendCommand<{ outerHTML: string }>(tabId, webContents, 'DOM.getOuterHTML', { nodeId }).catch(() => ({
+        outerHTML: ''
+      })),
+      this.cdp
+        .sendCommand<{
+          model: { width: number; height: number; content: number[]; padding: number[]; margin: number[] };
+        }>(tabId, webContents, 'DOM.getBoxModel', { nodeId })
+        .catch(() => null),
+      this.cdp
+        .sendCommand<{ computedStyle: Array<{ name: string; value: string }> }>(
+          tabId,
+          webContents,
+          'CSS.getComputedStyleForNode',
+          { nodeId }
+        )
+        .catch(() => null),
+      this.cdp
+        .sendCommand<{ nodes?: Array<{ role?: { value?: string }; name?: { value?: string } }> }>(
+          tabId,
+          webContents,
+          'Accessibility.getPartialAXTree',
+          { nodeId, fetchRelatives: false }
+        )
+        .catch(() => null)
+    ]);
+
+    const interestingCss = new Set([
+      'display',
+      'position',
+      'width',
+      'height',
+      'margin',
+      'padding',
+      'color',
+      'background-color',
+      'font-size',
+      'font-family',
+      'z-index',
+      'flex-direction',
+      'grid-template-columns'
+    ]);
+    const computedStyles: Record<string, string> = {};
+    for (const item of cssRes?.computedStyle ?? []) {
+      if (interestingCss.has(item.name)) {
+        computedStyles[item.name] = item.value;
+      }
+    }
+
+    const axNode = axRes?.nodes?.[0];
+    return {
+      backendNodeId,
+      tag: described.node.nodeName.toLowerCase(),
+      id: attributes.id || '',
+      classes: (attributes.class || '').split(/\s+/).filter(Boolean),
+      attributes,
+      childCount: described.node.childNodeCount ?? 0,
+      outerHtml: (outerRes.outerHTML || '').slice(0, 16_384),
+      boxModel: boxRes?.model ?? null,
+      computedStyles,
+      accessibility: axNode ? { role: axNode.role?.value, name: axNode.name?.value } : null
+    };
+  }
+
+  public async searchDomNodes(
+    tabId: string,
+    webContents: WebContents,
+    query: string
+  ): Promise<Array<{ backendNodeId: number; tag: string; id: string; classes: string[] }>> {
+    if (webContents.isDestroyed() || !query.trim()) return [];
+    const { searchId, resultCount } = await this.cdp.sendCommand<{ searchId: string; resultCount: number }>(
+      tabId,
+      webContents,
+      'DOM.performSearch',
+      { query: query.trim(), includeUserAgentShadowDOM: false }
+    );
+    try {
+      if (!resultCount) return [];
+      const res = await this.cdp.sendCommand<{ nodeIds: number[] }>(tabId, webContents, 'DOM.getSearchResults', {
+        searchId,
+        fromIndex: 0,
+        toIndex: Math.min(20, resultCount)
+      });
+      const out: Array<{ backendNodeId: number; tag: string; id: string; classes: string[] }> = [];
+      for (const nid of res.nodeIds ?? []) {
+        if (!nid) continue;
+        const d = await this.cdp
+          .sendCommand<{ node: { backendNodeId: number; nodeName: string; attributes?: string[] } }>(
+            tabId,
+            webContents,
+            'DOM.describeNode',
+            { nodeId: nid, depth: 0 }
+          )
+          .catch(() => null);
+        if (!d) continue;
+        const attrs = d.node.attributes ?? [];
+        let idAttr = '';
+        let clsAttr = '';
+        for (let i = 0; i < attrs.length; i += 2) {
+          if (attrs[i] === 'id') idAttr = attrs[i + 1] || '';
+          if (attrs[i] === 'class') clsAttr = attrs[i + 1] || '';
+        }
+        out.push({
+          backendNodeId: d.node.backendNodeId,
+          tag: d.node.nodeName.toLowerCase(),
+          id: idAttr,
+          classes: clsAttr.split(/\s+/).filter(Boolean)
+        });
+      }
+      return out;
+    } finally {
+      await this.cdp.sendCommand(tabId, webContents, 'DOM.discardSearchResults', { searchId }).catch(() => {});
+    }
+  }
+
+  public async highlightNode(tabId: string, webContents: WebContents, backendNodeId?: number): Promise<void> {
+    if (webContents.isDestroyed()) return;
+    await this.cdp.sendCommand(tabId, webContents, 'Overlay.enable', {}).catch(() => {});
+    if (!backendNodeId) {
+      await this.cdp.sendCommand(tabId, webContents, 'Overlay.hideHighlight', {}).catch(() => {});
+      return;
+    }
+    await this.cdp
+      .sendCommand(tabId, webContents, 'Overlay.highlightNode', {
+        backendNodeId,
+        highlightConfig: {
+          showInfo: true,
+          contentColor: { r: 111, g: 168, b: 220, a: 0.45 },
+          paddingColor: { r: 147, g: 196, b: 125, a: 0.35 },
+          marginColor: { r: 246, g: 178, b: 107, a: 0.35 }
+        }
+      })
+      .catch(() => {});
   }
 
   public getNetworkEntries(tabId: string): InspectedNetworkEntry[] {
@@ -181,11 +417,6 @@ export class DevInspectorService {
 
   public getConsoleEntries(tabId: string): InspectedConsoleEntry[] {
     return [...(this.consoleByTab.get(tabId) ?? [])];
-  }
-
-  public clearTab(tabId: string): void {
-    this.networkByTab.set(tabId, []);
-    this.consoleByTab.set(tabId, []);
   }
 
   public exportSanitizedHar(tabId: string): Record<string, unknown> {

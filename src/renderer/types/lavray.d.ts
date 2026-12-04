@@ -86,6 +86,7 @@ export interface LavrayBridge {
   toggleFullscreen: () => Promise<boolean>;
   extractReaderArticle: (tabId: string) => Promise<ReaderArticle | null>;
   startDevInspector: (tabId: string) => Promise<{ started: boolean }>;
+  stopDevInspector: (tabId: string) => Promise<{ stopped: boolean }>;
   getDevInspectorData: (tabId: string) => Promise<{
     network: Array<{
       requestId: string;
@@ -113,22 +114,79 @@ export interface LavrayBridge {
   }>;
   clearDevInspector: (tabId: string) => Promise<{ cleared: boolean }>;
   exportDevInspectorHar: (tabId: string) => Promise<Record<string, unknown>>;
+  inspectDom: (payload: { tabId: string; selector?: string; searchQuery?: string; backendNodeId?: number }) => Promise<{
+    node?: {
+      backendNodeId: number;
+      tag: string;
+      id: string;
+      classes: string[];
+      attributes: Record<string, string>;
+      childCount: number;
+      outerHtml: string;
+      boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
+      computedStyles: Record<string, string>;
+      accessibility: { role?: string; name?: string } | null;
+    };
+    matches?: Array<{ backendNodeId: number; tag: string; id: string; classes: string[] }>;
+  }>;
+  highlightDomNode: (tabId: string, backendNodeId?: number) => Promise<{ ok: boolean }>;
   sendDevHttpRequest: (req: {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
     url: string;
     headers?: Record<string, string>;
+    secretHeaderRefs?: Record<string, string>;
     body?: string;
     timeoutMs?: number;
+    maxResponseBytes?: number;
+    allowLocalhost?: boolean;
   }) => Promise<{
     ok: boolean;
     status: number;
     statusText: string;
+    finalUrl: string;
+    redirectCount: number;
     durationMs: number;
     sizeBytes: number;
     headers: Record<string, string>;
     body: string;
     truncated: boolean;
   }>;
+  getApiWorkbenchState: () => Promise<{
+    collections: Array<{
+      id: string;
+      name: string;
+      requests: Array<{
+        id: string;
+        name: string;
+        description?: string;
+        method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
+        url: string;
+        headers: Record<string, string>;
+        body?: string;
+        authPreset?: 'none' | 'bearer' | 'basic';
+        secretRefId?: string;
+        updatedAt: number;
+      }>;
+    }>;
+    environments: Record<string, Record<string, string>>;
+    history: Array<{
+      id: string;
+      method: string;
+      url: string;
+      status: number;
+      durationMs: number;
+      sizeBytes: number;
+      timestamp: number;
+    }>;
+    secretIds: string[];
+  }>;
+  saveApiWorkbenchState: (patch: {
+    collections?: unknown[];
+    environments?: Record<string, Record<string, string>>;
+    history?: unknown[];
+  }) => Promise<unknown>;
+  setApiSecret: (secretId: string, value: string) => Promise<{ secretIds: string[] }>;
+  deleteApiSecret: (secretId: string) => Promise<{ secretIds: string[] }>;
 
   listHistory: (query?: string) => Promise<HistoryEntry[]>;
   deleteHistory: (id: string) => Promise<void>;

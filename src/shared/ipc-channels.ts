@@ -199,7 +199,14 @@ export const IPC_CHANNELS = {
   DEV_INSPECTOR_GET: 'lavray:dev:inspector-get',
   DEV_INSPECTOR_CLEAR: 'lavray:dev:inspector-clear',
   DEV_INSPECTOR_HAR: 'lavray:dev:inspector-har',
+  DEV_INSPECTOR_DOM: 'lavray:dev:inspector-dom',
+  DEV_INSPECTOR_HIGHLIGHT: 'lavray:dev:inspector-highlight',
+  DEV_INSPECTOR_STOP: 'lavray:dev:inspector-stop',
   DEV_HTTP_REQUEST: 'lavray:dev:http-request',
+  DEV_API_STATE_GET: 'lavray:dev:api-state-get',
+  DEV_API_STATE_SAVE: 'lavray:dev:api-state-save',
+  DEV_API_SECRET_SET: 'lavray:dev:api-secret-set',
+  DEV_API_SECRET_DELETE: 'lavray:dev:api-secret-delete',
 
   // Content events (page -> main -> UI)
   CONTENT_SELECTION: 'lavray:content:selection',
@@ -220,8 +227,18 @@ export const DevHttpRequestSchema = z.object({
   method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']),
   url: z.string().min(1).max(4096),
   headers: z.record(z.string(), z.string().max(4096)).optional(),
+  secretHeaderRefs: z.record(z.string(), z.string().max(128)).optional(),
   body: z.string().max(262_144).optional(),
-  timeoutMs: z.number().int().min(500).max(30_000).optional()
+  timeoutMs: z.number().int().min(500).max(30_000).optional(),
+  maxResponseBytes: z.number().int().min(1024).max(2_097_152).optional(),
+  allowLocalhost: z.boolean().optional()
+});
+
+export const DevInspectorDomQuerySchema = z.object({
+  tabId: z.string().min(1).max(128),
+  selector: z.string().max(512).optional(),
+  searchQuery: z.string().max(200).optional(),
+  backendNodeId: z.number().int().positive().optional()
 });
 
 export const TabReorderSchema = z.object({

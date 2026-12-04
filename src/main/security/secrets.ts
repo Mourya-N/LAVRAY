@@ -16,6 +16,7 @@ export interface SecretVaultData {
   cloudDeviceId?: string;
   cloudE2eeMasterKeyB64?: string;
   cloudE2eeKeyVersion?: number;
+  apiSecrets?: Record<string, string>;
 }
 
 export class SecretVault {
@@ -224,5 +225,32 @@ export class SecretVault {
     delete data.cloudE2eeMasterKeyB64;
     delete data.cloudE2eeKeyVersion;
     this.save(data);
+  }
+
+  public getApiSecret(secretId: string): string | undefined {
+    return this.load().apiSecrets?.[secretId];
+  }
+
+  public setApiSecret(secretId: string, value: string): void {
+    const data = this.load();
+    const apiSecrets = { ...(data.apiSecrets ?? {}) };
+    if (!value) {
+      delete apiSecrets[secretId];
+    } else {
+      apiSecrets[secretId] = value;
+    }
+    this.save({ ...data, apiSecrets });
+  }
+
+  public deleteApiSecret(secretId: string): void {
+    const data = this.load();
+    if (!data.apiSecrets || !(secretId in data.apiSecrets)) return;
+    const apiSecrets = { ...data.apiSecrets };
+    delete apiSecrets[secretId];
+    this.save({ ...data, apiSecrets });
+  }
+
+  public listApiSecretIds(): string[] {
+    return Object.keys(this.load().apiSecrets ?? {});
   }
 }

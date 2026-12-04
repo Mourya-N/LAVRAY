@@ -36,6 +36,7 @@ import {
 } from '@shared/dev-workbench-utils';
 import { runSafeRegex, type SafeRegexResult } from '../../utils/safe-regex';
 import { useLavrayStore } from '../../store/useLavrayStore';
+import { JsonTreeViewer } from './JsonTreeViewer';
 
 type WorkbenchTab = 'json' | 'jwt' | 'regex' | 'time' | 'api' | 'inspector';
 
@@ -86,7 +87,7 @@ export const DevWorkbenchView: React.FC = () => {
     '{\n  "service": "lavray",\n  "version": 3,\n  "features": ["e2ee", "mcp", "devtools", "inspector"]\n}'
   );
   const [jsonSchemaInput, setJsonSchemaInput] = useState('');
-  const [jsonSubMode, setJsonSubMode] = useState<'query' | 'schema' | 'diff'>('query');
+  const [jsonSubMode, setJsonSubMode] = useState<'tree' | 'query' | 'schema' | 'diff'>('tree');
 
   const jsonResult = useMemo(() => {
     if (jsonInput.length > 2_000_000) {
@@ -210,12 +211,35 @@ export const DevWorkbenchView: React.FC = () => {
   const [apiUrl, setApiUrl] = useState('https://api.github.com/repos/electron/electron');
   const [apiHeadersText, setApiHeadersText] = useState('{\n  "Accept": "application/json"\n}');
   const [apiBodyText, setApiBodyText] = useState('');
+  const [apiAllowLocalhost, setApiAllowLocalhost] = useState(false);
+  const [apiSecretName, setApiSecretName] = useState('default-bearer');
+  const [apiSecretValue, setApiSecretValue] = useState('');
+  const [apiUseSecret, setApiUseSecret] = useState(false);
+  const [apiSavedState, setApiSavedState] = useState<{
+    collections: Array<{
+      id: string;
+      name: string;
+      requests: Array<{
+        id: string;
+        name: string;
+        method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
+        url: string;
+        headers: Record<string, string>;
+        body?: string;
+        updatedAt: number;
+      }>;
+    }>;
+    history: Array<{ id: string; method: string; url: string; status: number; durationMs: number; sizeBytes: number; timestamp: number }>;
+    secretIds: string[];
+  }>({ collections: [], history: [], secretIds: [] });
   const [apiLoading, setApiLoading] = useState(false);
   const [apiSnippetLang, setApiSnippetLang] = useState<'curl' | 'fetch' | 'python' | 'java'>('curl');
   const [apiResponse, setApiResponse] = useState<{
     ok: boolean;
     status: number;
     statusText: string;
+    finalUrl?: string;
+    redirectCount?: number;
     durationMs: number;
     sizeBytes: number;
     headers: Record<string, string>;
@@ -223,6 +247,14 @@ export const DevWorkbenchView: React.FC = () => {
     truncated: boolean;
   } | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tab === 'api') {
+      void window.lavray.getApiWorkbenchState().then((s) => {
+        setApiSavedState({ collections: s.collections, history: s.history, secretIds: s.secretIds });
+      }).catch(() => {});
+    }
+  }, [tab]);
 
   // --- Live CDP Network & Console Inspector ---
   const [inspectorData, setInspectorData] = useState<{
@@ -249,8 +281,22 @@ export const DevWorkbenchView: React.FC = () => {
       timestamp: number;
     }>;
   }>({ network: [], console: [] });
-  const [inspectorSubTab, setInspectorSubTab] = useState<'network' | 'console'>('network');
+  const [inspectorSubTab, setInspectorSubTab] = useState<'network' | 'console' | 'dom'>('network');
   const [inspectorFilter, setInspectorFilter] = useState('');
+  const [domSelector, setDomSelector] = useState('body');
+  const [domNode, setDomNode] = useState<{
+    backendNodeId: number;
+    tag: string;
+    id: string;
+    classes: string[];
+    attributes: Record<string, string>;
+    childCount: number;
+    outerHtml: string;
+    boxModel: { width: number; height: number; content: number[]; padding: number[]; margin: number[] } | null;
+    computedStyles: Record<string, string>;
+    accessibility: { role?: string; name?: string } | null;
+  } | null>(null);
+  const [domMatches, setDomMatches] = useState<Array<{ backendNodeId: number; tag: string; id: string; classes: string[] }>>([]);
 
   const refreshInspector = async () => {
     if (!activeTabId) return;
@@ -306,9 +352,25 @@ export const DevWorkbenchView: React.FC = () => {
         method: apiMethod,
         url: apiUrl.trim(),
         headers,
-        body: apiBodyText || undefined
+        secretHeaderRefs: apiUseSecret && apiSecretName ? { Authorization: apiSecretName } : undefined,
+        body: apiBodyText || undefined,
+        allowLocalhost: apiAllowLocalhost
       });
       setApiResponse(res);
+      const nextHist = [
+        {
+          id: crypto.randomUUID(),
+          method: apiMethod,
+          url: apiUrl.trim(),
+          status: res.status,
+          durationMs: res.durationMs,
+          sizeBytes: res.sizeBytes,
+          timestamp: Date.now()
+        },
+        ...apiSavedState.history
+      ].slice(0, 50);
+      setApiSavedState((prev) => ({ ...prev, history: nextHist }));
+      void window.lavray.saveApiWorkbenchState({ history: nextHist });
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Request failed');
     } finally {
@@ -434,7 +496,7 @@ export const DevWorkbenchView: React.FC = () => {
 
               <div className="rounded-xl border border-lavray-border bg-lavray-surface p-3 space-y-3">
                 <div className="flex gap-1.5 border-b border-lavray-border pb-2">
-                  {(['query', 'schema', 'diff'] as const).map((m) => (
+                  {(['tree', 'query', 'schema', 'diff'] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
@@ -445,10 +507,28 @@ export const DevWorkbenchView: React.FC = () => {
                           : 'text-lavray-muted hover:text-lavray-text'
                       }`}
                     >
-                      {m === 'query' ? 'JSONPath / Pointer' : m === 'schema' ? 'JSON Schema' : 'Structural Diff'}
+                      {m === 'tree'
+                        ? 'Tree Editor'
+                        : m === 'query'
+                        ? 'JSONPath / Pointer'
+                        : m === 'schema'
+                        ? 'JSON Schema'
+                        : 'Structural Diff'}
                     </button>
                   ))}
                 </div>
+
+                {jsonSubMode === 'tree' && (
+                  jsonResult.ok ? (
+                    <JsonTreeViewer
+                      data={jsonResult.parsed}
+                      onChange={(nextData) => setJsonInput(JSON.stringify(nextData, null, jsonIndent))}
+                      onCopy={copyText}
+                    />
+                  ) : (
+                    <div className="text-lavray-danger text-[11px]">Fix JSON syntax errors to inspect tree.</div>
+                  )
+                )}
 
                 {jsonSubMode === 'query' && (
                   <div className="space-y-2">
@@ -878,8 +958,99 @@ export const DevWorkbenchView: React.FC = () => {
                 <Play className="h-3.5 w-3.5" /> {apiLoading ? 'Sending...' : 'Send'}
               </button>
             </div>
-            <div className="text-[11px] text-lavray-muted">
-              Browser cookies are omitted (`credentials: omit`). Mutating requests require explicit confirmation.
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-lavray-muted">
+              <span>
+                SSRF-protected (`http/https` only, redirects validated, `credentials: omit`). Mutating methods require confirmation.
+              </span>
+              <label className="flex items-center gap-1.5 cursor-pointer text-lavray-text">
+                <input
+                  type="checkbox"
+                  checked={apiAllowLocalhost}
+                  onChange={(e) => setApiAllowLocalhost(e.target.checked)}
+                />
+                Allow localhost dev targets
+              </label>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-lavray-border bg-lavray-surface px-3 py-2 text-[11px]">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={apiUseSecret}
+                  onChange={(e) => setApiUseSecret(e.target.checked)}
+                />
+                Inject Vault Secret (`Authorization`)
+              </label>
+              <input
+                value={apiSecretName}
+                onChange={(e) => setApiSecretName(e.target.value)}
+                placeholder="Secret ID"
+                className="w-32 rounded border border-lavray-border bg-lavray-bg px-2 py-0.5 font-mono"
+              />
+              <input
+                type="password"
+                value={apiSecretValue}
+                onChange={(e) => setApiSecretValue(e.target.value)}
+                placeholder="Bearer <token> (stored in OS SecretVault)"
+                className="flex-1 min-w-[180px] rounded border border-lavray-border bg-lavray-bg px-2 py-0.5 font-mono"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await window.lavray.setApiSecret(apiSecretName.trim(), apiSecretValue);
+                  setApiSavedState((prev) => ({ ...prev, secretIds: res.secretIds }));
+                  setApiSecretValue('');
+                  pushToast('Secret saved to encrypted SecretVault', 'success');
+                }}
+                className="rounded bg-lavray-elevated px-2.5 py-0.5 hover:bg-lavray-hover font-medium"
+              >
+                Save Secret
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const defaultCol = apiSavedState.collections[0] ?? { id: 'default', name: 'Saved Requests', requests: [] };
+                  let parsedHdrs: Record<string, string> = {};
+                  try {
+                    parsedHdrs = apiHeadersText.trim() ? JSON.parse(apiHeadersText) : {};
+                  } catch {
+                    parsedHdrs = {};
+                  }
+                  const updatedCol = {
+                    ...defaultCol,
+                    requests: [
+                      {
+                        id: crypto.randomUUID(),
+                        name: `${apiMethod} ${apiUrl.slice(0, 40)}`,
+                        method: apiMethod,
+                        url: apiUrl,
+                        headers: parsedHdrs,
+                        body: apiBodyText || undefined,
+                        updatedAt: Date.now()
+                      },
+                      ...defaultCol.requests
+                    ].slice(0, 40)
+                  };
+                  const nextCols = [updatedCol, ...apiSavedState.collections.slice(1)];
+                  setApiSavedState((prev) => ({ ...prev, collections: nextCols }));
+                  void window.lavray.saveApiWorkbenchState({ collections: nextCols });
+                  pushToast('Request saved (secrets redacted)', 'success');
+                }}
+                className="rounded bg-lavray-accent/15 text-lavray-accent px-2.5 py-0.5 font-medium"
+              >
+                Save Request
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  copyText(
+                    JSON.stringify({ collections: apiSavedState.collections, exportedWithSecretsRedacted: true }, null, 2),
+                    'Redacted collection exported'
+                  )
+                }
+                className="rounded bg-lavray-elevated px-2.5 py-0.5 hover:bg-lavray-hover"
+              >
+                Export Redacted
+              </button>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -980,6 +1151,15 @@ export const DevWorkbenchView: React.FC = () => {
                 >
                   Console ({inspectorData.console.length})
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setInspectorSubTab('dom')}
+                  className={`rounded-lg px-2.5 py-1 font-medium ${
+                    inspectorSubTab === 'dom' ? 'bg-lavray-accent/15 text-lavray-accent' : 'bg-lavray-surface'
+                  }`}
+                >
+                  DOM & CSS
+                </button>
                 <input
                   value={inspectorFilter}
                   onChange={(e) => setInspectorFilter(e.target.value)}
@@ -1020,7 +1200,124 @@ export const DevWorkbenchView: React.FC = () => {
               </div>
             </div>
 
-            {inspectorSubTab === 'network' ? (
+            {inspectorSubTab === 'dom' ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    value={domSelector}
+                    onChange={(e) => setDomSelector(e.target.value)}
+                    placeholder="CSS selector (e.g. body, #main, h1) or search query"
+                    className="flex-1 min-w-[240px] rounded-lg border border-lavray-border bg-lavray-surface px-3 py-1.5 font-mono outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!activeTabId) return;
+                      try {
+                        const res = await window.lavray.inspectDom({ tabId: activeTabId, selector: domSelector });
+                        if (res.node) setDomNode(res.node);
+                      } catch (err) {
+                        pushToast(err instanceof Error ? err.message : 'DOM inspect failed', 'danger');
+                      }
+                    }}
+                    className="rounded-lg bg-lavray-accent px-3 py-1.5 font-medium text-lavray-accent-fg"
+                  >
+                    Inspect Selector
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!activeTabId) return;
+                      const res = await window.lavray.inspectDom({ tabId: activeTabId, searchQuery: domSelector });
+                      setDomMatches(res.matches ?? []);
+                    }}
+                    className="rounded-lg bg-lavray-elevated px-3 py-1.5 hover:bg-lavray-hover"
+                  >
+                    Search DOM
+                  </button>
+                  {domNode && (
+                    <button
+                      type="button"
+                      onClick={() => activeTabId && void window.lavray.highlightDomNode(activeTabId, domNode.backendNodeId)}
+                      className="rounded-lg bg-lavray-elevated px-3 py-1.5 hover:bg-lavray-hover"
+                    >
+                      Highlight on Page
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => activeTabId && void window.lavray.highlightDomNode(activeTabId, undefined)}
+                    className="rounded-lg bg-lavray-elevated px-3 py-1.5 hover:bg-lavray-hover"
+                  >
+                    Clear Highlight
+                  </button>
+                </div>
+
+                {domMatches.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {domMatches.map((m) => (
+                      <button
+                        key={m.backendNodeId}
+                        type="button"
+                        onClick={async () => {
+                          if (!activeTabId) return;
+                          const res = await window.lavray.inspectDom({ tabId: activeTabId, backendNodeId: m.backendNodeId });
+                          if (res.node) setDomNode(res.node);
+                        }}
+                        className="rounded border border-lavray-border bg-lavray-surface px-2 py-0.5 font-mono text-[10.5px] hover:border-lavray-accent"
+                      >
+                        &lt;{m.tag}
+                        {m.id ? `#${m.id}` : ''}&gt;
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {domNode && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="rounded-xl border border-lavray-border bg-lavray-surface p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-semibold text-lavray-accent">
+                          &lt;{domNode.tag}
+                          {domNode.id ? `#${domNode.id}` : ''}
+                          {domNode.classes.length ? `.${domNode.classes.join('.')}` : ''}&gt;
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText(domNode.outerHtml, 'outerHTML copied')}
+                          className="text-lavray-accent hover:underline"
+                        >
+                          Copy outerHTML
+                        </button>
+                      </div>
+                      {domNode.boxModel && (
+                        <div className="text-[11px] font-mono text-lavray-secondary">
+                          Box: {domNode.boxModel.width}px × {domNode.boxModel.height}px • Children: {domNode.childCount}
+                        </div>
+                      )}
+                      {domNode.accessibility && (
+                        <div className="text-[11px] font-mono text-lavray-secondary">
+                          AX Role: {domNode.accessibility.role || 'none'} • Name: {domNode.accessibility.name || '—'}
+                        </div>
+                      )}
+                      <div className="font-semibold pt-1">Computed CSS</div>
+                      <pre className="max-h-48 overflow-auto rounded bg-lavray-bg p-2 font-mono text-[10.5px]">
+                        {JSON.stringify(domNode.computedStyles, null, 2)}
+                      </pre>
+                    </div>
+                    <div className="rounded-xl border border-lavray-border bg-lavray-surface p-3 space-y-2">
+                      <div className="font-semibold">Attributes &amp; outerHTML (max 16KB)</div>
+                      <pre className="max-h-32 overflow-auto rounded bg-lavray-bg p-2 font-mono text-[10.5px]">
+                        {JSON.stringify(domNode.attributes, null, 2)}
+                      </pre>
+                      <pre className="max-h-44 overflow-auto rounded bg-lavray-bg p-2 font-mono text-[10.5px] whitespace-pre-wrap">
+                        {domNode.outerHtml}
+                      </pre>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : inspectorSubTab === 'network' ? (
               <div className="space-y-1.5 max-h-[420px] overflow-auto">
                 {inspectorData.network
                   .filter(

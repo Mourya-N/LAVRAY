@@ -64,16 +64,28 @@ const lavrayApi = {
   toggleFullscreen: () => invoke(IPC_CHANNELS.BROWSER_FULLSCREEN),
   extractReaderArticle: (tabId: string) => invoke(IPC_CHANNELS.BROWSER_READER_EXTRACT, { tabId }),
   startDevInspector: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_START, { tabId }),
+  stopDevInspector: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_STOP, { tabId }),
   getDevInspectorData: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_GET, { tabId }),
   clearDevInspector: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_CLEAR, { tabId }),
   exportDevInspectorHar: (tabId: string) => invoke(IPC_CHANNELS.DEV_INSPECTOR_HAR, { tabId }),
+  inspectDom: (payload: { tabId: string; selector?: string; searchQuery?: string; backendNodeId?: number }) =>
+    invoke(IPC_CHANNELS.DEV_INSPECTOR_DOM, payload),
+  highlightDomNode: (tabId: string, backendNodeId?: number) =>
+    invoke(IPC_CHANNELS.DEV_INSPECTOR_HIGHLIGHT, { tabId, backendNodeId }),
   sendDevHttpRequest: (req: {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
     url: string;
     headers?: Record<string, string>;
+    secretHeaderRefs?: Record<string, string>;
     body?: string;
     timeoutMs?: number;
+    maxResponseBytes?: number;
+    allowLocalhost?: boolean;
   }) => invoke(IPC_CHANNELS.DEV_HTTP_REQUEST, req),
+  getApiWorkbenchState: () => invoke(IPC_CHANNELS.DEV_API_STATE_GET),
+  saveApiWorkbenchState: (patch: unknown) => invoke(IPC_CHANNELS.DEV_API_STATE_SAVE, patch),
+  setApiSecret: (secretId: string, value: string) => invoke(IPC_CHANNELS.DEV_API_SECRET_SET, { secretId, value }),
+  deleteApiSecret: (secretId: string) => invoke(IPC_CHANNELS.DEV_API_SECRET_DELETE, { secretId }),
 
   // History & Bookmarks
   listHistory: (query = '') => invoke(IPC_CHANNELS.HISTORY_LIST, { query }),

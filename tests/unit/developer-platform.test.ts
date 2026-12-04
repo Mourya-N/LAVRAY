@@ -212,7 +212,8 @@ describe('LAVRAY Developer Platform — Workbench, Inspector, MCP Security & Per
       const activeJson = (await activeRes.json()) as { result: { tab: { id: string } } };
       expect(activeJson.result.tab.id).toBe('pub-1');
 
-      // 4. Disallowed protocol in navigate fails
+      // 4. Disallowed protocol in navigate fails even when allowNavigation is enabled
+      await mcp.configure({ allowNavigation: true });
       const navBad = await fetch(`http://127.0.0.1:${port}/mcp`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

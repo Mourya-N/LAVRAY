@@ -569,6 +569,8 @@ export interface McpConfig {
   port: number;
   allowedTools: string[];
   rateLimitPerMinute: number;
+  allowNavigation?: boolean;
+  allowAutomation?: boolean;
 }
 
 export interface McpServerStatus {
@@ -580,6 +582,8 @@ export interface McpServerStatus {
   requestCount: number;
   lastRequestAt?: number | null;
   allowedTools: string[];
+  allowNavigation?: boolean;
+  allowAutomation?: boolean;
 }
 
 export interface AppSettings {

@@ -482,3 +482,74 @@ export function generateRequestCode(
   const bodyExpr = hasBody ? `HttpRequest.BodyPublishers.ofString(${JSON.stringify(req.body)})` : 'HttpRequest.BodyPublishers.noBody()';
   return `var client = HttpClient.newHttpClient();\nvar req = HttpRequest.newBuilder()\n    .uri(URI.create(${JSON.stringify(req.url)}))\n${hdrLines ? hdrLines + '\n' : ''}    .method(${JSON.stringify(method)}, ${bodyExpr})\n    .build();\nvar res = client.send(req, HttpResponse.BodyHandlers.ofString());`;
 }
+
+export interface FlatJsonNode {
+  path: string;
+  pointer: string;
+  keyLabel: string;
+  value: unknown;
+  depth: number;
+  isExpandable: boolean;
+  childCount: number;
+  matchesSearch: boolean;
+}
+
+export function flattenJsonTree(
+  root: unknown,
+  expandedPaths: Set<string>,
+  searchQuery = ''
+): FlatJsonNode[] {
+  const q = searchQuery.trim().toLowerCase();
+  const out: FlatJsonNode[] = [];
+
+  const visit = (val: unknown, path: string, pointer: string, keyLabel: string, depth: number) => {
+    const isObj = Boolean(val && typeof val === 'object');
+    const childCount = Array.isArray(val)
+      ? val.length
+      : isObj
+      ? Object.keys(val as Record<string, unknown>).length
+      : 0;
+    const isExpandable = isObj && childCount > 0;
+    const valStr = isObj ? '' : String(val);
+    const matchesSearch = Boolean(
+      q && (keyLabel.toLowerCase().includes(q) || valStr.toLowerCase().includes(q) || path.toLowerCase().includes(q))
+    );
+
+    out.push({ path, pointer, keyLabel, value: val, depth, isExpandable, childCount, matchesSearch });
+
+    if (isExpandable && expandedPaths.has(path)) {
+      if (Array.isArray(val)) {
+        for (let i = 0; i < val.length; i++) {
+          visit(val[i], `${path}[${i}]`, `${pointer}/${i}`, `[${i}]`, depth + 1);
+        }
+      } else {
+        for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+          const escPtr = k.replace(/~/g, '~0').replace(/\//g, '~1');
+          const childPath = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? `${path}.${k}` : `${path}[${JSON.stringify(k)}]`;
+          visit(v, childPath, `${pointer}/${escPtr}`, k, depth + 1);
+        }
+      }
+    }
+  };
+
+  visit(root, '$', '', '$', 0);
+  return out;
+}
+
+export function collectAllExpandablePaths(root: unknown, maxNodes = 20_000): Set<string> {
+  const paths = new Set<string>();
+  const visit = (val: unknown, path: string) => {
+    if (paths.size >= maxNodes || !val || typeof val !== 'object') return;
+    paths.add(path);
+    if (Array.isArray(val)) {
+      for (let i = 0; i < val.length; i++) visit(val[i], `${path}[${i}]`);
+    } else {
+      for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+        const childPath = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? `${path}.${k}` : `${path}[${JSON.stringify(k)}]`;
+        visit(v, childPath);
+      }
+    }
+  };
+  visit(root, '$');
+  return paths;
+}

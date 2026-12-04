@@ -76,11 +76,32 @@ function redactAuditArgs(args: Record<string, unknown>): Record<string, unknown>
   return out;
 }
 
+const TOOL_PERMISSION_TIER: Record<string, 'read_only' | 'navigate' | 'automation'> = {
+  list_tabs: 'read_only',
+  get_active_tab: 'read_only',
+  get_page_title: 'read_only',
+  get_page_url: 'read_only',
+  read_tab: 'read_only',
+  search_tabs: 'read_only',
+  extract_content: 'read_only',
+  get_console_errors: 'read_only',
+  get_network_summary: 'read_only',
+  search_history: 'read_only',
+  search_bookmarks: 'read_only',
+  get_task_status: 'read_only',
+  get_agent_run_details: 'read_only',
+  navigate: 'navigate',
+  run_task: 'automation',
+  stop_task: 'automation'
+};
+
 export const DEFAULT_MCP_CONFIG: McpConfig = {
   enabled: false, // Disabled by default
   port: 47291,
   allowedTools: [...DEFAULT_MCP_TOOLS],
-  rateLimitPerMinute: 60
+  rateLimitPerMinute: 60,
+  allowNavigation: false,
+  allowAutomation: false
 };
 
 export class LocalMcpServer {
@@ -110,9 +131,9 @@ export class LocalMcpServer {
     const current = this.getConfig();
     const next: McpConfig = { ...current, ...patch };
     this.repo.setSetting('mcp.config', next);
-    if (next.enabled) {
+    if (patch.enabled === true) {
       await this.start(next.port);
-    } else {
+    } else if (patch.enabled === false) {
       await this.stop();
     }
     return this.getStatus();
@@ -129,7 +150,9 @@ export class LocalMcpServer {
       maskedToken: masked,
       requestCount: this.requestCount,
       lastRequestAt: this.lastRequestAt,
-      allowedTools: cfg.allowedTools
+      allowedTools: cfg.allowedTools,
+      allowNavigation: Boolean(cfg.allowNavigation),
+      allowAutomation: Boolean(cfg.allowAutomation)
     };
   }
 
@@ -270,12 +293,19 @@ export class LocalMcpServer {
     this.lastRequestAt = Date.now();
 
     if (rpc.method === 'tools/list') {
+      const permittedTools = cfg.allowedTools.filter((t) => this.isToolPermittedByTier(t, cfg));
       res.statusCode = 200;
       res.end(
         JSON.stringify({
           jsonrpc: '2.0',
           id: rpc.id ?? null,
-          result: { tools: cfg.allowedTools }
+          result: {
+            tools: permittedTools,
+            permissions: {
+              allowNavigation: Boolean(cfg.allowNavigation),
+              allowAutomation: Boolean(cfg.allowAutomation)
+            }
+          }
         })
       );
       return;
@@ -290,19 +320,23 @@ export class LocalMcpServer {
     const toolName = String(rpc.params?.name || '');
     const args = (rpc.params?.arguments as Record<string, unknown>) ?? {};
 
-    if (!cfg.allowedTools.includes(toolName)) {
+    if (!cfg.allowedTools.includes(toolName) || !this.isToolPermittedByTier(toolName, cfg)) {
       this.auditLogger.log({
         category: 'mcp',
         action: 'mcp_tool_denied',
         actor: 'external_client',
-        details: { toolName }
+        details: { requestId, toolName, tier: TOOL_PERMISSION_TIER[toolName] ?? 'unknown' }
       });
       res.statusCode = 403;
-      res.end(JSON.stringify({ error: `Tool "${toolName}" is not on the MCP allowlist` }));
+      res.end(
+        JSON.stringify({
+          error: `Tool "${toolName}" is not permitted (tier: ${TOOL_PERMISSION_TIER[toolName] ?? 'unknown'})`
+        })
+      );
       return;
     }
 
-    const permissionTier = READ_ONLY_MCP_TOOLS.has(toolName) ? 'read_only' : 'write';
+    const permissionTier = TOOL_PERMISSION_TIER[toolName] ?? (READ_ONLY_MCP_TOOLS.has(toolName) ? 'read_only' : 'automation');
     this.auditLogger.log({
       category: 'mcp',
       action: `mcp_tool_call:${toolName}`,
@@ -353,6 +387,15 @@ export class LocalMcpServer {
         })
       );
     }
+  }
+
+  private isToolPermittedByTier(toolName: string, cfg: McpConfig): boolean {
+    const tier = TOOL_PERMISSION_TIER[toolName];
+    if (!tier) return false;
+    if (tier === 'read_only') return true;
+    if (tier === 'navigate') return Boolean(cfg.allowNavigation);
+    if (tier === 'automation') return Boolean(cfg.allowAutomation);
+    return false;
   }
 
   private async executeMcpTool(toolName: string, args: Record<string, unknown>): Promise<unknown> {

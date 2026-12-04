@@ -9,6 +9,7 @@ import {
   ConfirmationRespondSchema,
   ContentSelectionSchema,
   DevHttpRequestSchema,
+  DevInspectorDomQuerySchema,
   DomainRuleSetSchema,
   IPC_CHANNELS,
   LayoutSchema,
@@ -36,6 +37,7 @@ import type { PageUnderstandingEngine } from '@main/agent/page-understanding';
 import type { CrossTabIntelligence } from '@main/agent/cross-tab';
 import type { ProactiveAssistant } from '@main/agent/proactive-assistant';
 import type { CloudClientService } from '@main/cloud/cloud-client';
+import { ApiWorkbenchService, type ApiCollection, type ApiHistoryEntry } from '@main/cloud/api-workbench-service';
 import { validateIpcPayload, validateIpcSender, type TrustedSenderPolicy } from '@main/security/ipc-validator';
 import type { WindowManager } from '@main/window-manager';
 import type { TabManager } from '@main/browser/tab-manager';
@@ -357,6 +359,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
   );
 
   // --- Developer Inspector & API Request Composer ---
+  const apiWorkbench = new ApiWorkbenchService(platformRepo, vault);
+
   handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_START, async (_e, p) => {
     if (!devInspector) return { started: false };
     const { tabId } = validateIpcPayload(TabIdSchema, p);
@@ -364,6 +368,11 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (!tab || tab.info.isPrivate) return { started: false };
     await devInspector.startInspecting(tabId, tab.view.webContents);
     return { started: true };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_STOP, (_e, p) => {
+    const { tabId } = validateIpcPayload(TabIdSchema, p);
+    devInspector?.stopInspecting(tabId);
+    return { stopped: true };
   });
   handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_GET, (_e, p) => {
     const { tabId } = validateIpcPayload(TabIdSchema, p);
@@ -382,46 +391,48 @@ export function registerAllIpcHandlers(services: MainServices): void {
     const { tabId } = validateIpcPayload(TabIdSchema, p);
     return devInspector ? devInspector.exportSanitizedHar(tabId) : { log: { version: '1.2', entries: [] } };
   });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_DOM, async (_e, p) => {
+    if (!devInspector) throw new Error('DevInspector unavailable');
+    const q = validateIpcPayload(DevInspectorDomQuerySchema, p);
+    const tab = tabManager.getTab(q.tabId);
+    if (!tab || tab.info.isPrivate) throw new Error('Tab unavailable or private');
+    if (q.searchQuery) {
+      return { matches: await devInspector.searchDomNodes(q.tabId, tab.view.webContents, q.searchQuery) };
+    }
+    return {
+      node: await devInspector.inspectDomNode(q.tabId, tab.view.webContents, {
+        selector: q.selector,
+        backendNodeId: q.backendNodeId
+      })
+    };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_INSPECTOR_HIGHLIGHT, async (_e, p) => {
+    if (!devInspector) return { ok: false };
+    const q = validateIpcPayload(DevInspectorDomQuerySchema, p);
+    const tab = tabManager.getTab(q.tabId);
+    if (!tab || tab.info.isPrivate) return { ok: false };
+    await devInspector.highlightNode(q.tabId, tab.view.webContents, q.backendNodeId);
+    return { ok: true };
+  });
   handleTrusted(IPC_CHANNELS.DEV_HTTP_REQUEST, async (_e, p) => {
     const req = validateIpcPayload(DevHttpRequestSchema, p);
-    let parsedUrl: URL;
-    try {
-      parsedUrl = new URL(req.url);
-    } catch {
-      throw new Error('Invalid URL');
-    }
-    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
-      throw new Error(`Unsupported protocol: ${parsedUrl.protocol} (only http/https allowed)`);
-    }
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), req.timeoutMs ?? 12_000);
-    const started = Date.now();
-    try {
-      const resp = await fetch(parsedUrl.toString(), {
-        method: req.method,
-        headers: req.headers,
-        body: req.method !== 'GET' && req.method !== 'HEAD' ? req.body : undefined,
-        credentials: 'omit',
-        signal: ctrl.signal
-      });
-      const text = await resp.text();
-      const respHeaders: Record<string, string> = {};
-      resp.headers.forEach((v, k) => {
-        respHeaders[k] = v;
-      });
-      return {
-        ok: resp.ok,
-        status: resp.status,
-        statusText: resp.statusText,
-        durationMs: Date.now() - started,
-        sizeBytes: Buffer.byteLength(text, 'utf8'),
-        headers: respHeaders,
-        body: text.slice(0, 524_288),
-        truncated: text.length > 524_288
-      };
-    } finally {
-      clearTimeout(timer);
-    }
+    return apiWorkbench.executeRequest(req);
+  });
+  handleTrusted(IPC_CHANNELS.DEV_API_STATE_GET, () => apiWorkbench.getState());
+  handleTrusted(IPC_CHANNELS.DEV_API_STATE_SAVE, (_e, p: {
+    collections?: ApiCollection[];
+    environments?: Record<string, Record<string, string>>;
+    history?: ApiHistoryEntry[];
+  }) => apiWorkbench.saveState(p ?? {}));
+  handleTrusted(IPC_CHANNELS.DEV_API_SECRET_SET, (_e, p: { secretId: string; value: string }) => {
+    if (!p?.secretId || typeof p.secretId !== 'string') throw new Error('Invalid secretId');
+    vault.setApiSecret(p.secretId, String(p.value ?? ''));
+    return { secretIds: vault.listApiSecretIds() };
+  });
+  handleTrusted(IPC_CHANNELS.DEV_API_SECRET_DELETE, (_e, p: { secretId: string }) => {
+    if (!p?.secretId || typeof p.secretId !== 'string') throw new Error('Invalid secretId');
+    vault.deleteApiSecret(p.secretId);
+    return { secretIds: vault.listApiSecretIds() };
   });
 
   // --- History & Bookmarks ---
