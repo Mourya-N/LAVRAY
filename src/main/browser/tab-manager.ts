@@ -599,6 +599,24 @@ export class TabManager {
         },
         { type: 'separator' },
         {
+          label: 'Ask HAYA',
+          submenu: [
+            {
+              label: 'Ask HAYA about this page',
+              click: () => this.emitContextAction('ask_page', info.id, info.url, selected)
+            },
+            {
+              label: 'Summarize this page',
+              click: () => this.emitContextAction('summarize_page', info.id, info.url, selected)
+            },
+            {
+              label: 'Extract information',
+              click: () => this.emitContextAction('extract_info', info.id, info.url, selected)
+            }
+          ]
+        },
+        { type: 'separator' },
+        {
           label: 'Save As...',
           enabled:
             info.url.startsWith('http://') ||
@@ -610,12 +628,29 @@ export class TabManager {
             const res = await dialog.showSaveDialog(winMeta.win, {
               title: 'Save Page As',
               defaultPath: `${safeBase}.html`,
-              filters: [
-                { name: 'Webpage, Complete', extensions: ['html', 'htm'] }
-              ]
+              filters: [{ name: 'Webpage, Complete', extensions: ['html', 'htm'] }]
             });
             if (!res.canceled && res.filePath && !wc.isDestroyed()) {
               await wc.savePage(res.filePath, 'HTMLComplete').catch(() => {});
+            }
+          }
+        },
+        {
+          label: 'Save Single-File (.mhtml)...',
+          enabled:
+            info.url.startsWith('http://') ||
+            info.url.startsWith('https://') ||
+            info.url.startsWith('file://'),
+          click: async () => {
+            if (wc.isDestroyed() || !winMeta || winMeta.win.isDestroyed()) return;
+            const safeBase = (info.title || 'page').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 60) || 'page';
+            const res = await dialog.showSaveDialog(winMeta.win, {
+              title: 'Save Single-File Snapshot',
+              defaultPath: `${safeBase}.mhtml`,
+              filters: [{ name: 'Web Archive, Single File', extensions: ['mhtml'] }]
+            });
+            if (!res.canceled && res.filePath && !wc.isDestroyed()) {
+              await wc.savePage(res.filePath, 'MHTML').catch(() => {});
             }
           }
         },
@@ -626,10 +661,31 @@ export class TabManager {
           }
         },
         {
+          label: 'Find in Page...',
+          click: () => this.emitContextAction('find_in_page', info.id, info.url)
+        },
+        {
           label: 'Open in Reading Mode',
           enabled: info.url.startsWith('http://') || info.url.startsWith('https://'),
           click: () => this.emitContextAction('open_reading_mode', info.id, info.url)
         },
+        { type: 'separator' },
+        {
+          label: 'Copy Page Link',
+          enabled: Boolean(info.url) && !info.url.startsWith('about:'),
+          click: () => clipboard.writeText(info.url)
+        },
+        {
+          label: 'Create QR Code for this Page',
+          enabled: info.url.startsWith('http://') || info.url.startsWith('https://'),
+          click: () => this.emitContextAction('create_qr_code', info.id, info.url)
+        },
+        {
+          label: 'Translate to English',
+          enabled: info.url.startsWith('http://') || info.url.startsWith('https://'),
+          click: () => this.emitContextAction('translate_page', info.id, info.url, selected)
+        },
+        { type: 'separator' },
         {
           label: 'View Page Source',
           enabled: Boolean(info.url) && !info.url.startsWith('view-source:'),
@@ -642,20 +698,6 @@ export class TabManager {
             }
           }
         },
-        { type: 'separator' },
-        {
-          label: 'Ask HAYA about this page',
-          click: () => this.emitContextAction('ask_page', info.id, info.url, selected)
-        },
-        {
-          label: 'Summarize this page',
-          click: () => this.emitContextAction('summarize_page', info.id, info.url, selected)
-        },
-        {
-          label: 'Extract information',
-          click: () => this.emitContextAction('extract_info', info.id, info.url, selected)
-        },
-        { type: 'separator' },
         {
           label: 'Inspect',
           click: () => {

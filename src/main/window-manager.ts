@@ -100,9 +100,25 @@ export class WindowManager {
 
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
-    // Native Chrome/Brave-style right-click context menu for the browser UI shell
+    // Native Chrome/Brave-style right-click context menu for the browser UI shell & internal pages (e.g. New Tab)
     win.webContents.on('context-menu', (_ev, params) => {
       const template: MenuItemConstructorOptions[] = [];
+      const activeTabId = this.tabManager.getActiveTabId(win.id);
+      const activeWc = activeTabId ? this.tabManager.getWebContents(activeTabId) : null;
+      const activeTab = activeTabId ? this.tabManager.getTab(activeTabId) : null;
+
+      if (win.isFullScreen()) {
+        template.push(
+          {
+            label: 'Exit Full Screen',
+            click: () => {
+              if (!win.isDestroyed()) win.setFullScreen(false);
+            }
+          },
+          { type: 'separator' }
+        );
+      }
+
       if (params.isEditable) {
         template.push(
           { role: 'undo', enabled: params.editFlags.canUndo },
@@ -113,30 +129,74 @@ export class WindowManager {
           { role: 'paste', enabled: params.editFlags.canPaste },
           { role: 'delete', enabled: params.editFlags.canDelete },
           { type: 'separator' },
-          { role: 'selectAll', enabled: params.editFlags.canSelectAll }
+          { role: 'selectAll', enabled: params.editFlags.canSelectAll },
+          { type: 'separator' }
         );
       } else if ((params.selectionText || '').trim()) {
         template.push(
           { role: 'copy', enabled: params.editFlags.canCopy },
-          { role: 'selectAll', enabled: params.editFlags.canSelectAll }
+          { role: 'selectAll', enabled: params.editFlags.canSelectAll },
+          { type: 'separator' }
         );
-      } else {
-        template.push({
-          label: 'Reload UI',
-          click: () => {
-            if (!win.isDestroyed()) win.webContents.reload();
-          }
-        });
       }
+
+      const isInternalNewTab = !activeTab || activeTab.info.url.startsWith('lavray://');
       template.push(
+        {
+          label: 'Back',
+          enabled: Boolean(activeWc && !activeWc.isDestroyed() && activeWc.navigationHistory.canGoBack()),
+          click: () => {
+            if (activeWc && !activeWc.isDestroyed() && activeWc.navigationHistory.canGoBack()) {
+              activeWc.navigationHistory.goBack();
+            }
+          }
+        },
+        {
+          label: 'Forward',
+          enabled: Boolean(activeWc && !activeWc.isDestroyed() && activeWc.navigationHistory.canGoForward()),
+          click: () => {
+            if (activeWc && !activeWc.isDestroyed() && activeWc.navigationHistory.canGoForward()) {
+              activeWc.navigationHistory.goForward();
+            }
+          }
+        },
+        {
+          label: 'Reload',
+          click: () => {
+            if (activeWc && !activeWc.isDestroyed() && !isInternalNewTab) {
+              activeWc.reload();
+            } else if (!win.isDestroyed()) {
+              win.webContents.reload();
+            }
+          }
+        },
         { type: 'separator' },
         {
-          label: 'Inspect Element',
+          label: 'Save As...',
+          enabled: Boolean(activeTab && !isInternalNewTab && (activeTab.info.url.startsWith('http://') || activeTab.info.url.startsWith('https://'))),
+          click: () => {
+            if (activeWc && !activeWc.isDestroyed()) activeWc.reload();
+          }
+        },
+        {
+          label: 'Print...',
+          click: () => {
+            if (!win.isDestroyed()) win.webContents.print();
+          }
+        },
+        {
+          label: 'View Page Source',
+          enabled: Boolean(activeTab && !isInternalNewTab && !activeTab.info.url.startsWith('view-source:'))
+        },
+        { type: 'separator' },
+        {
+          label: 'Inspect',
           click: () => {
             if (!win.isDestroyed()) win.webContents.inspectElement(params.x, params.y);
           }
         }
       );
+
       if (!win.isDestroyed()) {
         Menu.buildFromTemplate(template).popup({ window: win });
       }

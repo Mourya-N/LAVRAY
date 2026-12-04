@@ -24,10 +24,12 @@ import { BookmarksView, DownloadsView, HistoryView } from './components/views/Br
 import { ExtractionView, MemoryView, SkillsView } from './components/views/SkillsAndMemoryViews';
 import { AuditAndRulesView, DashboardView, McpServerView, RunsAndReplayView, SchedulerView } from './components/views/OperationsViews';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { QrCodeModal } from './components/QrCodeModal';
 import { WebSearchView } from './components/WebSearchView';
 import { applyLiquidGlassTokens } from './utils/liquid-glass';
 
 export const App: React.FC = () => {
+  const [qrModalUrl, setQrModalUrl] = React.useState<string | null>(null);
   const {
     tabs,
     activeTabId,
@@ -131,11 +133,20 @@ export const App: React.FC = () => {
         state.openLavraySearch(data.selectedText || '');
         return;
       }
+      if (data.action === 'find_in_page') {
+        state.setFindBarOpen(true);
+        return;
+      }
+      if (data.action === 'create_qr_code') {
+        setQrModalUrl(data.url);
+        return;
+      }
       if (!state.activeConversationId) return;
       setAgentPanelOpen(true);
       const goalMap: Record<string, string> = {
         ask_page: 'Analyze the current page and explain its key purpose and details.',
         summarize_page: '/summarize',
+        translate_page: 'Translate the main content of the current page clearly into English.',
         explain_selection: `Explain this selected text in detail:\n\n"${data.selectedText || ''}"`,
         translate_selection: `Translate this selected text clearly:\n\n"${data.selectedText || ''}"`,
         extract_info: '/extract'
@@ -385,6 +396,7 @@ export const App: React.FC = () => {
       <CommandPaletteModal />
       <ConfirmationDialog />
       <SelectionOverlay />
+      {qrModalUrl && <QrCodeModal url={qrModalUrl} onClose={() => setQrModalUrl(null)} />}
 
       {/* Toast Stack */}
       {toasts.length > 0 && (
