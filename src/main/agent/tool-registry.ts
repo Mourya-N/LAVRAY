@@ -185,7 +185,7 @@ export class ToolRegistry {
         durationMs: Date.now() - start
       };
     }
-    if (ctx.mode === 'assist' && tier === 'interact') {
+    if ((ctx.mode === 'assist' || ctx.mode === 'takeover') && tier === 'interact') {
       tier = 'sensitive';
     }
 

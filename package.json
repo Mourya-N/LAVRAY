@@ -85,7 +85,8 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "LAVRAY Browser uses the microphone when you activate voice commands in the HAYA (HAYAGRIVA) AI panel."
+        "NSMicrophoneUsageDescription": "LAVRAY Browser uses the microphone when you activate voice search or voice commands in HAYA AI.",
+        "NSSpeechRecognitionUsageDescription": "LAVRAY Browser uses speech recognition for voice search and HAYA voice commands."
       },
       "target": [
         {

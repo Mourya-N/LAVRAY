@@ -186,4 +186,116 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
     expect(qr.modules.length).toBe(qr.size);
     expect(qr.modules[0][0]).toBe(true); // Top-left finder corner
   });
+
+  it('persists conversations, locked titles, modes, messages, and attachments across DB restart', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lavray-persist-'));
+    const dbPath = path.join(tmpDir, 'lavray.db');
+    try {
+      const db1 = new LavrayDatabase(dbPath);
+      const repo1 = new AgentRepository(db1.db);
+      const att1 = new AttachmentService(repo1);
+
+      const conv = repo1.createConversation('New Conversation', 'assist');
+      repo1.updateConversationTitle(conv.id, 'Persisted Audit Session', { lock: true, force: true });
+      repo1.addMessage({ conversationId: conv.id, role: 'user', content: 'Verify restart persistence' });
+
+      const sampleTxt = path.join(tmpDir, 'notes.txt');
+      fs.writeFileSync(sampleTxt, 'Persisted attachment content');
+      att1.ingestPaths(conv.id, [sampleTxt]);
+      db1.close();
+
+      // Reopen DB from disk (simulating app restart)
+      const db2 = new LavrayDatabase(dbPath);
+      const repo2 = new AgentRepository(db2.db);
+      const att2 = new AttachmentService(repo2);
+
+      const restored = repo2.getConversation(conv.id);
+      expect(restored?.title).toBe('Persisted Audit Session');
+      expect(restored?.titleLocked).toBe(true);
+      expect(restored?.mode).toBe('assist');
+      expect(repo2.getMessages(conv.id).length).toBe(1);
+      expect(att2.listForConversation(conv.id).length).toBe(1);
+      expect(att2.listForConversation(conv.id)[0].extractedText).toContain('Persisted attachment content');
+      db2.close();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('blocks symlink escapes, oversized files, scanned PDFs without fake text, and enforces TAKEOVER mode gate', async () => {
+    const { db, agentRepo, platformRepo, browserRepo } = createTempDb();
+    const attService = new AttachmentService(agentRepo);
+    const conv = agentRepo.createConversation('Adversarial Security');
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lavray-sec-'));
+    try {
+      const outsideSecret = path.join(tmpDir, 'outside-secret.txt');
+      fs.writeFileSync(outsideSecret, 'TOP_SECRET_OUTSIDE_FOLDER');
+
+      const scopedFolder = path.join(tmpDir, 'scoped');
+      fs.mkdirSync(scopedFolder);
+      fs.writeFileSync(path.join(scopedFolder, 'safe.txt'), 'Allowed file inside scope');
+      try {
+        fs.symlinkSync(outsideSecret, path.join(scopedFolder, 'escape-link.txt'));
+      } catch {
+        // Symlink creation may be restricted on some systems; test continues safely
+      }
+
+      // Oversized text file (> 2MB)
+      const hugeFile = path.join(tmpDir, 'huge.txt');
+      fs.writeFileSync(hugeFile, 'A'.repeat(2 * 1024 * 1024 + 64));
+
+      // Scanned PDF with no text operators
+      const scannedPdf = path.join(tmpDir, 'scanned.pdf');
+      fs.writeFileSync(scannedPdf, '%PDF-1.4\n1 0 obj << /Type /Page >> endobj\n%%EOF');
+
+      const report = attService.ingestPaths(conv.id, [scopedFolder, hugeFile, scannedPdf]);
+      const folder = report.added.find((a) => a.kind === 'folder');
+      expect(folder?.extractedText).toContain('Allowed file inside scope');
+      expect(folder?.extractedText).not.toContain('TOP_SECRET_OUTSIDE_FOLDER');
+
+      const pdf = report.added.find((a) => a.name === 'scanned.pdf');
+      expect(pdf?.summary).toContain('no extractable text');
+      expect(pdf?.extractedText).toBe('');
+
+      expect(report.errors.some((e) => e.name === 'huge.txt' && e.reason.includes('2 MB'))).toBe(true);
+
+      // Adversarial TAKEOVER mode enforcement (blocks autonomous tool execution)
+      const audit = new AuditLogger(platformRepo);
+      const killSwitch = new KillSwitch();
+      const gate = new PermissionGate(platformRepo, audit, killSwitch);
+      const registry = new ToolRegistry(gate, audit);
+      registry.register({
+        name: 'mock_interact',
+        description: 'Interactive tool',
+        parameters: { type: 'object', properties: {} },
+        baseTier: 'interact',
+        execute: async () => ({ success: true })
+      });
+      const takeoverRes = await registry.invoke(
+        'mock_interact',
+        {},
+        {
+          runId: 'r-takeover',
+          tabId: 't1',
+          mode: 'takeover',
+          isPrivate: false,
+          experimentalScriptingEnabled: false,
+          tabManager: { getTab: () => undefined } as any,
+          browserRepo,
+          cdp: {} as any,
+          resolver: {} as any,
+          perception: {} as any,
+          lastPerception: null,
+          updateLastPerception: () => {},
+          setActiveTabId: () => {}
+        }
+      );
+      expect(takeoverRes.permissionDecision).toBe('denied');
+      expect(takeoverRes.outcome.error).toContain('Takeover mode');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      db.close();
+    }
+  });
 });

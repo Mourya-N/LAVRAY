@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLavrayStore } from '../store/useLavrayStore';
 import {
   startVoiceCapture,
   type ActiveVoiceSession,
@@ -102,6 +103,7 @@ export function useVoiceInput({ onTranscript, onInterim, resetKey }: UseVoiceInp
           if (!mountedRef.current) return;
           setError(msg);
           setStatus('error');
+          useLavrayStore.getState().pushToast(msg, 'warning');
         },
         onEnd: () => {
           sessionRef.current = null;
@@ -117,8 +119,10 @@ export function useVoiceInput({ onTranscript, onInterim, resetKey }: UseVoiceInp
     } catch (err) {
       sessionRef.current = null;
       if (mountedRef.current) {
-        setError(err instanceof Error ? err.message : 'Unable to start voice capture.');
+        const msg = err instanceof Error ? err.message : 'Unable to start voice capture.';
+        setError(msg);
         setStatus('error');
+        useLavrayStore.getState().pushToast(msg, 'warning');
       }
     }
   }, [supported, status]);

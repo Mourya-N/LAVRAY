@@ -231,14 +231,21 @@ export const AgentPanel: React.FC = () => {
     setAgentMode(conv.mode || 'ask');
     setHistoryOpen(false);
 
-    const [msgs, atts] = await Promise.all([
+    const [msgs, atts, runs] = await Promise.all([
       window.lavray.getMessages(conv.id),
-      window.lavray.listAttachments(conv.id)
+      window.lavray.listAttachments(conv.id),
+      window.lavray.listRuns()
     ]);
     // Guard against rapid switch race
     if (useLavrayStore.getState().activeConversationId === conv.id) {
       setMessages(msgs);
       setAttachments(atts);
+      const runningForConv = runs.find(
+        (r) =>
+          r.conversationId === conv.id &&
+          ['planning', 'running', 'paused', 'awaiting_confirmation', 'awaiting_hitl'].includes(r.status)
+      );
+      setActiveRun(runningForConv ?? null);
     }
   };
 
@@ -302,14 +309,17 @@ export const AgentPanel: React.FC = () => {
 
   const handlePickAttachment = async (kind: 'image' | 'file' | 'folder') => {
     setAttachMenuOpen(false);
-    if (!activeConversationId) return;
+    const targetConvId = activeConversationId;
+    if (!targetConvId) return;
     setAttachBusy(true);
     setAttachError(null);
     try {
-      const report = await window.lavray.pickAttachments(activeConversationId, kind);
-      if (report.added.length > 0) {
-        const latest = await window.lavray.listAttachments(activeConversationId);
-        setAttachments(latest);
+      const report = await window.lavray.pickAttachments(targetConvId, kind);
+      if (report.added.length > 0 && useLavrayStore.getState().activeConversationId === targetConvId) {
+        const latest = await window.lavray.listAttachments(targetConvId);
+        if (useLavrayStore.getState().activeConversationId === targetConvId) {
+          setAttachments(latest);
+        }
       }
       if (report.errors.length > 0) {
         setAttachError(report.errors.map((e) => `${e.name}: ${e.reason}`).join(' • '));
@@ -324,7 +334,8 @@ export const AgentPanel: React.FC = () => {
   const handleDropFiles = async (e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    if (!activeConversationId) return;
+    const targetConvId = activeConversationId;
+    if (!targetConvId) return;
     const dropped = Array.from(e.dataTransfer.files || []);
     if (dropped.length === 0) return;
 
@@ -340,7 +351,7 @@ export const AgentPanel: React.FC = () => {
       }
       const errors: string[] = [];
       if (paths.length > 0) {
-        const res = await window.lavray.ingestAttachmentPaths(activeConversationId, paths);
+        const res = await window.lavray.ingestAttachmentPaths(targetConvId, paths);
         for (const err of res.errors) errors.push(`${err.name}: ${err.reason}`);
       }
       for (const file of buffers) {
@@ -348,15 +359,19 @@ export const AgentPanel: React.FC = () => {
         const bytes = new Uint8Array(buf);
         let bin = '';
         for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        const res = await window.lavray.ingestAttachmentBuffer(activeConversationId, {
+        const res = await window.lavray.ingestAttachmentBuffer(targetConvId, {
           name: file.name,
           mimeType: file.type || 'application/octet-stream',
           dataBase64: btoa(bin)
         });
         for (const err of res.errors) errors.push(`${err.name}: ${err.reason}`);
       }
-      const latest = await window.lavray.listAttachments(activeConversationId);
-      setAttachments(latest);
+      if (useLavrayStore.getState().activeConversationId === targetConvId) {
+        const latest = await window.lavray.listAttachments(targetConvId);
+        if (useLavrayStore.getState().activeConversationId === targetConvId) {
+          setAttachments(latest);
+        }
+      }
       if (errors.length > 0) setAttachError(errors.join(' • '));
     } catch (err) {
       setAttachError(err instanceof Error ? err.message : 'Drag-and-drop failed.');

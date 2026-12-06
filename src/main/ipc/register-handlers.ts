@@ -1433,46 +1433,59 @@ export function registerAllIpcHandlers(services: MainServices): void {
     async (_e, payload: { audioBase64: string; mimeType: string }) => {
       const geminiKey = vault.getGeminiApiKey();
       if (geminiKey) {
-        const res = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': geminiKey
-            },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
+        let lastErr = '';
+        for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+          try {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': geminiKey
+                },
+                body: JSON.stringify({
+                  contents: [
                     {
-                      text: 'Transcribe the spoken audio verbatim as plain text. Return only the transcribed words, nothing else.'
-                    },
-                    {
-                      inlineData: {
-                        mimeType: payload.mimeType || 'audio/webm',
-                        data: payload.audioBase64
-                      }
+                      parts: [
+                        {
+                          text: 'Transcribe the spoken audio verbatim as plain text. Return only the transcribed words, nothing else.'
+                        },
+                        {
+                          inlineData: {
+                            mimeType: payload.mimeType || 'audio/webm',
+                            data: payload.audioBase64
+                          }
+                        }
+                      ]
                     }
                   ]
-                }
-              ]
-            })
+                })
+              }
+            );
+            if (res.ok) {
+              const data = (await res.json()) as {
+                candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+              };
+              const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+              if (text) return { ok: true, text };
+              lastErr = 'No speech detected in audio.';
+              break;
+            }
+            lastErr = `Gemini transcription HTTP ${res.status}`;
+          } catch (err) {
+            lastErr = err instanceof Error ? err.message : 'Gemini transcription request failed';
           }
-        );
-        if (res.ok) {
-          const data = (await res.json()) as {
-            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-          };
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-          if (text) return { ok: true, text };
+        }
+        if (lastErr) {
+          return { ok: false, error: lastErr };
         }
       }
 
       return {
         ok: false,
         error:
-          'Microphone audio captured, but speech-to-text requires a Gemini API key in Settings → HAYA Agent (or online Web Speech API).'
+          'Microphone audio captured, but speech-to-text requires a Gemini API key in Settings → HAYA Agent.'
       };
     }
   );

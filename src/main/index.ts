@@ -1,4 +1,4 @@
-import { Menu, app, crashReporter, globalShortcut, session } from 'electron';
+import { Menu, app, crashReporter, globalShortcut, session, systemPreferences } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LavrayDatabase } from './db/database';
@@ -422,30 +422,33 @@ app.whenReady().then(async () => {
   windowManager.createWindow({ isPrivate: false });
 
   // Grant microphone ('media') permission to trusted LAVRAY UI pages for voice input
+  const isTrustedVoiceOrigin = (url: string) =>
+    url.startsWith('file://') || url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost');
+
+  session.defaultSession.setPermissionCheckHandler((wc, permission) => {
+    if (!wc) return false;
+    return isTrustedVoiceOrigin(wc.getURL()) && permission === 'media';
+  });
+
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => {
-    const url = wc.getURL();
-    const isTrustedUi = url.startsWith('file://') || url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost');
-    if (isTrustedUi && permission === 'media') {
-      callback(true);
+    const isTrustedUi = isTrustedVoiceOrigin(wc.getURL());
+    if (!isTrustedUi || permission !== 'media') {
+      callback(false);
       return;
     }
-    callback(false);
+    if (process.platform === 'darwin') {
+      void systemPreferences
+        .askForMediaAccess('microphone')
+        .then((granted) => callback(granted))
+        .catch(() => callback(false));
+      return;
+    }
+    callback(true);
   });
 
   app.on('activate', () => {
     if (!windowManager.getMainWindow()) {
       windowManager.createWindow({ isPrivate: false });
-
-  // Grant microphone ('media') permission to trusted LAVRAY UI pages for voice input
-  session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => {
-    const url = wc.getURL();
-    const isTrustedUi = url.startsWith('file://') || url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost');
-    if (isTrustedUi && permission === 'media') {
-      callback(true);
-      return;
-    }
-    callback(false);
-  });
     }
   });
 });

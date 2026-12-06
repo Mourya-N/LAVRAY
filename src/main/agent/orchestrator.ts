@@ -638,6 +638,7 @@ export class AgentOrchestrator {
     mode: AgentMode
   ): Promise<AgentRun | null> {
     const trimmed = goal.trim();
+    if (mode === 'takeover') return null;
     if (!trimmed || trimmed.length > 180) return null;
     // Defer compound / multi-step agent goals (e.g., "open github and extract trending repos") to full planner
     if (/\b(and\s+then|and\s+(?:find|extract|summarize|click|fill|login|sign|scroll|search|read)|,|->)\b/i.test(trimmed)) {
