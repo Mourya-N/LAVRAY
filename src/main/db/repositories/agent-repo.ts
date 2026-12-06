@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import type {
+  AgentAttachment,
+  AgentAttachmentMetadata,
   AgentConversation,
   AgentMessage,
+  AgentMode,
   AgentRun,
   AgentStep,
+  ConversationSearchResult,
   CostSummary,
   ResearchReport,
   TaskCheckpoint,
@@ -14,32 +18,205 @@ import type {
 export class AgentRepository {
   constructor(private readonly db: Database.Database) {}
 
-  createConversation(title = 'New Conversation'): AgentConversation {
-    const id = randomUUID();
-    const now = Date.now();
-    this.db
-      .prepare('INSERT INTO agent_conversations (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)')
-      .run(id, title, now, now);
-    return { id, title, isPrivate: false, createdAt: now, updatedAt: now };
-  }
-
-  listConversations(limit = 50): AgentConversation[] {
-    const rows = this.db
-      .prepare('SELECT * FROM agent_conversations ORDER BY updated_at DESC LIMIT ?')
-      .all(limit) as Record<string, unknown>[];
-    return rows.map((r) => ({
+  private mapConversationRow(r: Record<string, unknown>): AgentConversation {
+    const modeRaw = String(r.mode || 'ask');
+    const mode: AgentMode =
+      modeRaw === 'assist' || modeRaw === 'agent' || modeRaw === 'takeover' ? modeRaw : 'ask';
+    return {
       id: String(r.id),
       title: String(r.title),
       isPrivate: false,
+      mode,
+      titleLocked: Boolean(Number(r.title_locked || 0)),
+      messageCount: r.message_count != null ? Number(r.message_count) : undefined,
+      attachmentCount: r.attachment_count != null ? Number(r.attachment_count) : undefined,
+      lastMessagePreview: r.last_preview != null ? String(r.last_preview) : undefined,
       createdAt: Number(r.created_at),
       updatedAt: Number(r.updated_at)
-    }));
+    };
   }
 
-  updateConversationTitle(id: string, title: string): void {
+  createConversation(title = 'New Conversation', mode: AgentMode = 'ask'): AgentConversation {
+    const id = randomUUID();
+    const now = Date.now();
     this.db
-      .prepare('UPDATE agent_conversations SET title = ?, updated_at = ? WHERE id = ?')
-      .run(title, Date.now(), id);
+      .prepare(
+        'INSERT INTO agent_conversations (id, title, mode, title_locked, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?)'
+      )
+      .run(id, title, mode, now, now);
+    return {
+      id,
+      title,
+      isPrivate: false,
+      mode,
+      titleLocked: false,
+      messageCount: 0,
+      attachmentCount: 0,
+      createdAt: now,
+      updatedAt: now
+    };
+  }
+
+  getConversation(id: string): AgentConversation | null {
+    const row = this.db
+      .prepare(
+        `SELECT c.*,
+                (SELECT COUNT(*) FROM agent_messages m WHERE m.conversation_id = c.id) AS message_count,
+                (SELECT COUNT(*) FROM agent_attachments a WHERE a.conversation_id = c.id) AS attachment_count
+         FROM agent_conversations c
+         WHERE c.id = ?`
+      )
+      .get(id) as Record<string, unknown> | undefined;
+    return row ? this.mapConversationRow(row) : null;
+  }
+
+  listConversations(limit = 50, offset = 0): AgentConversation[] {
+    const rows = this.db
+      .prepare(
+        `SELECT c.*,
+                (SELECT COUNT(*) FROM agent_messages m WHERE m.conversation_id = c.id) AS message_count,
+                (SELECT COUNT(*) FROM agent_attachments a WHERE a.conversation_id = c.id) AS attachment_count,
+                (SELECT SUBSTR(m.content, 1, 120) FROM agent_messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1) AS last_preview
+         FROM agent_conversations c
+         ORDER BY c.updated_at DESC
+         LIMIT ? OFFSET ?`
+      )
+      .all(limit, offset) as Record<string, unknown>[];
+    return rows.map((r) => this.mapConversationRow(r));
+  }
+
+  searchConversations(query = '', limit = 20, offset = 0): ConversationSearchResult {
+    const q = query.trim();
+    const safeLimit = Math.max(1, Math.min(100, limit));
+    const safeOffset = Math.max(0, offset);
+
+    if (!q) {
+      const totalRow = this.db
+        .prepare('SELECT COUNT(*) AS cnt FROM agent_conversations')
+        .get() as { cnt: number };
+      const items = this.listConversations(safeLimit, safeOffset);
+      return {
+        items,
+        total: totalRow.cnt,
+        hasMore: safeOffset + items.length < totalRow.cnt
+      };
+    }
+
+    const pattern = `%${q.replace(/[%_]/g, '\\$&')}%`;
+    const totalRow = this.db
+      .prepare(
+        `SELECT COUNT(DISTINCT c.id) AS cnt
+         FROM agent_conversations c
+         LEFT JOIN agent_messages m ON m.conversation_id = c.id
+         WHERE c.title LIKE ? ESCAPE '\\' OR m.content LIKE ? ESCAPE '\\'`
+      )
+      .get(pattern, pattern) as { cnt: number };
+
+    const rows = this.db
+      .prepare(
+        `SELECT c.*,
+                (SELECT COUNT(*) FROM agent_messages m2 WHERE m2.conversation_id = c.id) AS message_count,
+                (SELECT COUNT(*) FROM agent_attachments a WHERE a.conversation_id = c.id) AS attachment_count,
+                (SELECT SUBSTR(m3.content, 1, 120) FROM agent_messages m3 WHERE m3.conversation_id = c.id ORDER BY m3.created_at DESC LIMIT 1) AS last_preview
+         FROM agent_conversations c
+         WHERE c.title LIKE ? ESCAPE '\\'
+            OR EXISTS (
+              SELECT 1 FROM agent_messages m
+              WHERE m.conversation_id = c.id AND m.content LIKE ? ESCAPE '\\'
+            )
+         ORDER BY c.updated_at DESC
+         LIMIT ? OFFSET ?`
+      )
+      .all(pattern, pattern, safeLimit, safeOffset) as Record<string, unknown>[];
+
+    const items = rows.map((r) => this.mapConversationRow(r));
+    return {
+      items,
+      total: totalRow.cnt,
+      hasMore: safeOffset + items.length < totalRow.cnt
+    };
+  }
+
+  updateConversationTitle(id: string, title: string, options?: { lock?: boolean; force?: boolean }): boolean {
+    const clean = title.replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!clean) return false;
+    const lock = options?.lock ? 1 : 0;
+    const res = options?.force || options?.lock
+      ? this.db
+          .prepare('UPDATE agent_conversations SET title = ?, title_locked = CASE WHEN ? = 1 THEN 1 ELSE title_locked END, updated_at = ? WHERE id = ?')
+          .run(clean, lock, Date.now(), id)
+      : this.db
+          .prepare('UPDATE agent_conversations SET title = ?, updated_at = ? WHERE id = ? AND title_locked = 0')
+          .run(clean, Date.now(), id);
+    return res.changes > 0;
+  }
+
+  updateConversationMode(id: string, mode: AgentMode): void {
+    this.db
+      .prepare('UPDATE agent_conversations SET mode = ?, updated_at = ? WHERE id = ?')
+      .run(mode, Date.now(), id);
+  }
+
+  addAttachment(att: Omit<AgentAttachment, 'id' | 'createdAt'>): AgentAttachment {
+    const id = randomUUID();
+    const now = Date.now();
+    this.db
+      .prepare(
+        `INSERT INTO agent_attachments
+         (id, conversation_id, kind, name, mime_type, size_bytes, file_count, summary, extracted_text, inline_data_b64, metadata_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        att.conversationId,
+        att.kind,
+        att.name,
+        att.mimeType,
+        att.sizeBytes,
+        att.fileCount,
+        att.summary,
+        att.extractedText,
+        att.inlineDataB64 ?? null,
+        JSON.stringify(att.metadata ?? {}),
+        now
+      );
+    this.db.prepare('UPDATE agent_conversations SET updated_at = ? WHERE id = ?').run(now, att.conversationId);
+    return { ...att, id, createdAt: now };
+  }
+
+  listAttachments(conversationId: string): AgentAttachment[] {
+    const rows = this.db
+      .prepare('SELECT * FROM agent_attachments WHERE conversation_id = ? ORDER BY created_at ASC')
+      .all(conversationId) as Record<string, unknown>[];
+    return rows.map((r) => {
+      let metadata: AgentAttachmentMetadata | undefined;
+      try {
+        metadata = JSON.parse(String(r.metadata_json || '{}')) as AgentAttachmentMetadata;
+      } catch {
+        metadata = undefined;
+      }
+      return {
+        id: String(r.id),
+        conversationId: String(r.conversation_id),
+        kind: r.kind as AgentAttachment['kind'],
+        name: String(r.name),
+        mimeType: String(r.mime_type),
+        sizeBytes: Number(r.size_bytes),
+        fileCount: Number(r.file_count || 1),
+        summary: String(r.summary || ''),
+        extractedText: String(r.extracted_text || ''),
+        inlineDataB64: (r.inline_data_b64 as string | null) ?? null,
+        metadata,
+        createdAt: Number(r.created_at)
+      };
+    });
+  }
+
+  removeAttachment(attachmentId: string, conversationId: string): boolean {
+    const res = this.db
+      .prepare('DELETE FROM agent_attachments WHERE id = ? AND conversation_id = ?')
+      .run(attachmentId, conversationId);
+    return res.changes > 0;
   }
 
   addMessage(msg: Omit<AgentMessage, 'id' | 'createdAt'>): AgentMessage {
@@ -72,6 +249,7 @@ export class AgentRepository {
 
   clearConversation(conversationId: string): void {
     this.db.prepare('DELETE FROM agent_messages WHERE conversation_id = ?').run(conversationId);
+    this.db.prepare('DELETE FROM agent_attachments WHERE conversation_id = ?').run(conversationId);
   }
 
   saveRun(run: AgentRun): void {

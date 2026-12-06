@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,6 +48,7 @@ import type { PlatformRepository } from '@main/db/repositories/platform-repo';
 import type { DownloadManager } from '@main/browser/download-manager';
 import type { AdBlocker } from '@main/browser/ad-blocker';
 import { DEFAULT_BUDGETS, type AgentOrchestrator } from '@main/agent/orchestrator';
+import { AttachmentService } from '@main/agent/attachment-service';
 import type { PermissionGate } from '@main/security/permission-gate';
 import type { KillSwitch } from '@main/security/kill-switch';
 import type { AuditLogger } from '@main/security/audit-logger';
@@ -584,15 +585,87 @@ export function registerAllIpcHandlers(services: MainServices): void {
   });
 
   // --- Agent ---
+  const attachmentService = new AttachmentService(agentRepo);
+
   handleTrusted(IPC_CHANNELS.AGENT_LIST_CONVERSATIONS, () => agentRepo.listConversations());
+  handleTrusted(
+    IPC_CHANNELS.AGENT_SEARCH_CONVERSATIONS,
+    (_e, p: { query?: string; limit?: number; offset?: number }) =>
+      agentRepo.searchConversations(p?.query || '', p?.limit ?? 20, p?.offset ?? 0)
+  );
   handleTrusted(IPC_CHANNELS.AGENT_CREATE_CONVERSATION, (_e, p: { title?: string }) =>
     agentRepo.createConversation(p?.title || 'New Conversation')
+  );
+  handleTrusted(
+    IPC_CHANNELS.AGENT_RENAME_CONVERSATION,
+    (_e, p: { conversationId: string; title: string }) => {
+      const ok = agentRepo.updateConversationTitle(p.conversationId, p.title, { lock: true, force: true });
+      return ok ? agentRepo.getConversation(p.conversationId) : null;
+    }
+  );
+  handleTrusted(
+    IPC_CHANNELS.AGENT_SET_CONVERSATION_MODE,
+    (_e, p: { conversationId: string; mode: 'ask' | 'assist' | 'agent' | 'takeover' }) => {
+      agentRepo.updateConversationMode(p.conversationId, p.mode);
+      return true;
+    }
   );
   handleTrusted(IPC_CHANNELS.AGENT_GET_MESSAGES, (_e, p: { conversationId: string }) =>
     agentRepo.getMessages(p.conversationId)
   );
   handleTrusted(IPC_CHANNELS.AGENT_CLEAR_CONVERSATION, (_e, p: { conversationId: string }) =>
     agentRepo.clearConversation(p.conversationId)
+  );
+  handleTrusted(IPC_CHANNELS.AGENT_ATTACHMENTS_LIST, (_e, p: { conversationId: string }) =>
+    attachmentService.listForConversation(p.conversationId)
+  );
+  handleTrusted(
+    IPC_CHANNELS.AGENT_ATTACHMENTS_PICK,
+    async (e, p: { conversationId: string; kind: 'image' | 'file' | 'folder' }) => {
+      const win = BrowserWindow.fromWebContents(e.sender) ?? undefined;
+      const isFolder = p.kind === 'folder';
+      const isImage = p.kind === 'image';
+      const dialogOpts: Electron.OpenDialogOptions = {
+        title: isFolder ? 'Select Folder for HAYA' : isImage ? 'Select Images for HAYA' : 'Select Files for HAYA',
+        properties: isFolder ? ['openDirectory'] : ['openFile', 'multiSelections'],
+        filters: isImage
+          ? [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }]
+          : isFolder
+          ? undefined
+          : [
+              {
+                name: 'Documents, Code & Data',
+                extensions: [
+                  'pdf', 'txt', 'md', 'json', 'csv', 'tsv', 'ts', 'tsx', 'js', 'jsx',
+                  'py', 'go', 'rs', 'java', 'html', 'css', 'yaml', 'yml', 'sql', 'log'
+                ]
+              },
+              { name: 'All Files', extensions: ['*'] }
+            ]
+      };
+      const res = win
+        ? await dialog.showOpenDialog(win, dialogOpts)
+        : await dialog.showOpenDialog(dialogOpts);
+      if (res.canceled || res.filePaths.length === 0) {
+        return { added: [], errors: [] };
+      }
+      return attachmentService.ingestPaths(p.conversationId, res.filePaths);
+    }
+  );
+  handleTrusted(
+    IPC_CHANNELS.AGENT_ATTACHMENTS_INGEST_PATHS,
+    (_e, p: { conversationId: string; paths: string[] }) =>
+      attachmentService.ingestPaths(p.conversationId, Array.isArray(p?.paths) ? p.paths : [])
+  );
+  handleTrusted(
+    IPC_CHANNELS.AGENT_ATTACHMENTS_INGEST_BUFFER,
+    (_e, p: { conversationId: string; name: string; mimeType: string; dataBase64: string }) =>
+      attachmentService.ingestBuffer(p.conversationId, p)
+  );
+  handleTrusted(
+    IPC_CHANNELS.AGENT_ATTACHMENTS_REMOVE,
+    (_e, p: { conversationId: string; attachmentId: string }) =>
+      attachmentService.remove(p.attachmentId, p.conversationId)
   );
   handleTrusted(IPC_CHANNELS.AGENT_START_RUN, (_e, p) => {
     const data = validateIpcPayload(AgentStartRunSchema, p);

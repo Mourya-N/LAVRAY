@@ -14,12 +14,20 @@ import type { HistoryEntry, ReadingListItem } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
 import { GlassSearchCapsule } from './GlassPrimitives';
+import { VoiceMicButton } from './VoiceMicButton';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 
 export const NewTabView: React.FC = () => {
   const { activeTabId, isPrivateWindow, setOverlayView, openLavraySearch, setAgentPanelOpen } = useLavrayStore();
   const [query, setQuery] = useState('');
   const [topSites, setTopSites] = useState<HistoryEntry[]>([]);
   const [readingList, setReadingList] = useState<ReadingListItem[]>([]);
+
+  const newTabVoice = useVoiceInput({
+    resetKey: activeTabId,
+    onInterim: (txt) => setQuery(txt),
+    onTranscript: (txt) => setQuery(txt)
+  });
 
   useEffect(() => {
     if (isPrivateWindow) return;
@@ -122,6 +130,15 @@ export const NewTabView: React.FC = () => {
                 Deep Research
               </button>
             )}
+            <VoiceMicButton
+              status={newTabVoice.status}
+              supported={newTabVoice.supported}
+              permission={newTabVoice.permission}
+              error={newTabVoice.error}
+              onClick={() => void newTabVoice.toggle()}
+              size="md"
+              label="Voice search on New Tab"
+            />
             <button
               type="submit"
               aria-label="Go"

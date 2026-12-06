@@ -31,6 +31,8 @@ import { AdBlockerPopover } from './AdBlockerPopover';
 import { ProfilePopover } from './ProfilePopover';
 import { AskHayaLoopLabel, HayaMark, LavrayMark } from './BrandMarks';
 import { AnchoredPopoverPortal } from './GlassPrimitives';
+import { VoiceMicButton } from './VoiceMicButton';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 
 export const AddressBar: React.FC = () => {
   const {
@@ -63,6 +65,15 @@ export const AddressBar: React.FC = () => {
   const [focused, setFocused] = useState(false);
   const [suggestions, setSuggestions] = useState<OmniboxSuggestion[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const omniboxVoice = useVoiceInput({
+    resetKey: activeTabId,
+    onInterim: (txt) => setInputValue(txt),
+    onTranscript: (txt) => {
+      setInputValue(txt);
+      inputRef.current?.focus();
+    }
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const omniboxWrapRef = useRef<HTMLDivElement>(null);
   const adBlockBtnRef = useRef<HTMLButtonElement>(null);
@@ -286,6 +297,14 @@ export const AddressBar: React.FC = () => {
 
           {/* Compact Inline Page Controls */}
           <div className="flex items-center gap-0.5 shrink-0">
+            <VoiceMicButton
+              status={omniboxVoice.status}
+              supported={omniboxVoice.supported}
+              permission={omniboxVoice.permission}
+              error={omniboxVoice.error}
+              onClick={() => void omniboxVoice.toggle()}
+              label="Voice search in address bar"
+            />
             <div className="relative">
               <button
                 ref={adBlockBtnRef}

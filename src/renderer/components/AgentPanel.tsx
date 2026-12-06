@@ -1,35 +1,43 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  FileCode2,
+  FileText,
+  FolderOpen,
   Globe,
   Hand,
+  Image as ImageIcon,
   Lightbulb,
+  Loader2,
   Lock,
-  Mic,
-  MicOff,
   MoreVertical,
+  Paperclip,
   Pause,
+  Pencil,
   Play,
-  Plus,
   RefreshCw,
   Save,
+  Search,
   Send,
   Sparkles,
   Square,
+  SquarePen,
   Trash2,
   Volume2,
   VolumeX,
   X,
   XCircle
 } from 'lucide-react';
-import type { AgentMode, AgentStep } from '@shared/types';
+import type { AgentAttachment, AgentConversation, AgentMode, AgentStep } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AgentMessageContent } from './AgentMessageContent';
 import { HayaMark } from './BrandMarks';
-import { startVoiceCapture, type ActiveVoiceSession } from '../utils/voice-recorder';
+import { VoiceMicButton } from './VoiceMicButton';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 
 const SLASH_HINTS = [
   { cmd: '/summarize', desc: 'Summarize active page' },
@@ -42,12 +50,26 @@ const SLASH_HINTS = [
   { cmd: '/help', desc: 'Show commands' }
 ];
 
-const MODE_LABELS: Record<AgentMode, string> = {
-  ask: 'Ask',
-  assist: 'Assist',
-  agent: 'Agent',
-  takeover: 'Takeover'
-};
+const MODES: Array<{ id: AgentMode; label: string; desc: string }> = [
+  { id: 'ask', label: 'ASK', desc: 'Read-only answers grounded in tabs & attachments' },
+  { id: 'assist', label: 'ASSIST', desc: 'Co-pilot: asks permission before page actions' },
+  { id: 'agent', label: 'AGENT', desc: 'Autonomous multi-step browser execution' },
+  { id: 'takeover', label: 'TAKEOVER', desc: 'Direct user-monitored control handoff' }
+];
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatRelativeTime(ts: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'Just now';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return new Date(ts).toLocaleDateString();
+}
 
 export const AgentPanel: React.FC = () => {
   const {
@@ -58,10 +80,15 @@ export const AgentPanel: React.FC = () => {
     conversations,
     activeConversationId,
     setConversations,
+    upsertConversation,
     setActiveConversationId,
     messages,
     setMessages,
+    attachments,
+    setAttachments,
     activeRun,
+    setActiveRun,
+    clearStreamBuffer,
     agentMode,
     setAgentMode,
     streamBuffer,
@@ -78,29 +105,41 @@ export const AgentPanel: React.FC = () => {
   } = useLavrayStore();
 
   const [goalInput, setGoalInput] = useState('');
-  const [recording, setRecording] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [micPermission, setMicPermission] = useState<'granted' | 'denied' | 'prompt' | 'unknown'>('unknown');
-  const [voiceError, setVoiceError] = useState<string | null>(null);
   const [stepScreenshots, setStepScreenshots] = useState<Record<string, string>>({});
   const [timelineCollapsed, setTimelineCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [plusMenuOpen, setPlusMenuOpen] = useState(false);
+  const [attachMenuOpen, setAttachMenuOpen] = useState(false);
+  const [attachBusy, setAttachBusy] = useState(false);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [contextShared, setContextShared] = useState(true);
+
+  // Conversation title rename state
+  const [renamingTitle, setRenamingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+
+  // Conversation history & search drawer state
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [historyItems, setHistoryItems] = useState<AgentConversation[]>([]);
+  const [historyHasMore, setHistoryHasMore] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const creatingConvRef = useRef(false);
   const lastSpokenRunRef = useRef<string | null>(null);
   const timelineEndRef = useRef<HTMLDivElement>(null);
+  const promptInputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    if (navigator.permissions?.query) {
-      void navigator.permissions
-        .query({ name: 'microphone' as PermissionName })
-        .then((res) => {
-          setMicPermission(res.state);
-          res.onchange = () => setMicPermission(res.state);
-        })
-        .catch(() => setMicPermission('unknown'));
+  const voice = useVoiceInput({
+    resetKey: activeConversationId,
+    onInterim: (txt) => setGoalInput(txt),
+    onTranscript: (txt) => {
+      setGoalInput(txt);
+      promptInputRef.current?.focus();
     }
-  }, []);
+  });
 
   useEffect(() => {
     if (
@@ -119,9 +158,6 @@ export const AgentPanel: React.FC = () => {
       window.speechSynthesis.speak(utt);
     }
   }, [activeRun?.status, activeRun?.id, settings?.voiceSpokenResponsesEnabled]);
-
-  const voiceSessionRef = useRef<ActiveVoiceSession | null>(null);
-  const voiceSupported = Boolean(navigator.mediaDevices?.getUserMedia);
 
   useEffect(() => {
     timelineEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -142,13 +178,198 @@ export const AgentPanel: React.FC = () => {
     setContextShared(true);
   }, [activeTabId]);
 
+  const loadHistory = useCallback(async (query: string, offset = 0, append = false) => {
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const res = await window.lavray.searchConversations(query, 20, offset);
+      setHistoryItems((prev) => (append ? [...prev, ...res.items] : res.items));
+      setHistoryHasMore(res.hasMore);
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : 'Failed to load conversation history.');
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!historyOpen) return;
+    const timer = setTimeout(() => {
+      void loadHistory(historyQuery, 0, false);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [historyOpen, historyQuery, loadHistory]);
+
   if (!agentPanelOpen) return null;
+
+  const activeConversation = conversations.find((c) => c.id === activeConversationId) ?? null;
+  const displayTitle =
+    activeConversation?.title && activeConversation.title !== 'HAYA Session'
+      ? activeConversation.title
+      : activeConversation?.title || 'New Conversation';
 
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? null;
   const isNewTab = !activeTab?.url || activeTab.url === 'about:blank' || activeTab.url === 'lavray://newtab';
-  const isRunning =
+  const isRunning = Boolean(
     activeRun &&
-    ['planning', 'running', 'paused', 'awaiting_confirmation', 'awaiting_hitl'].includes(activeRun.status);
+      ['planning', 'running', 'paused', 'awaiting_confirmation', 'awaiting_hitl'].includes(activeRun.status)
+  );
+
+  const selectConversation = async (conv: AgentConversation) => {
+    if (conv.id === activeConversationId) {
+      setHistoryOpen(false);
+      return;
+    }
+    voice.cancel();
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+    setRenamingTitle(false);
+    setAttachError(null);
+    clearStreamBuffer();
+    setActiveRun(null);
+    setActiveConversationId(conv.id);
+    setAgentMode(conv.mode || 'ask');
+    setHistoryOpen(false);
+
+    const [msgs, atts] = await Promise.all([
+      window.lavray.getMessages(conv.id),
+      window.lavray.listAttachments(conv.id)
+    ]);
+    // Guard against rapid switch race
+    if (useLavrayStore.getState().activeConversationId === conv.id) {
+      setMessages(msgs);
+      setAttachments(atts);
+    }
+  };
+
+  const handleNewConversation = async () => {
+    if (creatingConvRef.current) return;
+    creatingConvRef.current = true;
+    try {
+      voice.cancel();
+      window.speechSynthesis?.cancel();
+      setSpeaking(false);
+      setMenuOpen(false);
+      setHistoryOpen(false);
+      setRenamingTitle(false);
+      setAttachError(null);
+      setGoalInput('');
+      clearStreamBuffer();
+      setActiveRun(null);
+
+      const conv = await window.lavray.createConversation('New Conversation');
+      const list = await window.lavray.listConversations();
+      setConversations(list);
+      setActiveConversationId(conv.id);
+      setMessages([]);
+      setAttachments([]);
+      setAgentMode(conv.mode || 'ask');
+      requestAnimationFrame(() => promptInputRef.current?.focus());
+    } finally {
+      creatingConvRef.current = false;
+    }
+  };
+
+  const handleClear = async () => {
+    if (!activeConversationId) return;
+    await window.lavray.clearConversation(activeConversationId);
+    setMessages([]);
+    setAttachments([]);
+    setMenuOpen(false);
+  };
+
+  const commitRename = async () => {
+    const clean = titleDraft.trim();
+    setRenamingTitle(false);
+    if (!activeConversationId || !clean || clean === displayTitle) return;
+    const updated = await window.lavray.renameConversation(activeConversationId, clean);
+    if (updated) upsertConversation(updated);
+  };
+
+  const handleModeChange = async (mode: AgentMode) => {
+    setAgentMode(mode);
+    if (activeConversationId) {
+      void window.lavray.setConversationMode(activeConversationId, mode);
+    }
+    if (activeRun && isRunning) {
+      if (mode === 'takeover') {
+        await window.lavray.takeoverAgentRun(activeRun.id);
+      } else {
+        await window.lavray.setAgentMode(activeRun.id, mode);
+      }
+    }
+  };
+
+  const handlePickAttachment = async (kind: 'image' | 'file' | 'folder') => {
+    setAttachMenuOpen(false);
+    if (!activeConversationId) return;
+    setAttachBusy(true);
+    setAttachError(null);
+    try {
+      const report = await window.lavray.pickAttachments(activeConversationId, kind);
+      if (report.added.length > 0) {
+        const latest = await window.lavray.listAttachments(activeConversationId);
+        setAttachments(latest);
+      }
+      if (report.errors.length > 0) {
+        setAttachError(report.errors.map((e) => `${e.name}: ${e.reason}`).join(' • '));
+      }
+    } catch (err) {
+      setAttachError(err instanceof Error ? err.message : 'Failed to attach file(s).');
+    } finally {
+      setAttachBusy(false);
+    }
+  };
+
+  const handleDropFiles = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (!activeConversationId) return;
+    const dropped = Array.from(e.dataTransfer.files || []);
+    if (dropped.length === 0) return;
+
+    setAttachBusy(true);
+    setAttachError(null);
+    try {
+      const paths: string[] = [];
+      const buffers: File[] = [];
+      for (const f of dropped) {
+        const p = window.lavray.getPathForFile(f);
+        if (p) paths.push(p);
+        else buffers.push(f);
+      }
+      const errors: string[] = [];
+      if (paths.length > 0) {
+        const res = await window.lavray.ingestAttachmentPaths(activeConversationId, paths);
+        for (const err of res.errors) errors.push(`${err.name}: ${err.reason}`);
+      }
+      for (const file of buffers) {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const res = await window.lavray.ingestAttachmentBuffer(activeConversationId, {
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          dataBase64: btoa(bin)
+        });
+        for (const err of res.errors) errors.push(`${err.name}: ${err.reason}`);
+      }
+      const latest = await window.lavray.listAttachments(activeConversationId);
+      setAttachments(latest);
+      if (errors.length > 0) setAttachError(errors.join(' • '));
+    } catch (err) {
+      setAttachError(err instanceof Error ? err.message : 'Drag-and-drop failed.');
+    } finally {
+      setAttachBusy(false);
+    }
+  };
+
+  const handleRemoveAttachment = async (attachmentId: string) => {
+    if (!activeConversationId) return;
+    await window.lavray.removeAttachment(activeConversationId, attachmentId);
+    setAttachments(attachments.filter((a) => a.id !== attachmentId));
+  };
 
   const runGoal = async (goalText: string, overrideMode?: AgentMode) => {
     const goal = goalText.trim();
@@ -200,60 +421,9 @@ export const AgentPanel: React.FC = () => {
     pushToast(`Saved reusable skill "${saved.name}"`, 'success');
   };
 
-  const toggleVoice = () => {
-    if (!voiceSupported) {
-      setVoiceError('Microphone capture is unavailable.');
-      return;
-    }
-    setVoiceError(null);
-    if (recording) {
-      voiceSessionRef.current?.stop();
-      voiceSessionRef.current = null;
-      setRecording(false);
-      return;
-    }
-    setRecording(true);
-    void startVoiceCapture({
-      onResult: (text: string) => {
-        setGoalInput((prev) => (prev ? `${prev} ${text}` : text));
-      },
-      onError: (err) => {
-        setVoiceError(err);
-        setRecording(false);
-        voiceSessionRef.current = null;
-      },
-      onEnd: () => {
-        setRecording(false);
-        voiceSessionRef.current = null;
-      }
-    }).then((session) => {
-      if (session) {
-        voiceSessionRef.current = session;
-      } else {
-        setRecording(false);
-      }
-    });
-  };
-
   const stopSpeaking = () => {
     window.speechSynthesis?.cancel();
     setSpeaking(false);
-  };
-
-  const handleNewConversation = async () => {
-    const conv = await window.lavray.createConversation('HAYA Session');
-    const list = await window.lavray.listConversations();
-    setConversations(list);
-    setActiveConversationId(conv.id);
-    setMessages([]);
-    setMenuOpen(false);
-  };
-
-  const handleClear = async () => {
-    if (!activeConversationId) return;
-    await window.lavray.clearConversation(activeConversationId);
-    setMessages([]);
-    setMenuOpen(false);
   };
 
   const subAgentList = Object.values(subAgents).filter(
@@ -278,7 +448,21 @@ export const AgentPanel: React.FC = () => {
     mode?: AgentMode;
     badge?: string;
     icon: React.ReactNode;
-  }> = isNewTab
+  }> = attachments.length > 0
+    ? [
+        {
+          label: `Analyze attached ${attachments[0].kind === 'folder' ? 'folder' : attachments[0].kind}`,
+          goal:
+            attachments[0].kind === 'image'
+              ? 'Explain what is shown in the attached image and highlight any key details.'
+              : attachments[0].kind === 'folder'
+              ? 'Inspect the attached folder structure, explain its purpose, and identify any issues.'
+              : 'Summarize the attached file and highlight the most important details.',
+          mode: 'ask',
+          icon: <Sparkles className="h-3.5 w-3.5 text-lavray-accent" />
+        }
+      ]
+    : isNewTab
     ? [
         {
           label: 'What can you do?',
@@ -325,38 +509,84 @@ export const AgentPanel: React.FC = () => {
   return (
     <aside className="flex h-full w-[372px] shrink-0 flex-col p-2.5 bg-transparent text-lavray-text select-text">
       <div className="glass-floating glass-ambient-canvas relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border shadow-lavray-float">
-        {/* Minimal Floating Header */}
-        <div className="relative flex h-11 shrink-0 items-center justify-between px-3.5 pt-1">
-          <div className="flex items-center gap-1.5 min-w-0">
+        {/* Header: [ HAYA LOGO ] [ Conversation Title ] [ Search/History ] [ New Chat Pencil ] [ Options ] [ Close ] */}
+        <div className="relative flex h-11 shrink-0 items-center justify-between gap-1 px-3 pt-1">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
             <HayaMark className="h-4 w-4 shrink-0" />
-            <select
-              aria-label="Active Agent Conversation"
-              value={activeConversationId || ''}
-              onChange={async (e) => {
-                const id = e.target.value;
-                setActiveConversationId(id);
-                const msgs = await window.lavray.getMessages(id);
-                setMessages(msgs);
-              }}
-              className="max-w-[195px] truncate rounded-lg bg-transparent px-1.5 py-1 text-[12.5px] font-medium text-lavray-secondary hover:bg-lavray-hover/50 hover:text-lavray-text outline-none cursor-pointer transition-colors"
-            >
-              {conversations.map((c) => (
-                <option key={c.id} value={c.id} className="bg-lavray-surface text-lavray-text">
-                  {c.title}
-                </option>
-              ))}
-            </select>
+            {renamingTitle ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void commitRename();
+                }}
+                className="flex items-center gap-1 flex-1 min-w-0"
+              >
+                <input
+                  autoFocus
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
+                  onBlur={() => void commitRename()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setRenamingTitle(false);
+                  }}
+                  aria-label="Rename conversation"
+                  className="w-full min-w-0 rounded-md border border-lavray-accent/50 bg-lavray-surface px-1.5 py-0.5 text-[12.5px] font-medium text-lavray-text outline-none"
+                />
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setTitleDraft(displayTitle);
+                  setRenamingTitle(true);
+                }}
+                title={`${displayTitle} (Click to rename)`}
+                className="group flex items-center gap-1 min-w-0 rounded-lg px-1.5 py-1 text-left hover:bg-lavray-hover/50 transition-colors"
+              >
+                <span className="truncate text-[13px] font-medium text-lavray-text">{displayTitle}</span>
+                <Pencil className="h-2.5 w-2.5 shrink-0 text-lavray-muted opacity-0 group-hover:opacity-100 transition-opacity" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={() => {
+                setMenuOpen(false);
+                setHistoryOpen((v) => !v);
+              }}
+              title="Search Conversation History"
+              aria-label="Search Conversation History"
+              aria-expanded={historyOpen}
+              className={`rounded-full p-1.5 transition-colors ${
+                historyOpen
+                  ? 'bg-lavray-accent/15 text-lavray-accent'
+                  : 'text-lavray-muted hover:bg-lavray-hover/60 hover:text-lavray-text'
+              }`}
+            >
+              <Search className="h-3.5 w-3.5" strokeWidth={1.85} />
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleNewConversation()}
+              title="New Conversation"
+              aria-label="New Conversation"
+              className="rounded-full p-1.5 text-lavray-muted hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors"
+            >
+              <SquarePen className="h-3.5 w-3.5" strokeWidth={1.85} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHistoryOpen(false);
+                setMenuOpen((v) => !v);
+              }}
               title="HAYA Options"
               aria-label="HAYA Options"
               className="rounded-full p-1.5 text-lavray-muted hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors"
             >
-              <MoreVertical className="h-4 w-4" strokeWidth={1.75} />
+              <MoreVertical className="h-3.5 w-3.5" strokeWidth={1.85} />
             </button>
             <button
               type="button"
@@ -365,18 +595,22 @@ export const AgentPanel: React.FC = () => {
               aria-label="Close HAYA Panel"
               className="rounded-full p-1.5 text-lavray-muted hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <X className="h-3.5 w-3.5" strokeWidth={1.85} />
             </button>
           </div>
 
           {menuOpen && (
-            <div className="glass-popover absolute right-3 top-11 z-30 w-56 rounded-2xl border p-1.5 shadow-lavray-float text-xs space-y-0.5">
+            <div className="glass-popover absolute right-3 top-11 z-40 w-52 rounded-2xl border p-1.5 shadow-lavray-float text-xs space-y-0.5">
               <button
                 type="button"
-                onClick={() => void handleNewConversation()}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setTitleDraft(displayTitle);
+                  setRenamingTitle(true);
+                }}
                 className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-lavray-text hover:bg-lavray-hover/60"
               >
-                <Plus className="h-3.5 w-3.5 text-lavray-muted" /> New Conversation
+                <Pencil className="h-3.5 w-3.5 text-lavray-muted" /> Rename Conversation
               </button>
               <button
                 type="button"
@@ -385,36 +619,6 @@ export const AgentPanel: React.FC = () => {
               >
                 <Trash2 className="h-3.5 w-3.5" /> Clear Conversation
               </button>
-              <div className="my-1 border-t border-lavray-border/60" />
-              <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-lavray-muted">
-                Agent Mode
-              </div>
-              <div className="grid grid-cols-2 gap-1 px-1 pb-1">
-                {(['ask', 'assist', 'agent', 'takeover'] as AgentMode[]).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={async () => {
-                      setAgentMode(m);
-                      setMenuOpen(false);
-                      if (activeRun && isRunning) {
-                        if (m === 'takeover') {
-                          await window.lavray.takeoverAgentRun(activeRun.id);
-                        } else {
-                          await window.lavray.setAgentMode(activeRun.id, m);
-                        }
-                      }
-                    }}
-                    className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                      agentMode === m
-                        ? 'bg-lavray-accent text-lavray-accent-fg'
-                        : 'text-lavray-secondary hover:bg-lavray-hover/60'
-                    }`}
-                  >
-                    {MODE_LABELS[m]}
-                  </button>
-                ))}
-              </div>
               <div className="my-1 border-t border-lavray-border/60" />
               <button
                 type="button"
@@ -431,113 +635,224 @@ export const AgentPanel: React.FC = () => {
           )}
         </div>
 
-        {/* Compact Execution Status Strip */}
-        {activeRun && (
-          <div className="mx-3 mb-1 flex items-center justify-between gap-2 rounded-xl glass-clear border px-3 py-1.5 text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  isRunning
-                    ? 'bg-lavray-accent animate-pulse'
-                    : activeRun.status === 'completed'
-                    ? 'bg-lavray-success'
-                    : activeRun.status === 'failed'
-                    ? 'bg-lavray-danger'
-                    : 'bg-lavray-warning'
-                }`}
+        {/* Conversation History & Search Drawer */}
+        {historyOpen && (
+          <div className="glass-popover absolute inset-x-2.5 top-12 bottom-2.5 z-30 flex flex-col rounded-2xl border p-3 shadow-lavray-float">
+            <div className="flex items-center gap-2 pb-2 border-b border-lavray-border/60">
+              <Search className="h-3.5 w-3.5 text-lavray-muted shrink-0" />
+              <input
+                autoFocus
+                value={historyQuery}
+                onChange={(e) => setHistoryQuery(e.target.value)}
+                placeholder="Search conversations or messages..."
+                aria-label="Search conversations"
+                className="flex-1 bg-transparent text-xs text-lavray-text placeholder:text-lavray-muted outline-none"
               />
-              <span className="text-[11.5px] font-semibold text-lavray-text truncate">
-                {activeRun.status === 'awaiting_confirmation' || activeRun.status === 'awaiting_hitl'
-                  ? 'Awaiting approval'
-                  : activeRun.status === 'paused'
-                  ? 'Paused (Takeover)'
-                  : activeRun.status.charAt(0).toUpperCase() + activeRun.status.slice(1).replace(/_/g, ' ')}
-              </span>
-              <span className="text-[10.5px] text-lavray-muted">
-                · {(activeRun.totalInputTokens + activeRun.totalOutputTokens).toLocaleString()} tok
-              </span>
+              {historyQuery && (
+                <button
+                  type="button"
+                  onClick={() => setHistoryQuery('')}
+                  aria-label="Clear history search"
+                  className="rounded-full p-0.5 text-lavray-muted hover:text-lavray-text"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Close history"
+                className="rounded-full p-1 text-lavray-muted hover:bg-lavray-hover/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
 
-            <div className="flex items-center gap-1 shrink-0">
-              {isRunning && activeRun.status !== 'paused' && activeRun.status !== 'awaiting_hitl' && (
+            <div className="flex-1 overflow-y-auto py-2 space-y-1">
+              {historyLoading && historyItems.length === 0 ? (
+                <div className="flex items-center justify-center py-8 text-xs text-lavray-muted gap-2">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Searching conversations...
+                </div>
+              ) : historyError ? (
+                <div className="p-3 text-xs text-lavray-danger">{historyError}</div>
+              ) : historyItems.length === 0 ? (
+                <div className="py-8 text-center text-xs text-lavray-muted">
+                  {historyQuery.trim()
+                    ? `No conversations matching "${historyQuery.trim()}".`
+                    : 'No conversations yet.'}
+                </div>
+              ) : (
+                historyItems.map((conv) => {
+                  const isActive = conv.id === activeConversationId;
+                  return (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() => void selectConversation(conv)}
+                      className={`w-full rounded-xl px-2.5 py-2 text-left transition-colors border ${
+                        isActive
+                          ? 'border-lavray-accent/40 bg-lavray-accent/10'
+                          : 'border-transparent hover:bg-lavray-hover/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-medium text-lavray-text flex items-center gap-1.5">
+                          {isActive && <Check className="h-3 w-3 text-lavray-accent shrink-0" />}
+                          {conv.title}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-lavray-muted">
+                          {formatRelativeTime(conv.updatedAt)}
+                        </span>
+                      </div>
+                      {conv.lastMessagePreview && (
+                        <div className="mt-0.5 truncate text-[11px] text-lavray-secondary">
+                          {conv.lastMessagePreview}
+                        </div>
+                      )}
+                      <div className="mt-1 flex items-center gap-2 text-[10px] text-lavray-muted">
+                        <span className="uppercase font-medium text-lavray-accent">
+                          {conv.mode || 'ask'}
+                        </span>
+                        {typeof conv.messageCount === 'number' && (
+                          <span>{conv.messageCount} msg{conv.messageCount === 1 ? '' : 's'}</span>
+                        )}
+                        {typeof conv.attachmentCount === 'number' && conv.attachmentCount > 0 && (
+                          <span>{conv.attachmentCount} file{conv.attachmentCount === 1 ? '' : 's'}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+
+              {historyHasMore && (
                 <button
                   type="button"
-                  onClick={() => void window.lavray.pauseAgentRun(activeRun.id)}
-                  title="Pause Run"
-                  className="rounded-lg p-1 text-lavray-muted hover:bg-lavray-hover/60 hover:text-lavray-text"
+                  disabled={historyLoading}
+                  onClick={() => void loadHistory(historyQuery, historyItems.length, true)}
+                  className="w-full rounded-xl py-1.5 text-center text-[11px] font-medium text-lavray-accent hover:bg-lavray-accent/10 disabled:opacity-50"
                 >
-                  <Pause className="h-3 w-3" />
-                </button>
-              )}
-              {(activeRun.status === 'paused' || activeRun.status === 'awaiting_hitl') && (
-                <button
-                  type="button"
-                  onClick={() => void window.lavray.resumeAgentRun(activeRun.id)}
-                  title="Resume Run"
-                  className="rounded-lg bg-lavray-success/15 p-1 text-lavray-success"
-                >
-                  <Play className="h-3 w-3" />
-                </button>
-              )}
-              {isRunning && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void window.lavray.takeoverAgentRun(activeRun.id)}
-                    title="Take Manual Control"
-                    className="rounded-lg bg-lavray-warning/15 p-1 text-lavray-warning"
-                  >
-                    <Hand className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void window.lavray.stopAgentRun(activeRun.id)}
-                    title="Stop Agent"
-                    className="rounded-lg bg-lavray-danger/15 p-1 text-lavray-danger"
-                  >
-                    <Square className="h-3 w-3" />
-                  </button>
-                </>
-              )}
-              {!isRunning && activeRun.status === 'completed' && activeRun.steps.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => void handleSaveSkill()}
-                  title="Save as Skill"
-                  className="flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-lavray-accent hover:bg-lavray-accent/10"
-                >
-                  <Save className="h-3 w-3" /> Save Skill
-                </button>
-              )}
-              {!isRunning && activeRun.status === 'failed' && activeConversationId && (
-                <button
-                  type="button"
-                  onClick={() => void runGoal(activeRun.goal)}
-                  title="Retry Task"
-                  className="flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover/60"
-                >
-                  <RefreshCw className="h-3 w-3" /> Retry
+                  {historyLoading ? 'Loading...' : 'Load older conversations'}
                 </button>
               )}
             </div>
           </div>
         )}
 
+        {/* Takeover / Execution Status Strip */}
+        {(activeRun || agentMode === 'takeover') && (activeRun || isRunning) && (
+          <div className="mx-3 mb-1 flex items-center justify-between gap-2 rounded-xl glass-clear border px-3 py-1.5 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  activeRun?.status === 'paused' || activeRun?.status === 'awaiting_hitl'
+                    ? 'bg-lavray-warning animate-pulse'
+                    : isRunning
+                    ? 'bg-lavray-accent animate-pulse'
+                    : activeRun?.status === 'completed'
+                    ? 'bg-lavray-success'
+                    : activeRun?.status === 'failed'
+                    ? 'bg-lavray-danger'
+                    : 'bg-lavray-warning'
+                }`}
+              />
+              <span className="text-[11.5px] font-semibold text-lavray-text truncate">
+                {activeRun?.status === 'awaiting_confirmation' || activeRun?.status === 'awaiting_hitl'
+                  ? 'Awaiting approval'
+                  : activeRun?.status === 'paused'
+                  ? 'Manual Takeover Active'
+                  : activeRun
+                  ? activeRun.status.charAt(0).toUpperCase() + activeRun.status.slice(1).replace(/_/g, ' ')
+                  : 'Ready'}
+              </span>
+              {activeRun && (
+                <span className="text-[10.5px] text-lavray-muted">
+                  · {(activeRun.totalInputTokens + activeRun.totalOutputTokens).toLocaleString()} tok
+                </span>
+              )}
+            </div>
+
+            {activeRun && (
+              <div className="flex items-center gap-1 shrink-0">
+                {isRunning && activeRun.status !== 'paused' && activeRun.status !== 'awaiting_hitl' && (
+                  <button
+                    type="button"
+                    onClick={() => void window.lavray.pauseAgentRun(activeRun.id)}
+                    title="Pause Run"
+                    className="rounded-lg p-1 text-lavray-muted hover:bg-lavray-hover/60 hover:text-lavray-text"
+                  >
+                    <Pause className="h-3 w-3" />
+                  </button>
+                )}
+                {(activeRun.status === 'paused' || activeRun.status === 'awaiting_hitl') && (
+                  <button
+                    type="button"
+                    onClick={() => void window.lavray.resumeAgentRun(activeRun.id)}
+                    title="Return Control to HAYA"
+                    className="rounded-lg bg-lavray-success/15 px-1.5 py-0.5 text-[10.5px] font-medium text-lavray-success flex items-center gap-1"
+                  >
+                    <Play className="h-3 w-3" /> Resume
+                  </button>
+                )}
+                {isRunning && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void window.lavray.takeoverAgentRun(activeRun.id)}
+                      title="Take Manual Control"
+                      className="rounded-lg bg-lavray-warning/15 p-1 text-lavray-warning"
+                    >
+                      <Hand className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void window.lavray.stopAgentRun(activeRun.id)}
+                      title="Stop Agent"
+                      className="rounded-lg bg-lavray-danger/15 p-1 text-lavray-danger"
+                    >
+                      <Square className="h-3 w-3" />
+                    </button>
+                  </>
+                )}
+                {!isRunning && activeRun.status === 'completed' && activeRun.steps.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveSkill()}
+                    title="Save as Skill"
+                    className="flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-lavray-accent hover:bg-lavray-accent/10"
+                  >
+                    <Save className="h-3 w-3" /> Save Skill
+                  </button>
+                )}
+                {!isRunning && activeRun.status === 'failed' && activeConversationId && (
+                  <button
+                    type="button"
+                    onClick={() => void runGoal(activeRun.goal)}
+                    title="Retry Task"
+                    className="flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover/60"
+                  >
+                    <RefreshCw className="h-3 w-3" /> Retry
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Main Scrollable Area: Centered Hero Empty State OR Conversation Timeline */}
         <div className="flex-1 overflow-y-auto px-4 py-2 flex flex-col">
           {isEmptyState ? (
-            <div className="flex flex-1 flex-col justify-between py-4">
-              <div className="flex flex-1 flex-col items-center justify-center text-center px-2 space-y-3.5">
+            <div className="flex flex-1 flex-col justify-between py-3">
+              <div className="flex flex-1 flex-col items-center justify-center text-center px-2 space-y-3">
                 <div className="relative flex items-center justify-center">
                   <div className="absolute h-14 w-14 rounded-full bg-lavray-accent/15 blur-xl" />
                   <HayaMark className="relative h-9 w-9" />
                 </div>
-                <h2 className="text-[22px] font-normal tracking-[-0.02em] text-lavray-text leading-snug">
+                <h2 className="text-[21px] font-normal tracking-[-0.02em] text-lavray-text leading-snug">
                   Any new ideas to explore?
                 </h2>
               </div>
 
-              {/* Floating Suggestion Pills */}
               <div className="flex flex-col items-start gap-2 pb-1">
                 {suggestionPills.map((pill) => (
                   <button
@@ -674,8 +989,47 @@ export const AgentPanel: React.FC = () => {
           )}
         </div>
 
-        {/* Floating Liquid Glass Composer Card */}
-        <form onSubmit={(e) => void handleSubmit(e)} className="relative p-3 pt-1 space-y-2">
+        {/* Floating Mode Pills + Liquid Glass Composer Card */}
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => void handleDropFiles(e)}
+          className="relative p-3 pt-1 space-y-2"
+        >
+          {/* Floating Mode Selector: ASK | ASSIST | AGENT | TAKEOVER */}
+          <div
+            role="radiogroup"
+            aria-label="HAYA Execution Mode"
+            className="glass-clear flex items-center justify-between gap-1 rounded-full border p-1 shadow-lavray-sm"
+          >
+            {MODES.map((m) => {
+              const active = agentMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  title={m.desc}
+                  onClick={() => void handleModeChange(m.id)}
+                  className={`flex-1 rounded-full px-2 py-1 text-[10.5px] font-semibold tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60 ${
+                    active
+                      ? m.id === 'takeover'
+                        ? 'bg-lavray-warning text-white shadow-sm'
+                        : 'bg-lavray-accent text-lavray-accent-fg shadow-sm'
+                      : 'text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+
           {goalInput.startsWith('/') && (
             <div className="flex flex-wrap gap-1">
               {SLASH_HINTS.filter((h) => h.cmd.startsWith(goalInput.split(' ')[0])).map((h) => (
@@ -750,9 +1104,27 @@ export const AgentPanel: React.FC = () => {
             </div>
           )}
 
-          {voiceError && <div className="text-[11px] text-lavray-warning px-1">{voiceError}</div>}
+          {(voice.error || attachError) && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-lavray-warning/40 bg-lavray-warning/10 px-2.5 py-1.5 text-[11px] text-lavray-warning">
+              <span className="truncate">{voice.error || attachError}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  voice.clearError();
+                  setAttachError(null);
+                }}
+                aria-label="Dismiss error"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
 
-          <div className="glass-capsule rounded-[22px] border px-3.5 py-2.5 shadow-lavray-sm space-y-2">
+          <div
+            className={`glass-capsule rounded-[22px] border px-3.5 py-2.5 shadow-lavray-sm space-y-2 transition-colors ${
+              dragOver ? 'border-lavray-accent ring-2 ring-lavray-accent/30' : ''
+            }`}
+          >
             {/* Shared Tab Context Row */}
             {contextShared && (
               <div className="flex items-center justify-between gap-2 text-[11.5px] text-lavray-secondary">
@@ -782,7 +1154,47 @@ export const AgentPanel: React.FC = () => {
               </div>
             )}
 
+            {/* Selected Attachments Preview Chips */}
+            {attachments.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-0.5">
+                {attachments.map((att: AgentAttachment) => (
+                  <div
+                    key={att.id}
+                    title={att.summary}
+                    className="glass-clear flex items-center gap-1.5 rounded-xl border px-2 py-1 text-[11px] max-w-full"
+                  >
+                    {att.kind === 'image' && att.inlineDataB64 ? (
+                      <img
+                        src={`data:${att.mimeType};base64,${att.inlineDataB64}`}
+                        alt={att.name}
+                        className="h-5 w-5 rounded object-cover shrink-0"
+                      />
+                    ) : att.kind === 'folder' ? (
+                      <FolderOpen className="h-3.5 w-3.5 text-lavray-accent shrink-0" />
+                    ) : att.mimeType === 'application/pdf' ? (
+                      <FileText className="h-3.5 w-3.5 text-lavray-warning shrink-0" />
+                    ) : (
+                      <FileCode2 className="h-3.5 w-3.5 text-lavray-secondary shrink-0" />
+                    )}
+                    <span className="truncate max-w-[130px] font-medium text-lavray-text">{att.name}</span>
+                    <span className="text-[10px] text-lavray-muted shrink-0">
+                      {att.kind === 'folder' ? `${att.fileCount} files` : formatBytes(att.sizeBytes)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveAttachment(att.id)}
+                      aria-label={`Remove ${att.name}`}
+                      className="rounded-full p-0.5 text-lavray-muted hover:text-lavray-danger"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <textarea
+              ref={promptInputRef}
               rows={2}
               value={goalInput}
               onChange={(e) => setGoalInput(e.target.value)}
@@ -792,7 +1204,7 @@ export const AgentPanel: React.FC = () => {
                   void handleSubmit(e);
                 }
               }}
-              placeholder="Ask HAYA or type / for commands"
+              placeholder={`Ask HAYA (${agentMode.toUpperCase()}) or drop files...`}
               className="w-full resize-none bg-transparent text-[13.5px] leading-relaxed text-lavray-text placeholder:text-lavray-muted outline-none"
             />
 
@@ -800,12 +1212,18 @@ export const AgentPanel: React.FC = () => {
               <div className="relative flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => setPlusMenuOpen((v) => !v)}
-                  title="Commands & Tab Context"
-                  aria-label="Commands and Tab Context"
-                  className="rounded-full p-1.5 text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors"
+                  onClick={() => setAttachMenuOpen((v) => !v)}
+                  disabled={attachBusy}
+                  title="Attach images, files, or folders"
+                  aria-label="Attach images, files, or folders"
+                  aria-expanded={attachMenuOpen}
+                  className="rounded-full p-1.5 text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors disabled:opacity-40"
                 >
-                  <Plus className="h-4 w-4" strokeWidth={1.75} />
+                  {attachBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-lavray-accent" />
+                  ) : (
+                    <Paperclip className="h-4 w-4" strokeWidth={1.75} />
+                  )}
                 </button>
                 {!contextShared && (
                   <button
@@ -817,22 +1235,32 @@ export const AgentPanel: React.FC = () => {
                   </button>
                 )}
 
-                {plusMenuOpen && (
-                  <div className="glass-popover absolute bottom-9 left-0 z-30 w-52 rounded-2xl border p-1.5 shadow-lavray-float text-xs space-y-0.5">
-                    {SLASH_HINTS.slice(0, 4).map((h) => (
-                      <button
-                        key={h.cmd}
-                        type="button"
-                        onClick={() => {
-                          setPlusMenuOpen(false);
-                          setGoalInput(`${h.cmd} `);
-                        }}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left hover:bg-lavray-hover/60"
-                      >
-                        <span className="font-mono text-lavray-accent">{h.cmd}</span>
-                        <span className="text-[10.5px] text-lavray-muted truncate ml-2">{h.desc}</span>
-                      </button>
-                    ))}
+                {attachMenuOpen && (
+                  <div className="glass-popover absolute bottom-9 left-0 z-40 w-48 rounded-2xl border p-1.5 shadow-lavray-float text-xs space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => void handlePickAttachment('image')}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-lavray-text hover:bg-lavray-hover/60"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5 text-lavray-accent" />
+                      <span>Upload Image(s)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handlePickAttachment('file')}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-lavray-text hover:bg-lavray-hover/60"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-lavray-secondary" />
+                      <span>Upload File / PDF</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handlePickAttachment('folder')}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-lavray-text hover:bg-lavray-hover/60"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5 text-lavray-warning" />
+                      <span>Select Folder</span>
+                    </button>
                   </div>
                 )}
               </div>
@@ -842,7 +1270,7 @@ export const AgentPanel: React.FC = () => {
                   type="button"
                   onClick={() => setOverlayView('settings')}
                   title={providerStatus?.warning || 'AI Provider Settings'}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text transition-colors"
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
@@ -853,7 +1281,7 @@ export const AgentPanel: React.FC = () => {
                         : 'bg-lavray-warning'
                     }`}
                   />
-                  <span className="truncate max-w-[120px]">
+                  <span className="truncate max-w-[105px]">
                     {providerConfigured ? providerStatus?.model || 'qwen2.5:3b' : 'Configure Model'}
                   </span>
                   <ChevronDown className="h-3 w-3 text-lavray-muted" />
@@ -873,19 +1301,15 @@ export const AgentPanel: React.FC = () => {
                   <Volume2 className="h-3.5 w-3.5 text-lavray-muted" aria-label="Voice output active" />
                 )}
 
-                <button
-                  type="button"
-                  onClick={toggleVoice}
-                  disabled={!voiceSupported}
-                  title={voiceSupported ? `Voice input (${micPermission})` : 'Voice input unsupported'}
-                  className={`rounded-full p-1.5 transition-colors ${
-                    recording
-                      ? 'bg-lavray-danger text-white'
-                      : 'text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text disabled:opacity-30'
-                  }`}
-                >
-                  {recording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                </button>
+                <VoiceMicButton
+                  status={voice.status}
+                  supported={voice.supported}
+                  permission={voice.permission}
+                  error={voice.error}
+                  onClick={() => void voice.toggle()}
+                  size="md"
+                  label="Voice input for HAYA"
+                />
 
                 {goalInput.trim() && (
                   <button

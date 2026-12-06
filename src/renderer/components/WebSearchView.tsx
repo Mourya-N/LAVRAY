@@ -9,7 +9,6 @@ import {
   Image as ImageIcon,
   Link2,
   MapPin,
-  Mic,
   Minus,
   Play,
   Plus,
@@ -24,7 +23,8 @@ import type { NormalizedSearchResult, OmniboxSuggestion, SearchResponse } from '
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
 import { PixelRocketGame } from './PixelRocketGame';
-import { startVoiceCapture, type ActiveVoiceSession } from '../utils/voice-recorder';
+import { VoiceMicButton } from './VoiceMicButton';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 
 export interface WebSearchViewProps {
   tabQuery: string;
@@ -218,7 +218,6 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewExpanded, setOverviewExpanded] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [listening, setListening] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const [selectedImage, setSelectedImage] = useState<NormalizedSearchResult | null>(null);
@@ -405,34 +404,14 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
     }
   };
 
-  const voiceSessionRef = useRef<ActiveVoiceSession | null>(null);
-
-  const toggleVoiceSearch = async () => {
-    if (listening) {
-      voiceSessionRef.current?.stop();
-      voiceSessionRef.current = null;
-      setListening(false);
-      return;
+  const webVoice = useVoiceInput({
+    resetKey: activeTabId,
+    onInterim: (transcript) => setInput(transcript),
+    onTranscript: (transcript) => {
+      setInput(transcript);
+      submitQuery(transcript);
     }
-    try {
-      setListening(true);
-      voiceSessionRef.current = await startVoiceCapture({
-        onInterim: (transcript) => setInput(transcript),
-        onResult: (transcript) => {
-          setInput(transcript);
-          submitQuery(transcript);
-        },
-        onError: (msg) => setErrorMsg(msg),
-        onEnd: () => {
-          voiceSessionRef.current = null;
-          setListening(false);
-        }
-      });
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Microphone unavailable');
-      setListening(false);
-    }
-  };
+  });
 
   const toggleSpeakOverview = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -513,17 +492,15 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
                   <X className="h-4 w-4" />
                 </button>
               )}
-              <button
-                type="button"
-                onClick={toggleVoiceSearch}
-                title="Voice search"
-                aria-label="Voice search"
-                className={`rounded-full p-1 transition-colors ${
-                  listening ? 'text-lavray-danger bg-lavray-danger/10' : 'text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text'
-                }`}
-              >
-                <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} />
-              </button>
+              <VoiceMicButton
+                status={webVoice.status}
+                supported={webVoice.supported}
+                permission={webVoice.permission}
+                error={webVoice.error}
+                onClick={() => void webVoice.toggle()}
+                size="md"
+                label="Voice search"
+              />
             </div>
 
             {focused && suggestions.length > 0 && (
@@ -659,17 +636,14 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
                   <X className="h-4 w-4" />
                 </button>
               )}
-              <button
-                type="button"
-                onClick={toggleVoiceSearch}
-                title="Voice search"
-                aria-label="Voice search"
-                className={`rounded-full p-1 transition-colors ${
-                  listening ? 'text-lavray-danger bg-lavray-danger/10' : 'text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text'
-                }`}
-              >
-                <Mic className="h-4 w-4" strokeWidth={1.75} />
-              </button>
+              <VoiceMicButton
+                status={webVoice.status}
+                supported={webVoice.supported}
+                permission={webVoice.permission}
+                error={webVoice.error}
+                onClick={() => void webVoice.toggle()}
+                label="Voice search"
+              />
               <button
                 type="submit"
                 aria-label="Search"

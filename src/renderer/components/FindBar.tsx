@@ -1,12 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useLavrayStore } from '../store/useLavrayStore';
+import { VoiceMicButton } from './VoiceMicButton';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 
 export const FindBar: React.FC = () => {
   const { findBarOpen, setFindBarOpen, activeTabId, agentPanelOpen, agentPanelWidth, verticalTabs } =
     useLavrayStore();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const findVoice = useVoiceInput({
+    resetKey: `${activeTabId}-${findBarOpen}`,
+    onInterim: (txt) => setQuery(txt),
+    onTranscript: (txt) => {
+      setQuery(txt);
+      if (activeTabId && txt) {
+        void window.lavray.findInPage(activeTabId, txt, true, false);
+      }
+    }
+  });
 
   useEffect(() => {
     if (findBarOpen) {
@@ -47,6 +60,14 @@ export const FindBar: React.FC = () => {
         }}
         placeholder="Find in page..."
         className="w-48 bg-transparent text-xs text-lavray-text placeholder:text-lavray-muted outline-none select-text"
+      />
+      <VoiceMicButton
+        status={findVoice.status}
+        supported={findVoice.supported}
+        permission={findVoice.permission}
+        error={findVoice.error}
+        onClick={() => void findVoice.toggle()}
+        label="Voice find in page"
       />
       <button
         type="button"

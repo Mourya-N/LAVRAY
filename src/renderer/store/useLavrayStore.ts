@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type {
   AdBlockStats,
+  AgentAttachment,
   AgentConversation,
   AgentMessage,
   AgentMode,
@@ -62,6 +63,7 @@ interface LavrayState {
   conversations: AgentConversation[];
   activeConversationId: string | null;
   messages: AgentMessage[];
+  attachments: AgentAttachment[];
   activeRun: AgentRun | null;
   agentMode: AgentMode;
   streamBuffer: string;
@@ -95,8 +97,10 @@ interface LavrayState {
   commandPaletteOpen: boolean;
   setCommandPaletteOpen: (open: boolean) => void;
   setConversations: (c: AgentConversation[]) => void;
+  upsertConversation: (c: AgentConversation) => void;
   setActiveConversationId: (id: string | null) => void;
   setMessages: (m: AgentMessage[]) => void;
+  setAttachments: (a: AgentAttachment[]) => void;
   setActiveRun: (r: AgentRun | null) => void;
   setAgentMode: (m: AgentMode) => void;
   appendStreamDelta: (delta: string) => void;
@@ -140,8 +144,9 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   conversations: [],
   activeConversationId: null,
   messages: [],
+  attachments: [],
   activeRun: null,
-  agentMode: 'agent',
+  agentMode: 'ask',
   streamBuffer: '',
   subAgents: {},
   confirmationQueue: [],
@@ -185,8 +190,17 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   setFloatingMenuOpen: (floatingMenuOpen) => set({ floatingMenuOpen }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setConversations: (conversations) => set({ conversations }),
+  upsertConversation: (conv) =>
+    set((s) => {
+      const idx = s.conversations.findIndex((c) => c.id === conv.id);
+      if (idx === -1) return { conversations: [conv, ...s.conversations] };
+      const next = [...s.conversations];
+      next[idx] = { ...next[idx], ...conv };
+      return { conversations: next };
+    }),
   setActiveConversationId: (activeConversationId) => set({ activeConversationId }),
   setMessages: (messages) => set({ messages }),
+  setAttachments: (attachments) => set({ attachments }),
   setActiveRun: (activeRun) => set({ activeRun }),
   setAgentMode: (agentMode) => set({ agentMode }),
   appendStreamDelta: (delta) => set((s) => ({ streamBuffer: s.streamBuffer + delta })),

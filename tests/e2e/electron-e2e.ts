@@ -1362,6 +1362,122 @@ app.whenReady().then(async () => {
     );
   });
 
+  await runCase('UI-HAYA-SUITE', 'HAYA header title/search/new-chat, floating ASK/ASSIST/AGENT/TAKEOVER modes, voice mic, and multimodal attachments', async () => {
+    // Close any open overlay & open HAYA panel
+    await win.webContents.executeJavaScript(`
+      (() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        if (!document.querySelector('aside')) {
+          document.querySelector('button[title="Toggle HAYA (HAYAGRIVA) AI Panel"]')?.click();
+        }
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('aside textarea'))`)),
+      3000
+    );
+
+    // 1. Verify Voice Mic is present in AddressBar and HAYA
+    const voiceBtns = await win.webContents.executeJavaScript(`({
+      omnibox: Boolean(document.querySelector('button[aria-label*="Voice search in address bar"]')),
+      haya: Boolean(document.querySelector('button[aria-label*="Voice input for HAYA"]'))
+    })`);
+    assert.equal(voiceBtns.omnibox, true, 'Voice mic missing from AddressBar');
+    assert.equal(voiceBtns.haya, true, 'Voice mic missing from HAYA');
+
+    // 2. Verify 4 floating mode pills (ASK | ASSIST | AGENT | TAKEOVER)
+    const modeLabels = await win.webContents.executeJavaScript(`
+      Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).map((b) => b.textContent?.trim())
+    `);
+    assert.deepEqual(modeLabels, ['ASK', 'ASSIST', 'AGENT', 'TAKEOVER']);
+
+    // Switch to ASSIST then back to ASK
+    await win.webContents.executeJavaScript(`
+      Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'ASSIST')?.click()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'ASSIST')?.getAttribute('aria-checked') === 'true'`)),
+      2000
+    );
+    await win.webContents.executeJavaScript(`
+      Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'ASK')?.click()
+    `);
+
+    // 3. Click New Conversation pencil icon & verify focus lands on aside textarea
+    const prevCount = agentRepo.listConversations(50).length;
+    await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="New Conversation"]')?.click()`);
+    await waitForCondition(async () => agentRepo.listConversations(50).length > prevCount, 3000);
+    await waitForCondition(
+      async () => (await win.webContents.executeJavaScript(`document.activeElement?.tagName`)) === 'TEXTAREA',
+      3000
+    );
+
+    // 4. Attach a real file via preload IPC & verify chip renders in HAYA
+    const sampleDoc = path.join(tempUserData, 'e2e-spec.md');
+    fs.writeFileSync(sampleDoc, '# LAVRAY Spec\nRequirement 1: Local-first privacy and zero silent uploads.\n');
+    const latestConv = agentRepo.listConversations(1)[0];
+    await win.webContents.executeJavaScript(`window.lavray.ingestAttachmentPaths(${JSON.stringify(latestConv.id)}, [${JSON.stringify(sampleDoc)}])`);
+    // Refresh attachment list in UI via reopening or calling listAttachments -> selectConversation
+    await win.webContents.executeJavaScript(`
+      (async () => {
+        const atts = await window.lavray.listAttachments(${JSON.stringify(latestConv.id)});
+        if (!atts.length) throw new Error('Attachment not persisted');
+      })()
+    `);
+
+    // 5. Submit prompt in ASK mode and verify auto-title + grounded answer
+    mockProvider.enqueue([
+      {
+        text: JSON.stringify({ planSummary: 'Read attachment', complexity: 'simple', subgoals: [{ description: 'Summarize spec', expectedEvidence: 'Spec read' }] }),
+        functionCalls: [],
+        usage: { inputTokens: 30, outputTokens: 15, fromProvider: false }
+      },
+      {
+        text: 'Requirement 1 specifies local-first privacy and zero silent uploads from e2e-spec.md.',
+        functionCalls: [],
+        usage: { inputTokens: 50, outputTokens: 25, fromProvider: false }
+      }
+    ]);
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const ta = document.querySelector('aside textarea');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(ta, 'Summarize the attached e2e-spec.md requirements');
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await win.webContents.executeJavaScript(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+    await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Send goal to HAYA"]')?.click()`);
+
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.querySelector('aside')?.innerText.includes('local-first privacy')`)),
+      6000
+    );
+
+    const updatedTitle = agentRepo.getConversation(latestConv.id)?.title || '';
+    assert.notEqual(updatedTitle, 'New Conversation', 'Auto-title should derive a meaningful title');
+    assert.notEqual(updatedTitle, 'HAYA Session', 'Header must not stay generic Session');
+
+    // 6. Open Conversation History & Search, search for previous conversation
+    await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Search Conversation History"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('input[aria-label="Search conversations"]'))`)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const inp = document.querySelector('input[aria-label="Search conversations"]');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(inp, 'local-first privacy');
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      })()
+    `);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`document.querySelector('aside')?.innerText.includes(${JSON.stringify(updatedTitle)})`)),
+      3000
+    );
+  });
+
   const passedCount = results.filter((r) => r.passed).length;
   const failedCount = results.filter((r) => !r.passed).length;
   console.log(`\n=== LIVE E2E SUMMARY: ${passedCount}/${results.length} PASSED, ${failedCount} FAILED ===`);

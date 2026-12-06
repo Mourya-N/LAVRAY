@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { IPC_CHANNELS } from '@shared/ipc-channels';
 import type {
   AgentMode,
@@ -137,10 +137,35 @@ const lavrayApi = {
 
   // Agent
   listConversations: () => invoke(IPC_CHANNELS.AGENT_LIST_CONVERSATIONS),
+  searchConversations: (query?: string, limit = 20, offset = 0) =>
+    invoke(IPC_CHANNELS.AGENT_SEARCH_CONVERSATIONS, { query, limit, offset }),
   createConversation: (title?: string) => invoke(IPC_CHANNELS.AGENT_CREATE_CONVERSATION, { title }),
+  renameConversation: (conversationId: string, title: string) =>
+    invoke(IPC_CHANNELS.AGENT_RENAME_CONVERSATION, { conversationId, title }),
+  setConversationMode: (conversationId: string, mode: AgentMode) =>
+    invoke(IPC_CHANNELS.AGENT_SET_CONVERSATION_MODE, { conversationId, mode }),
   getMessages: (conversationId: string) => invoke(IPC_CHANNELS.AGENT_GET_MESSAGES, { conversationId }),
   clearConversation: (conversationId: string) =>
     invoke(IPC_CHANNELS.AGENT_CLEAR_CONVERSATION, { conversationId }),
+  listAttachments: (conversationId: string) =>
+    invoke(IPC_CHANNELS.AGENT_ATTACHMENTS_LIST, { conversationId }),
+  pickAttachments: (conversationId: string, kind: 'image' | 'file' | 'folder') =>
+    invoke(IPC_CHANNELS.AGENT_ATTACHMENTS_PICK, { conversationId, kind }),
+  ingestAttachmentPaths: (conversationId: string, paths: string[]) =>
+    invoke(IPC_CHANNELS.AGENT_ATTACHMENTS_INGEST_PATHS, { conversationId, paths }),
+  ingestAttachmentBuffer: (
+    conversationId: string,
+    payload: { name: string; mimeType: string; dataBase64: string }
+  ) => invoke(IPC_CHANNELS.AGENT_ATTACHMENTS_INGEST_BUFFER, { conversationId, ...payload }),
+  removeAttachment: (conversationId: string, attachmentId: string) =>
+    invoke(IPC_CHANNELS.AGENT_ATTACHMENTS_REMOVE, { conversationId, attachmentId }),
+  getPathForFile: (file: File) => {
+    try {
+      return webUtils.getPathForFile(file);
+    } catch {
+      return '';
+    }
+  },
   startAgentRun: (payload: {
     conversationId: string;
     tabId?: string | null;

@@ -72,8 +72,16 @@ export const IPC_CHANNELS = {
 
   // Agent
   AGENT_LIST_CONVERSATIONS: 'lavray:agent:list-conversations',
+  AGENT_SEARCH_CONVERSATIONS: 'lavray:agent:search-conversations',
   AGENT_CREATE_CONVERSATION: 'lavray:agent:create-conversation',
+  AGENT_RENAME_CONVERSATION: 'lavray:agent:rename-conversation',
+  AGENT_SET_CONVERSATION_MODE: 'lavray:agent:set-conversation-mode',
   AGENT_GET_MESSAGES: 'lavray:agent:get-messages',
+  AGENT_ATTACHMENTS_LIST: 'lavray:agent:attachments-list',
+  AGENT_ATTACHMENTS_PICK: 'lavray:agent:attachments-pick',
+  AGENT_ATTACHMENTS_INGEST_PATHS: 'lavray:agent:attachments-ingest-paths',
+  AGENT_ATTACHMENTS_INGEST_BUFFER: 'lavray:agent:attachments-ingest-buffer',
+  AGENT_ATTACHMENTS_REMOVE: 'lavray:agent:attachments-remove',
   AGENT_START_RUN: 'lavray:agent:start-run',
   AGENT_PAUSE_RUN: 'lavray:agent:pause-run',
   AGENT_RESUME_RUN: 'lavray:agent:resume-run',

@@ -30,6 +30,8 @@ import type {
 } from '@shared/types';
 import { formatCitation, type CitationFormat } from '@shared/citation-format';
 import { useLavrayStore } from '../../store/useLavrayStore';
+import { VoiceMicButton } from '../VoiceMicButton';
+import { useVoiceInput } from '../../hooks/useVoiceInput';
 
 const MODES: Array<{ id: SearchMode; label: string }> = [
   { id: 'web', label: 'Web' },
@@ -108,6 +110,12 @@ export const SearchView: React.FC = () => {
   const [allowedDomainInput, setAllowedDomainInput] = useState('postgresql.org');
   const [crawling, setCrawling] = useState(false);
   const searchSeqRef = useRef(0);
+
+  const searchVoice = useVoiceInput({
+    resetKey: activeTabId,
+    onInterim: (txt) => setQuery(txt),
+    onTranscript: (txt) => setQuery(txt)
+  });
 
   const refreshMetadata = async () => {
     const [st, hist] = await Promise.all([
@@ -415,6 +423,15 @@ export const SearchView: React.FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search LAVRAY Index, external web providers, non-private tabs, and personal knowledge..."
             className="glass-capsule flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
+          />
+          <VoiceMicButton
+            status={searchVoice.status}
+            supported={searchVoice.supported}
+            permission={searchVoice.permission}
+            error={searchVoice.error}
+            onClick={() => void searchVoice.toggle()}
+            size="md"
+            label="Voice search in LAVRAY Search"
           />
           <button
             type="submit"

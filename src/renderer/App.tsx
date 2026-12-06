@@ -98,8 +98,13 @@ export const App: React.FC = () => {
       setConversations(convs);
       if (convs[0]) {
         setActiveConversationId(convs[0].id);
-        const msgs = await window.lavray.getMessages(convs[0].id);
+        useLavrayStore.getState().setAgentMode(convs[0].mode || 'ask');
+        const [msgs, atts] = await Promise.all([
+          window.lavray.getMessages(convs[0].id),
+          window.lavray.listAttachments(convs[0].id)
+        ]);
         setMessages(msgs);
+        useLavrayStore.getState().setAttachments(atts);
       }
     })();
 
@@ -161,17 +166,20 @@ export const App: React.FC = () => {
     });
 
     const unsubAgent = window.lavray.onAgentEvent((ev) => {
-      if (ev.type === 'run_updated') {
+      const state = useLavrayStore.getState();
+      if (ev.type === 'conversation_updated') {
+        state.upsertConversation(ev.conversation);
+      } else if (ev.type === 'run_updated') {
+        if (ev.run.conversationId !== state.activeConversationId) return;
         setActiveRun(ev.run);
         if (['completed', 'failed', 'cancelled', 'budget_exceeded'].includes(ev.run.status)) {
           clearStreamBuffer();
-          const cid = useLavrayStore.getState().activeConversationId;
-          if (cid) {
-            void window.lavray.getMessages(cid).then(setMessages);
+          if (state.activeConversationId) {
+            void window.lavray.getMessages(state.activeConversationId).then(setMessages);
           }
         }
       } else if (ev.type === 'step_added') {
-        const cur = useLavrayStore.getState().activeRun;
+        const cur = state.activeRun;
         if (cur && cur.id === ev.runId) {
           const exists = cur.steps.some((s) => s.id === ev.step.id);
           if (!exists) {
@@ -179,7 +187,9 @@ export const App: React.FC = () => {
           }
         }
       } else if (ev.type === 'stream_delta') {
-        appendStreamDelta(ev.delta);
+        if (state.activeRun && state.activeRun.id === ev.runId) {
+          appendStreamDelta(ev.delta);
+        }
       } else if (ev.type === 'subagent_updated') {
         upsertSubAgent(ev.progress);
       } else if (ev.type === 'hitl_resumed') {

@@ -1,10 +1,12 @@
 import type {
   AdBlockStats,
+  AgentAttachment,
   AgentConversation,
   AgentMessage,
   AgentMode,
   AgentRun,
   AppSettings,
+  AttachmentIngestReport,
   LavrayIndexStats,
   AuditEvent,
   BookmarkEntry,
@@ -17,6 +19,7 @@ import type {
   CloudSearchHistoryRecord,
   ConfirmationRequest,
   ConfirmationResponse,
+  ConversationSearchResult,
   CostSummary,
   CrawlCheckpoint,
   CrawlSeedConfig,
@@ -250,9 +253,21 @@ export interface LavrayBridge {
   }>;
 
   listConversations: () => Promise<AgentConversation[]>;
+  searchConversations: (query?: string, limit?: number, offset?: number) => Promise<ConversationSearchResult>;
   createConversation: (title?: string) => Promise<AgentConversation>;
+  renameConversation: (conversationId: string, title: string) => Promise<AgentConversation | null>;
+  setConversationMode: (conversationId: string, mode: AgentMode) => Promise<boolean>;
   getMessages: (conversationId: string) => Promise<AgentMessage[]>;
   clearConversation: (conversationId: string) => Promise<void>;
+  listAttachments: (conversationId: string) => Promise<AgentAttachment[]>;
+  pickAttachments: (conversationId: string, kind: 'image' | 'file' | 'folder') => Promise<AttachmentIngestReport>;
+  ingestAttachmentPaths: (conversationId: string, paths: string[]) => Promise<AttachmentIngestReport>;
+  ingestAttachmentBuffer: (
+    conversationId: string,
+    payload: { name: string; mimeType: string; dataBase64: string }
+  ) => Promise<AttachmentIngestReport>;
+  removeAttachment: (conversationId: string, attachmentId: string) => Promise<boolean>;
+  getPathForFile: (file: File) => string;
   startAgentRun: (payload: {
     conversationId: string;
     tabId?: string | null;

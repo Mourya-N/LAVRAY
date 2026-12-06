@@ -276,8 +276,54 @@ export interface AgentConversation {
   id: string;
   title: string;
   isPrivate: boolean;
+  mode?: AgentMode;
+  titleLocked?: boolean;
+  messageCount?: number;
+  attachmentCount?: number;
+  lastMessagePreview?: string;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ConversationSearchResult {
+  items: AgentConversation[];
+  total: number;
+  hasMore: boolean;
+}
+
+export type AgentAttachmentKind = 'image' | 'file' | 'folder';
+
+export interface AgentAttachmentMetadata {
+  extension?: string;
+  fileCount?: number;
+  skippedCount?: number;
+  excludedDirs?: string[];
+  truncated?: boolean;
+  pageCount?: number;
+  rowCount?: number;
+  columns?: string[];
+  files?: Array<{ relativePath: string; sizeBytes: number }>;
+  error?: string;
+}
+
+export interface AgentAttachment {
+  id: string;
+  conversationId: string;
+  kind: AgentAttachmentKind;
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+  fileCount: number;
+  summary: string;
+  extractedText: string;
+  inlineDataB64?: string | null;
+  metadata?: AgentAttachmentMetadata;
+  createdAt: number;
+}
+
+export interface AttachmentIngestReport {
+  added: AgentAttachment[];
+  errors: Array<{ name: string; reason: string }>;
 }
 
 export interface ConfirmationRequest {
