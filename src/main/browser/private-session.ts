@@ -1,9 +1,15 @@
 import { session } from 'electron';
 import { randomUUID } from 'node:crypto';
 import type { AdBlocker } from './ad-blocker';
+import type { VpnLeakShield } from '@main/vpn/leak-shield';
 
 export class PrivateSessionManager {
   private sessions = new Map<string, Electron.Session>();
+  private leakShield?: VpnLeakShield;
+
+  public setVpnLeakShield(shield: VpnLeakShield): void {
+    this.leakShield = shield;
+  }
 
   public createEphemeralSession(adBlocker?: AdBlocker): { partitionId: string; sess: Electron.Session } {
     const partitionId = `lavray-private-${randomUUID()}`;
@@ -13,6 +19,7 @@ export class PrivateSessionManager {
       callback(false);
     });
     adBlocker?.attachToSession(sess);
+    this.leakShield?.registerSession(sess);
     this.sessions.set(partitionId, sess);
     return { partitionId, sess };
   }
@@ -21,6 +28,7 @@ export class PrivateSessionManager {
     const sess = this.sessions.get(partitionId);
     if (!sess) return;
     this.sessions.delete(partitionId);
+    this.leakShield?.unregisterSession(sess);
     try {
       await sess.clearStorageData();
       await sess.clearCache();

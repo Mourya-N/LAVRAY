@@ -306,6 +306,14 @@ export class WindowManager {
   public isPrivateWindow(windowId: number): boolean {
     return this.windows.get(windowId)?.isPrivate ?? false;
   }
+
+  public broadcast(channel: string, payload: unknown): void {
+    for (const entry of this.windows.values()) {
+      if (!entry.win.isDestroyed() && !entry.win.webContents.isDestroyed()) {
+        entry.win.webContents.send(channel, payload);
+      }
+    }
+  }
 }
 
 export function resolveUiPreloadPath(): string {

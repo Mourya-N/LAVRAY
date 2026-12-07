@@ -58,6 +58,7 @@ import { ResearchExtractorService } from '../../backend/modules/research/researc
 import { SsrfGuard } from '../../backend/security/ssrf-guard';
 import type { RawSearchCandidate } from '../../backend/modules/search/provider';
 import { InjectionGuard } from '@main/security/injection-guard';
+import type { VpnLeakShield } from '@main/vpn/leak-shield';
 
 export class CloudClientService {
   private readonly queryUnderstanding = new QueryUnderstandingEngine();
@@ -81,6 +82,11 @@ export class CloudClientService {
   private cachedE2eeEnabled = false;
   private cachedProfileId: string | null = null;
   private syncState: CloudSyncState = 'idle';
+  private vpnLeakShield?: VpnLeakShield;
+
+  public setVpnLeakShield(shield: VpnLeakShield): void {
+    this.vpnLeakShield = shield;
+  }
 
   constructor(
     private readonly platformRepo: PlatformRepository,
@@ -1306,10 +1312,19 @@ export class CloudClientService {
         providerErrors: [],
         instantAnswer: null
       };
+      const vpnBlocked = Boolean(this.vpnLeakShield?.isTrafficBlocked());
       const shouldDiscoverWeb =
+        !vpnBlocked &&
         !['current_page', 'cross_tab', 'personal_knowledge'].includes(activeMode) &&
         process.env.LAVRAY_DISABLE_EXTERNAL_WEB_DISCOVERY !== 'true' &&
         (this.hasInjectedWebDiscovery || !process.env.VITEST);
+
+      if (vpnBlocked) {
+        discoveryResult.providerErrors.push({
+          providerId: 'vpn_kill_switch',
+          error: this.vpnLeakShield?.getBlockReason() || 'Outbound web search blocked by VPN Kill Switch'
+        });
+      }
 
       if (shouldDiscoverWeb) {
         const abortCtrl = !hasPersonalScope ? new AbortController() : null;

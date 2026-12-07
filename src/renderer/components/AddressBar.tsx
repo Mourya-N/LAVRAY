@@ -18,6 +18,7 @@ import {
   Settings,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Square,
   Star,
@@ -29,6 +30,7 @@ import type { OmniboxSuggestion } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AdBlockerPopover } from './AdBlockerPopover';
 import { ProfilePopover } from './ProfilePopover';
+import { VpnPopover } from './VpnPopover';
 import { AskHayaLoopLabel, HayaMark, LavrayMark } from './BrandMarks';
 import { AnchoredPopoverPortal } from './GlassPrimitives';
 import { VoiceMicButton } from './VoiceMicButton';
@@ -50,10 +52,14 @@ export const AddressBar: React.FC = () => {
     adBlockStats,
     adBlockPopoverOpen,
     setAdBlockPopoverOpen,
+    vpnPopoverOpen,
+    setVpnPopoverOpen,
+    vpnStatus,
     profilePopoverOpen,
     setProfilePopoverOpen,
     setFloatingMenuOpen,
     setCommandPaletteOpen,
+    setSettingsSection,
     activeConversationId,
     settings,
     pushToast
@@ -77,6 +83,7 @@ export const AddressBar: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const omniboxWrapRef = useRef<HTMLDivElement>(null);
   const adBlockBtnRef = useRef<HTMLButtonElement>(null);
+  const vpnBtnRef = useRef<HTMLButtonElement>(null);
   const profileBtnRef = useRef<HTMLButtonElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -99,6 +106,7 @@ export const AddressBar: React.FC = () => {
         inputRef.current?.select();
       } else if (e.key === 'Escape') {
         if (adBlockPopoverOpen) setAdBlockPopoverOpen(false);
+        if (vpnPopoverOpen) setVpnPopoverOpen(false);
         if (profilePopoverOpen) setProfilePopoverOpen(false);
         if (menuOpen) setMenuOpen(false);
         if (focused) {
@@ -109,7 +117,7 @@ export const AddressBar: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [adBlockPopoverOpen, profilePopoverOpen, menuOpen, focused, setAdBlockPopoverOpen, setProfilePopoverOpen]);
+  }, [adBlockPopoverOpen, vpnPopoverOpen, profilePopoverOpen, menuOpen, focused, setAdBlockPopoverOpen, setVpnPopoverOpen, setProfilePopoverOpen]);
 
   useEffect(() => {
     setFloatingMenuOpen(menuOpen || (focused && (suggestions.length > 0 || inputValue.trim().length > 0)));
@@ -511,6 +519,65 @@ export const AddressBar: React.FC = () => {
           <AskHayaLoopLabel />
         </button>
 
+        {/* VPN Status Pill & Control Popover */}
+        <div className="relative">
+          <button
+            ref={vpnBtnRef}
+            type="button"
+            data-testid="vpn-toolbar-btn"
+            onClick={() => {
+              setAdBlockPopoverOpen(false);
+              setProfilePopoverOpen(false);
+              setMenuOpen(false);
+              setVpnPopoverOpen(!vpnPopoverOpen);
+            }}
+            title={`LAVRAY VPN (${vpnStatus?.state ?? 'disconnected'})`}
+            aria-label="LAVRAY VPN"
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+              vpnStatus?.state === 'connected'
+                ? 'border-lavray-success/40 bg-lavray-success/12 text-lavray-success hover:bg-lavray-success/18'
+                : vpnStatus?.trafficBlocked || vpnStatus?.state === 'error'
+                ? 'border-lavray-danger/40 bg-lavray-danger/12 text-lavray-danger hover:bg-lavray-danger/18'
+                : vpnStatus?.state === 'connecting' ||
+                  vpnStatus?.state === 'reconnecting' ||
+                  vpnStatus?.state === 'permission_required'
+                ? 'border-lavray-warning/40 bg-lavray-warning/12 text-lavray-warning'
+                : vpnPopoverOpen
+                ? 'border-lavray-border-strong bg-lavray-elevated text-lavray-text'
+                : 'border-lavray-border bg-lavray-surface/65 text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text'
+            }`}
+          >
+            {vpnStatus?.state === 'connected' ? (
+              <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.9} />
+            ) : vpnStatus?.trafficBlocked ? (
+              <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.9} />
+            ) : (
+              <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+            )}
+            <span className="hidden md:inline">
+              {vpnStatus?.state === 'connected'
+                ? vpnStatus.activeServer?.countryCode || 'VPN'
+                : vpnStatus?.trafficBlocked
+                ? 'Blocked'
+                : vpnStatus?.state === 'connecting'
+                ? 'Connecting'
+                : vpnStatus?.state === 'reconnecting'
+                ? 'Reconnecting'
+                : 'VPN'}
+            </span>
+          </button>
+
+          {vpnPopoverOpen && (
+            <AnchoredPopoverPortal
+              anchorRef={vpnBtnRef}
+              align="right"
+              onDismiss={() => setVpnPopoverOpen(false)}
+            >
+              <VpnPopover onClose={() => setVpnPopoverOpen(false)} />
+            </AnchoredPopoverPortal>
+          )}
+        </div>
+
         {/* Profile Icon & Dropdown between Ask HAYA and Hamburger Menu */}
         <div className="relative">
           <button
@@ -605,6 +672,7 @@ export const AddressBar: React.FC = () => {
                 Privacy & System
               </div>
               <MenuBtn icon={<Lock className="h-3.5 w-3.5" />} label="New Private Window" onClick={() => { void window.lavray.newPrivateWindow(); setMenuOpen(false); }} />
+              <MenuBtn icon={<ShieldCheck className="h-3.5 w-3.5" />} label="VPN & Encrypted Tunnel" onClick={() => { setSettingsSection('vpn'); setOverlayView('settings'); setMenuOpen(false); }} />
               <MenuBtn icon={<ShieldAlert className="h-3.5 w-3.5" />} label="Privacy, Rules & Audit" onClick={() => { setOverlayView('audit'); setMenuOpen(false); }} />
               <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Observability & Costs" onClick={() => { setOverlayView('dashboard'); setMenuOpen(false); }} />
               <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Local MCP Server" onClick={() => { setOverlayView('mcp'); setMenuOpen(false); }} />

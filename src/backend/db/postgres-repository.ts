@@ -22,7 +22,9 @@ import type {
   SyncPushItem,
   SyncPushResponse,
   SyncPullResponse,
-  SyncRecordEnvelope
+  SyncRecordEnvelope,
+  VpnCloudDeviceRegistration,
+  VpnCloudServerRecord
 } from '@shared/types';
 import { cosineSimilarity } from '@shared/text-utils';
 import type {
@@ -1395,5 +1397,160 @@ export class PostgresCloudRepository implements CloudRepository {
       [limit]
     );
     return res.rows.map((r) => r.state_json as CrawlCheckpoint);
+  }
+
+  public async upsertVpnServer(server: VpnCloudServerRecord): Promise<VpnCloudServerRecord> {
+    await this.pool.query(
+      `INSERT INTO vpn_servers (id, name, country, country_code, city, endpoint_host, endpoint_port, public_key, tunnel_cidr_v4, tunnel_cidr_v6, dns_servers_json, allowed_ips_json, mtu, max_peers, active_peers, healthy, last_health_check_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14,$15,$16,$17)
+       ON CONFLICT (id) DO UPDATE SET
+         name = EXCLUDED.name,
+         country = EXCLUDED.country,
+         country_code = EXCLUDED.country_code,
+         city = EXCLUDED.city,
+         endpoint_host = EXCLUDED.endpoint_host,
+         endpoint_port = EXCLUDED.endpoint_port,
+         public_key = EXCLUDED.public_key,
+         tunnel_cidr_v4 = EXCLUDED.tunnel_cidr_v4,
+         tunnel_cidr_v6 = EXCLUDED.tunnel_cidr_v6,
+         dns_servers_json = EXCLUDED.dns_servers_json,
+         allowed_ips_json = EXCLUDED.allowed_ips_json,
+         mtu = EXCLUDED.mtu,
+         max_peers = EXCLUDED.max_peers,
+         active_peers = EXCLUDED.active_peers,
+         healthy = EXCLUDED.healthy,
+         last_health_check_at = EXCLUDED.last_health_check_at`,
+      [
+        server.id,
+        server.name,
+        server.country,
+        server.countryCode,
+        server.city,
+        server.endpointHost,
+        server.endpointPort,
+        server.publicKey,
+        server.tunnelCidrV4,
+        server.tunnelCidrV6 ?? null,
+        JSON.stringify(server.dnsServers),
+        JSON.stringify(server.allowedIps),
+        server.mtu,
+        server.maxPeers,
+        server.activePeers,
+        server.healthy,
+        server.lastHealthCheckAt
+      ]
+    );
+    return server;
+  }
+
+  public async listVpnServers(): Promise<VpnCloudServerRecord[]> {
+    const res = await this.pool.query('SELECT * FROM vpn_servers ORDER BY country ASC, city ASC');
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      name: String(r.name),
+      country: String(r.country),
+      countryCode: String(r.country_code),
+      city: String(r.city),
+      endpointHost: String(r.endpoint_host),
+      endpointPort: Number(r.endpoint_port),
+      publicKey: String(r.public_key),
+      tunnelCidrV4: String(r.tunnel_cidr_v4),
+      tunnelCidrV6: (r.tunnel_cidr_v6 as string | null) ?? null,
+      dnsServers: Array.isArray(r.dns_servers_json) ? (r.dns_servers_json as string[]) : ['1.1.1.1'],
+      allowedIps: Array.isArray(r.allowed_ips_json)
+        ? (r.allowed_ips_json as string[])
+        : ['0.0.0.0/0', '::/0'],
+      mtu: Number(r.mtu || 1420),
+      maxPeers: Number(r.max_peers || 250),
+      activePeers: Number(r.active_peers || 0),
+      healthy: Boolean(r.healthy),
+      lastHealthCheckAt: Number(r.last_health_check_at)
+    }));
+  }
+
+  public async saveVpnRegistration(reg: VpnCloudDeviceRegistration): Promise<VpnCloudDeviceRegistration> {
+    await this.pool.query(
+      `INSERT INTO vpn_device_registrations (id, user_id, device_id, server_id, public_key, assigned_ip_v4, assigned_ip_v6, revoked_at, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       ON CONFLICT (user_id, device_id, server_id) DO UPDATE SET
+         public_key = EXCLUDED.public_key,
+         assigned_ip_v4 = EXCLUDED.assigned_ip_v4,
+         assigned_ip_v6 = EXCLUDED.assigned_ip_v6,
+         revoked_at = EXCLUDED.revoked_at,
+         updated_at = EXCLUDED.updated_at`,
+      [
+        reg.id,
+        reg.userId,
+        reg.deviceId,
+        reg.serverId,
+        reg.publicKey,
+        reg.assignedIpV4,
+        reg.assignedIpV6 ?? null,
+        reg.revokedAt ?? null,
+        reg.createdAt,
+        reg.updatedAt
+      ]
+    );
+    return reg;
+  }
+
+  private mapVpnRegistrationRow(r: Record<string, unknown>): VpnCloudDeviceRegistration {
+    return {
+      id: String(r.id),
+      userId: String(r.user_id),
+      deviceId: String(r.device_id),
+      serverId: String(r.server_id),
+      publicKey: String(r.public_key),
+      assignedIpV4: String(r.assigned_ip_v4),
+      assignedIpV6: (r.assigned_ip_v6 as string | null) ?? null,
+      dnsServers: Array.isArray(r.dns_servers_json) ? (r.dns_servers_json as string[]) : ['1.1.1.1'],
+      allowedIps: Array.isArray(r.allowed_ips_json)
+        ? (r.allowed_ips_json as string[])
+        : ['0.0.0.0/0', '::/0'],
+      endpointHost: String(r.endpoint_host || ''),
+      endpointPort: Number(r.endpoint_port || 51820),
+      serverPublicKey: String(r.server_public_key || ''),
+      mtu: Number(r.mtu || 1420),
+      revokedAt: r.revoked_at ? Number(r.revoked_at) : null,
+      createdAt: Number(r.created_at),
+      updatedAt: Number(r.updated_at)
+    };
+  }
+
+  public async listVpnRegistrationsForServer(serverId: string): Promise<VpnCloudDeviceRegistration[]> {
+    const res = await this.pool.query(
+      `SELECT reg.*, srv.dns_servers_json, srv.allowed_ips_json, srv.endpoint_host, srv.endpoint_port, srv.public_key AS server_public_key, srv.mtu
+       FROM vpn_device_registrations reg
+       JOIN vpn_servers srv ON srv.id = reg.server_id
+       WHERE reg.server_id = $1`,
+      [serverId]
+    );
+    return res.rows.map((r) => this.mapVpnRegistrationRow(r));
+  }
+
+  public async listVpnRegistrationsForUser(userId: string): Promise<VpnCloudDeviceRegistration[]> {
+    const res = await this.pool.query(
+      `SELECT reg.*, srv.dns_servers_json, srv.allowed_ips_json, srv.endpoint_host, srv.endpoint_port, srv.public_key AS server_public_key, srv.mtu
+       FROM vpn_device_registrations reg
+       JOIN vpn_servers srv ON srv.id = reg.server_id
+       WHERE reg.user_id = $1`,
+      [userId]
+    );
+    return res.rows.map((r) => this.mapVpnRegistrationRow(r));
+  }
+
+  public async revokeVpnRegistration(
+    userId: string,
+    deviceId: string,
+    serverId: string | null,
+    revokedAt: number
+  ): Promise<number> {
+    const res = await this.pool.query(
+      `UPDATE vpn_device_registrations
+       SET revoked_at = $1, updated_at = $1
+       WHERE user_id = $2 AND device_id = $3 AND ($4::text IS NULL OR server_id = $4) AND revoked_at IS NULL`,
+      [revokedAt, userId, deviceId, serverId]
+    );
+    return res.rowCount ?? 0;
   }
 }

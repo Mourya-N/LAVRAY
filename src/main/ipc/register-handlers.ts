@@ -19,7 +19,15 @@ import {
   TabCreateSchema,
   TabIdSchema,
   TabRenameSchema,
-  TabReorderSchema
+  TabReorderSchema,
+  VpnCloudServerIdSchema,
+  VpnConnectSchema,
+  VpnImportWireGuardSchema,
+  VpnLeakAuditRequestSchema,
+  VpnMacOsServiceSchema,
+  VpnServerIdSchema,
+  VpnSettingsPatchSchema,
+  VpnToggleFavoriteSchema
 } from '@shared/ipc-channels';
 import {
   DEFAULT_CLOUD_CONSENT,
@@ -63,6 +71,7 @@ import type { CDPManager } from '@main/cdp/cdp-manager';
 import type { DevInspectorService } from '@main/cdp/dev-inspector';
 import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
+import type { VpnService } from '@main/vpn/vpn-service';
 
 export interface MainServices {
   windowManager: WindowManager;
@@ -94,6 +103,7 @@ export interface MainServices {
   resolver: ElementResolver;
   perception: PerceptionEngine;
   screenshotsDir: string;
+  vpnService?: VpnService;
 }
 
 export function registerAllIpcHandlers(services: MainServices): void {
@@ -126,7 +136,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
     devInspector,
     resolver,
     perception,
-    screenshotsDir
+    screenshotsDir,
+    vpnService
   } = services;
 
   const devUrl = process.env.LAVRAY_DEV_SERVER_URL;
@@ -1489,4 +1500,126 @@ export function registerAllIpcHandlers(services: MainServices): void {
       };
     }
   );
+
+  // --- VPN & Leak Protection ---
+  handleTrusted(IPC_CHANNELS.VPN_STATUS, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.getStatus();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_LIST_SERVERS, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.listServers();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_IMPORT_WIREGUARD_CONFIG, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnImportWireGuardSchema, payload);
+    return vpnService.importWireGuardConfig(data.configText, {
+      name: data.name,
+      country: data.country,
+      countryCode: data.countryCode,
+      city: data.city
+    });
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_PICK_WIREGUARD_FILE, async (e) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined;
+    const res = await dialog.showOpenDialog(win ?? BrowserWindow.getFocusedWindow()!, {
+      title: 'Import WireGuard Configuration (.conf)',
+      properties: ['openFile'],
+      filters: [{ name: 'WireGuard Config', extensions: ['conf'] }]
+    });
+    if (res.canceled || res.filePaths.length === 0) return null;
+    const filePath = res.filePaths[0];
+    const stat = fs.lstatSync(filePath);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 16_384) {
+      throw new Error('Selected WireGuard file is invalid, a symlink, or exceeds 16 KB.');
+    }
+    const configText = fs.readFileSync(filePath, 'utf8');
+    const baseName = path.basename(filePath, path.extname(filePath));
+    return vpnService.importWireGuardConfig(configText, { name: baseName });
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_ADD_MACOS_SYSTEM_SERVICE, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnMacOsServiceSchema, payload);
+    return vpnService.addMacOsSystemService(data.serviceName, {
+      country: data.country,
+      city: data.city
+    });
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_REMOVE_SERVER, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnServerIdSchema, payload);
+    return vpnService.removeServer(data.serverId);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_TOGGLE_FAVORITE, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnToggleFavoriteSchema, payload);
+    return vpnService.toggleFavorite(data.serverId, data.favorite);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CONNECT, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = payload ? validateIpcPayload(VpnConnectSchema, payload) : {};
+    return vpnService.connect(data);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_DISCONNECT, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.disconnect();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_RECONNECT, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.reconnect();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_MEASURE_LATENCY, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.measureLatencies();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_UPDATE_SETTINGS, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const patch = validateIpcPayload(VpnSettingsPatchSchema, payload);
+    return vpnService.updateSettings(patch);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_RUN_LEAK_AUDIT, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = payload ? validateIpcPayload(VpnLeakAuditRequestSchema, payload) : {};
+    return vpnService.runLeakAudit(Boolean(data.checkPublicIp));
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_RECOVER_NETWORK, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.recoverNetwork();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_GENERATE_KEYPAIR, (_e, payload?: { rotate?: boolean }) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.generateOrGetDeviceKeyPair(Boolean(payload?.rotate));
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CLOUD_REFRESH_SERVERS, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.refreshCloudServers();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CLOUD_REGISTER_DEVICE, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnCloudServerIdSchema, payload);
+    return vpnService.registerCloudDevice(data.cloudServerId);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CLOUD_REVOKE_DEVICE, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnCloudServerIdSchema, payload);
+    return vpnService.revokeCloudDevice(data.cloudServerId);
+  });
 }

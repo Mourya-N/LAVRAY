@@ -18,6 +18,7 @@ import type { FirstPartyIndexProvider } from '../modules/search/first-party-inde
 import type { LavrayCrawler } from '../modules/crawler/lavray-crawler';
 import { ConsentRequiredError, type UserDataService } from '../modules/userdata/user-data-service';
 import type { WorkerService } from '../modules/worker/worker-service';
+import { VpnValidationError, type VpnControlPlaneService } from '../modules/vpn/vpn-control-plane';
 
 export interface BackendServicesContainer {
   config: BackendConfig;
@@ -35,6 +36,7 @@ export interface BackendServicesContainer {
   hybridIndex: HybridIndexService;
   userData: UserDataService;
   worker: WorkerService;
+  vpnControlPlane?: VpnControlPlaneService;
 }
 
 const ConsentPatchSchema = z.object({
@@ -130,7 +132,8 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
     extractor,
     hybridIndex,
     userData,
-    worker
+    worker,
+    vpnControlPlane
   } = services;
   const oauth = new OAuthService(config, identity);
 
@@ -896,6 +899,73 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
         return;
       }
 
+      // VPN Control Plane (never returns server private keys or logs browsing activity)
+      if (method === 'GET' && pathname === '/api/v1/vpn/servers') {
+        const result = vpnControlPlane ? await vpnControlPlane.listServers() : { configured: false, servers: [] };
+        sendJson(res, 200, result, requestId);
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/v1/vpn/health') {
+        const result = vpnControlPlane ? await vpnControlPlane.listServers() : { configured: false, servers: [] };
+        sendJson(
+          res,
+          200,
+          {
+            configured: result.configured,
+            totalServers: result.servers.length,
+            healthyServers: result.servers.filter((s) => s.healthy).length
+          },
+          requestId
+        );
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/v1/vpn/devices') {
+        const claims = await requireAuth(req);
+        const devices = vpnControlPlane ? await vpnControlPlane.listUserDevices(claims.sub) : [];
+        sendJson(res, 200, { devices }, requestId);
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/vpn/devices/register') {
+        const claims = await requireAuth(req);
+        if (!vpnControlPlane) throw new Error('VPN control plane unavailable');
+        const body = z
+          .object({
+            deviceId: z.string().min(1).max(128),
+            serverId: z.string().min(1).max(128),
+            publicKey: z.string().min(40).max(64)
+          })
+          .parse(await readJsonBody(req));
+        const registration = await vpnControlPlane.registerDevice({
+          userId: claims.sub,
+          deviceId: body.deviceId,
+          serverId: body.serverId,
+          publicKey: body.publicKey
+        });
+        sendJson(res, 201, { registration }, requestId);
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/vpn/devices/revoke') {
+        const claims = await requireAuth(req);
+        if (!vpnControlPlane) throw new Error('VPN control plane unavailable');
+        const body = z
+          .object({
+            deviceId: z.string().min(1).max(128),
+            serverId: z.string().min(1).max(128).optional()
+          })
+          .parse(await readJsonBody(req));
+        const result = await vpnControlPlane.revokeDevice({
+          userId: claims.sub,
+          deviceId: body.deviceId,
+          serverId: body.serverId
+        });
+        sendJson(res, 200, result, requestId);
+        return;
+      }
+
       sendJson(res, 404, { error: `Route not found: ${method} ${pathname}`, requestId }, requestId);
     } catch (err) {
       if (err instanceof AuthError) {
@@ -907,8 +977,13 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
           { error: err.message, consentCategory: err.category, requestId },
           requestId
         );
-      } else if (err instanceof SsrfBlockedError) {
-        sendJson(res, 400, { error: err.message, ssrfReason: err.reason, requestId }, requestId);
+      } else if (err instanceof SsrfBlockedError || err instanceof VpnValidationError) {
+        sendJson(
+          res,
+          400,
+          { error: err.message, ...(err instanceof SsrfBlockedError ? { ssrfReason: err.reason } : {}), requestId },
+          requestId
+        );
       } else if (err instanceof z.ZodError) {
         sendJson(
           res,

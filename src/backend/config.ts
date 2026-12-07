@@ -40,6 +40,7 @@ export interface BackendConfig {
     publicBaseUrl: string | null;
     allowMockOAuth: boolean;
   };
+  vpnServersJson: string | null;
 }
 
 export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig {
@@ -123,6 +124,7 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       },
       publicBaseUrl: env.LAVRAY_PUBLIC_BASE_URL?.trim() || null,
       allowMockOAuth: nodeEnv !== 'production' && env.LAVRAY_ALLOW_MOCK_OAUTH === 'true'
-    }
+    },
+    vpnServersJson: env.LAVRAY_VPN_SERVERS_JSON?.trim() || null
   };
 }

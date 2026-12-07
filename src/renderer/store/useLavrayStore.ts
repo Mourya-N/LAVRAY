@@ -15,8 +15,20 @@ import type {
   SkillSuggestion,
   SubAgentProgress,
   TabGroup,
-  TabInfo
+  TabInfo,
+  VpnServerProfile,
+  VpnStatus
 } from '@shared/types';
+
+export type SettingsSection =
+  | 'appearance'
+  | 'browser'
+  | 'privacy'
+  | 'vpn'
+  | 'adblock'
+  | 'ai'
+  | 'research'
+  | 'advanced';
 
 export type OverlayView =
   | null
@@ -59,6 +71,11 @@ interface LavrayState {
   findBarOpen: boolean;
   tabSearchOpen: boolean;
   adBlockPopoverOpen: boolean;
+  vpnPopoverOpen: boolean;
+  settingsSection: SettingsSection;
+
+  vpnStatus: VpnStatus | null;
+  vpnServers: VpnServerProfile[];
 
   conversations: AgentConversation[];
   activeConversationId: string | null;
@@ -90,6 +107,10 @@ interface LavrayState {
   setFindBarOpen: (open: boolean) => void;
   setTabSearchOpen: (open: boolean) => void;
   setAdBlockPopoverOpen: (open: boolean) => void;
+  setVpnPopoverOpen: (open: boolean) => void;
+  setSettingsSection: (section: SettingsSection) => void;
+  setVpnStatus: (status: VpnStatus) => void;
+  setVpnServers: (servers: VpnServerProfile[]) => void;
   profilePopoverOpen: boolean;
   setProfilePopoverOpen: (open: boolean) => void;
   floatingMenuOpen: boolean;
@@ -137,9 +158,14 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   findBarOpen: false,
   tabSearchOpen: false,
   adBlockPopoverOpen: false,
+  vpnPopoverOpen: false,
+  settingsSection: 'appearance',
   profilePopoverOpen: false,
   floatingMenuOpen: false,
   commandPaletteOpen: false,
+
+  vpnStatus: null,
+  vpnServers: [],
 
   conversations: [],
   activeConversationId: null,
@@ -186,6 +212,10 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   setFindBarOpen: (findBarOpen) => set({ findBarOpen }),
   setTabSearchOpen: (tabSearchOpen) => set({ tabSearchOpen }),
   setAdBlockPopoverOpen: (adBlockPopoverOpen) => set({ adBlockPopoverOpen }),
+  setVpnPopoverOpen: (vpnPopoverOpen) => set({ vpnPopoverOpen }),
+  setSettingsSection: (settingsSection) => set({ settingsSection }),
+  setVpnStatus: (vpnStatus) => set({ vpnStatus }),
+  setVpnServers: (vpnServers) => set({ vpnServers }),
   setProfilePopoverOpen: (profilePopoverOpen) => set({ profilePopoverOpen }),
   setFloatingMenuOpen: (floatingMenuOpen) => set({ floatingMenuOpen }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),

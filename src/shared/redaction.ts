@@ -3,7 +3,8 @@ const REDACTION_PATTERNS: RegExp[] = [
   /sk-[0-9A-Za-z\-_]{20,}/g,
   /Bearer\s+[0-9A-Za-z\-._~+/]+=*/gi,
   /lavray_mcp_[0-9a-f]{16,}/gi,
-  /lavray_rt_[0-9a-f]{16,}/gi
+  /lavray_rt_[0-9a-f]{16,}/gi,
+  /(PrivateKey|PresharedKey)\s*=\s*[A-Za-z0-9+/]{40,}={0,2}/gi
 ];
 
 const SENSITIVE_MEMORY_PATTERNS: RegExp[] = [
@@ -43,6 +44,10 @@ export function redactObjectSecrets<T>(obj: T): T {
         lower.includes('apikey') ||
         lower.includes('api_key') ||
         lower.includes('secret') ||
+        lower.includes('privatekey') ||
+        lower.includes('private_key') ||
+        lower.includes('presharedkey') ||
+        lower.includes('preshared_key') ||
         lower.includes('token') ||
         lower.includes('authorization') ||
         lower.includes('creditcard') ||

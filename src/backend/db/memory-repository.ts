@@ -19,7 +19,9 @@ import type {
   SyncPushItem,
   SyncPushResponse,
   SyncPullResponse,
-  SyncRecordEnvelope
+  SyncRecordEnvelope,
+  VpnCloudDeviceRegistration,
+  VpnCloudServerRecord
 } from '@shared/types';
 import { cosineSimilarity } from '@shared/text-utils';
 import type {
@@ -64,6 +66,8 @@ export class InMemoryCloudRepository implements CloudRepository {
   private readonly crawlCheckpoints = new Map<string, CrawlCheckpoint>();
   private readonly jobs = new Map<string, CloudBackgroundJob>();
   private readonly audits: CloudAuditEventRecord[] = [];
+  private readonly vpnServers = new Map<string, VpnCloudServerRecord>();
+  private readonly vpnRegistrations = new Map<string, VpnCloudDeviceRegistration>();
 
   public async ping(): Promise<boolean> {
     return true;
@@ -859,5 +863,52 @@ export class InMemoryCloudRepository implements CloudRepository {
     for (let i = this.searchHistory.length - 1; i >= 0; i--) {
       if (this.searchHistory[i].userId === userId) this.searchHistory.splice(i, 1);
     }
+    for (const [k, v] of this.vpnRegistrations.entries()) {
+      if (v.userId === userId) this.vpnRegistrations.delete(k);
+    }
+  }
+
+  public async upsertVpnServer(server: VpnCloudServerRecord): Promise<VpnCloudServerRecord> {
+    const saved = { ...server, dnsServers: [...server.dnsServers], allowedIps: [...server.allowedIps] };
+    this.vpnServers.set(saved.id, saved);
+    return saved;
+  }
+
+  public async listVpnServers(): Promise<VpnCloudServerRecord[]> {
+    return Array.from(this.vpnServers.values()).map((s) => ({
+      ...s,
+      dnsServers: [...s.dnsServers],
+      allowedIps: [...s.allowedIps]
+    }));
+  }
+
+  public async saveVpnRegistration(reg: VpnCloudDeviceRegistration): Promise<VpnCloudDeviceRegistration> {
+    const saved = { ...reg, dnsServers: [...reg.dnsServers], allowedIps: [...reg.allowedIps] };
+    this.vpnRegistrations.set(`${reg.userId}:${reg.deviceId}:${reg.serverId}`, saved);
+    return saved;
+  }
+
+  public async listVpnRegistrationsForServer(serverId: string): Promise<VpnCloudDeviceRegistration[]> {
+    return Array.from(this.vpnRegistrations.values()).filter((r) => r.serverId === serverId);
+  }
+
+  public async listVpnRegistrationsForUser(userId: string): Promise<VpnCloudDeviceRegistration[]> {
+    return Array.from(this.vpnRegistrations.values()).filter((r) => r.userId === userId);
+  }
+
+  public async revokeVpnRegistration(
+    userId: string,
+    deviceId: string,
+    serverId: string | null,
+    revokedAt: number
+  ): Promise<number> {
+    let count = 0;
+    for (const [k, v] of this.vpnRegistrations.entries()) {
+      if (v.userId === userId && v.deviceId === deviceId && (!serverId || v.serverId === serverId) && !v.revokedAt) {
+        this.vpnRegistrations.set(k, { ...v, revokedAt, updatedAt: revokedAt });
+        count += 1;
+      }
+    }
+    return count;
   }
 }

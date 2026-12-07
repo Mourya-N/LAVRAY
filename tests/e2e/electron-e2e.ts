@@ -1,4 +1,4 @@
-import { app } from 'electron';
+import { app, session } from 'electron';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -38,6 +38,10 @@ import { LocalMcpServer } from '@main/mcp/mcp-server';
 import { LocalSearchIndexService } from '@main/cloud/local-search-index';
 import { CloudClientService } from '@main/cloud/cloud-client';
 import { registerAllIpcHandlers } from '@main/ipc/register-handlers';
+import { VpnLeakShield } from '@main/vpn/leak-shield';
+import { VpnService } from '@main/vpn/vpn-service';
+import { generateWireGuardKeyPair } from '@main/vpn/wireguard-config';
+import { IPC_CHANNELS } from '@shared/ipc-channels';
 import { ResearchEngine } from '@main/agent/research-engine';
 import { PageUnderstandingEngine } from '@main/agent/page-understanding';
 import { CrossTabIntelligence } from '@main/agent/cross-tab';
@@ -132,7 +136,11 @@ app.whenReady().then(async () => {
   });
 
   const adBlocker = new AdBlocker(platformRepo);
+  const vpnLeakShield = new VpnLeakShield();
+  adBlocker.setOutboundRequestGuard((url) => vpnLeakShield.shouldBlockRequest(url));
+  adBlocker.attachToSession(session.defaultSession);
   const privateSessionManager = new PrivateSessionManager();
+  privateSessionManager.setVpnLeakShield(vpnLeakShield);
   const sessionRestore = new SessionRestoreService(browserRepo);
   let windowManagerRef: WindowManager | null = null;
   const downloadManager = new DownloadManager(browserRepo, platformRepo, () =>
@@ -146,8 +154,27 @@ app.whenReady().then(async () => {
     downloadManager,
     privateSessionManager,
     sessionRestore,
-    resolveContentPreloadPath()
+    resolveContentPreloadPath(),
+    vpnLeakShield
   );
+
+  vpnLeakShield.bindRuntime({
+    app,
+    sessions: [session.defaultSession],
+    getWebContentsList: () => tabManager.getAllWebContents()
+  });
+
+  const vpnService = new VpnService({
+    platformRepo,
+    vault,
+    auditLogger,
+    leakShield: vpnLeakShield,
+    runtimeDir: path.join(tempUserData, 'vpn-runtime')
+  });
+  vpnService.onStatusChanged((st) => {
+    windowManagerRef?.broadcast(IPC_CHANNELS.VPN_STATE_CHANGED, st);
+  });
+  await vpnService.init();
 
   const windowManager = new WindowManager(
     platformRepo,
@@ -239,7 +266,8 @@ app.whenReady().then(async () => {
     devInspector,
     resolver,
     perception,
-    screenshotsDir
+    screenshotsDir,
+    vpnService
   });
 
   // Override prompter after registerAllIpcHandlers so E2E suite can test both reject & approve deterministically
@@ -1478,9 +1506,111 @@ app.whenReady().then(async () => {
     );
   });
 
+  await runCase('VPN', 'VPN toolbar pill, .conf security, secret isolation, leak shield & Settings audit', async () => {
+    // 1. Open VPN popover from AddressBar and verify honest unconfigured state (0 fake servers)
+    await win.webContents.executeJavaScript(`document.querySelector('[data-testid="vpn-toolbar-btn"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="vpn-popover"]'))`)),
+      3000
+    );
+    const popText = (await win.webContents.executeJavaScript(`document.querySelector('[data-testid="vpn-popover"]')?.innerText || ''`)) as string;
+    assert.ok(popText.includes('Disconnected'));
+    assert.ok(popText.includes('No Configured VPN Servers'));
+
+    // 2. Malicious PostUp WireGuard config MUST be rejected over IPC
+    const kpClient = generateWireGuardKeyPair();
+    const kpServer = generateWireGuardKeyPair();
+    const maliciousRejected = (await win.webContents.executeJavaScript(`
+      (async () => {
+        try {
+          await window.lavray.importWireGuardConfig({
+            configText: "[Interface]\\nPrivateKey = ${kpClient.privateKey}\\nAddress = 10.66.0.9/32\\nPostUp = touch /tmp/bad\\n[Peer]\\nPublicKey = ${kpServer.publicKey}\\nEndpoint = 198.51.100.2:51820\\nAllowedIPs = 0.0.0.0/0"
+          });
+          return false;
+        } catch {
+          return true;
+        }
+      })()
+    `)) as boolean;
+    assert.equal(maliciousRejected, true);
+
+    // 3. Valid WireGuard config import seals PrivateKey in SecretVault (never exposed to renderer/SQLite)
+    const imported = (await win.webContents.executeJavaScript(`
+      window.lavray.importWireGuardConfig({
+        name: "E2E WireGuard Node",
+        country: "Switzerland",
+        countryCode: "CH",
+        city: "Zurich",
+        configText: "[Interface]\\nPrivateKey = ${kpClient.privateKey}\\nAddress = 10.66.0.9/32\\nDNS = 1.1.1.1\\n[Peer]\\nPublicKey = ${kpServer.publicKey}\\nEndpoint = 198.51.100.2:51820\\nAllowedIPs = 0.0.0.0/0"
+      })
+    `)) as { id: string; hasPrivateKey?: boolean; privateKey?: unknown };
+    assert.equal(imported.hasPrivateKey, true);
+    assert.equal(imported.privateKey, undefined);
+    const persistedServers = platformRepo.getSetting('vpn.servers', []);
+    assert.equal(JSON.stringify(persistedServers).includes(kpClient.privateKey), false);
+    assert.equal(vault.getVpnProfileSecrets(imported.id)?.privateKey, kpClient.privateKey);
+
+    // 4. Verify WebRTC & IPv6 & Kill Switch enforcement via real Electron webRequest on a tab
+    const activeTabId = tabManager.getActiveTabId(win.id)!;
+    const wc = tabManager.getWebContents(activeTabId)!;
+    assert.ok(wc);
+    await vpnLeakShield.updatePolicy({
+      settings: vpnService.getStatus().settings,
+      tunnelState: 'error',
+      tunnelHasIpv6: false,
+      allowedEndpointHost: '198.51.100.2',
+      allowedCloudHost: '127.0.0.1',
+      trafficBlocked: true,
+      blockReason: 'E2E simulated unexpected drop'
+    });
+    const blockedNavOk = await new Promise<boolean>((resolve) => {
+      const onFail = (_ev: unknown, errorCode: number) => {
+        wc.removeListener('did-finish-load', onDone);
+        // -20 = ERR_BLOCKED_BY_CLIENT
+        resolve(errorCode === -20 || errorCode < 0);
+      };
+      const onDone = () => {
+        wc.removeListener('did-fail-load', onFail);
+        resolve(false);
+      };
+      wc.once('did-fail-load', onFail);
+      wc.once('did-finish-load', onDone);
+      void wc.loadURL('https://example.com/').catch(() => resolve(true));
+    });
+    assert.equal(blockedNavOk, true, 'Kill switch must block outbound navigation in Chromium');
+
+    // Recover network cleanly via IPC
+    const rec = (await win.webContents.executeJavaScript(`window.lavray.recoverVpnNetwork()`)) as {
+      trafficBlocked: boolean;
+    };
+    assert.equal(rec.trafficBlocked, false);
+
+    // 5. Open VPN Settings section via button & run Live Leak Audit + Generate Device Keypair
+    await win.webContents.executeJavaScript(`document.querySelector('[data-testid="vpn-popover"] button[aria-label="VPN Settings & Setup"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="vpn-settings-section"]'))`)),
+      3000
+    );
+    const kpRes = (await win.webContents.executeJavaScript(`window.lavray.generateVpnKeyPair(false)`)) as {
+      publicKey: string;
+    };
+    assert.ok(kpRes.publicKey.length >= 43);
+    const audit = (await win.webContents.executeJavaScript(`window.lavray.runVpnLeakAudit(false)`)) as {
+      checks: Array<{ id: string }>;
+    };
+    assert.ok(audit.checks.some((c) => c.id === 'webrtc'));
+    assert.ok(audit.checks.some((c) => c.id === 'kill_switch'));
+
+    // Cleanup test server profile & close settings overlay
+    await win.webContents.executeJavaScript(`window.lavray.removeVpnServer(${JSON.stringify(imported.id)})`);
+    await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Close Settings"]')?.click()`);
+  });
+
   const passedCount = results.filter((r) => r.passed).length;
   const failedCount = results.filter((r) => !r.passed).length;
   console.log(`\n=== LIVE E2E SUMMARY: ${passedCount}/${results.length} PASSED, ${failedCount} FAILED ===`);
+
+  await vpnService.dispose();
 
   await server.close();
   sessionRestore.dispose();

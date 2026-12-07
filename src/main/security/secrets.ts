@@ -6,6 +6,11 @@ import { redactSecrets, redactObjectSecrets } from '@shared/redaction';
 
 export { redactSecrets, redactObjectSecrets };
 
+export interface VpnProfileSecret {
+  privateKey: string;
+  presharedKey?: string;
+}
+
 export interface SecretVaultData {
   geminiApiKey?: string;
   customApiKey?: string;
@@ -17,6 +22,9 @@ export interface SecretVaultData {
   cloudE2eeMasterKeyB64?: string;
   cloudE2eeKeyVersion?: number;
   apiSecrets?: Record<string, string>;
+  vpnDevicePrivateKey?: string;
+  vpnDevicePublicKey?: string;
+  vpnProfileSecrets?: Record<string, VpnProfileSecret>;
 }
 
 export class SecretVault {
@@ -252,5 +260,51 @@ export class SecretVault {
 
   public listApiSecretIds(): string[] {
     return Object.keys(this.load().apiSecrets ?? {});
+  }
+
+  // --- WireGuard / VPN Secrets (stored solely inside OS-encrypted vault) ---
+  public getVpnDeviceKeyPair(): { privateKey?: string; publicKey?: string } {
+    const data = this.load();
+    return {
+      privateKey: data.vpnDevicePrivateKey,
+      publicKey: data.vpnDevicePublicKey
+    };
+  }
+
+  public setVpnDeviceKeyPair(privateKey: string, publicKey: string): void {
+    const data = this.load();
+    data.vpnDevicePrivateKey = privateKey.trim();
+    data.vpnDevicePublicKey = publicKey.trim();
+    this.save(data);
+  }
+
+  public clearVpnDeviceKeyPair(): void {
+    const data = this.load();
+    delete data.vpnDevicePrivateKey;
+    delete data.vpnDevicePublicKey;
+    this.save(data);
+  }
+
+  public getVpnProfileSecrets(serverId: string): VpnProfileSecret | null {
+    const entry = this.load().vpnProfileSecrets?.[serverId];
+    return entry ? { ...entry } : null;
+  }
+
+  public setVpnProfileSecrets(serverId: string, secrets: VpnProfileSecret): void {
+    const data = this.load();
+    const vpnProfileSecrets = { ...(data.vpnProfileSecrets ?? {}) };
+    vpnProfileSecrets[serverId] = {
+      privateKey: secrets.privateKey.trim(),
+      ...(secrets.presharedKey ? { presharedKey: secrets.presharedKey.trim() } : {})
+    };
+    this.save({ ...data, vpnProfileSecrets });
+  }
+
+  public deleteVpnProfileSecrets(serverId: string): void {
+    const data = this.load();
+    if (!data.vpnProfileSecrets || !(serverId in data.vpnProfileSecrets)) return;
+    const vpnProfileSecrets = { ...data.vpnProfileSecrets };
+    delete vpnProfileSecrets[serverId];
+    this.save({ ...data, vpnProfileSecrets });
   }
 }

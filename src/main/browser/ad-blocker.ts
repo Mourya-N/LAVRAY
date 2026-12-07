@@ -334,6 +334,7 @@ export class AdBlocker {
   private attachedSessions = new WeakSet<Session>();
   private wcUrlMap = new Map<number, string>();
   private autoUpdatePromise: Promise<FilterListStatus[]> | null = null;
+  private outboundRequestGuard: ((requestUrl: string, resourceType: string) => { block: boolean; reason?: string }) | null = null;
   private onBlockedCallbacks = new Set<
     (webContentsId: number, domain: string, category: TrackerCategory, requestUrl: string) => void
   >();
@@ -464,6 +465,12 @@ export class AdBlocker {
   ): () => void {
     this.onBlockedCallbacks.add(cb);
     return () => this.onBlockedCallbacks.delete(cb);
+  }
+
+  public setOutboundRequestGuard(
+    guard: ((requestUrl: string, resourceType: string) => { block: boolean; reason?: string }) | null
+  ): void {
+    this.outboundRequestGuard = guard;
   }
 
   public setGlobalEnabled(enabled: boolean): void {
@@ -947,6 +954,13 @@ export class AdBlocker {
     this.attachedSessions.add(sess);
 
     sess.webRequest.onBeforeRequest((details, callback) => {
+      if (this.outboundRequestGuard) {
+        const guardDecision = this.outboundRequestGuard(details.url, details.resourceType);
+        if (guardDecision.block) {
+          callback({ cancel: true });
+          return;
+        }
+      }
       const wcId = details.webContentsId ?? -1;
       if (details.resourceType === 'mainFrame' && wcId > 0) {
         this.trackNavigation(wcId, details.url);

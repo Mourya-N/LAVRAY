@@ -43,6 +43,8 @@ export const App: React.FC = () => {
     tabSearchOpen,
     adBlockPopoverOpen,
     setAdBlockPopoverOpen,
+    vpnPopoverOpen,
+    setVpnPopoverOpen,
     profilePopoverOpen,
     floatingMenuOpen,
     commandPaletteOpen,
@@ -66,6 +68,8 @@ export const App: React.FC = () => {
     setAdBlockStats,
     setSettings,
     setProviderStatus,
+    setVpnStatus,
+    setVpnServers,
     setSkillSuggestion,
     setProactiveSuggestions,
     setFindBarOpen,
@@ -77,19 +81,23 @@ export const App: React.FC = () => {
   // Bootstrap initial state and IPC event listeners
   useEffect(() => {
     void (async () => {
-      const [tabData, convs, appSettings, adStats, dls, provStatus] = await Promise.all([
+      const [tabData, convs, appSettings, adStats, dls, provStatus, vpnSt, vpnSrvs] = await Promise.all([
         window.lavray.listTabs(),
         window.lavray.listConversations(),
         window.lavray.getSettings(),
         window.lavray.getAdBlockStats(),
         window.lavray.listDownloads(),
-        window.lavray.getProviderStatus()
+        window.lavray.getProviderStatus(),
+        window.lavray.getVpnStatus().catch(() => null),
+        window.lavray.listVpnServers().catch(() => [])
       ]);
 
       setTabsState(tabData);
       setSettings(appSettings);
       setProviderStatus(provStatus);
       setAdBlockStats(adStats);
+      if (vpnSt) setVpnStatus(vpnSt);
+      setVpnServers(vpnSrvs);
       useLavrayStore.getState().setDownloads(dls);
       if (appSettings.proactiveAssistanceEnabled && tabData.activeTabId) {
         void window.lavray.checkProactiveSuggestions(tabData.activeTabId).then(setProactiveSuggestions);
@@ -201,6 +209,18 @@ export const App: React.FC = () => {
       }
     });
 
+    const unsubVpn = window.lavray.onVpnStatusChanged((st) => {
+      const prev = useLavrayStore.getState().vpnStatus;
+      setVpnStatus(st);
+      if (st.settings.notificationsEnabled && prev && prev.state !== st.state) {
+        if (st.state === 'error' && st.errorCode === 'UNEXPECTED_DISCONNECT') {
+          pushToast(st.lastError || 'VPN disconnected unexpectedly', 'danger');
+        } else if (st.state === 'reconnecting') {
+          pushToast('VPN tunnel dropped — reconnecting with Kill Switch active', 'warning');
+        }
+      }
+    });
+
     return () => {
       unsubTabs();
       unsubDownloads();
@@ -209,6 +229,7 @@ export const App: React.FC = () => {
       unsubSelection();
       unsubContextAction();
       unsubAgent();
+      unsubVpn();
     };
   }, []);
 
@@ -268,12 +289,13 @@ export const App: React.FC = () => {
         isNewTab ||
         isSearchTab ||
         adBlockPopoverOpen ||
+        vpnPopoverOpen ||
         profilePopoverOpen ||
         floatingMenuOpen ||
         commandPaletteOpen ||
         tabSearchOpen
     });
-  }, [verticalTabs, sidebarOpen, agentPanelOpen, agentPanelWidth, activeOverlayView, isNewTab, isSearchTab, hitlPause, adBlockPopoverOpen, profilePopoverOpen, floatingMenuOpen, commandPaletteOpen, tabSearchOpen]);
+  }, [verticalTabs, sidebarOpen, agentPanelOpen, agentPanelWidth, activeOverlayView, isNewTab, isSearchTab, hitlPause, adBlockPopoverOpen, vpnPopoverOpen, profilePopoverOpen, floatingMenuOpen, commandPaletteOpen, tabSearchOpen]);
 
   // Global browser keyboard shortcuts
   useEffect(() => {
@@ -316,6 +338,7 @@ export const App: React.FC = () => {
         setFindBarOpen(false);
         setTabSearchOpen(false);
         setAdBlockPopoverOpen(false);
+        setVpnPopoverOpen(false);
         setOverlayView(null);
       }
     };

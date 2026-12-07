@@ -51,6 +51,7 @@ import { QueryUnderstandingEngine } from './modules/search/query-understanding';
 import { SearchOrchestrator } from './modules/search/search-orchestrator';
 import { LavrayCrawler } from './modules/crawler/lavray-crawler';
 import { WorkerService } from './modules/worker/worker-service';
+import { VpnControlPlaneService } from './modules/vpn/vpn-control-plane';
 import type { BackendServicesContainer } from './api/router';
 
 export async function createBackendContainer(opts?: {
@@ -154,6 +155,8 @@ export async function createBackendContainer(opts?: {
     () => ai.getRuntimeStatus()
   );
   const worker = new WorkerService(repo, extractor, hybridIndex, logger);
+  const vpnControlPlane = new VpnControlPlaneService(repo);
+  await vpnControlPlane.bootstrapFromEnv(config.vpnServersJson);
 
   const services: BackendServicesContainer = {
     config,
@@ -170,7 +173,8 @@ export async function createBackendContainer(opts?: {
     extractor,
     hybridIndex,
     userData,
-    worker
+    worker,
+    vpnControlPlane
   };
 
   return { services, redis };

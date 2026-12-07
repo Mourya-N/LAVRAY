@@ -1,4 +1,5 @@
 export * from './cloud-types';
+export * from './vpn-types';
 import type { CloudConsentSettings } from './cloud-types';
 
 export type ThemeMode = 'light' | 'dark' | 'system';

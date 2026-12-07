@@ -338,6 +338,37 @@ const lavrayApi = {
   transcribeVoice: (audioBase64: string, mimeType: string) =>
     invoke(IPC_CHANNELS.VOICE_TRANSCRIBE, { audioBase64, mimeType }),
 
+  // VPN & Tunnel Security
+  getVpnStatus: () => invoke(IPC_CHANNELS.VPN_STATUS),
+  listVpnServers: () => invoke(IPC_CHANNELS.VPN_LIST_SERVERS),
+  importWireGuardConfig: (payload: {
+    configText: string;
+    name?: string;
+    country?: string;
+    countryCode?: string;
+    city?: string;
+  }) => invoke(IPC_CHANNELS.VPN_IMPORT_WIREGUARD_CONFIG, payload),
+  pickWireGuardConfigFile: () => invoke(IPC_CHANNELS.VPN_PICK_WIREGUARD_FILE),
+  addMacOsVpnService: (payload: { serviceName: string; country?: string; city?: string }) =>
+    invoke(IPC_CHANNELS.VPN_ADD_MACOS_SYSTEM_SERVICE, payload),
+  removeVpnServer: (serverId: string) => invoke(IPC_CHANNELS.VPN_REMOVE_SERVER, { serverId }),
+  toggleVpnFavorite: (serverId: string, favorite: boolean) =>
+    invoke(IPC_CHANNELS.VPN_TOGGLE_FAVORITE, { serverId, favorite }),
+  connectVpn: (opts?: { serverId?: string; useFastest?: boolean }) => invoke(IPC_CHANNELS.VPN_CONNECT, opts ?? {}),
+  disconnectVpn: () => invoke(IPC_CHANNELS.VPN_DISCONNECT),
+  reconnectVpn: () => invoke(IPC_CHANNELS.VPN_RECONNECT),
+  measureVpnLatencies: () => invoke(IPC_CHANNELS.VPN_MEASURE_LATENCY),
+  updateVpnSettings: (patch: Record<string, unknown>) => invoke(IPC_CHANNELS.VPN_UPDATE_SETTINGS, patch),
+  runVpnLeakAudit: (checkPublicIp = false) => invoke(IPC_CHANNELS.VPN_RUN_LEAK_AUDIT, { checkPublicIp }),
+  recoverVpnNetwork: () => invoke(IPC_CHANNELS.VPN_RECOVER_NETWORK),
+  generateVpnKeyPair: (rotate = false) => invoke(IPC_CHANNELS.VPN_GENERATE_KEYPAIR, { rotate }),
+  refreshCloudVpnServers: () => invoke(IPC_CHANNELS.VPN_CLOUD_REFRESH_SERVERS),
+  registerCloudVpnDevice: (cloudServerId: string) =>
+    invoke(IPC_CHANNELS.VPN_CLOUD_REGISTER_DEVICE, { cloudServerId }),
+  revokeCloudVpnDevice: (cloudServerId: string) =>
+    invoke(IPC_CHANNELS.VPN_CLOUD_REVOKE_DEVICE, { cloudServerId }),
+  onVpnStatusChanged: (cb: (status: unknown) => void) => subscribe(IPC_CHANNELS.VPN_STATE_CHANGED, cb),
+
   // Page selection / context menu actions
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) =>
     subscribe(IPC_CHANNELS.CONTENT_SELECTION, cb),

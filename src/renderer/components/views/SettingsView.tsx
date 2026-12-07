@@ -10,12 +10,14 @@ import {
   Palette,
   Settings as SettingsIcon,
   Shield,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Sun,
   X,
   XCircle
 } from 'lucide-react';
+import { VpnSettingsSection } from './VpnSettingsSection';
 import {
   LIQUID_GLASS_PRESET_INTENSITY,
   type AppSettings,
@@ -27,26 +29,18 @@ import {
   type SelfHostedRuntimeStatus,
   type ThemeMode
 } from '@shared/types';
-import { useLavrayStore } from '../../store/useLavrayStore';
+import { useLavrayStore, type SettingsSection } from '../../store/useLavrayStore';
 import {
   applyLiquidGlassTokens,
   inferPresetFromIntensity,
   resolveLiquidGlassIntensity
 } from '../../utils/liquid-glass';
 
-type SettingsSection =
-  | 'appearance'
-  | 'browser'
-  | 'privacy'
-  | 'adblock'
-  | 'ai'
-  | 'research'
-  | 'advanced';
-
 const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNode }> = [
   { id: 'appearance', label: 'Appearance', icon: <Palette className="h-4 w-4" /> },
   { id: 'browser', label: 'Browser & Tabs', icon: <Compass className="h-4 w-4" /> },
   { id: 'privacy', label: 'Privacy & Security', icon: <Shield className="h-4 w-4" /> },
+  { id: 'vpn', label: 'VPN & Tunnel', icon: <ShieldCheck className="h-4 w-4" /> },
   { id: 'adblock', label: 'Ad Blocking', icon: <Globe className="h-4 w-4" /> },
   { id: 'ai', label: 'HAYA Agent', icon: <Cpu className="h-4 w-4" /> },
   { id: 'research', label: 'Search & Cloud', icon: <Cloud className="h-4 w-4" /> },
@@ -54,9 +48,17 @@ const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNod
 ];
 
 export const SettingsView: React.FC = () => {
-  const { settings, setSettings, setVerticalTabs, setOverlayView, setProviderStatus, pushToast } =
-    useLavrayStore();
-  const [section, setSection] = useState<SettingsSection>('appearance');
+  const {
+    settings,
+    setSettings,
+    setVerticalTabs,
+    setOverlayView,
+    settingsSection,
+    setSettingsSection,
+    setProviderStatus,
+    pushToast
+  } = useLavrayStore();
+  const [section, setSection] = useState<SettingsSection>(settingsSection || 'appearance');
   const [local, setLocal] = useState<AppSettings | null>(settings);
   const [selfHostedKeyInput, setSelfHostedKeyInput] = useState('');
   const [braveKeyInput, setBraveKeyInput] = useState('');
@@ -68,6 +70,10 @@ export const SettingsView: React.FC = () => {
   const [cloudEmail, setCloudEmail] = useState('');
   const [cloudPassword, setCloudPassword] = useState('');
   const [cloudBusy, setCloudBusy] = useState(false);
+
+  useEffect(() => {
+    setSection(settingsSection);
+  }, [settingsSection]);
 
   useEffect(() => {
     void window.lavray.getSettings().then((s) => {
@@ -145,7 +151,10 @@ export const SettingsView: React.FC = () => {
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setSection(s.id)}
+                onClick={() => {
+                  setSection(s.id);
+                  setSettingsSection(s.id);
+                }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12.5px] font-medium transition-all ${
                   active
                     ? 'glass-primary border text-lavray-accent'
@@ -484,6 +493,8 @@ export const SettingsView: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {section === 'vpn' && <VpnSettingsSection />}
 
             {section === 'adblock' && (
               <div className="space-y-6">

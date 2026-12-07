@@ -438,6 +438,38 @@ export interface LavrayBridge {
     mimeType: string
   ) => Promise<{ ok: boolean; text?: string; error?: string }>;
 
+  getVpnStatus: () => Promise<import('@shared/types').VpnStatus>;
+  listVpnServers: () => Promise<import('@shared/types').VpnServerProfile[]>;
+  importWireGuardConfig: (payload: {
+    configText: string;
+    name?: string;
+    country?: string;
+    countryCode?: string;
+    city?: string;
+  }) => Promise<import('@shared/types').VpnServerProfile>;
+  pickWireGuardConfigFile: () => Promise<import('@shared/types').VpnServerProfile | null>;
+  addMacOsVpnService: (payload: {
+    serviceName: string;
+    country?: string;
+    city?: string;
+  }) => Promise<import('@shared/types').VpnServerProfile>;
+  removeVpnServer: (serverId: string) => Promise<import('@shared/types').VpnServerProfile[]>;
+  toggleVpnFavorite: (serverId: string, favorite: boolean) => Promise<import('@shared/types').VpnServerProfile[]>;
+  connectVpn: (opts?: { serverId?: string; useFastest?: boolean }) => Promise<import('@shared/types').VpnStatus>;
+  disconnectVpn: () => Promise<import('@shared/types').VpnStatus>;
+  reconnectVpn: () => Promise<import('@shared/types').VpnStatus>;
+  measureVpnLatencies: () => Promise<import('@shared/types').VpnServerProfile[]>;
+  updateVpnSettings: (
+    patch: Partial<import('@shared/types').VpnSettings>
+  ) => Promise<import('@shared/types').VpnStatus>;
+  runVpnLeakAudit: (checkPublicIp?: boolean) => Promise<import('@shared/types').VpnLeakAuditResult>;
+  recoverVpnNetwork: () => Promise<import('@shared/types').VpnStatus>;
+  generateVpnKeyPair: (rotate?: boolean) => Promise<{ publicKey: string }>;
+  refreshCloudVpnServers: () => Promise<import('@shared/types').VpnServerProfile[]>;
+  registerCloudVpnDevice: (cloudServerId: string) => Promise<import('@shared/types').VpnServerProfile>;
+  revokeCloudVpnDevice: (cloudServerId: string) => Promise<import('@shared/types').VpnServerProfile[]>;
+  onVpnStatusChanged: (cb: (status: import('@shared/types').VpnStatus) => void) => () => void;
+
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) => () => void;
   onContentContextAction: (
     cb: (data: { action: string; tabId: string; url: string; selectedText?: string }) => void

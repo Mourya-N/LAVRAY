@@ -19,7 +19,9 @@ import type {
   SyncEntityType,
   SyncPushItem,
   SyncPushResponse,
-  SyncPullResponse
+  SyncPullResponse,
+  VpnCloudDeviceRegistration,
+  VpnCloudServerRecord
 } from '@shared/types';
 
 export interface StoredUserRecord extends CloudUser {
@@ -221,6 +223,19 @@ export interface CloudRepository {
   saveCrawlCheckpoint(cp: CrawlCheckpoint): Promise<void>;
   getCrawlCheckpoint(id: string): Promise<CrawlCheckpoint | null>;
   listCrawlCheckpoints(limit?: number): Promise<CrawlCheckpoint[]>;
+
+  // VPN Control Plane
+  upsertVpnServer(server: VpnCloudServerRecord): Promise<VpnCloudServerRecord>;
+  listVpnServers(): Promise<VpnCloudServerRecord[]>;
+  saveVpnRegistration(reg: VpnCloudDeviceRegistration): Promise<VpnCloudDeviceRegistration>;
+  listVpnRegistrationsForServer(serverId: string): Promise<VpnCloudDeviceRegistration[]>;
+  listVpnRegistrationsForUser(userId: string): Promise<VpnCloudDeviceRegistration[]>;
+  revokeVpnRegistration(
+    userId: string,
+    deviceId: string,
+    serverId: string | null,
+    revokedAt: number
+  ): Promise<number>;
 
   // Audit & Full GDPR Export/Delete
   logAudit(event: CloudAuditEventRecord): Promise<void>;

@@ -40,6 +40,9 @@ import { SkillRunner } from './skills/skill-runner';
 import { JobScheduler } from './scheduler/job-scheduler';
 import { LocalMcpServer } from './mcp/mcp-server';
 import { CloudClientService } from './cloud/cloud-client';
+import { VpnLeakShield } from './vpn/leak-shield';
+import { VpnService } from './vpn/vpn-service';
+import { IPC_CHANNELS } from '@shared/ipc-channels';
 import { registerAllIpcHandlers } from './ipc/register-handlers';
 
 // Disable Electron remote module & enforce secure defaults
@@ -66,6 +69,7 @@ let db: LavrayDatabase | null = null;
 let scheduler: JobScheduler | null = null;
 let mcpServer: LocalMcpServer | null = null;
 let sessionRestoreRef: SessionRestoreService | null = null;
+let vpnServiceRef: VpnService | null = null;
 
 function pruneOldScreenshots(screenshotsDir: string, retentionDays: number): void {
   if (!fs.existsSync(screenshotsDir)) return;
@@ -173,10 +177,14 @@ app.whenReady().then(async () => {
   const permissionGate = new PermissionGate(platformRepo, auditLogger, killSwitch);
 
   const adBlocker = new AdBlocker(platformRepo, path.join(userDataDir, 'adblock-lists'));
+  const vpnLeakShield = new VpnLeakShield();
+  adBlocker.setOutboundRequestGuard((url) => vpnLeakShield.shouldBlockRequest(url));
+  adBlocker.attachToSession(session.defaultSession);
   void adBlocker.autoUpdateIfNeeded().catch((err) => {
     console.warn('[AdBlocker] Background filter list hydration failed:', err instanceof Error ? err.message : err);
   });
   const privateSessionManager = new PrivateSessionManager();
+  privateSessionManager.setVpnLeakShield(vpnLeakShield);
   const sessionRestore = new SessionRestoreService(browserRepo);
   sessionRestoreRef = sessionRestore;
 
@@ -192,8 +200,27 @@ app.whenReady().then(async () => {
     downloadManager,
     privateSessionManager,
     sessionRestore,
-    resolveContentPreloadPath()
+    resolveContentPreloadPath(),
+    vpnLeakShield
   );
+
+  vpnLeakShield.bindRuntime({
+    app,
+    sessions: [session.defaultSession],
+    getWebContentsList: () => tabManager.getAllWebContents()
+  });
+
+  const vpnService = new VpnService({
+    platformRepo,
+    vault,
+    auditLogger,
+    leakShield: vpnLeakShield,
+    runtimeDir: path.join(userDataDir, 'vpn-runtime')
+  });
+  vpnServiceRef = vpnService;
+  vpnService.onStatusChanged((status) => {
+    windowManagerRef?.broadcast(IPC_CHANNELS.VPN_STATE_CHANGED, status);
+  });
 
   const windowManager = new WindowManager(
     platformRepo,
@@ -357,6 +384,7 @@ app.whenReady().then(async () => {
     localSearchIndex,
     selfHostedProvider
   );
+  cloudClient.setVpnLeakShield(vpnLeakShield);
   cloudClientRef = cloudClient;
 
   orchestrator.setOfflineFallbackHandler(async (goal) => {
@@ -411,7 +439,12 @@ app.whenReady().then(async () => {
     devInspector,
     resolver,
     perception,
-    screenshotsDir
+    screenshotsDir,
+    vpnService
+  });
+
+  void vpnService.init().catch((err) => {
+    logger.log('WARN', 'vpn', `VPN init warning: ${err instanceof Error ? err.message : String(err)}`);
   });
 
   // Global emergency kill switch hotkey
@@ -457,6 +490,7 @@ app.on('before-quit', async () => {
   globalShortcut.unregisterAll();
   sessionRestoreRef?.dispose();
   scheduler?.stop();
+  await vpnServiceRef?.dispose();
   await mcpServer?.stop();
   db?.close();
 });

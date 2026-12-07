@@ -221,7 +221,28 @@ export const IPC_CHANNELS = {
 
   // Content events (page -> main -> UI)
   CONTENT_SELECTION: 'lavray:content:selection',
-  CONTENT_CONTEXT_ACTION: 'lavray:content:context-action'
+  CONTENT_CONTEXT_ACTION: 'lavray:content:context-action',
+
+  // VPN & Tunnel Security
+  VPN_STATUS: 'lavray:vpn:status',
+  VPN_STATE_CHANGED: 'lavray:vpn:state-changed',
+  VPN_LIST_SERVERS: 'lavray:vpn:list-servers',
+  VPN_IMPORT_WIREGUARD_CONFIG: 'lavray:vpn:import-wireguard-config',
+  VPN_PICK_WIREGUARD_FILE: 'lavray:vpn:pick-wireguard-file',
+  VPN_ADD_MACOS_SYSTEM_SERVICE: 'lavray:vpn:add-macos-system-service',
+  VPN_REMOVE_SERVER: 'lavray:vpn:remove-server',
+  VPN_TOGGLE_FAVORITE: 'lavray:vpn:toggle-favorite',
+  VPN_CONNECT: 'lavray:vpn:connect',
+  VPN_DISCONNECT: 'lavray:vpn:disconnect',
+  VPN_RECONNECT: 'lavray:vpn:reconnect',
+  VPN_MEASURE_LATENCY: 'lavray:vpn:measure-latency',
+  VPN_UPDATE_SETTINGS: 'lavray:vpn:update-settings',
+  VPN_RUN_LEAK_AUDIT: 'lavray:vpn:run-leak-audit',
+  VPN_RECOVER_NETWORK: 'lavray:vpn:recover-network',
+  VPN_GENERATE_KEYPAIR: 'lavray:vpn:generate-keypair',
+  VPN_CLOUD_REFRESH_SERVERS: 'lavray:vpn:cloud-refresh-servers',
+  VPN_CLOUD_REGISTER_DEVICE: 'lavray:vpn:cloud-register-device',
+  VPN_CLOUD_REVOKE_DEVICE: 'lavray:vpn:cloud-revoke-device'
 } as const;
 
 export const TabCreateSchema = z.object({
@@ -358,4 +379,61 @@ export const CloudAuthSchema = z.object({
 
 export const CloudOAuthSchema = z.object({
   provider: z.enum(['google', 'microsoft', 'github'])
+});
+
+export const VpnConnectSchema = z.object({
+  serverId: z.string().min(1).max(128).optional(),
+  useFastest: z.boolean().optional()
+});
+
+export const VpnImportWireGuardSchema = z.object({
+  configText: z.string().min(10).max(16_384),
+  name: z.string().min(1).max(120).optional(),
+  country: z.string().min(1).max(80).optional(),
+  countryCode: z.string().min(2).max(4).optional(),
+  city: z.string().min(1).max(80).optional()
+});
+
+export const VpnServerIdSchema = z.object({
+  serverId: z.string().min(1).max(128)
+});
+
+export const VpnToggleFavoriteSchema = z.object({
+  serverId: z.string().min(1).max(128),
+  favorite: z.boolean()
+});
+
+export const VpnMacOsServiceSchema = z.object({
+  serviceName: z.string().min(1).max(128),
+  country: z.string().min(1).max(80).optional(),
+  city: z.string().min(1).max(80).optional()
+});
+
+export const VpnSettingsPatchSchema = z.object({
+  autoConnectOnLaunch: z.boolean().optional(),
+  autoConnectUntrustedWifi: z.boolean().optional(),
+  fastestServerEnabled: z.boolean().optional(),
+  preferredServerId: z.string().min(1).max(128).nullable().optional(),
+  killSwitchEnabled: z.boolean().optional(),
+  killSwitchMode: z.enum(['browser_only', 'browser_and_system_pf']).optional(),
+  blockBeforeTunnel: z.boolean().optional(),
+  dnsMode: z.enum(['tunnel_and_doh', 'doh_strict', 'tunnel_dns', 'system_default']).optional(),
+  dohTemplateUrl: z
+    .string()
+    .url()
+    .max(512)
+    .refine((u) => u.startsWith('https://'), 'DoH server URL must use https://')
+    .optional(),
+  ipv6Mode: z.enum(['block_unrouted', 'allow_tunneled', 'system_default']).optional(),
+  webrtcPolicy: z.enum(['disable_non_proxied_udp', 'default_public_interface_only', 'default']).optional(),
+  autoReconnect: z.boolean().optional(),
+  notificationsEnabled: z.boolean().optional()
+});
+
+export const VpnCloudServerIdSchema = z.object({
+  cloudServerId: z.string().min(1).max(128)
+});
+
+export const VpnLeakAuditRequestSchema = z.object({
+  checkPublicIp: z.boolean().optional()
 });

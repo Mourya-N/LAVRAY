@@ -16,6 +16,7 @@ import type { AdBlocker } from './ad-blocker';
 import type { DownloadManager } from './download-manager';
 import type { PrivateSessionManager } from './private-session';
 import type { SessionRestoreService } from './session-restore';
+import type { VpnLeakShield } from '@main/vpn/leak-shield';
 
 export interface ManagedTab {
   info: TabInfo;
@@ -87,7 +88,8 @@ export class TabManager {
     private readonly downloadManager: DownloadManager,
     private readonly privateSessionManager: PrivateSessionManager,
     private readonly sessionRestore: SessionRestoreService,
-    private readonly contentPreloadPath: string
+    private readonly contentPreloadPath: string,
+    private readonly vpnLeakShield?: VpnLeakShield
   ) {
     this.adBlocker.onBlocked((wcId) => {
       for (const tab of this.tabs.values()) {
@@ -218,6 +220,7 @@ export class TabManager {
 
     this.adBlocker.attachToSession(tabSession);
     this.downloadManager.attachToSession(tabSession, winMeta.isPrivate);
+    this.vpnLeakShield?.registerSession(tabSession);
 
     const view = new WebContentsView({
       webPreferences: {
@@ -231,6 +234,7 @@ export class TabManager {
         spellcheck: true
       }
     });
+    this.vpnLeakShield?.applyWebRtcToWebContents(view.webContents);
 
     const info: TabInfo = {
       id,
@@ -1038,6 +1042,16 @@ export class TabManager {
     const m = this.tabs.get(tabId);
     if (!m || m.view.webContents.isDestroyed()) return null;
     return m.view.webContents;
+  }
+
+  public getAllWebContents(): WebContents[] {
+    const list: WebContents[] = [];
+    for (const m of this.tabs.values()) {
+      if (!m.view.webContents.isDestroyed()) {
+        list.push(m.view.webContents);
+      }
+    }
+    return list;
   }
 
   public getActiveTabId(windowId: number): string | null {

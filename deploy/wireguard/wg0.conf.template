@@ -1,0 +1,15 @@
+[Interface]
+# Replace with server Curve25519 private key generated via `wg genkey` (KEEP SECRET ON SERVER ONLY)
+PrivateKey = <SERVER_WIREGUARD_PRIVATE_KEY>
+Address = 10.66.0.1/24
+ListenPort = 51820
+MTU = 1420
+
+# Enable forwarding and NAT masquerade for authenticated peer traffic (Linux host)
+PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+
+# Example Peer (registered via LAVRAY Cloud `/api/v1/vpn/devices/register`):
+# [Peer]
+# PublicKey = <CLIENT_CURVE25519_PUBLIC_KEY>
+# AllowedIPs = 10.66.0.2/32
