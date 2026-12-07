@@ -1596,10 +1596,50 @@ app.whenReady().then(async () => {
     };
     assert.ok(kpRes.publicKey.length >= 43);
     const audit = (await win.webContents.executeJavaScript(`window.lavray.runVpnLeakAudit(false)`)) as {
+      routeVerified: boolean;
+      observedSystemDnsServers: string[];
+      observedNonTunnelGlobalIpv6: string[];
       checks: Array<{ id: string }>;
     };
     assert.ok(audit.checks.some((c) => c.id === 'webrtc'));
     assert.ok(audit.checks.some((c) => c.id === 'kill_switch'));
+    assert.equal(Array.isArray(audit.observedSystemDnsServers), true);
+    assert.equal(Array.isArray(audit.observedNonTunnelGlobalIpv6), true);
+
+    // 6. Split Tunneling persistence + Kill Switch non-bypassability over bypass domain
+    const splitUpdated = (await win.webContents.executeJavaScript(`
+      window.lavray.updateVpnSettings({
+        splitTunnelMode: 'exclude_destinations',
+        splitTunnelRules: [{ id: 'e2e-rule-1', pattern: 'example.com', kind: 'domain', enabled: true }]
+      })
+    `)) as { settings: { splitTunnelMode: string; splitTunnelRules: Array<{ pattern: string }> } };
+    assert.equal(splitUpdated.settings.splitTunnelMode, 'exclude_destinations');
+    assert.equal(splitUpdated.settings.splitTunnelRules[0].pattern, 'example.com');
+
+    await vpnLeakShield.updatePolicy({
+      settings: splitUpdated.settings as ReturnType<typeof vpnService.getStatus>['settings'],
+      tunnelState: 'error',
+      tunnelHasIpv6: false,
+      allowedEndpointHost: '198.51.100.2',
+      allowedCloudHost: '127.0.0.1',
+      trafficBlocked: true,
+      blockReason: 'E2E split-tunnel kill switch verify'
+    });
+    assert.equal(
+      vpnLeakShield.shouldBlockRequest('https://example.com/').block,
+      true,
+      'Kill Switch MUST block even split-tunnel excluded domains when trafficBlocked is true'
+    );
+    await win.webContents.executeJavaScript(`window.lavray.recoverVpnNetwork()`);
+    await win.webContents.executeJavaScript(`window.lavray.updateVpnSettings({ splitTunnelMode: 'all', splitTunnelRules: [] })`);
+
+    // 7. Network trust IPC roundtrip
+    const trustRes = (await win.webContents.executeJavaScript(`window.lavray.trustCurrentVpnNetwork()`)) as {
+      networkEnvironment: { trustStatus: string; fingerprint: string | null };
+    };
+    if (trustRes.networkEnvironment.fingerprint) {
+      assert.equal(trustRes.networkEnvironment.trustStatus, 'trusted');
+    }
 
     // Cleanup test server profile & close settings overlay
     await win.webContents.executeJavaScript(`window.lavray.removeVpnServer(${JSON.stringify(imported.id)})`);

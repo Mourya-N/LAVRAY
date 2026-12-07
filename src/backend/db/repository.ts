@@ -21,7 +21,8 @@ import type {
   SyncPushResponse,
   SyncPullResponse,
   VpnCloudDeviceRegistration,
-  VpnCloudServerRecord
+  VpnCloudServerRecord,
+  VpnDedicatedIpRecord
 } from '@shared/types';
 
 export interface StoredUserRecord extends CloudUser {
@@ -236,6 +237,8 @@ export interface CloudRepository {
     serverId: string | null,
     revokedAt: number
   ): Promise<number>;
+  upsertVpnDedicatedIp(ip: VpnDedicatedIpRecord): Promise<VpnDedicatedIpRecord>;
+  listVpnDedicatedIps(): Promise<VpnDedicatedIpRecord[]>;
 
   // Audit & Full GDPR Export/Delete
   logAudit(event: CloudAuditEventRecord): Promise<void>;

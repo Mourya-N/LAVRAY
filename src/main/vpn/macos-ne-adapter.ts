@@ -24,7 +24,7 @@ export interface MacOsVpnServiceInfo {
 export function parseScutilNcList(stdout: string): MacOsVpnServiceInfo[] {
   const results: MacOsVpnServiceInfo[] = [];
   for (const line of stdout.split(/\r?\n/)) {
-    const m = /^\*\s+\(([^)]+)\)\s+[A-F0-9-]+\s+([^\s"]+)\s+"([^"]+)"/i.exec(line.trim());
+    const m = /^\*\s+\(([^)]+)\)\s+[A-Fa-f0-9-]+\s+([^\s"]+)\s+"([^"]+)"/i.exec(line.trim());
     if (m) {
       results.push({
         status: m[1].trim(),
@@ -111,6 +111,9 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
       supportsBrowserKillSwitch: true,
       supportsDoH: true,
       supportsWebRtcLeakShield: true,
+      supportsNetworkTrustDetection: false,
+      supportsMultiHop: false,
+      supportsDedicatedIp: false,
       summaryReason:
         macosSystemServices.length === 0
           ? 'No macOS NetworkExtension/System VPN services found in System Settings.'
@@ -154,12 +157,17 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
       const parsed = parseScutilNcStatus(stdout);
       if (parsed.connected) {
         const ips = getUtunIps(parsed.interfaceName);
+        if (!parsed.interfaceName || (!ips.ipv4 && !ips.ipv6)) {
+          continue;
+        }
         return {
           context: {
             serverId: server.id,
             protocol: 'macos_ne',
             interfaceName: parsed.interfaceName || serviceName,
             runtimeInterfaceName: parsed.interfaceName,
+            routedInterface: parsed.interfaceName,
+            routeVerified: true,
             configPath: null,
             endpointHost: parsed.serverAddress || server.endpointHost,
             endpointPort: server.endpointPort,
@@ -167,6 +175,8 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
           },
           assignedTunnelIpV4: ips.ipv4,
           assignedTunnelIpV6: ips.ipv6,
+          routedInterface: parsed.interfaceName,
+          routeVerified: true,
           lastHandshakeAt: Date.now(),
           bytesRx: parsed.bytesIn,
           bytesTx: parsed.bytesOut
@@ -208,15 +218,18 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
       });
       const parsed = parseScutilNcStatus(stdout);
       const ips = getUtunIps(parsed.interfaceName);
+      const interfaceUp = Boolean(parsed.connected && parsed.interfaceName && (ips.ipv4 || ips.ipv6));
       return {
-        alive: parsed.connected,
+        alive: interfaceUp,
         interfaceName: parsed.interfaceName,
         assignedTunnelIpV4: ips.ipv4,
         assignedTunnelIpV6: ips.ipv6,
-        lastHandshakeAt: parsed.connected ? Date.now() : null,
+        routedInterface: interfaceUp ? parsed.interfaceName : null,
+        routeVerified: interfaceUp,
+        lastHandshakeAt: interfaceUp ? Date.now() : null,
         bytesRx: parsed.bytesIn,
         bytesTx: parsed.bytesOut,
-        ...(parsed.connected ? {} : { error: `macOS VPN status: ${parsed.statusWord || 'Disconnected'}` })
+        ...(interfaceUp ? {} : { error: `macOS VPN status: ${parsed.statusWord || 'Disconnected'}` })
       };
     } catch (err) {
       return {

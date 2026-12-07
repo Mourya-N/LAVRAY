@@ -966,6 +966,44 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
         return;
       }
 
+      if (method === 'GET' && pathname === '/api/v1/vpn/dedicated-ips') {
+        const claims = await requireAuth(req);
+        const result = vpnControlPlane
+          ? await vpnControlPlane.listDedicatedIps(claims.sub)
+          : { configured: false, items: [] };
+        sendJson(res, 200, result, requestId);
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/vpn/dedicated-ips/claim') {
+        const claims = await requireAuth(req);
+        if (!vpnControlPlane) throw new Error('VPN control plane unavailable');
+        const body = z
+          .object({ dedicatedIpId: z.string().min(1).max(128), deviceId: z.string().min(1).max(128) })
+          .parse(await readJsonBody(req));
+        const item = await vpnControlPlane.claimDedicatedIp({
+          userId: claims.sub,
+          deviceId: body.deviceId,
+          dedicatedIpId: body.dedicatedIpId
+        });
+        sendJson(res, 200, { item }, requestId);
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/vpn/dedicated-ips/release') {
+        const claims = await requireAuth(req);
+        if (!vpnControlPlane) throw new Error('VPN control plane unavailable');
+        const body = z
+          .object({ dedicatedIpId: z.string().min(1).max(128) })
+          .parse(await readJsonBody(req));
+        const item = await vpnControlPlane.releaseDedicatedIp({
+          userId: claims.sub,
+          dedicatedIpId: body.dedicatedIpId
+        });
+        sendJson(res, 200, { item }, requestId);
+        return;
+      }
+
       sendJson(res, 404, { error: `Route not found: ${method} ${pathname}`, requestId }, requestId);
     } catch (err) {
       if (err instanceof AuthError) {

@@ -1,4 +1,4 @@
-import { Menu, app, crashReporter, globalShortcut, session, systemPreferences } from 'electron';
+import { Menu, app, crashReporter, globalShortcut, powerMonitor, session, systemPreferences } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LavrayDatabase } from './db/database';
@@ -445,6 +445,13 @@ app.whenReady().then(async () => {
 
   void vpnService.init().catch((err) => {
     logger.log('WARN', 'vpn', `VPN init warning: ${err instanceof Error ? err.message : String(err)}`);
+  });
+
+  powerMonitor.on('suspend', () => {
+    vpnService.handleSystemSuspend();
+  });
+  powerMonitor.on('resume', () => {
+    void vpnService.handleSystemResume().catch(() => {});
   });
 
   // Global emergency kill switch hotkey

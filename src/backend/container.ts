@@ -156,7 +156,7 @@ export async function createBackendContainer(opts?: {
   );
   const worker = new WorkerService(repo, extractor, hybridIndex, logger);
   const vpnControlPlane = new VpnControlPlaneService(repo);
-  await vpnControlPlane.bootstrapFromEnv(config.vpnServersJson);
+  await vpnControlPlane.bootstrapFromEnv(config.vpnServersJson, config.vpnDedicatedIpsJson);
 
   const services: BackendServicesContainer = {
     config,

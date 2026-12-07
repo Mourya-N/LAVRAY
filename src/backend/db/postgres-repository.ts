@@ -24,7 +24,8 @@ import type {
   SyncPullResponse,
   SyncRecordEnvelope,
   VpnCloudDeviceRegistration,
-  VpnCloudServerRecord
+  VpnCloudServerRecord,
+  VpnDedicatedIpRecord
 } from '@shared/types';
 import { cosineSimilarity } from '@shared/text-utils';
 import type {
@@ -1401,8 +1402,8 @@ export class PostgresCloudRepository implements CloudRepository {
 
   public async upsertVpnServer(server: VpnCloudServerRecord): Promise<VpnCloudServerRecord> {
     await this.pool.query(
-      `INSERT INTO vpn_servers (id, name, country, country_code, city, endpoint_host, endpoint_port, public_key, tunnel_cidr_v4, tunnel_cidr_v6, dns_servers_json, allowed_ips_json, mtu, max_peers, active_peers, healthy, last_health_check_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14,$15,$16,$17)
+      `INSERT INTO vpn_servers (id, name, country, country_code, city, endpoint_host, endpoint_port, public_key, tunnel_cidr_v4, tunnel_cidr_v6, dns_servers_json, allowed_ips_json, mtu, max_peers, active_peers, healthy, last_health_check_at, multihop_role, multihop_paired_exit_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14,$15,$16,$17,$18,$19)
        ON CONFLICT (id) DO UPDATE SET
          name = EXCLUDED.name,
          country = EXCLUDED.country,
@@ -1419,7 +1420,9 @@ export class PostgresCloudRepository implements CloudRepository {
          max_peers = EXCLUDED.max_peers,
          active_peers = EXCLUDED.active_peers,
          healthy = EXCLUDED.healthy,
-         last_health_check_at = EXCLUDED.last_health_check_at`,
+         last_health_check_at = EXCLUDED.last_health_check_at,
+         multihop_role = EXCLUDED.multihop_role,
+         multihop_paired_exit_id = EXCLUDED.multihop_paired_exit_id`,
       [
         server.id,
         server.name,
@@ -1437,7 +1440,9 @@ export class PostgresCloudRepository implements CloudRepository {
         server.maxPeers,
         server.activePeers,
         server.healthy,
-        server.lastHealthCheckAt
+        server.lastHealthCheckAt,
+        server.multiHopRole ?? 'standard',
+        server.multiHopPairedExitId ?? null
       ]
     );
     return server;
@@ -1464,7 +1469,9 @@ export class PostgresCloudRepository implements CloudRepository {
       maxPeers: Number(r.max_peers || 250),
       activePeers: Number(r.active_peers || 0),
       healthy: Boolean(r.healthy),
-      lastHealthCheckAt: Number(r.last_health_check_at)
+      lastHealthCheckAt: Number(r.last_health_check_at),
+      multiHopRole: (r.multihop_role as 'standard' | 'entry' | 'exit' | null) ?? 'standard',
+      multiHopPairedExitId: (r.multihop_paired_exit_id as string | null) ?? null
     }));
   }
 
@@ -1552,5 +1559,45 @@ export class PostgresCloudRepository implements CloudRepository {
       [revokedAt, userId, deviceId, serverId]
     );
     return res.rowCount ?? 0;
+  }
+
+  public async upsertVpnDedicatedIp(ip: VpnDedicatedIpRecord): Promise<VpnDedicatedIpRecord> {
+    await this.pool.query(
+      `INSERT INTO vpn_dedicated_ips (id, server_id, country, city, ip_address, assigned_user_id, assigned_device_id, assigned_at, revoked_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       ON CONFLICT (id) DO UPDATE SET
+         assigned_user_id = EXCLUDED.assigned_user_id,
+         assigned_device_id = EXCLUDED.assigned_device_id,
+         assigned_at = EXCLUDED.assigned_at,
+         revoked_at = EXCLUDED.revoked_at`,
+      [
+        ip.id,
+        ip.serverId,
+        ip.country,
+        ip.city,
+        ip.ipAddress,
+        ip.assignedUserId ?? null,
+        ip.assignedDeviceId ?? null,
+        ip.assignedAt ?? null,
+        ip.revokedAt ?? null
+      ]
+    );
+    return ip;
+  }
+
+  public async listVpnDedicatedIps(): Promise<VpnDedicatedIpRecord[]> {
+    const res = await this.pool.query('SELECT * FROM vpn_dedicated_ips ORDER BY country ASC, city ASC');
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      serverId: String(r.server_id),
+      country: String(r.country),
+      city: String(r.city),
+      ipAddress: String(r.ip_address),
+      assignedUserId: (r.assigned_user_id as string | null) ?? null,
+      assignedDeviceId: (r.assigned_device_id as string | null) ?? null,
+      assignedAt: r.assigned_at ? Number(r.assigned_at) : null,
+      revokedAt: r.revoked_at ? Number(r.revoked_at) : null,
+      available: !r.assigned_user_id
+    }));
   }
 }

@@ -22,9 +22,11 @@ import {
   TabReorderSchema,
   VpnCloudServerIdSchema,
   VpnConnectSchema,
+  VpnDedicatedIpIdSchema,
   VpnImportWireGuardSchema,
   VpnLeakAuditRequestSchema,
   VpnMacOsServiceSchema,
+  VpnMultiHopConnectSchema,
   VpnServerIdSchema,
   VpnSettingsPatchSchema,
   VpnToggleFavoriteSchema
@@ -1621,5 +1623,51 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (!vpnService) throw new Error('VPN service unavailable');
     const data = validateIpcPayload(VpnCloudServerIdSchema, payload);
     return vpnService.revokeCloudDevice(data.cloudServerId);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_EXPORT_PROFILE, async (e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnServerIdSchema, payload);
+    // Write canonical .conf directly via Main process save dialog so PrivateKey never enters Renderer IPC
+    const confText = vpnService.exportWireGuardConfig(data.serverId);
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined;
+    const res = await dialog.showSaveDialog(win ?? BrowserWindow.getFocusedWindow()!, {
+      title: 'Export WireGuard Configuration (.conf)',
+      defaultPath: `${data.serverId.replace(/[^a-zA-Z0-9_-]/g, '')}.conf`,
+      filters: [{ name: 'WireGuard Config', extensions: ['conf'] }]
+    });
+    if (res.canceled || !res.filePath) {
+      return { saved: false };
+    }
+    fs.writeFileSync(res.filePath, confText, { encoding: 'utf8', mode: 0o600 });
+    return { saved: true, filePath: res.filePath };
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_TRUST_CURRENT_NETWORK, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.trustCurrentNetwork();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CLOUD_LIST_DEDICATED_IPS, () => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    return vpnService.listDedicatedIps();
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CLOUD_CLAIM_DEDICATED_IP, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnDedicatedIpIdSchema, payload);
+    return vpnService.claimDedicatedIp(data.dedicatedIpId);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CLOUD_RELEASE_DEDICATED_IP, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnDedicatedIpIdSchema, payload);
+    return vpnService.releaseDedicatedIp(data.dedicatedIpId);
+  });
+
+  handleTrusted(IPC_CHANNELS.VPN_CONNECT_MULTIHOP, (_e, payload) => {
+    if (!vpnService) throw new Error('VPN service unavailable');
+    const data = validateIpcPayload(VpnMultiHopConnectSchema, payload);
+    return vpnService.connectMultiHop(data.entryServerId, data.exitServerId);
   });
 }

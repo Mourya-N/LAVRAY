@@ -4,20 +4,28 @@ import {
   AlertTriangle,
   CheckCircle2,
   Cloud,
+  Download,
+  Globe,
   KeyRound,
+  Layers,
   Lock,
   Plus,
+  Server,
   ShieldAlert,
   ShieldCheck,
   Trash2,
+  Wifi,
   XCircle
 } from 'lucide-react';
 import {
   DEFAULT_DOH_PROVIDERS,
+  type VpnDedicatedIpRecord,
   type VpnDnsMode,
   type VpnIpv6Mode,
   type VpnKillSwitchMode,
   type VpnLeakAuditResult,
+  type VpnSplitTunnelMode,
+  type VpnSplitTunnelRule,
   type VpnWebRtcPolicy
 } from '@shared/types';
 import { useLavrayStore } from '../../store/useLavrayStore';
@@ -33,6 +41,27 @@ export const VpnSettingsSection: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [auditResult, setAuditResult] = useState<VpnLeakAuditResult | null>(null);
   const [dohUrlDraft, setDohUrlDraft] = useState(vpnStatus?.settings.dohTemplateUrl || DEFAULT_DOH_PROVIDERS[0].template);
+  const [splitRuleDraft, setSplitRuleDraft] = useState('');
+  const [splitRuleKind, setSplitRuleKind] = useState<'domain' | 'cidr'>('domain');
+  const [entryHopId, setEntryHopId] = useState('');
+  const [exitHopId, setExitHopId] = useState('');
+  const [dedicatedIps, setDedicatedIps] = useState<VpnDedicatedIpRecord[]>([]);
+  const [dedicatedIpsConfigured, setDedicatedIpsConfigured] = useState(false);
+  const [loadingDedicatedIps, setLoadingDedicatedIps] = useState(false);
+
+  const loadDedicatedIps = async () => {
+    setLoadingDedicatedIps(true);
+    try {
+      const res = await window.lavray.listDedicatedVpnIps();
+      setDedicatedIpsConfigured(res.configured);
+      setDedicatedIps(res.items);
+    } catch {
+      setDedicatedIpsConfigured(false);
+      setDedicatedIps([]);
+    } finally {
+      setLoadingDedicatedIps(false);
+    }
+  };
 
   useEffect(() => {
     void Promise.all([window.lavray.getVpnStatus(), window.lavray.listVpnServers()])
@@ -40,8 +69,10 @@ export const VpnSettingsSection: React.FC = () => {
         setVpnStatus(st);
         setVpnServers(srvs);
         setDohUrlDraft(st.settings.dohTemplateUrl);
+        if (st.lastLeakAudit) setAuditResult(st.lastLeakAudit);
       })
       .catch(() => {});
+    void loadDedicatedIps();
   }, [setVpnStatus, setVpnServers]);
 
   if (!vpnStatus) {
@@ -101,7 +132,31 @@ export const VpnSettingsSection: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px]">
+        {vpnStatus.trafficBlocked && (
+          <div
+            data-testid="vpn-settings-killswitch-banner"
+            className="rounded-lg border border-lavray-danger/40 bg-lavray-danger/10 px-3 py-2 text-[11.5px] text-lavray-danger flex flex-wrap items-center justify-between gap-2"
+          >
+            <div>
+              <span className="font-semibold">
+                {st.lastKillSwitchRecoveryPending ? 'Crash Recovery Lockdown Active: ' : 'Kill Switch Active: '}
+              </span>
+              {vpnStatus.blockReason || 'Outbound browser traffic is locked fail-closed.'}
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                setVpnStatus(await window.lavray.recoverVpnNetwork());
+                pushToast('Browser network traffic restored', 'warning');
+              }}
+              className="rounded-lg border border-lavray-danger/40 bg-lavray-surface px-2.5 py-1 text-[11px] font-semibold text-lavray-danger"
+            >
+              Recover Network
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
           <div className="rounded-lg border border-lavray-border/70 bg-lavray-bg px-3 py-2">
             <div className="text-lavray-muted">WireGuard CLI Runtime</div>
             <div className="font-medium mt-0.5 text-lavray-text">
@@ -122,6 +177,17 @@ export const VpnSettingsSection: React.FC = () => {
                 : vpnStatus.protectionScope === 'browser_guard_only'
                 ? 'LAVRAY Browser Kill Switch Only'
                 : 'Unprotected (VPN Disconnected)'}
+            </div>
+          </div>
+          <div className="rounded-lg border border-lavray-border/70 bg-lavray-bg px-3 py-2">
+            <div className="text-lavray-muted">Route &amp; Bandwidth</div>
+            <div className="font-medium mt-0.5 text-lavray-text font-mono text-[11px]">
+              {vpnStatus.routeVerified
+                ? `Routed via ${vpnStatus.routedInterface || vpnStatus.interfaceName}`
+                : vpnStatus.interfaceName || 'Inactive'}{' '}
+              {vpnStatus.bandwidthRxKbps !== null
+                ? `· ↓${vpnStatus.bandwidthRxKbps.toFixed(1)} / ↑${(vpnStatus.bandwidthTxKbps ?? 0).toFixed(1)} Kbps`
+                : ''}
             </div>
           </div>
         </div>
@@ -339,16 +405,45 @@ export const VpnSettingsSection: React.FC = () => {
                       </span>
                       <span className="truncate">{srv.name}</span>
                       <span className="text-[10.5px] text-lavray-muted">({srv.protocol})</span>
+                      {srv.multiHopRole && srv.multiHopRole !== 'standard' && (
+                        <span className="rounded bg-lavray-accent/12 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase text-lavray-accent">
+                          {srv.multiHopRole}
+                        </span>
+                      )}
+                      {srv.isDedicatedIp && (
+                        <span className="rounded bg-lavray-success/12 px-1.5 py-0.5 text-[9.5px] font-semibold text-lavray-success">
+                          Dedicated IP
+                        </span>
+                      )}
                     </div>
                     <div className="text-[11px] text-lavray-muted truncate">
                       {srv.endpointHost}
                       {srv.endpointPort ? `:${srv.endpointPort}` : ''} ·{' '}
                       {srv.tunnelAddressV4 || 'Unassigned IP'} ·{' '}
                       {srv.latencyMs !== null ? `${srv.latencyMs}ms` : 'Unmeasured'}
+                      {typeof srv.successRate === 'number' ? ` · ${srv.successRate}% reliability` : ''}
+                      {srv.expiresAt ? ` · Exp ${new Date(srv.expiresAt).toLocaleDateString()}` : ''}
                       {srv.availabilityReason ? ` · ${srv.availabilityReason}` : ''}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
+                    {srv.protocol === 'wireguard' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const res = await window.lavray.exportVpnProfile(srv.id);
+                            if (res.saved) pushToast(`Exported ${srv.name} .conf profile`, 'success');
+                          } catch (err) {
+                            pushToast(err instanceof Error ? err.message : 'Export failed', 'danger');
+                          }
+                        }}
+                        title="Export WireGuard .conf"
+                        className="rounded-lg border border-lavray-border bg-lavray-surface p-1.5 text-lavray-muted hover:text-lavray-text"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     {needsCloudReg && srv.cloudServerId && (
                       <button
                         type="button"
@@ -427,6 +522,12 @@ export const VpnSettingsSection: React.FC = () => {
             description="Starts preferred or fastest configured VPN server automatically without blocking window startup."
             checked={st.autoConnectOnLaunch}
             onChange={(v) => void updateVpn({ autoConnectOnLaunch: v })}
+          />
+          <VpnToggleRow
+            label="Auto-connect on untrusted network changes"
+            description="Monitors active OS network interface/gateway fingerprints and auto-connects when switching to an untrusted network. Note: macOS interface/DNS gateway hashes avoid Location Services SSID prompts."
+            checked={st.autoConnectUntrustedWifi}
+            onChange={(v) => void updateVpn({ autoConnectUntrustedWifi: v })}
           />
           <VpnToggleRow
             label="Prefer Fastest Server (measured RTT)"
@@ -547,6 +648,311 @@ export const VpnSettingsSection: React.FC = () => {
         </div>
       </div>
 
+      {/* Network Trust Fingerprint */}
+      <div className="rounded-xl border border-lavray-border bg-lavray-surface p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-lavray-text">
+              <Wifi className="h-4 w-4 text-lavray-accent" />
+              Network Trust &amp; Interface Fingerprint
+            </div>
+            <p className="text-[11px] text-lavray-muted">
+              Current state: <strong className="text-lavray-text">{vpnStatus.networkEnvironment.trustStatus}</strong> ·{' '}
+              {vpnStatus.networkEnvironment.reason}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {vpnStatus.networkEnvironment.fingerprint && (
+              <button
+                type="button"
+                data-testid="vpn-trust-network-btn"
+                onClick={async () => {
+                  const next = await window.lavray.trustCurrentVpnNetwork();
+                  setVpnStatus(next);
+                  pushToast('Current network fingerprint marked trusted', 'success');
+                }}
+                className="rounded-lg border border-lavray-border bg-lavray-bg px-3 py-1.5 text-[11.5px] font-medium hover:border-lavray-accent"
+              >
+                Trust Current Network
+              </button>
+            )}
+            {st.trustedNetworkFingerprints.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void updateVpn({ trustedNetworkFingerprints: [] }, 'Cleared trusted network fingerprints')}
+                className="rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1.5 text-[11.5px] text-lavray-muted hover:text-lavray-danger"
+              >
+                Clear ({st.trustedNetworkFingerprints.length})
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Controlled Split Tunneling */}
+      <div className="rounded-xl border border-lavray-border bg-lavray-surface p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-lavray-text">
+              <Globe className="h-4 w-4 text-lavray-accent" />
+              Split Tunneling (Destination Routing)
+            </div>
+            <p className="text-[11px] text-lavray-muted">
+              IPv4 CIDR rules adjust WireGuard AllowedIPs routes; domain rules apply to LAVRAY browser destination routing. Kill Switch remains fail-closed if the tunnel drops.
+            </p>
+          </div>
+          <select
+            data-testid="vpn-split-mode-select"
+            value={st.splitTunnelMode}
+            onChange={(e) => void updateVpn({ splitTunnelMode: e.target.value as VpnSplitTunnelMode })}
+            className="rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1.5 text-[11.5px] outline-none focus:border-lavray-accent"
+          >
+            <option value="all">Route All Traffic Through VPN</option>
+            <option value="exclude_destinations">Bypass VPN for Listed Destinations</option>
+            <option value="include_only">VPN Only for Listed Domains</option>
+          </select>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={splitRuleKind}
+            onChange={(e) => setSplitRuleKind(e.target.value as 'domain' | 'cidr')}
+            className="rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1.5 text-[11.5px]"
+          >
+            <option value="domain">Domain / Hostname</option>
+            <option value="cidr">IPv4 / IPv6 CIDR</option>
+          </select>
+          <input
+            data-testid="vpn-split-rule-input"
+            value={splitRuleDraft}
+            onChange={(e) => setSplitRuleDraft(e.target.value)}
+            placeholder={splitRuleKind === 'cidr' ? '192.168.1.0/24' : 'bank.example.com'}
+            className="flex-1 min-w-[180px] rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1.5 font-mono text-[11.5px] outline-none focus:border-lavray-accent"
+          />
+          <button
+            type="button"
+            data-testid="vpn-split-rule-add-btn"
+            onClick={() => {
+              const pattern = splitRuleDraft.trim();
+              if (!pattern) return;
+              const nextRule: VpnSplitTunnelRule = {
+                id: `${splitRuleKind}-${Date.now()}`,
+                pattern,
+                kind: splitRuleKind,
+                enabled: true
+              };
+              setSplitRuleDraft('');
+              void updateVpn({ splitTunnelRules: [...st.splitTunnelRules, nextRule] }, `Added split rule: ${pattern}`);
+            }}
+            className="rounded-lg bg-lavray-accent px-3 py-1.5 text-[11.5px] font-medium text-lavray-accent-fg"
+          >
+            Add Rule
+          </button>
+        </div>
+
+        {st.splitTunnelRules.length > 0 && (
+          <div className="space-y-1">
+            {st.splitTunnelRules.map((rule) => (
+              <div
+                key={rule.id}
+                className="flex items-center justify-between rounded-lg border border-lavray-border/70 bg-lavray-bg px-3 py-1.5 text-[11.5px]"
+              >
+                <div className="flex items-center gap-2 font-mono">
+                  <span className="rounded bg-lavray-elevated px-1.5 py-0.5 text-[10px] uppercase font-sans text-lavray-muted">
+                    {rule.kind}
+                  </span>
+                  <span className={rule.enabled ? 'text-lavray-text' : 'text-lavray-muted line-through'}>
+                    {rule.pattern}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={rule.enabled}
+                    onChange={(e) => {
+                      const updated = st.splitTunnelRules.map((r) =>
+                        r.id === rule.id ? { ...r, enabled: e.target.checked } : r
+                      );
+                      void updateVpn({ splitTunnelRules: updated });
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updated = st.splitTunnelRules.filter((r) => r.id !== rule.id);
+                      void updateVpn({ splitTunnelRules: updated }, `Removed rule ${rule.pattern}`);
+                    }}
+                    className="text-lavray-muted hover:text-lavray-danger"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Multi-Hop Double VPN Architecture */}
+      <div className="rounded-xl border border-lavray-border bg-lavray-surface p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-lavray-text">
+              <Layers className="h-4 w-4 text-lavray-accent" />
+              Multi-Hop (Double VPN Entry → Exit)
+            </div>
+            <p className="text-[11px] text-lavray-muted">
+              Requires a deployed entry node pre-peered to a downstream exit node on the server side. Unavailable unless paired Entry/Exit infrastructure exists.
+            </p>
+          </div>
+          <span
+            className={`rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
+              caps.supportsMultiHop
+                ? 'border-lavray-success/35 bg-lavray-success/12 text-lavray-success'
+                : 'border-lavray-border bg-lavray-bg text-lavray-muted'
+            }`}
+          >
+            {caps.supportsMultiHop ? 'Entry/Exit Ready' : 'Unavailable'}
+          </span>
+        </div>
+
+        {!caps.supportsMultiHop ? (
+          <div className="rounded-lg border border-dashed border-lavray-border bg-lavray-bg px-3 py-2 text-[11px] text-lavray-muted">
+            Multi-Hop Unavailable — Deploy paired entry/exit nodes (see <code className="font-mono">deploy/wireguard/README.md</code>) and sync Cloud nodes to enable cascaded routing.
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={entryHopId}
+              onChange={(e) => setEntryHopId(e.target.value)}
+              className="flex-1 rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1.5 text-[11.5px]"
+            >
+              <option value="">Select Entry Node...</option>
+              {vpnServers
+                .filter((s) => s.multiHopRole === 'entry')
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.countryCode})
+                  </option>
+                ))}
+            </select>
+            <select
+              value={exitHopId}
+              onChange={(e) => setExitHopId(e.target.value)}
+              className="flex-1 rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1.5 text-[11.5px]"
+            >
+              <option value="">Select Exit Node...</option>
+              {vpnServers
+                .filter((s) => s.multiHopRole === 'exit')
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.countryCode})
+                  </option>
+                ))}
+            </select>
+            <button
+              type="button"
+              disabled={!entryHopId || !exitHopId || busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const next = await window.lavray.connectMultiHopVpn(entryHopId, exitHopId);
+                  setVpnStatus(next);
+                  pushToast('Connected Multi-Hop tunnel', 'success');
+                } catch (err) {
+                  pushToast(err instanceof Error ? err.message : 'Multi-Hop failed', 'danger');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="rounded-lg bg-lavray-accent px-3 py-1.5 text-[11.5px] font-medium text-lavray-accent-fg disabled:opacity-45"
+            >
+              Connect Multi-Hop
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Dedicated IP Allocation */}
+      <div className="rounded-xl border border-lavray-border bg-lavray-surface p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-lavray-text">
+              <Server className="h-4 w-4 text-lavray-accent" />
+              Dedicated IP Allocation
+            </div>
+            <p className="text-[11px] text-lavray-muted">
+              Claim an exclusive static tunnel exit IP reserved solely for your signed-in LAVRAY account when provisioned on the backend.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={loadingDedicatedIps}
+            onClick={() => void loadDedicatedIps()}
+            className="rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1 text-[11px] font-medium hover:bg-lavray-elevated"
+          >
+            {loadingDedicatedIps ? 'Checking...' : 'Refresh Inventory'}
+          </button>
+        </div>
+
+        {!dedicatedIpsConfigured || dedicatedIps.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-lavray-border bg-lavray-bg px-3 py-2 text-[11px] text-lavray-muted">
+            {dedicatedIpsConfigured
+              ? 'Backend reachable, but no Dedicated IP inventory is currently provisioned.'
+              : 'Dedicated IP management unavailable — sign in to a configured LAVRAY Cloud backend with Dedicated IP inventory.'}
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            {dedicatedIps.map((dip) => (
+              <div
+                key={dip.id}
+                className="flex items-center justify-between rounded-lg border border-lavray-border/70 bg-lavray-bg px-3 py-2 text-[11.5px]"
+              >
+                <div>
+                  <span className="font-mono font-semibold text-lavray-text">{dip.ipAddress}</span>
+                  <span className="ml-2 text-lavray-muted">
+                    {dip.city}, {dip.country}
+                  </span>
+                </div>
+                {dip.available ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await window.lavray.claimDedicatedVpnIp(dip.id);
+                        await loadDedicatedIps();
+                        pushToast(`Claimed dedicated IP ${dip.ipAddress}`, 'success');
+                      } catch (err) {
+                        pushToast(err instanceof Error ? err.message : 'Claim failed', 'danger');
+                      }
+                    }}
+                    className="rounded-lg bg-lavray-accent px-2.5 py-1 text-[11px] font-medium text-lavray-accent-fg"
+                  >
+                    Claim IP
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await window.lavray.releaseDedicatedVpnIp(dip.id);
+                        await loadDedicatedIps();
+                        pushToast(`Released dedicated IP ${dip.ipAddress}`, 'info');
+                      } catch (err) {
+                        pushToast(err instanceof Error ? err.message : 'Release failed', 'danger');
+                      }
+                    }}
+                    className="rounded-lg border border-lavray-border px-2.5 py-1 text-[11px] text-lavray-muted hover:text-lavray-danger"
+                  >
+                    Release
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Live Leak & Security Audit */}
       <div className="rounded-xl border border-lavray-border bg-lavray-surface p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -585,7 +991,37 @@ export const VpnSettingsSection: React.FC = () => {
         </div>
 
         {auditResult && (
-          <div className="space-y-1.5 rounded-lg border border-lavray-border bg-lavray-bg p-3 text-[11.5px]">
+          <div className="space-y-2 rounded-lg border border-lavray-border bg-lavray-bg p-3 text-[11.5px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pb-1.5 border-b border-lavray-border/60 text-[11px]">
+              <div>
+                <span className="text-lavray-muted">Pre-Connect / Egress IP: </span>
+                <span className="font-mono text-lavray-text">
+                  {auditResult.observedPreConnectIp || 'Unmeasured'} → {auditResult.observedEgressIp || 'Unmeasured'}
+                </span>
+              </div>
+              <div>
+                <span className="text-lavray-muted">OS DNS Resolvers: </span>
+                <span className="font-mono text-lavray-text">
+                  {auditResult.observedSystemDnsServers.length > 0
+                    ? auditResult.observedSystemDnsServers.join(', ')
+                    : 'None detected'}
+                </span>
+              </div>
+              <div>
+                <span className="text-lavray-muted">Route Verified: </span>
+                <span className="font-mono text-lavray-text">
+                  {auditResult.routeVerified ? 'Yes' : 'No'}
+                </span>
+              </div>
+              <div>
+                <span className="text-lavray-muted">Non-Tunnel Global IPv6: </span>
+                <span className="font-mono text-lavray-text">
+                  {auditResult.observedNonTunnelGlobalIpv6.length > 0
+                    ? auditResult.observedNonTunnelGlobalIpv6.join(', ')
+                    : 'None detected'}
+                </span>
+              </div>
+            </div>
             {auditResult.checks.map((c) => (
               <div key={c.id} className="flex items-start gap-2">
                 {c.status === 'pass' ? (

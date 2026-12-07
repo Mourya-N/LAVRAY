@@ -27,6 +27,15 @@ export type VpnWebRtcPolicy =
 
 export type VpnKillSwitchMode = 'browser_only' | 'browser_and_system_pf';
 
+export type VpnSplitTunnelMode = 'all' | 'exclude_destinations' | 'include_only';
+
+export interface VpnSplitTunnelRule {
+  id: string;
+  pattern: string;
+  kind: 'domain' | 'cidr';
+  enabled: boolean;
+}
+
 export type VpnServerSource = 'imported_conf' | 'lavray_cloud' | 'macos_system_nc';
 
 export interface VpnServerProfile {
@@ -53,9 +62,18 @@ export interface VpnServerProfile {
   availabilityReason?: string | null;
   latencyMs: number | null;
   lastMeasuredAt?: number | null;
+  successCount?: number;
+  failureCount?: number;
+  successRate?: number | null;
+  lastBandwidthRxKbps?: number | null;
+  lastBandwidthTxKbps?: number | null;
   favorite: boolean;
   lastUsedAt?: number | null;
+  expiresAt?: number | null;
   cloudServerId?: string | null;
+  multiHopRole?: 'standard' | 'entry' | 'exit' | null;
+  multiHopPairedExitId?: string | null;
+  isDedicatedIp?: boolean;
 }
 
 export interface VpnRuntimeCapabilities {
@@ -73,12 +91,16 @@ export interface VpnRuntimeCapabilities {
   supportsBrowserKillSwitch: boolean;
   supportsDoH: boolean;
   supportsWebRtcLeakShield: boolean;
+  supportsNetworkTrustDetection: boolean;
+  supportsMultiHop: boolean;
+  supportsDedicatedIp: boolean;
   summaryReason: string | null;
 }
 
 export interface VpnSettings {
   autoConnectOnLaunch: boolean;
   autoConnectUntrustedWifi: boolean;
+  trustedNetworkFingerprints: string[];
   fastestServerEnabled: boolean;
   preferredServerId: string | null;
   killSwitchEnabled: boolean;
@@ -88,6 +110,8 @@ export interface VpnSettings {
   dohTemplateUrl: string;
   ipv6Mode: VpnIpv6Mode;
   webrtcPolicy: VpnWebRtcPolicy;
+  splitTunnelMode: VpnSplitTunnelMode;
+  splitTunnelRules: VpnSplitTunnelRule[];
   autoReconnect: boolean;
   notificationsEnabled: boolean;
   lastKillSwitchRecoveryPending?: boolean;
@@ -99,18 +123,31 @@ export interface VpnStatus {
   trafficBlocked: boolean;
   blockReason: string | null;
   activeServer: VpnServerProfile | null;
+  multiHopRoute: { entryServerName: string; exitServerName: string; verified: boolean } | null;
   interfaceName: string | null;
+  routedInterface: string | null;
+  routeVerified: boolean;
   assignedTunnelIpV4: string | null;
   assignedTunnelIpV6: string | null;
+  preConnectPublicIp: string | null;
   publicEgressIp: string | null;
   connectedAt: number | null;
   lastHandshakeAt: number | null;
+  reconnectAttempts: number;
   latencyMs: number | null;
   bytesRx: number | null;
   bytesTx: number | null;
+  bandwidthRxKbps: number | null;
+  bandwidthTxKbps: number | null;
   devicePublicKey: string | null;
   cloudDeviceId: string | null;
   cloudServerId: string | null;
+  networkEnvironment: {
+    online: boolean;
+    trustStatus: 'unknown' | 'trusted' | 'untrusted';
+    fingerprint: string | null;
+    reason: string;
+  };
   lastError: string | null;
   errorCode: string | null;
   settings: VpnSettings;
@@ -120,14 +157,16 @@ export interface VpnStatus {
     dohEnabled: boolean;
     webrtcPolicy: VpnWebRtcPolicy;
     ipv6BlockedInBrowser: boolean;
+    splitTunnelActive: boolean;
     systemPfArmed: boolean;
   };
+  lastLeakAudit: VpnLeakAuditResult | null;
   updatedAt: number;
 }
 
 export interface VpnLeakAuditCheck {
   id: string;
-  category: 'tunnel' | 'dns' | 'ipv6' | 'webrtc' | 'kill_switch' | 'egress';
+  category: 'tunnel' | 'dns' | 'ipv6' | 'webrtc' | 'kill_switch' | 'egress' | 'split_tunnel';
   label: string;
   status: 'pass' | 'warn' | 'fail' | 'blocked';
   detail: string;
@@ -137,10 +176,14 @@ export interface VpnLeakAuditResult {
   checkedAt: number;
   connectionState: VpnConnectionState;
   tunnelVerified: boolean;
+  routeVerified: boolean;
   protectionScope: VpnProtectionScope;
   checks: VpnLeakAuditCheck[];
+  observedPreConnectIp: string | null;
   observedEgressIp: string | null;
   observedTunnelInterfaces: string[];
+  observedSystemDnsServers: string[];
+  observedNonTunnelGlobalIpv6: string[];
 }
 
 export interface VpnCloudServerRecord {
@@ -161,6 +204,8 @@ export interface VpnCloudServerRecord {
   activePeers: number;
   healthy: boolean;
   lastHealthCheckAt: number;
+  multiHopRole?: 'standard' | 'entry' | 'exit' | null;
+  multiHopPairedExitId?: string | null;
 }
 
 export interface VpnCloudDeviceRegistration {
@@ -182,6 +227,19 @@ export interface VpnCloudDeviceRegistration {
   updatedAt: number;
 }
 
+export interface VpnDedicatedIpRecord {
+  id: string;
+  serverId: string;
+  country: string;
+  city: string;
+  ipAddress: string;
+  assignedUserId: string | null;
+  assignedDeviceId: string | null;
+  assignedAt: number | null;
+  revokedAt: number | null;
+  available: boolean;
+}
+
 export const DEFAULT_DOH_PROVIDERS: Array<{ id: string; name: string; template: string }> = [
   { id: 'quad9', name: 'Quad9 Malware-Blocking DoH', template: 'https://dns.quad9.net/dns-query' },
   { id: 'mullvad', name: 'Mullvad Privacy DoH (No Logs)', template: 'https://dns.mullvad.net/dns-query' },
@@ -191,6 +249,7 @@ export const DEFAULT_DOH_PROVIDERS: Array<{ id: string; name: string; template: 
 export const DEFAULT_VPN_SETTINGS: VpnSettings = {
   autoConnectOnLaunch: false,
   autoConnectUntrustedWifi: false,
+  trustedNetworkFingerprints: [],
   fastestServerEnabled: false,
   preferredServerId: null,
   killSwitchEnabled: true,
@@ -200,6 +259,8 @@ export const DEFAULT_VPN_SETTINGS: VpnSettings = {
   dohTemplateUrl: 'https://dns.quad9.net/dns-query',
   ipv6Mode: 'block_unrouted',
   webrtcPolicy: 'disable_non_proxied_udp',
+  splitTunnelMode: 'all',
+  splitTunnelRules: [],
   autoReconnect: true,
   notificationsEnabled: true,
   lastKillSwitchRecoveryPending: false

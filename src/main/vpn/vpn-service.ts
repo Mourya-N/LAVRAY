@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,12 +6,14 @@ import type {
   VpnCloudDeviceRegistration,
   VpnCloudServerRecord,
   VpnConnectionState,
+  VpnDedicatedIpRecord,
   VpnLeakAuditCheck,
   VpnLeakAuditResult,
   VpnProtectionScope,
   VpnRuntimeCapabilities,
   VpnServerProfile,
   VpnSettings,
+  VpnSplitTunnelRule,
   VpnStatus
 } from '@shared/types';
 import { DEFAULT_VPN_SETTINGS } from '@shared/types';
@@ -28,7 +30,9 @@ import {
 import { WireGuardCliAdapter, wipeAndRemoveFile } from './wireguard-adapter';
 import {
   generateWireGuardKeyPair,
+  isValidCidr,
   parseWireGuardConfig,
+  renderCanonicalWireGuardConfig,
   sanitizeTunnelInterfaceName
 } from './wireguard-config';
 
@@ -47,6 +51,9 @@ export interface VpnServiceOptions {
 }
 
 function sanitizeServerProfile(profile: VpnServerProfile): VpnServerProfile {
+  const sCount = Math.max(0, Number(profile.successCount ?? 0));
+  const fCount = Math.max(0, Number(profile.failureCount ?? 0));
+  const total = sCount + fCount;
   return {
     id: String(profile.id),
     name: String(profile.name),
@@ -71,10 +78,41 @@ function sanitizeServerProfile(profile: VpnServerProfile): VpnServerProfile {
     availabilityReason: profile.availabilityReason ?? null,
     latencyMs: typeof profile.latencyMs === 'number' ? profile.latencyMs : null,
     lastMeasuredAt: profile.lastMeasuredAt ?? null,
+    successCount: sCount,
+    failureCount: fCount,
+    successRate: total > 0 ? Math.round((sCount / total) * 100) : null,
+    lastBandwidthRxKbps: profile.lastBandwidthRxKbps ?? null,
+    lastBandwidthTxKbps: profile.lastBandwidthTxKbps ?? null,
     favorite: Boolean(profile.favorite),
     lastUsedAt: profile.lastUsedAt ?? null,
-    cloudServerId: profile.cloudServerId ?? null
+    expiresAt: profile.expiresAt ?? null,
+    cloudServerId: profile.cloudServerId ?? null,
+    multiHopRole: profile.multiHopRole ?? null,
+    multiHopPairedExitId: profile.multiHopPairedExitId ?? null,
+    isDedicatedIp: Boolean(profile.isDedicatedIp)
   };
+}
+
+function validateSplitTunnelRules(rules: VpnSplitTunnelRule[] | undefined): VpnSplitTunnelRule[] {
+  if (!Array.isArray(rules)) return [];
+  const valid: VpnSplitTunnelRule[] = [];
+  for (const r of rules) {
+    if (!r || typeof r.pattern !== 'string') continue;
+    const pat = r.pattern.trim();
+    if (!pat || pat.length > 255) continue;
+    if (r.kind === 'cidr') {
+      if (!isValidCidr(pat).valid) continue;
+    } else if (!/^(\*\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/.test(pat)) {
+      continue;
+    }
+    valid.push({
+      id: String(r.id || randomUUID().slice(0, 8)),
+      pattern: pat.toLowerCase(),
+      kind: r.kind,
+      enabled: Boolean(r.enabled)
+    });
+  }
+  return valid.slice(0, 100);
 }
 
 export class VpnService {
@@ -89,19 +127,40 @@ export class VpnService {
   private state: VpnConnectionState = 'disconnected';
   private activeTunnel: VpnActiveTunnelContext | null = null;
   private activeServerId: string | null = null;
+  private multiHopRoute: { entryServerName: string; exitServerName: string; verified: boolean } | null = null;
+  private routedInterface: string | null = null;
+  private routeVerified = false;
   private assignedTunnelIpV4: string | null = null;
   private assignedTunnelIpV6: string | null = null;
+  private preConnectPublicIp: string | null = null;
   private publicEgressIp: string | null = null;
   private connectedAt: number | null = null;
   private lastHandshakeAt: number | null = null;
   private latencyMs: number | null = null;
   private bytesRx: number | null = null;
   private bytesTx: number | null = null;
+  private lastSampleAt: number | null = null;
+  private bandwidthRxKbps: number | null = null;
+  private bandwidthTxKbps: number | null = null;
   private lastError: string | null = null;
   private errorCode: string | null = null;
+  private lastLeakAudit: VpnLeakAuditResult | null = null;
+
+  private networkEnvironment: {
+    online: boolean;
+    trustStatus: 'unknown' | 'trusted' | 'untrusted';
+    fingerprint: string | null;
+    reason: string;
+  } = {
+    online: true,
+    trustStatus: 'unknown',
+    fingerprint: null,
+    reason: 'Network fingerprint unprobed'
+  };
 
   private healthTimer: NodeJS.Timeout | null = null;
   private reconnectTimer: NodeJS.Timeout | null = null;
+  private networkWatchTimer: NodeJS.Timeout | null = null;
   private reconnectAttempts = 0;
   private disposed = false;
   private operationSeq = 0;
@@ -115,7 +174,14 @@ export class VpnService {
     this.egressIpFetcher = opts.egressIpFetcher ?? (() => this.defaultFetchEgressIp());
 
     const storedSettings = opts.platformRepo.getSetting<Partial<VpnSettings>>(SETTING_VPN_SETTINGS, {});
-    this.settings = { ...DEFAULT_VPN_SETTINGS, ...storedSettings };
+    this.settings = {
+      ...DEFAULT_VPN_SETTINGS,
+      ...storedSettings,
+      trustedNetworkFingerprints: Array.isArray(storedSettings.trustedNetworkFingerprints)
+        ? storedSettings.trustedNetworkFingerprints
+        : [],
+      splitTunnelRules: validateSplitTunnelRules(storedSettings.splitTunnelRules)
+    };
 
     const storedServers = opts.platformRepo.getSetting<VpnServerProfile[]>(SETTING_VPN_SERVERS, []);
     this.servers = Array.isArray(storedServers) ? storedServers.map(sanitizeServerProfile) : [];
@@ -135,6 +201,9 @@ export class VpnService {
       supportsBrowserKillSwitch: true,
       supportsDoH: true,
       supportsWebRtcLeakShield: true,
+      supportsNetworkTrustDetection: false,
+      supportsMultiHop: false,
+      supportsDedicatedIp: false,
       summaryReason: 'Initializing VPN capability probe...'
     };
   }
@@ -174,21 +243,93 @@ export class VpnService {
     }
   }
 
+  public evaluateNetworkEnvironment(): {
+    online: boolean;
+    trustStatus: 'unknown' | 'trusted' | 'untrusted';
+    fingerprint: string | null;
+    reason: string;
+  } {
+    const ifaces = os.networkInterfaces();
+    const physicalAddrs: string[] = [];
+    for (const [name, entries] of Object.entries(ifaces)) {
+      if (!entries || /^(lo|utun|wg|tun|tap|awdl|llw|bridge)\d*/i.test(name)) continue;
+      for (const e of entries) {
+        if (!e.internal && e.family === 'IPv4' && e.mac && e.mac !== '00:00:00:00:00:00') {
+          physicalAddrs.push(`${name}:${e.mac}:${e.netmask}`);
+        }
+      }
+    }
+
+    if (physicalAddrs.length === 0) {
+      this.networkEnvironment = {
+        online: false,
+        trustStatus: 'unknown',
+        fingerprint: null,
+        reason: 'No active physical IPv4 network interface detected'
+      };
+      return this.networkEnvironment;
+    }
+
+    physicalAddrs.sort();
+    const fingerprint = createHash('sha256').update(physicalAddrs.join('|')).digest('hex').slice(0, 16);
+
+    if (this.settings.trustedNetworkFingerprints.includes(fingerprint)) {
+      this.networkEnvironment = {
+        online: true,
+        trustStatus: 'trusted',
+        fingerprint,
+        reason: 'Matched user-trusted local network interface fingerprint'
+      };
+    } else if (this.settings.trustedNetworkFingerprints.length > 0) {
+      this.networkEnvironment = {
+        online: true,
+        trustStatus: 'untrusted',
+        fingerprint,
+        reason: 'Current interface fingerprint does not match trusted networks'
+      };
+    } else {
+      this.networkEnvironment = {
+        online: true,
+        trustStatus: 'unknown',
+        fingerprint,
+        reason:
+          'No trusted networks saved yet (macOS Wi-Fi SSID classification unavailable without Location permission; trust uses interface fingerprint).'
+      };
+    }
+    return this.networkEnvironment;
+  }
+
+  public async trustCurrentNetwork(): Promise<VpnStatus> {
+    const env = this.evaluateNetworkEnvironment();
+    if (!env.fingerprint) {
+      throw new Error('No active physical network interface found to mark trusted.');
+    }
+    if (!this.settings.trustedNetworkFingerprints.includes(env.fingerprint)) {
+      this.settings.trustedNetworkFingerprints = [...this.settings.trustedNetworkFingerprints, env.fingerprint];
+      this.persistSettings();
+    }
+    this.evaluateNetworkEnvironment();
+    this.emitStatus();
+    return this.getStatus();
+  }
+
   public async init(): Promise<VpnStatus> {
     this.cleanupRuntimeDirectory();
     await this.refreshCapabilities();
     await this.opts.leakShield.probeMacOsPfAnchor();
+    this.evaluateNetworkEnvironment();
 
     let trafficBlocked = false;
     let blockReason: string | null = null;
+    // Security fix: if the previous session crashed/exited unexpectedly while Kill Switch was actively blocking,
+    // keep protection fail-closed after restart until user reconnects or explicitly clicks Recover Network!
     if (this.settings.lastKillSwitchRecoveryPending && this.settings.killSwitchEnabled) {
-      this.settings.lastKillSwitchRecoveryPending = false;
-      this.persistSettings();
-      // If user explicitly enabled fail-closed startup lock, hold traffic blocked until reconnect or recovery
-      if (this.settings.blockBeforeTunnel) {
-        trafficBlocked = true;
-        blockReason = 'Previous session exited while Kill Switch was armed. Connect VPN or click Recover Network.';
-      }
+      trafficBlocked = true;
+      blockReason =
+        'Previous session exited unexpectedly while Kill Switch was armed. Reconnect VPN or click Recover Network.';
+      this.state = 'error';
+      this.errorCode = 'CRASH_RECOVERY_LOCKED';
+      this.lastError = blockReason;
     }
 
     await this.syncLeakShield({
@@ -198,7 +339,16 @@ export class VpnService {
     });
     this.emitStatus();
 
-    if (this.settings.autoConnectOnLaunch && !this.disposed) {
+    if (this.settings.autoConnectUntrustedWifi && !this.networkWatchTimer) {
+      this.startNetworkWatcher();
+    }
+
+    if (
+      !this.disposed &&
+      this.networkEnvironment.online &&
+      (this.settings.autoConnectOnLaunch ||
+        (this.settings.autoConnectUntrustedWifi && this.networkEnvironment.trustStatus === 'untrusted'))
+    ) {
       const target = this.pickServerForConnect();
       if (target) {
         void this.connect({ serverId: target.id }).catch(() => {});
@@ -208,16 +358,71 @@ export class VpnService {
     return this.getStatus();
   }
 
+  private startNetworkWatcher(): void {
+    if (this.networkWatchTimer) clearInterval(this.networkWatchTimer);
+    this.networkWatchTimer = setInterval(() => {
+      if (this.disposed) return;
+      const prevFp = this.networkEnvironment.fingerprint;
+      const env = this.evaluateNetworkEnvironment();
+      if (
+        this.settings.autoConnectUntrustedWifi &&
+        env.online &&
+        env.trustStatus === 'untrusted' &&
+        env.fingerprint !== prevFp &&
+        this.state === 'disconnected'
+      ) {
+        const target = this.pickServerForConnect();
+        if (target) {
+          void this.connect({ serverId: target.id }).catch(() => {});
+        }
+      }
+    }, 15_000);
+  }
+
+  public handleSystemSuspend(): void {
+    if (this.state === 'connected') {
+      this.opts.auditLogger.log({
+        category: 'security',
+        action: 'vpn_system_suspend',
+        actor: 'system',
+        details: { serverId: this.activeServerId }
+      });
+    }
+  }
+
+  public async handleSystemResume(): Promise<void> {
+    if (this.disposed) return;
+    this.evaluateNetworkEnvironment();
+    if (this.state === 'connected' && this.activeTunnel) {
+      await this.pollTunnelHealth();
+    } else if (
+      this.state === 'error' &&
+      this.settings.autoReconnect &&
+      this.networkEnvironment.online &&
+      this.activeServerId
+    ) {
+      void this.connect({ serverId: this.activeServerId }).catch(() => {});
+    }
+  }
+
   public async refreshCapabilities(): Promise<VpnRuntimeCapabilities> {
     const [wgCaps, macCaps] = await Promise.all([
       this.wgAdapter.detectCapabilities(),
       this.macOsAdapter.detectCapabilities()
     ]);
 
+    const supportsMultiHop = this.servers.some(
+      (s) => s.multiHopRole === 'entry' && Boolean(s.multiHopPairedExitId)
+    );
+    const supportsDedicatedIp = this.servers.some((s) => Boolean(s.isDedicatedIp));
+
     const merged: VpnRuntimeCapabilities = {
       ...wgCaps,
       macosSystemServices: macCaps.macosSystemServices,
       supportsSystemTunnel: wgCaps.supportsSystemTunnel || macCaps.supportsSystemTunnel,
+      supportsNetworkTrustDetection: true,
+      supportsMultiHop,
+      supportsDedicatedIp,
       summaryReason:
         wgCaps.supportsSystemTunnel || macCaps.supportsSystemTunnel
           ? null
@@ -229,7 +434,13 @@ export class VpnService {
   }
 
   private recomputeServerAvailability(): void {
+    const now = Date.now();
     for (const srv of this.servers) {
+      if (srv.expiresAt && srv.expiresAt < now) {
+        srv.available = false;
+        srv.availabilityReason = 'Profile expired';
+        continue;
+      }
       if (srv.protocol === 'macos_ne') {
         const present = this.capabilities.macosSystemServices.some(
           (s) => s.name === (srv.systemServiceName || srv.name)
@@ -320,26 +531,39 @@ export class VpnService {
       trafficBlocked: this.opts.leakShield.isTrafficBlocked(),
       blockReason: this.opts.leakShield.getBlockReason(),
       activeServer,
+      multiHopRoute: this.multiHopRoute ? { ...this.multiHopRoute } : null,
       interfaceName: this.activeTunnel?.runtimeInterfaceName || this.activeTunnel?.interfaceName || null,
+      routedInterface: this.routedInterface,
+      routeVerified: this.routeVerified,
       assignedTunnelIpV4: this.assignedTunnelIpV4,
       assignedTunnelIpV6: this.assignedTunnelIpV6,
+      preConnectPublicIp: this.preConnectPublicIp,
       publicEgressIp: this.publicEgressIp,
       connectedAt: this.connectedAt,
       lastHandshakeAt: this.lastHandshakeAt,
+      reconnectAttempts: this.reconnectAttempts,
       latencyMs: this.latencyMs ?? activeServer?.latencyMs ?? null,
       bytesRx: this.bytesRx,
       bytesTx: this.bytesTx,
+      bandwidthRxKbps: this.bandwidthRxKbps,
+      bandwidthTxKbps: this.bandwidthTxKbps,
       devicePublicKey: keyPair.publicKey ?? null,
       cloudDeviceId: this.opts.vault.getOrCreateDeviceId(),
       cloudServerId: activeServer?.cloudServerId ?? null,
+      networkEnvironment: { ...this.networkEnvironment },
       lastError: this.lastError,
       errorCode: this.errorCode,
-      settings: { ...this.settings },
+      settings: {
+        ...this.settings,
+        trustedNetworkFingerprints: [...this.settings.trustedNetworkFingerprints],
+        splitTunnelRules: this.settings.splitTunnelRules.map((r) => ({ ...r }))
+      },
       capabilities: {
         ...this.capabilities,
         macosSystemServices: [...this.capabilities.macosSystemServices]
       },
       leakShield: this.opts.leakShield.getLeakShieldSummary(this.settings),
+      lastLeakAudit: this.lastLeakAudit,
       updatedAt: Date.now()
     };
   }
@@ -397,6 +621,8 @@ export class VpnService {
         : this.capabilities.summaryReason || 'WireGuard binaries missing on this host',
       latencyMs: null,
       lastMeasuredAt: null,
+      successCount: 0,
+      failureCount: 0,
       favorite: false,
       lastUsedAt: null
     });
@@ -420,6 +646,31 @@ export class VpnService {
     });
     this.emitStatus();
     return { ...profile };
+  }
+
+  public exportWireGuardConfig(serverId: string): string {
+    const srv = this.servers.find((s) => s.id === serverId);
+    if (!srv) throw new Error('VPN server profile not found');
+    if (srv.protocol !== 'wireguard') {
+      throw new Error('Only WireGuard profiles can be exported as .conf');
+    }
+    const secrets = this.opts.vault.getVpnProfileSecrets(serverId);
+    if (!secrets?.privateKey || !srv.peerPublicKey || !srv.endpointPort) {
+      throw new Error('WireGuard profile keys are missing');
+    }
+    const addresses = [srv.tunnelAddressV4, srv.tunnelAddressV6].filter((v): v is string => Boolean(v));
+    return renderCanonicalWireGuardConfig({
+      privateKey: secrets.privateKey,
+      addresses,
+      dnsServers: srv.dnsServers,
+      mtu: srv.mtu,
+      peerPublicKey: srv.peerPublicKey,
+      presharedKey: secrets.presharedKey,
+      endpointHost: srv.endpointHost,
+      endpointPort: srv.endpointPort,
+      allowedIps: srv.allowedIps,
+      persistentKeepalive: srv.persistentKeepalive ?? 25
+    });
   }
 
   public async addMacOsSystemService(
@@ -508,9 +759,14 @@ export class VpnService {
     if (this.servers.length === 0) return null;
 
     if (useFastest || this.settings.fastestServerEnabled) {
+      // Score using measured RTT adjusted by reliability rate
       const measured = this.servers
         .filter((s) => s.available && typeof s.latencyMs === 'number')
-        .sort((a, b) => (a.latencyMs ?? 99999) - (b.latencyMs ?? 99999));
+        .sort((a, b) => {
+          const penaltyA = a.successRate !== null && a.successRate !== undefined ? (100 - a.successRate) * 2 : 0;
+          const penaltyB = b.successRate !== null && b.successRate !== undefined ? (100 - b.successRate) * 2 : 0;
+          return (a.latencyMs ?? 99999) + penaltyA - ((b.latencyMs ?? 99999) + penaltyB);
+        });
       if (measured[0]) return measured[0];
     }
 
@@ -525,6 +781,16 @@ export class VpnService {
     return recent[0] ?? this.servers[0] ?? null;
   }
 
+  private computeAllowedIpsOverride(server: VpnServerProfile): string[] | undefined {
+    if (this.settings.splitTunnelMode === 'include_only') {
+      const cidrs = this.settings.splitTunnelRules
+        .filter((r) => r.enabled && r.kind === 'cidr')
+        .map((r) => r.pattern);
+      if (cidrs.length > 0) return cidrs;
+    }
+    return server.allowedIps;
+  }
+
   private stopTimers(): void {
     if (this.healthTimer) {
       clearInterval(this.healthTimer);
@@ -536,9 +802,40 @@ export class VpnService {
     }
   }
 
+  public async connectMultiHop(entryServerId: string, exitServerId: string): Promise<VpnStatus> {
+    const entry = this.servers.find((s) => s.id === entryServerId);
+    const exit = this.servers.find((s) => s.id === exitServerId);
+    if (!entry || !exit) {
+      this.state = 'configuration_required';
+      this.errorCode = 'MULTIHOP_UNAVAILABLE';
+      this.lastError = 'Selected entry or exit VPN server was not found.';
+      this.emitStatus();
+      return this.getStatus();
+    }
+    if (entry.multiHopRole !== 'entry' || entry.multiHopPairedExitId !== exit.id) {
+      this.state = 'configuration_required';
+      this.errorCode = 'MULTIHOP_INFRA_REQUIRED';
+      this.lastError =
+        'Multi-Hop routing requires a verified Entry → Exit WireGuard node pair provisioned on server infrastructure.';
+      this.emitStatus();
+      return this.getStatus();
+    }
+    const status = await this.connect({ serverId: entry.id });
+    if (status.state === 'connected') {
+      this.multiHopRoute = {
+        entryServerName: entry.name,
+        exitServerName: exit.name,
+        verified: status.routeVerified
+      };
+      this.emitStatus();
+    }
+    return this.getStatus();
+  }
+
   public async connect(options: { serverId?: string; useFastest?: boolean } = {}): Promise<VpnStatus> {
     this.reconnectAttempts = 0;
     this.stopTimers();
+    this.multiHopRoute = null;
     const mySeq = ++this.operationSeq;
 
     return this.enqueue(async () => {
@@ -547,6 +844,7 @@ export class VpnService {
       }
 
       await this.refreshCapabilities();
+      this.evaluateNetworkEnvironment();
 
       if ((options.useFastest || this.settings.fastestServerEnabled) && !options.serverId) {
         await this.measureLatencies();
@@ -569,10 +867,19 @@ export class VpnService {
       const preBlock =
         this.settings.killSwitchEnabled && (this.settings.blockBeforeTunnel || Boolean(this.activeTunnel));
 
+      if (!this.opts.leakShield.isTrafficBlocked() && this.state === 'disconnected' && !preBlock) {
+        this.preConnectPublicIp = await this.egressIpFetcher().catch(() => null);
+      }
+
       this.state = 'connecting';
       this.lastError = null;
       this.errorCode = null;
       this.publicEgressIp = null;
+      this.routedInterface = null;
+      this.routeVerified = false;
+      this.bandwidthRxKbps = null;
+      this.bandwidthTxKbps = null;
+      this.lastSampleAt = null;
       await this.syncLeakShield({
         trafficBlocked: preBlock,
         blockReason: preBlock ? `Locking browser traffic while connecting to ${target.name}...` : null,
@@ -580,7 +887,6 @@ export class VpnService {
       });
       this.emitStatus();
 
-      // Cleanly disconnect existing tunnel before activating the target tunnel
       if (this.activeTunnel) {
         const prevAdapter =
           this.activeTunnel.protocol === 'macos_ne' ? this.macOsAdapter : this.wgAdapter;
@@ -595,7 +901,8 @@ export class VpnService {
       try {
         const result = await adapter.connect(target, secrets, {
           interfaceName: sanitizeTunnelInterfaceName('lavraywg0'),
-          runtimeDir: this.runtimeDir
+          runtimeDir: this.runtimeDir,
+          allowedIpsOverride: this.computeAllowedIpsOverride(target)
         });
 
         if (mySeq !== this.operationSeq || this.disposed) {
@@ -606,9 +913,12 @@ export class VpnService {
         this.activeTunnel = result.context;
         this.assignedTunnelIpV4 = result.assignedTunnelIpV4;
         this.assignedTunnelIpV6 = result.assignedTunnelIpV6;
+        this.routedInterface = result.routedInterface;
+        this.routeVerified = result.routeVerified;
         this.lastHandshakeAt = result.lastHandshakeAt;
         this.bytesRx = result.bytesRx;
         this.bytesTx = result.bytesTx;
+        this.lastSampleAt = Date.now();
         this.connectedAt = Date.now();
         this.state = 'connected';
         this.lastError = null;
@@ -617,9 +927,24 @@ export class VpnService {
         this.persistSettings();
 
         target.lastUsedAt = Date.now();
+        target.successCount = (target.successCount ?? 0) + 1;
+        this.servers = this.servers.map((s) => (s.id === target.id ? sanitizeServerProfile(target) : s));
         this.persistServers();
 
-        // Disarm pre-tunnel block now that the verified tunnel is up, and flush old pre-VPN sockets
+        // Arm optional macOS PF System Kill Switch anchor if selected
+        if (
+          this.settings.killSwitchEnabled &&
+          this.settings.killSwitchMode === 'browser_and_system_pf' &&
+          target.endpointPort
+        ) {
+          await this.opts.leakShield.armMacOsPfAnchor({
+            runtimeDir: this.runtimeDir,
+            endpointHost: target.endpointHost,
+            endpointPort: target.endpointPort,
+            ifaceName: result.context.runtimeInterfaceName || 'utun+'
+          });
+        }
+
         await this.syncLeakShield({
           trafficBlocked: false,
           blockReason: null,
@@ -634,11 +959,11 @@ export class VpnService {
           details: {
             serverId: target.id,
             protocol: target.protocol,
-            interfaceName: result.context.runtimeInterfaceName || result.context.interfaceName
+            interfaceName: result.context.runtimeInterfaceName || result.context.interfaceName,
+            routeVerified: result.routeVerified
           }
         });
 
-        // Probe real latency and egress IP asynchronously without blocking IPC return, or quick probe
         const [rtt, egress] = await Promise.all([
           target.protocol === 'wireguard'
             ? this.wgAdapter.probeLatency(target.endpointHost, target.endpointPort, 2000)
@@ -662,6 +987,10 @@ export class VpnService {
         this.lastError = err instanceof Error ? err.message : String(err);
         this.errorCode = adapterErr?.code || 'TUNNEL_FAILED';
 
+        target.failureCount = (target.failureCount ?? 0) + 1;
+        this.servers = this.servers.map((s) => (s.id === target.id ? sanitizeServerProfile(target) : s));
+        this.persistServers();
+
         if (adapterErr?.code === 'PERMISSION_DENIED') {
           this.state = 'permission_required';
         } else if (adapterErr?.code === 'BINARY_MISSING' || adapterErr?.code === 'CONFIG_MISSING') {
@@ -672,12 +1001,18 @@ export class VpnService {
 
         this.assignedTunnelIpV4 = null;
         this.assignedTunnelIpV6 = null;
+        this.routedInterface = null;
+        this.routeVerified = false;
         this.lastHandshakeAt = null;
         this.connectedAt = null;
         this.bytesRx = null;
         this.bytesTx = null;
 
         const keepBlocked = this.settings.killSwitchEnabled && this.settings.blockBeforeTunnel;
+        if (keepBlocked) {
+          this.settings.lastKillSwitchRecoveryPending = true;
+          this.persistSettings();
+        }
         await this.syncLeakShield({
           trafficBlocked: keepBlocked,
           blockReason: keepBlocked
@@ -701,6 +1036,7 @@ export class VpnService {
   public async disconnect(): Promise<VpnStatus> {
     this.stopTimers();
     this.reconnectAttempts = 0;
+    this.multiHopRoute = null;
     const mySeq = ++this.operationSeq;
 
     return this.enqueue(async () => {
@@ -715,15 +1051,22 @@ export class VpnService {
 
       if (mySeq !== this.operationSeq) return this.getStatus();
 
+      await this.opts.leakShield.disarmMacOsPfAnchor().catch(() => {});
+
       this.state = 'disconnected';
       this.assignedTunnelIpV4 = null;
       this.assignedTunnelIpV6 = null;
+      this.routedInterface = null;
+      this.routeVerified = false;
       this.publicEgressIp = null;
       this.connectedAt = null;
       this.lastHandshakeAt = null;
       this.latencyMs = null;
       this.bytesRx = null;
       this.bytesTx = null;
+      this.bandwidthRxKbps = null;
+      this.bandwidthTxKbps = null;
+      this.lastSampleAt = null;
       this.lastError = null;
       this.errorCode = null;
       this.settings.lastKillSwitchRecoveryPending = false;
@@ -752,8 +1095,10 @@ export class VpnService {
 
   public async recoverNetwork(): Promise<VpnStatus> {
     this.stopTimers();
+    this.reconnectAttempts = 0;
     this.settings.lastKillSwitchRecoveryPending = false;
     this.persistSettings();
+    await this.opts.leakShield.disarmMacOsPfAnchor().catch(() => {});
     if (!this.activeTunnel && (this.state === 'error' || this.state === 'reconnecting')) {
       this.state = 'disconnected';
       this.lastError = null;
@@ -790,8 +1135,26 @@ export class VpnService {
     if (this.activeTunnel !== ctx || this.state !== 'connected') return;
 
     if (snap.alive) {
+      const now = Date.now();
+      if (
+        this.lastSampleAt &&
+        now > this.lastSampleAt &&
+        typeof snap.bytesRx === 'number' &&
+        typeof this.bytesRx === 'number' &&
+        typeof snap.bytesTx === 'number' &&
+        typeof this.bytesTx === 'number'
+      ) {
+        const dtSec = (now - this.lastSampleAt) / 1000;
+        const rxDelta = Math.max(0, snap.bytesRx - this.bytesRx);
+        const txDelta = Math.max(0, snap.bytesTx - this.bytesTx);
+        this.bandwidthRxKbps = Math.round(((rxDelta * 8) / 1000 / dtSec) * 10) / 10;
+        this.bandwidthTxKbps = Math.round(((txDelta * 8) / 1000 / dtSec) * 10) / 10;
+      }
+      this.lastSampleAt = now;
       this.assignedTunnelIpV4 = snap.assignedTunnelIpV4 ?? this.assignedTunnelIpV4;
       this.assignedTunnelIpV6 = snap.assignedTunnelIpV6 ?? this.assignedTunnelIpV6;
+      if (snap.routedInterface !== undefined) this.routedInterface = snap.routedInterface;
+      if (snap.routeVerified !== undefined) this.routeVerified = snap.routeVerified;
       this.lastHandshakeAt = snap.lastHandshakeAt ?? this.lastHandshakeAt;
       this.bytesRx = snap.bytesRx ?? this.bytesRx;
       this.bytesTx = snap.bytesTx ?? this.bytesTx;
@@ -799,14 +1162,18 @@ export class VpnService {
       return;
     }
 
-    // Unexpected tunnel termination detected! Fail closed immediately if Kill Switch is active.
+    // Unexpected tunnel termination detected -> fail closed immediately if Kill Switch enabled!
     this.stopTimers();
     await adapter.disconnect(ctx).catch(() => {});
     this.activeTunnel = null;
     this.assignedTunnelIpV4 = null;
     this.assignedTunnelIpV6 = null;
+    this.routedInterface = null;
+    this.routeVerified = false;
     this.publicEgressIp = null;
     this.connectedAt = null;
+    this.bandwidthRxKbps = null;
+    this.bandwidthTxKbps = null;
 
     const killActive = this.settings.killSwitchEnabled;
     if (killActive) {
@@ -818,7 +1185,9 @@ export class VpnService {
     this.lastError = dropMsg;
     this.errorCode = 'UNEXPECTED_DISCONNECT';
 
-    if (this.settings.autoReconnect && this.reconnectAttempts < 3 && this.activeServerId) {
+    const env = this.evaluateNetworkEnvironment();
+
+    if (this.settings.autoReconnect && env.online && this.reconnectAttempts < 3 && this.activeServerId) {
       this.state = 'reconnecting';
       await this.syncLeakShield({
         trafficBlocked: killActive,
@@ -846,7 +1215,9 @@ export class VpnService {
       await this.syncLeakShield({
         trafficBlocked: killActive,
         blockReason: killActive
-          ? 'Tunnel dropped unexpectedly — Kill Switch blocked outbound traffic.'
+          ? env.online
+            ? 'Tunnel dropped unexpectedly — Kill Switch blocked outbound traffic.'
+            : 'Network offline after tunnel drop — Kill Switch holding traffic locked.'
           : null,
         closePooledSockets: killActive
       });
@@ -861,11 +1232,29 @@ export class VpnService {
   }
 
   public async updateSettings(patch: Partial<VpnSettings>): Promise<VpnStatus> {
+    const cleanPatch = { ...patch };
+    if (patch.splitTunnelRules !== undefined) {
+      cleanPatch.splitTunnelRules = validateSplitTunnelRules(patch.splitTunnelRules);
+    }
     this.settings = {
       ...this.settings,
-      ...patch
+      ...cleanPatch
     };
     this.persistSettings();
+
+    if (this.settings.autoConnectUntrustedWifi && !this.networkWatchTimer) {
+      this.startNetworkWatcher();
+    } else if (!this.settings.autoConnectUntrustedWifi && this.networkWatchTimer) {
+      clearInterval(this.networkWatchTimer);
+      this.networkWatchTimer = null;
+    }
+
+    if (
+      (!this.settings.killSwitchEnabled || this.settings.killSwitchMode !== 'browser_and_system_pf') &&
+      this.opts.leakShield.isSystemPfArmed()
+    ) {
+      await this.opts.leakShield.disarmMacOsPfAnchor().catch(() => {});
+    }
 
     const shouldRemainBlocked =
       this.settings.killSwitchEnabled &&
@@ -895,6 +1284,10 @@ export class VpnService {
 
   public async runLeakAudit(checkPublicIp = false): Promise<VpnLeakAuditResult> {
     await this.opts.leakShield.probeMacOsPfAnchor();
+    const systemDns = await this.opts.leakShield.inspectSystemDnsServers();
+    const nonTunnelIpv6 = this.opts.leakShield.inspectNonTunnelGlobalIpv6();
+    const webrtcCheck = this.opts.leakShield.verifyWebRtcOnAllTabs();
+
     const checks: VpnLeakAuditCheck[] = [];
     const interfaces = os.networkInterfaces();
     const tunnelIfaces = Object.keys(interfaces).filter((name) =>
@@ -909,10 +1302,10 @@ export class VpnService {
     checks.push({
       id: 'tunnel',
       category: 'tunnel',
-      label: 'Encrypted Tunnel Interface',
-      status: tunnelVerified ? 'pass' : 'fail',
+      label: 'Encrypted Tunnel & Default Route',
+      status: tunnelVerified ? (this.routeVerified ? 'pass' : 'warn') : 'fail',
       detail: tunnelVerified
-        ? `Active tunnel interface ${this.activeTunnel?.runtimeInterfaceName || this.activeTunnel?.interfaceName} (${this.assignedTunnelIpV4 || 'routed'}) verified.`
+        ? `Interface ${this.activeTunnel?.runtimeInterfaceName || this.activeTunnel?.interfaceName} (${this.assignedTunnelIpV4 || 'routed'}), route=${this.routedInterface || 'unverified'}.`
         : `No verified active VPN tunnel (state: ${this.state}).`
     });
 
@@ -920,39 +1313,50 @@ export class VpnService {
     checks.push({
       id: 'dns',
       category: 'dns',
-      label: 'DNS Leak Protection (Host Resolver)',
+      label: 'DNS Leak Protection & System Resolvers',
       status:
         hostResolver.secureDnsMode === 'secure' ||
         (this.settings.dnsMode === 'tunnel_dns' && tunnelVerified)
           ? 'pass'
+          : this.opts.leakShield.isTrafficBlocked()
+          ? 'pass'
           : 'warn',
-      detail:
-        hostResolver.secureDnsMode === 'secure'
-          ? `Chromium Secure DNS-over-HTTPS active (${hostResolver.secureDnsServers.join(', ')})`
-          : this.settings.dnsMode === 'tunnel_dns' && tunnelVerified
-          ? 'Tunnel-local DNS active with DoH bypass disabled.'
-          : 'System default / automatic DNS fallback active.'
+      detail: `${
+        this.opts.leakShield.isTrafficBlocked()
+          ? 'External DoH halted under Kill Switch'
+          : hostResolver.secureDnsMode === 'secure'
+          ? `DoH active (${hostResolver.secureDnsServers.join(', ')})`
+          : `DNS mode=${this.settings.dnsMode}`
+      }; OS resolvers observed: ${systemDns.length > 0 ? systemDns.join(', ') : 'none'}.`
     });
 
     const shieldSummary = this.opts.leakShield.getLeakShieldSummary(this.settings);
     checks.push({
       id: 'ipv6',
       category: 'ipv6',
-      label: 'IPv6 Tunnel / Unrouted Leak Policy',
-      status: shieldSummary.ipv6BlockedInBrowser || Boolean(this.assignedTunnelIpV6) ? 'pass' : 'warn',
-      detail: this.assignedTunnelIpV6
-        ? `IPv6 routed through tunnel (${this.assignedTunnelIpV6}).`
-        : shieldSummary.ipv6BlockedInBrowser
-        ? 'Direct literal IPv6 connections are blocked in LAVRAY to prevent IPv4 tunnel bypass.'
-        : 'IPv6 policy is set to system default.'
+      label: 'IPv6 Leak Posture (OS + Browser)',
+      status:
+        this.assignedTunnelIpV6
+          ? 'pass'
+          : nonTunnelIpv6.length === 0 && shieldSummary.ipv6BlockedInBrowser
+          ? 'pass'
+          : shieldSummary.ipv6BlockedInBrowser
+          ? 'warn'
+          : 'fail',
+      detail:
+        nonTunnelIpv6.length > 0 && !this.assignedTunnelIpV6
+          ? `Host has non-tunnel global IPv6 (${nonTunnelIpv6.join(', ')}); browser blocks IPv6 literals while OS lacks tunneled IPv6.`
+          : shieldSummary.ipv6BlockedInBrowser
+          ? 'No global non-tunnel IPv6 detected and browser blocks IPv6 literals.'
+          : 'IPv6 literal blocking disabled.'
     });
 
     checks.push({
       id: 'webrtc',
       category: 'webrtc',
       label: 'WebRTC ICE IP Handling Policy',
-      status: shieldSummary.webrtcPolicy === 'disable_non_proxied_udp' ? 'pass' : 'warn',
-      detail: `Active Chromium policy on all tabs: ${shieldSummary.webrtcPolicy}.`
+      status: webrtcCheck.enforced ? 'pass' : 'warn',
+      detail: `Verified policy "${webrtcCheck.policy}" applied across ${webrtcCheck.tabCount} open Chromium tab(s).`
     });
 
     checks.push({
@@ -961,11 +1365,23 @@ export class VpnService {
       label: 'Kill Switch Fail-Closed Guard',
       status: this.settings.killSwitchEnabled ? 'pass' : 'warn',
       detail: this.settings.killSwitchEnabled
-        ? `Browser traffic Kill Switch enabled (${this.settings.killSwitchMode}${
-            shieldSummary.systemPfArmed ? '; macOS PF anchor armed' : '; macOS PF system anchor not armed'
-          }).`
-        : 'Kill Switch is currently disabled.'
+        ? `Armed policy: ${this.settings.killSwitchMode}${
+            shieldSummary.systemPfArmed ? '; macOS PF anchor active' : '; Browser-level traffic guard active'
+          }.`
+        : 'Kill Switch is disabled.'
     });
+
+    if (shieldSummary.splitTunnelActive) {
+      checks.push({
+        id: 'split_tunnel',
+        category: 'split_tunnel',
+        label: 'Split Tunneling Policy',
+        status: 'warn',
+        detail: `Mode "${this.settings.splitTunnelMode}" active (${
+          this.settings.splitTunnelRules.filter((r) => r.enabled).length
+        } rule(s)). Scope: Browser destinations + WireGuard CIDR AllowedIPs.`
+      });
+    }
 
     let observedEgressIp: string | null = this.publicEgressIp;
     if (checkPublicIp) {
@@ -980,27 +1396,44 @@ export class VpnService {
       } else {
         observedEgressIp = await this.egressIpFetcher().catch(() => null);
         if (tunnelVerified) this.publicEgressIp = observedEgressIp;
+        const ipChanged =
+          Boolean(tunnelVerified && observedEgressIp && this.preConnectPublicIp && observedEgressIp !== this.preConnectPublicIp);
         checks.push({
           id: 'egress',
           category: 'egress',
           label: 'Public Egress IP Probe',
-          status: observedEgressIp ? (tunnelVerified ? 'pass' : 'warn') : 'warn',
+          status: !observedEgressIp
+            ? 'warn'
+            : tunnelVerified
+            ? ipChanged || !this.preConnectPublicIp
+              ? 'pass'
+              : 'fail'
+            : 'warn',
           detail: observedEgressIp
-            ? `Observed egress IP: ${observedEgressIp}${tunnelVerified ? '' : ' (VPN disconnected — direct ISP IP)'}.`
+            ? `Egress IP: ${observedEgressIp}${
+                this.preConnectPublicIp ? ` (pre-connect IP: ${this.preConnectPublicIp})` : ''
+              }${tunnelVerified && this.preConnectPublicIp && !ipChanged ? ' — WARNING: IP unchanged!' : ''}`
             : 'Egress IP check unreachable or blocked offline.'
         });
       }
     }
 
-    return {
+    const result: VpnLeakAuditResult = {
       checkedAt: Date.now(),
       connectionState: this.state,
       tunnelVerified,
+      routeVerified: this.routeVerified,
       protectionScope: this.getProtectionScope(),
       checks,
+      observedPreConnectIp: this.preConnectPublicIp,
       observedEgressIp,
-      observedTunnelInterfaces: tunnelIfaces
+      observedTunnelInterfaces: tunnelIfaces,
+      observedSystemDnsServers: systemDns,
+      observedNonTunnelGlobalIpv6: nonTunnelIpv6
     };
+    this.lastLeakAudit = result;
+    this.emitStatus();
+    return result;
   }
 
   // --- LAVRAY Cloud Control Plane Integration ---
@@ -1020,7 +1453,11 @@ export class VpnService {
     if (!res.ok) {
       throw new Error(`Cloud VPN server list returned HTTP ${res.status}`);
     }
-    const body = (await res.json()) as { configured: boolean; servers: VpnCloudServerRecord[] };
+    const body = (await res.json()) as {
+      configured: boolean;
+      supportsMultiHop?: boolean;
+      servers: VpnCloudServerRecord[];
+    };
     const existingByCloudId = new Map(
       this.servers
         .filter((s) => s.cloudServerId)
@@ -1062,14 +1499,19 @@ export class VpnService {
             : null,
           latencyMs: prev?.latencyMs ?? null,
           lastMeasuredAt: prev?.lastMeasuredAt ?? null,
+          successCount: prev?.successCount ?? 0,
+          failureCount: prev?.failureCount ?? 0,
           favorite: prev?.favorite ?? false,
           lastUsedAt: prev?.lastUsedAt ?? null,
-          cloudServerId: cs.id
+          cloudServerId: cs.id,
+          multiHopRole: cs.multiHopRole ?? 'standard',
+          multiHopPairedExitId: cs.multiHopPairedExitId ?? null
         })
       );
     }
 
     this.servers = [...nonCloudServers, ...refreshedCloud];
+    await this.refreshCapabilities();
     this.persistServers();
     this.emitStatus();
     return this.listServers();
@@ -1168,15 +1610,70 @@ export class VpnService {
     return this.listServers();
   }
 
+  public async listDedicatedIps(): Promise<{ configured: boolean; items: VpnDedicatedIpRecord[] }> {
+    const { endpointUrl, accessToken } = this.getCloudFetchContext();
+    if (!accessToken) {
+      return { configured: false, items: [] };
+    }
+    const res = await fetch(`${endpointUrl}/api/v1/vpn/dedicated-ips`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) {
+      throw new Error(`Dedicated IP lookup failed (HTTP ${res.status})`);
+    }
+    return (await res.json()) as { configured: boolean; items: VpnDedicatedIpRecord[] };
+  }
+
+  public async claimDedicatedIp(dedicatedIpId: string): Promise<VpnDedicatedIpRecord> {
+    const { endpointUrl, accessToken } = this.getCloudFetchContext();
+    if (!accessToken) throw new Error('Sign in to LAVRAY Cloud Account first.');
+    const deviceId = this.opts.vault.getOrCreateDeviceId();
+    const res = await fetch(`${endpointUrl}/api/v1/vpn/dedicated-ips/claim`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ dedicatedIpId, deviceId }),
+      signal: AbortSignal.timeout(5000)
+    });
+    const body = (await res.json()) as { item?: VpnDedicatedIpRecord; error?: string };
+    if (!res.ok || !body.item) throw new Error(body.error || 'Failed to claim Dedicated IP');
+    return body.item;
+  }
+
+  public async releaseDedicatedIp(dedicatedIpId: string): Promise<VpnDedicatedIpRecord> {
+    const { endpointUrl, accessToken } = this.getCloudFetchContext();
+    if (!accessToken) throw new Error('Sign in to LAVRAY Cloud Account first.');
+    const res = await fetch(`${endpointUrl}/api/v1/vpn/dedicated-ips/release`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ dedicatedIpId }),
+      signal: AbortSignal.timeout(5000)
+    });
+    const body = (await res.json()) as { item?: VpnDedicatedIpRecord; error?: string };
+    if (!res.ok || !body.item) throw new Error(body.error || 'Failed to release Dedicated IP');
+    return body.item;
+  }
+
   public async dispose(): Promise<void> {
     this.disposed = true;
     this.stopTimers();
+    if (this.networkWatchTimer) {
+      clearInterval(this.networkWatchTimer);
+      this.networkWatchTimer = null;
+    }
     if (this.activeTunnel) {
       const adapter =
         this.activeTunnel.protocol === 'macos_ne' ? this.macOsAdapter : this.wgAdapter;
       await adapter.disconnect(this.activeTunnel).catch(() => {});
       this.activeTunnel = null;
     }
+    await this.opts.leakShield.disarmMacOsPfAnchor().catch(() => {});
     this.cleanupRuntimeDirectory();
     this.settings.lastKillSwitchRecoveryPending = false;
     this.persistSettings();

@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import dgram from 'node:dgram';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,11 +29,16 @@ function findExecutable(name: string): string | null {
   }
   candidates.push(
     `/opt/homebrew/bin/${name}`,
+    `/opt/homebrew/opt/wireguard-tools/bin/${name}`,
     `/usr/local/bin/${name}`,
+    `/usr/local/opt/wireguard-tools/bin/${name}`,
     `/usr/bin/${name}`,
     `/usr/sbin/${name}`,
     `/sbin/${name}`
   );
+  if (process.platform === 'darwin') {
+    candidates.push(`/Applications/WireGuard.app/Contents/MacOS/${name}`);
+  }
   if (process.platform === 'win32') {
     candidates.push(path.join(process.env.ProgramFiles || 'C:\\Program Files', 'WireGuard', `${name}.exe`));
   }
@@ -98,6 +104,52 @@ function shellSingleQuote(value: string): string {
   return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
+export async function verifyDefaultRouteInterface(
+  expectedIface: string,
+  probeTargetIp = '1.1.1.1'
+): Promise<{ routedInterface: string | null; routeVerified: boolean }> {
+  try {
+    if (process.platform === 'darwin') {
+      const { stdout } = await execFileAsync('/sbin/route', ['-n', 'get', probeTargetIp], { timeout: 2500 });
+      const match = /^\s*interface:\s*([a-z0-9._-]+)\s*$/im.exec(stdout);
+      const routed = match ? match[1].trim() : null;
+      return { routedInterface: routed, routeVerified: routed === expectedIface };
+    }
+    if (process.platform === 'linux') {
+      const { stdout } = await execFileAsync('/sbin/ip', ['route', 'get', probeTargetIp], { timeout: 2500 });
+      const match = /\bdev\s+([a-z0-9._-]+)\b/i.exec(stdout);
+      const routed = match ? match[1].trim() : null;
+      return { routedInterface: routed, routeVerified: routed === expectedIface };
+    }
+  } catch {
+    // route lookup unavailable
+  }
+  return { routedInterface: null, routeVerified: false };
+}
+
+function promptTunnelHandshakePacket(targetIp = '1.1.1.1', port = 53): void {
+  try {
+    const sock = dgram.createSocket('udp4');
+    const buf = Buffer.from([0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+    sock.send(buf, port, targetIp, () => {
+      try {
+        sock.close();
+      } catch {
+        // ignore close error
+      }
+    });
+    sock.on('error', () => {
+      try {
+        sock.close();
+      } catch {
+        // ignore
+      }
+    });
+  } catch {
+    // best-effort prompt
+  }
+}
+
 export class WireGuardCliAdapter implements VpnProviderAdapter {
   public readonly id = 'wireguard_cli';
   public readonly protocol = 'wireguard' as const;
@@ -145,6 +197,9 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
       supportsBrowserKillSwitch: true,
       supportsDoH: true,
       supportsWebRtcLeakShield: true,
+      supportsNetworkTrustDetection: false,
+      supportsMultiHop: false,
+      supportsDedicatedIp: false,
       summaryReason
     };
   }
@@ -159,7 +214,8 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
     }
 
     const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
-    const safePathEnv = '/opt/homebrew/bin:/usr/local/bin:/usr/sbin:/sbin:/usr/bin:/bin';
+    const safePathEnv =
+      '/opt/homebrew/bin:/opt/homebrew/opt/wireguard-tools/bin:/usr/local/bin:/usr/sbin:/sbin:/usr/bin:/bin';
 
     if (isRoot) {
       await execFileAsync(wgQuickPath, [action, confPath], {
@@ -170,7 +226,6 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
     }
 
     if (process.platform === 'darwin') {
-      // Check non-interactive sudo first in case user installed a scoped sudoers rule
       try {
         await execFileAsync('/usr/bin/sudo', ['-n', wgQuickPath, action, confPath], {
           env: { ...process.env, PATH: safePathEnv },
@@ -189,7 +244,10 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (/User canceled|-128|authorization|denied/i.test(msg)) {
-          throw new VpnAdapterError('Administrator permission required to establish WireGuard utun tunnel.', 'PERMISSION_DENIED');
+          throw new VpnAdapterError(
+            'Administrator permission required to establish WireGuard utun tunnel.',
+            'PERMISSION_DENIED'
+          );
         }
         throw new VpnAdapterError(`WireGuard ${action} failed: ${msg}`, 'TUNNEL_FAILED');
       }
@@ -207,7 +265,10 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
       }
       const pkexec = findExecutable('pkexec');
       if (!pkexec) {
-        throw new VpnAdapterError('Elevated privileges (pkexec or passwordless sudo) are required to run wg-quick on Linux.', 'PERMISSION_DENIED');
+        throw new VpnAdapterError(
+          'Elevated privileges (pkexec or passwordless sudo) are required to run wg-quick on Linux.',
+          'PERMISSION_DENIED'
+        );
       }
       try {
         await execFileAsync(pkexec, [wgQuickPath, action, confPath], {
@@ -218,13 +279,19 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (/dismissed|not authorized|126|127/i.test(msg)) {
-          throw new VpnAdapterError('Administrator authorization declined for WireGuard tunnel.', 'PERMISSION_DENIED');
+          throw new VpnAdapterError(
+            'Administrator authorization declined for WireGuard tunnel.',
+            'PERMISSION_DENIED'
+          );
         }
         throw new VpnAdapterError(`WireGuard ${action} failed: ${msg}`, 'TUNNEL_FAILED');
       }
     }
 
-    throw new VpnAdapterError(`Privileged WireGuard CLI execution not supported on ${process.platform}`, 'BINARY_MISSING');
+    throw new VpnAdapterError(
+      `Privileged WireGuard CLI execution not supported on ${process.platform}`,
+      'BINARY_MISSING'
+    );
   }
 
   private async readWgStats(wgPath: string, runtimeIface: string): Promise<{
@@ -234,7 +301,6 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
   }> {
     const parseDump = (stdout: string) => {
       const lines = stdout.trim().split(/\r?\n/);
-      // Line 0 is interface, lines 1..n are peers: pubkey psk endpoint allowed-ips latest-handshake rx tx keepalive
       if (lines.length < 2) {
         return { lastHandshakeAt: null, bytesRx: null, bytesTx: null };
       }
@@ -267,7 +333,7 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
   public async connect(
     server: VpnServerProfile,
     secrets: VpnTunnelSecretMaterial | null,
-    options: { interfaceName: string; runtimeDir: string }
+    options: { interfaceName: string; runtimeDir: string; allowedIpsOverride?: string[] }
   ): Promise<VpnAdapterConnectResult> {
     const caps = await this.detectCapabilities();
     if (!caps.wireguardCliAvailable || !caps.wgQuickBinaryPath || !caps.wgBinaryPath) {
@@ -282,6 +348,11 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
     }
 
     const addresses = [server.tunnelAddressV4, server.tunnelAddressV6].filter((v): v is string => Boolean(v));
+    const effectiveAllowedIps =
+      options.allowedIpsOverride && options.allowedIpsOverride.length > 0
+        ? options.allowedIpsOverride
+        : server.allowedIps;
+
     const canonicalConf = renderCanonicalWireGuardConfig({
       privateKey: secrets.privateKey,
       addresses,
@@ -291,7 +362,7 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
       presharedKey: secrets.presharedKey,
       endpointHost: server.endpointHost,
       endpointPort: server.endpointPort,
-      allowedIps: server.allowedIps,
+      allowedIps: effectiveAllowedIps,
       persistentKeepalive: server.persistentKeepalive ?? 25
     });
 
@@ -324,12 +395,34 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
         );
       }
 
-      // Poll up to 4.5s for genuine Noise_IKpsk2 handshake completion
+      const fullTunnelV4 = effectiveAllowedIps.includes('0.0.0.0/0');
+      const probeTarget = fullTunnelV4 ? server.dnsServers[0] || '1.1.1.1' : '1.1.1.1';
+      const routeCheck = fullTunnelV4
+        ? await verifyDefaultRouteInterface(runtimeInterfaceName, probeTarget)
+        : { routedInterface: runtimeInterfaceName, routeVerified: true };
+
+      if (fullTunnelV4 && routeCheck.routedInterface && !routeCheck.routeVerified) {
+        await this.disconnect({
+          serverId: server.id,
+          protocol: 'wireguard',
+          interfaceName: safeIface,
+          runtimeInterfaceName,
+          configPath: confPath,
+          endpointHost: server.endpointHost,
+          endpointPort: server.endpointPort
+        }).catch(() => {});
+        throw new VpnAdapterError(
+          `Route verification failed: traffic to ${probeTarget} routed via ${routeCheck.routedInterface} instead of ${runtimeInterfaceName}.`,
+          'ROUTE_UNVERIFIED'
+        );
+      }
+
+      promptTunnelHandshakePacket(probeTarget, 53);
       let stats = await this.readWgStats(caps.wgBinaryPath, runtimeInterfaceName);
-      const deadline = Date.now() + 4500;
+      const deadline = Date.now() + 5000;
       while (!stats.lastHandshakeAt && Date.now() < deadline) {
-        // Trigger tiny UDP reachability attempt through tunnel to prompt peer handshake if keepalive hasn't fired
         await new Promise((r) => setTimeout(r, 450));
+        promptTunnelHandshakePacket(probeTarget, 53);
         stats = await this.readWgStats(caps.wgBinaryPath, runtimeInterfaceName);
       }
 
@@ -355,12 +448,16 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
           protocol: 'wireguard',
           interfaceName: safeIface,
           runtimeInterfaceName,
+          routedInterface: routeCheck.routedInterface,
+          routeVerified: routeCheck.routeVerified,
           configPath: confPath,
           endpointHost: server.endpointHost,
           endpointPort: server.endpointPort
         },
         assignedTunnelIpV4: ifaceAddrs.ipv4 || server.tunnelAddressV4 || null,
         assignedTunnelIpV6: ifaceAddrs.ipv6 || server.tunnelAddressV6 || null,
+        routedInterface: routeCheck.routedInterface,
+        routeVerified: routeCheck.routeVerified,
         lastHandshakeAt: stats.lastHandshakeAt,
         bytesRx: stats.bytesRx,
         bytesTx: stats.bytesTx
@@ -374,12 +471,21 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
 
   public async disconnect(ctx: VpnActiveTunnelContext): Promise<void> {
     try {
+      const runtimeIface =
+        process.platform === 'darwin'
+          ? resolveMacOsUtunName(ctx.interfaceName) || ctx.runtimeInterfaceName || ctx.interfaceName
+          : ctx.interfaceName;
+      const ifaceAddrs = getInterfaceAddresses(runtimeIface);
+      const interfaceExists = Boolean(ifaceAddrs.ipv4 || ifaceAddrs.ipv6);
+
       if (process.platform === 'win32') {
         const wgExe = findExecutable('wireguard');
-        if (wgExe) {
-          await execFileAsync(wgExe, ['/uninstalltunnelservice', ctx.interfaceName], { timeout: 20_000 }).catch(() => {});
+        if (wgExe && interfaceExists) {
+          await execFileAsync(wgExe, ['/uninstalltunnelservice', ctx.interfaceName], { timeout: 20_000 }).catch(
+            () => {}
+          );
         }
-      } else {
+      } else if (interfaceExists) {
         const wgQuickPath = findExecutable('wg-quick');
         if (wgQuickPath && ctx.configPath && fs.existsSync(ctx.configPath)) {
           await this.runPrivilegedWgQuick(wgQuickPath, 'down', ctx.configPath).catch(() => {});
@@ -402,6 +508,8 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
         interfaceName: runtimeIface,
         assignedTunnelIpV4: null,
         assignedTunnelIpV6: null,
+        routedInterface: null,
+        routeVerified: false,
         lastHandshakeAt: null,
         bytesRx: null,
         bytesTx: null,
@@ -410,11 +518,13 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
     }
 
     const wgPath = findExecutable('wg');
-    const stats = wgPath
-      ? await this.readWgStats(wgPath, runtimeIface)
-      : { lastHandshakeAt: null, bytesRx: null, bytesTx: null };
+    const [stats, routeCheck] = await Promise.all([
+      wgPath
+        ? this.readWgStats(wgPath, runtimeIface)
+        : Promise.resolve({ lastHandshakeAt: null, bytesRx: null, bytesTx: null }),
+      verifyDefaultRouteInterface(runtimeIface)
+    ]);
 
-    // WireGuard rekeys every ~120s-180s; >210s without handshake indicates stalled peer
     const staleHandshake =
       stats.lastHandshakeAt !== null && Date.now() - stats.lastHandshakeAt > 210_000;
 
@@ -423,6 +533,8 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
       interfaceName: runtimeIface,
       assignedTunnelIpV4: addrs.ipv4,
       assignedTunnelIpV6: addrs.ipv6,
+      routedInterface: routeCheck.routedInterface,
+      routeVerified: routeCheck.routeVerified,
       lastHandshakeAt: stats.lastHandshakeAt,
       bytesRx: stats.bytesRx,
       bytesTx: stats.bytesTx,
@@ -430,7 +542,11 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
     };
   }
 
-  public async probeLatency(endpointHost: string, _endpointPort: number | null, timeoutMs = 2500): Promise<number | null> {
+  public async probeLatency(
+    endpointHost: string,
+    _endpointPort: number | null,
+    timeoutMs = 2500
+  ): Promise<number | null> {
     if (!isValidEndpointHost(endpointHost)) return null;
     try {
       const waitFlag = process.platform === 'darwin' ? ['-c', '1', '-W', String(timeoutMs)] : ['-c', '1', '-W', '2'];

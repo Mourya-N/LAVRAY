@@ -367,6 +367,15 @@ const lavrayApi = {
     invoke(IPC_CHANNELS.VPN_CLOUD_REGISTER_DEVICE, { cloudServerId }),
   revokeCloudVpnDevice: (cloudServerId: string) =>
     invoke(IPC_CHANNELS.VPN_CLOUD_REVOKE_DEVICE, { cloudServerId }),
+  exportVpnProfile: (serverId: string) => invoke(IPC_CHANNELS.VPN_EXPORT_PROFILE, { serverId }),
+  trustCurrentVpnNetwork: () => invoke(IPC_CHANNELS.VPN_TRUST_CURRENT_NETWORK),
+  listDedicatedVpnIps: () => invoke(IPC_CHANNELS.VPN_CLOUD_LIST_DEDICATED_IPS),
+  claimDedicatedVpnIp: (dedicatedIpId: string) =>
+    invoke(IPC_CHANNELS.VPN_CLOUD_CLAIM_DEDICATED_IP, { dedicatedIpId }),
+  releaseDedicatedVpnIp: (dedicatedIpId: string) =>
+    invoke(IPC_CHANNELS.VPN_CLOUD_RELEASE_DEDICATED_IP, { dedicatedIpId }),
+  connectMultiHopVpn: (entryServerId: string, exitServerId: string) =>
+    invoke(IPC_CHANNELS.VPN_CONNECT_MULTIHOP, { entryServerId, exitServerId }),
   onVpnStatusChanged: (cb: (status: unknown) => void) => subscribe(IPC_CHANNELS.VPN_STATE_CHANGED, cb),
 
   // Page selection / context menu actions

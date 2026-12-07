@@ -7,7 +7,7 @@ import { LavrayDatabase } from '@main/db/database';
 import { PlatformRepository } from '@main/db/repositories/platform-repo';
 import { AuditLogger } from '@main/security/audit-logger';
 import { SecretVault, redactObjectSecrets, redactSecrets } from '@main/security/secrets';
-import { VpnLeakShield } from '@main/vpn/leak-shield';
+import { VpnLeakShield, hostMatchesRule } from '@main/vpn/leak-shield';
 import { parseScutilNcList, parseScutilNcStatus } from '@main/vpn/macos-ne-adapter';
 import { VpnAdapterError, type VpnProviderAdapter } from '@main/vpn/provider';
 import { VpnService } from '@main/vpn/vpn-service';
@@ -239,6 +239,9 @@ describe('VpnService Connection Lifecycle, SecretVault & LeakShield', () => {
         supportsBrowserKillSwitch: true,
         supportsDoH: true,
         supportsWebRtcLeakShield: true,
+        supportsNetworkTrustDetection: true,
+        supportsMultiHop: false,
+        supportsDedicatedIp: false,
         summaryReason: null
       }),
       connect: async (srv, secrets) => {
@@ -254,6 +257,8 @@ describe('VpnService Connection Lifecycle, SecretVault & LeakShield', () => {
             endpointHost: srv.endpointHost,
             endpointPort: srv.endpointPort
           },
+          routedInterface: 'utun9',
+          routeVerified: true,
           assignedTunnelIpV4: '10.66.0.8',
           assignedTunnelIpV6: null,
           lastHandshakeAt: Date.now(),
@@ -370,6 +375,9 @@ describe('VpnService Connection Lifecycle, SecretVault & LeakShield', () => {
         supportsBrowserKillSwitch: true,
         supportsDoH: true,
         supportsWebRtcLeakShield: true,
+        supportsNetworkTrustDetection: true,
+        supportsMultiHop: false,
+        supportsDedicatedIp: false,
         summaryReason: null
       }),
       connect: async () => {
@@ -418,5 +426,190 @@ describe('VpnService Connection Lifecycle, SecretVault & LeakShield', () => {
     expect(VpnSettingsPatchSchema.safeParse({ dohTemplateUrl: 'https://dns.quad9.net/dns-query' }).success).toBe(true);
     expect(VpnImportWireGuardSchema.safeParse({ configText: 'bad' }).success).toBe(false);
     expect(VpnConnectSchema.safeParse({ serverId: '' }).success).toBe(false);
+  });
+
+  it('persists fail-closed crash recovery lockdown across restarts and clears it safely via recoverNetwork()', async () => {
+    const env = makeEnv();
+    try {
+      env.platformRepo.setSetting('vpn.settings', {
+        killSwitchEnabled: true,
+        lastKillSwitchRecoveryPending: true
+      });
+
+      const svc = new VpnService({
+        platformRepo: env.platformRepo,
+        vault: env.vault,
+        auditLogger: env.auditLogger,
+        leakShield: env.leakShield,
+        runtimeDir: path.join(env.dir, 'vpn-rt')
+      });
+      await svc.init();
+
+      const st = svc.getStatus();
+      expect(st.trafficBlocked).toBe(true);
+      expect(st.settings.lastKillSwitchRecoveryPending).toBe(true);
+      expect(env.leakShield.shouldBlockRequest('https://example.org').block).toBe(true);
+
+      const recovered = await svc.recoverNetwork();
+      expect(recovered.trafficBlocked).toBe(false);
+      expect(recovered.settings.lastKillSwitchRecoveryPending).toBe(false);
+      expect(env.leakShield.shouldBlockRequest('https://example.org').block).toBe(false);
+      await svc.dispose();
+    } finally {
+      env.db.close();
+      fs.rmSync(env.dir, { recursive: true, force: true });
+    }
+  });
+
+  it('handles sleep suspend/resume lifecycle, tracks server reliability & Kbps rates, and validates Split Tunneling non-bypassability', async () => {
+    const env = makeEnv();
+    let healthAlive = true;
+    let pollCounter = 0;
+
+    const adapter: VpnProviderAdapter = {
+      id: 'suspend_test_wg',
+      protocol: 'wireguard',
+      detectCapabilities: async () => ({
+        platform: 'darwin',
+        arch: 'arm64',
+        wireguardCliAvailable: true,
+        wgBinaryPath: '/opt/homebrew/bin/wg',
+        wgQuickBinaryPath: '/opt/homebrew/bin/wg-quick',
+        wireguardGoBinaryPath: '/opt/homebrew/bin/wireguard-go',
+        macosScutilAvailable: true,
+        macosPfctlAvailable: true,
+        macosSystemServices: [],
+        supportsSystemTunnel: true,
+        supportsSystemKillSwitch: true,
+        supportsBrowserKillSwitch: true,
+        supportsDoH: true,
+        supportsWebRtcLeakShield: true,
+        supportsNetworkTrustDetection: true,
+        supportsMultiHop: false,
+        supportsDedicatedIp: false,
+        summaryReason: null
+      }),
+      connect: async (srv) => {
+        healthAlive = true;
+        return {
+          context: {
+            serverId: srv.id,
+            protocol: 'wireguard',
+            interfaceName: 'lavraywg0',
+            runtimeInterfaceName: 'utun9',
+            configPath: null,
+            endpointHost: srv.endpointHost,
+            endpointPort: srv.endpointPort
+          },
+          routedInterface: 'utun9',
+          routeVerified: true,
+          assignedTunnelIpV4: '10.66.0.12',
+          assignedTunnelIpV6: null,
+          lastHandshakeAt: Date.now(),
+          bytesRx: 1000,
+          bytesTx: 2000
+        };
+      },
+      disconnect: async () => {},
+      pollHealth: async () => {
+        pollCounter += 1;
+        return healthAlive
+          ? {
+              alive: true,
+              interfaceName: 'utun9',
+              assignedTunnelIpV4: '10.66.0.12',
+              assignedTunnelIpV6: null,
+              lastHandshakeAt: Date.now(),
+              bytesRx: 1000 + pollCounter * 8192,
+              bytesTx: 2000 + pollCounter * 4096
+            }
+          : {
+              alive: false,
+              interfaceName: null,
+              assignedTunnelIpV4: null,
+              assignedTunnelIpV6: null,
+              lastHandshakeAt: null,
+              bytesRx: null,
+              bytesTx: null,
+              error: 'Tunnel interrupted by OS suspend'
+            };
+      },
+      probeLatency: async () => 15
+    };
+
+    try {
+      const svc = new VpnService({
+        platformRepo: env.platformRepo,
+        vault: env.vault,
+        auditLogger: env.auditLogger,
+        leakShield: env.leakShield,
+        runtimeDir: path.join(env.dir, 'vpn-rt'),
+        wireguardAdapter: adapter,
+        egressIpFetcher: async () => '203.0.113.88'
+      });
+      await svc.init();
+
+      const kp1 = generateWireGuardKeyPair();
+      const kp2 = generateWireGuardKeyPair();
+      const srv = await svc.importWireGuardConfig(
+        `[Interface]\nPrivateKey = ${kp1.privateKey}\nAddress = 10.66.0.12/32\nDNS = 1.1.1.1\n\n[Peer]\nPublicKey = ${kp2.publicKey}\nEndpoint = 203.0.113.88:51820\nAllowedIPs = 0.0.0.0/0`,
+        { name: 'Tokyo WireGuard', country: 'Japan', countryCode: 'JP', city: 'Tokyo' }
+      );
+
+      const exportedConf = svc.exportWireGuardConfig(srv.id);
+      expect(exportedConf).toContain(`PrivateKey = ${kp1.privateKey}`);
+      expect(exportedConf).toContain('Endpoint = 203.0.113.88:51820');
+
+      const domainRule = { id: 'test-dom', pattern: 'bank.com', kind: 'domain' as const, enabled: true };
+      expect(hostMatchesRule('sub.bank.com', domainRule)).toBe(true);
+      expect(hostMatchesRule('evilbank.com', domainRule)).toBe(false);
+
+      await svc.updateSettings({
+        splitTunnelMode: 'exclude_destinations',
+        splitTunnelRules: [
+          { id: 'r1', pattern: 'bank.com', kind: 'domain', enabled: true },
+          { id: 'r2', pattern: '192.168.10.0/24', kind: 'cidr', enabled: true }
+        ]
+      });
+
+      const connected = await svc.connect({ serverId: srv.id });
+      expect(connected.state).toBe('connected');
+      expect(connected.leakShield.splitTunnelActive).toBe(true);
+      expect(env.leakShield.classifyDestinationRouting('login.bank.com')).toBe('direct_split');
+      expect(env.leakShield.classifyDestinationRouting('duckduckgo.com')).toBe('vpn');
+
+      await new Promise((r) => setTimeout(r, 25));
+      await svc.pollTunnelHealth();
+      const afterPoll = svc.getStatus();
+      expect(afterPoll.bandwidthRxKbps).not.toBeNull();
+      expect((afterPoll.bandwidthRxKbps ?? 0) >= 0).toBe(true);
+
+      svc.handleSystemSuspend();
+      healthAlive = false;
+      await svc.handleSystemResume();
+
+      const afterWake = svc.getStatus();
+      expect(afterWake.trafficBlocked).toBe(true);
+      expect(env.leakShield.shouldBlockRequest('https://login.bank.com/').block).toBe(true);
+
+      const trusted = await svc.trustCurrentNetwork();
+      if (trusted.networkEnvironment.fingerprint) {
+        expect(trusted.networkEnvironment.trustStatus).toBe('trusted');
+      }
+
+      const multiHopSt = await svc.connectMultiHop(srv.id, srv.id);
+      expect(multiHopSt.state).toBe('configuration_required');
+      expect(multiHopSt.errorCode).toBe('MULTIHOP_INFRA_REQUIRED');
+
+      const updatedServers = svc.listServers();
+      expect((updatedServers[0].successCount ?? 0) >= 1).toBe(true);
+      expect(typeof updatedServers[0].successRate).toBe('number');
+
+      await svc.recoverNetwork();
+      await svc.dispose();
+    } finally {
+      env.db.close();
+      fs.rmSync(env.dir, { recursive: true, force: true });
+    }
   });
 });

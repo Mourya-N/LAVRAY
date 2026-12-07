@@ -242,7 +242,13 @@ export const IPC_CHANNELS = {
   VPN_GENERATE_KEYPAIR: 'lavray:vpn:generate-keypair',
   VPN_CLOUD_REFRESH_SERVERS: 'lavray:vpn:cloud-refresh-servers',
   VPN_CLOUD_REGISTER_DEVICE: 'lavray:vpn:cloud-register-device',
-  VPN_CLOUD_REVOKE_DEVICE: 'lavray:vpn:cloud-revoke-device'
+  VPN_CLOUD_REVOKE_DEVICE: 'lavray:vpn:cloud-revoke-device',
+  VPN_EXPORT_PROFILE: 'lavray:vpn:export-profile',
+  VPN_TRUST_CURRENT_NETWORK: 'lavray:vpn:trust-current-network',
+  VPN_CLOUD_LIST_DEDICATED_IPS: 'lavray:vpn:cloud-list-dedicated-ips',
+  VPN_CLOUD_CLAIM_DEDICATED_IP: 'lavray:vpn:cloud-claim-dedicated-ip',
+  VPN_CLOUD_RELEASE_DEDICATED_IP: 'lavray:vpn:cloud-release-dedicated-ip',
+  VPN_CONNECT_MULTIHOP: 'lavray:vpn:connect-multihop'
 } as const;
 
 export const TabCreateSchema = z.object({
@@ -409,9 +415,17 @@ export const VpnMacOsServiceSchema = z.object({
   city: z.string().min(1).max(80).optional()
 });
 
+export const VpnSplitTunnelRuleSchema = z.object({
+  id: z.string().min(1).max(64),
+  pattern: z.string().min(1).max(255),
+  kind: z.enum(['domain', 'cidr']),
+  enabled: z.boolean()
+});
+
 export const VpnSettingsPatchSchema = z.object({
   autoConnectOnLaunch: z.boolean().optional(),
   autoConnectUntrustedWifi: z.boolean().optional(),
+  trustedNetworkFingerprints: z.array(z.string().min(1).max(128)).max(50).optional(),
   fastestServerEnabled: z.boolean().optional(),
   preferredServerId: z.string().min(1).max(128).nullable().optional(),
   killSwitchEnabled: z.boolean().optional(),
@@ -426,8 +440,19 @@ export const VpnSettingsPatchSchema = z.object({
     .optional(),
   ipv6Mode: z.enum(['block_unrouted', 'allow_tunneled', 'system_default']).optional(),
   webrtcPolicy: z.enum(['disable_non_proxied_udp', 'default_public_interface_only', 'default']).optional(),
+  splitTunnelMode: z.enum(['all', 'exclude_destinations', 'include_only']).optional(),
+  splitTunnelRules: z.array(VpnSplitTunnelRuleSchema).max(100).optional(),
   autoReconnect: z.boolean().optional(),
   notificationsEnabled: z.boolean().optional()
+});
+
+export const VpnMultiHopConnectSchema = z.object({
+  entryServerId: z.string().min(1).max(128),
+  exitServerId: z.string().min(1).max(128)
+});
+
+export const VpnDedicatedIpIdSchema = z.object({
+  dedicatedIpId: z.string().min(1).max(128)
 });
 
 export const VpnCloudServerIdSchema = z.object({

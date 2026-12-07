@@ -9,8 +9,11 @@ describe('LAVRAY Cloud Backend VPN Control Plane Integration', () => {
   let server: http.Server;
   let baseUrl = '';
   let accessToken = '';
+  let secondUserToken = '';
 
   const nodeKp = generateWireGuardKeyPair();
+  const entryKp = generateWireGuardKeyPair();
+  const exitKp = generateWireGuardKeyPair();
 
   beforeAll(async () => {
     const config = loadBackendConfig({
@@ -30,7 +33,49 @@ describe('LAVRAY Cloud Backend VPN Control Plane Integration', () => {
           dnsServers: ['10.66.0.1'],
           allowedIps: ['0.0.0.0/0'],
           mtu: 1420,
-          maxPeers: 10
+          maxPeers: 2
+        },
+        {
+          id: 'ch-zrh-entry',
+          name: 'Zurich Entry',
+          country: 'Switzerland',
+          countryCode: 'CH',
+          city: 'Zurich',
+          endpointHost: '198.51.100.78',
+          endpointPort: 51820,
+          publicKey: entryKp.publicKey,
+          tunnelCidrV4: '10.67.0.0/29',
+          dnsServers: ['9.9.9.9'],
+          allowedIps: ['0.0.0.0/0'],
+          mtu: 1380,
+          maxPeers: 5,
+          multiHopRole: 'entry',
+          multiHopPairedExitId: 'se-sto-exit'
+        },
+        {
+          id: 'se-sto-exit',
+          name: 'Stockholm Exit',
+          country: 'Sweden',
+          countryCode: 'SE',
+          city: 'Stockholm',
+          endpointHost: '198.51.100.79',
+          endpointPort: 51820,
+          publicKey: exitKp.publicKey,
+          tunnelCidrV4: '10.68.0.0/29',
+          dnsServers: ['9.9.9.9'],
+          allowedIps: ['0.0.0.0/0'],
+          mtu: 1380,
+          maxPeers: 5,
+          multiHopRole: 'exit'
+        }
+      ]),
+      LAVRAY_VPN_DEDICATED_IPS_JSON: JSON.stringify([
+        {
+          id: 'dip-de-01',
+          serverId: 'de-fra-01',
+          country: 'Germany',
+          city: 'Frankfurt',
+          ipAddress: '10.66.0.6'
         }
       ])
     });
@@ -58,20 +103,38 @@ describe('LAVRAY Cloud Backend VPN Control Plane Integration', () => {
     });
     const regBody = (await regRes.json()) as { accessToken: string };
     accessToken = regBody.accessToken;
+
+    const regRes2 = await fetch(`${baseUrl}/api/v1/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'vpn-tester-2@lavray.test',
+        password: 'StrongPassword123!',
+        deviceId: 'dev-other'
+      })
+    });
+    const regBody2 = (await regRes2.json()) as { accessToken: string };
+    secondUserToken = regBody2.accessToken;
   });
 
   afterAll(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
-  it('lists configured servers without exposing server private keys', async () => {
+  it('lists configured servers without exposing server private keys and reports multi-hop readiness', async () => {
     const res = await fetch(`${baseUrl}/api/v1/vpn/servers`);
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { configured: boolean; servers: Array<Record<string, unknown>> };
+    const body = (await res.json()) as {
+      configured: boolean;
+      supportsMultiHop: boolean;
+      servers: Array<Record<string, unknown>>;
+    };
     expect(body.configured).toBe(true);
-    expect(body.servers).toHaveLength(1);
+    expect(body.supportsMultiHop).toBe(true);
+    expect(body.servers).toHaveLength(3);
     expect(body.servers[0].publicKey).toBe(nodeKp.publicKey);
     expect(body.servers[0].privateKey).toBeUndefined();
+    expect(body.servers.find((s) => s.id === 'ch-zrh-entry')?.multiHopRole).toBe('entry');
   });
 
   it('rejects unauthenticated or invalid public key device registration', async () => {
@@ -127,5 +190,50 @@ describe('LAVRAY Cloud Backend VPN Control Plane Integration', () => {
     expect(revokeRes.status).toBe(200);
     const revokeBody = (await revokeRes.json()) as { revokedCount: number };
     expect(revokeBody.revokedCount).toBe(1);
+
+    // Verify activePeers decremented after revocation
+    const afterRevokeServers = await (await fetch(`${baseUrl}/api/v1/vpn/servers`)).json() as {
+      servers: Array<{ id: string; activePeers: number }>;
+    };
+    expect(afterRevokeServers.servers.find((s) => s.id === 'de-fra-01')?.activePeers).toBe(1);
+  });
+
+  it('enforces Dedicated IP claim, ownership isolation, and release lifecycle', async () => {
+    const list1 = await fetch(`${baseUrl}/api/v1/vpn/dedicated-ips`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    expect(list1.status).toBe(200);
+    const body1 = (await list1.json()) as { configured: boolean; items: Array<{ id: string; available: boolean }> };
+    expect(body1.configured).toBe(true);
+    expect(body1.items[0].available).toBe(true);
+
+    // Claim by user 1
+    const claimRes = await fetch(`${baseUrl}/api/v1/vpn/dedicated-ips/claim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ dedicatedIpId: 'dip-de-01', deviceId: 'dev-1' })
+    });
+    expect(claimRes.status).toBe(200);
+    const claimBody = (await claimRes.json()) as { item: { available: boolean; ipAddress: string } };
+    expect(claimBody.item.available).toBe(false);
+    expect(claimBody.item.ipAddress).toBe('10.66.0.6');
+
+    // Second user must NOT be able to release user 1's dedicated IP
+    const hijackRelease = await fetch(`${baseUrl}/api/v1/vpn/dedicated-ips/release`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secondUserToken}` },
+      body: JSON.stringify({ dedicatedIpId: 'dip-de-01' })
+    });
+    expect(hijackRelease.status).toBe(400);
+
+    // Owner releases cleanly -> becomes available again
+    const releaseRes = await fetch(`${baseUrl}/api/v1/vpn/dedicated-ips/release`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ dedicatedIpId: 'dip-de-01' })
+    });
+    expect(releaseRes.status).toBe(200);
+    const releaseBody = (await releaseRes.json()) as { item: { available: boolean } };
+    expect(releaseBody.item.available).toBe(true);
   });
 });

@@ -1,6 +1,8 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
 import { promisify } from 'node:util';
 import type { App, Session, WebContents } from 'electron';
 import type {
@@ -8,9 +10,12 @@ import type {
   VpnDnsMode,
   VpnIpv6Mode,
   VpnSettings,
+  VpnSplitTunnelMode,
+  VpnSplitTunnelRule,
   VpnWebRtcPolicy
 } from '@shared/types';
-import { isValidEndpointHost } from './wireguard-config';
+import { wipeAndRemoveFile } from './wireguard-adapter';
+import { isValidCidr, isValidEndpointHost } from './wireguard-config';
 
 const execFileAsync = promisify(execFile);
 
@@ -18,6 +23,32 @@ export interface VpnHostResolverState {
   enableBuiltInResolver: boolean;
   secureDnsMode: 'off' | 'automatic' | 'secure';
   secureDnsServers: string[];
+}
+
+function ip4ToNum(ip: string): number {
+  const p = ip.split('.').map(Number);
+  return ((p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]) >>> 0;
+}
+
+export function hostMatchesRule(host: string, rule: VpnSplitTunnelRule): boolean {
+  const cleanHost = host.toLowerCase().trim();
+  const pat = rule.pattern.toLowerCase().trim();
+  if (!cleanHost || !pat) return false;
+
+  if (rule.kind === 'domain') {
+    const normalized = pat.replace(/^\*\./, '').replace(/^\./, '');
+    return cleanHost === normalized || cleanHost.endsWith(`.${normalized}`);
+  }
+
+  if (rule.kind === 'cidr') {
+    const check = isValidCidr(pat);
+    if (!check.valid || check.family !== 4 || !net.isIPv4(cleanHost)) return false;
+    const [base, prefixStr] = pat.split('/');
+    const prefix = prefixStr !== undefined ? Number(prefixStr) : 32;
+    const mask = prefix === 0 ? 0 : (~((1 << (32 - prefix)) - 1)) >>> 0;
+    return (ip4ToNum(cleanHost) & mask) === (ip4ToNum(base) & mask);
+  }
+  return false;
 }
 
 export class VpnLeakShield {
@@ -31,7 +62,10 @@ export class VpnLeakShield {
   private dohTemplateUrl = 'https://dns.quad9.net/dns-query';
   private ipv6Mode: VpnIpv6Mode = 'block_unrouted';
   private webrtcPolicy: VpnWebRtcPolicy = 'disable_non_proxied_udp';
+  private splitTunnelMode: VpnSplitTunnelMode = 'all';
+  private splitTunnelRules: VpnSplitTunnelRule[] = [];
   private systemPfArmed = false;
+  private pfAnchorFilePath: string | null = null;
   private hostResolverState: VpnHostResolverState = {
     enableBuiltInResolver: true,
     secureDnsMode: 'automatic',
@@ -90,17 +124,34 @@ export class VpnLeakShield {
     return this.webrtcPolicy;
   }
 
+  public verifyWebRtcOnAllTabs(): { tabCount: number; policy: VpnWebRtcPolicy; enforced: boolean } {
+    const tabs = this.getWebContentsList ? this.getWebContentsList() : [];
+    const policy = this.getEffectiveWebRtcPolicy();
+    for (const wc of tabs) {
+      this.applyWebRtcToWebContents(wc);
+    }
+    return {
+      tabCount: tabs.length,
+      policy,
+      enforced: policy === 'disable_non_proxied_udp' || policy === 'default_public_interface_only'
+    };
+  }
+
   public getLeakShieldSummary(settings: VpnSettings) {
     const dohEnabled =
-      settings.dnsMode === 'doh_strict' ||
-      (settings.dnsMode === 'tunnel_and_doh' &&
-        (this.tunnelState === 'connected' || this.tunnelState === 'connecting' || this.tunnelState === 'reconnecting'));
+      !this.trafficBlocked &&
+      (settings.dnsMode === 'doh_strict' ||
+        (settings.dnsMode === 'tunnel_and_doh' &&
+          (this.tunnelState === 'connected' ||
+            this.tunnelState === 'connecting' ||
+            this.tunnelState === 'reconnecting')));
     return {
       dnsMode: this.dnsMode,
       dohEnabled,
       webrtcPolicy: this.getEffectiveWebRtcPolicy(),
-      ipv6BlockedInBrowser:
-        this.ipv6Mode === 'block_unrouted' && !this.tunnelHasIpv6,
+      ipv6BlockedInBrowser: this.ipv6Mode === 'block_unrouted' && !this.tunnelHasIpv6,
+      splitTunnelActive:
+        this.splitTunnelMode !== 'all' && this.splitTunnelRules.some((r) => r.enabled),
       systemPfArmed: this.systemPfArmed
     };
   }
@@ -126,6 +177,10 @@ export class VpnLeakShield {
     this.dohTemplateUrl = params.settings.dohTemplateUrl;
     this.ipv6Mode = params.settings.ipv6Mode;
     this.webrtcPolicy = params.settings.webrtcPolicy;
+    this.splitTunnelMode = params.settings.splitTunnelMode;
+    this.splitTunnelRules = Array.isArray(params.settings.splitTunnelRules)
+      ? params.settings.splitTunnelRules.map((r) => ({ ...r }))
+      : [];
     this.trafficBlocked = params.trafficBlocked;
     this.blockReason = params.blockReason;
 
@@ -177,14 +232,20 @@ export class VpnLeakShield {
       this.tunnelState === 'reconnecting';
 
     let nextState: VpnHostResolverState;
-    if (this.dnsMode === 'doh_strict' || (this.dnsMode === 'tunnel_and_doh' && tunnelOrActive)) {
+    if (this.trafficBlocked) {
+      // Fail closed on Chromium HostResolver DoH servers so blocked destinations aren't pre-resolved externally
+      nextState = {
+        enableBuiltInResolver: true,
+        secureDnsMode: 'off',
+        secureDnsServers: []
+      };
+    } else if (this.dnsMode === 'doh_strict' || (this.dnsMode === 'tunnel_and_doh' && tunnelOrActive)) {
       nextState = {
         enableBuiltInResolver: true,
         secureDnsMode: 'secure',
         secureDnsServers: [this.dohTemplateUrl]
       };
     } else if (this.dnsMode === 'tunnel_dns' && tunnelOrActive) {
-      // Let traffic inside the WireGuard utun interface use tunnel-pushed DNS without external DoH bypass
       nextState = {
         enableBuiltInResolver: true,
         secureDnsMode: 'off',
@@ -215,8 +276,26 @@ export class VpnLeakShield {
   }
 
   /**
-   * Evaluates whether an outbound HTTP/HTTPS/WS/FTP URL must be blocked due to Kill Switch
-   * or unrouted IPv6 leak policy.
+   * Evaluates split-tunneling route classification for a destination hostname/IP.
+   * NOTE: Does NOT permit bypassing an engaged Kill Switch!
+   */
+  public classifyDestinationRouting(host: string): 'vpn' | 'direct_split' {
+    const activeRules = this.splitTunnelRules.filter((r) => r.enabled);
+    if (this.splitTunnelMode === 'all' || activeRules.length === 0) return 'vpn';
+
+    const matched = activeRules.some((r) => hostMatchesRule(host, r));
+    if (this.splitTunnelMode === 'exclude_destinations') {
+      return matched ? 'direct_split' : 'vpn';
+    }
+    if (this.splitTunnelMode === 'include_only') {
+      return matched ? 'vpn' : 'direct_split';
+    }
+    return 'vpn';
+  }
+
+  /**
+   * Evaluates whether an outbound HTTP/HTTPS/WS/FTP URL must be blocked due to Kill Switch,
+   * unrouted IPv6 leak policy, or strict split-tunnel protection.
    */
   public shouldBlockRequest(requestUrl: string): { block: boolean; reason?: string } {
     if (!requestUrl) return { block: false };
@@ -243,10 +322,21 @@ export class VpnLeakShield {
     }
 
     const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-    // Keep loopback exempt so local HAYA Ollama / local search backend & E2E fixtures can remain explicit or testable
     const isLoopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
 
     if (!isLoopback) {
+      if (this.trafficBlocked) {
+        const isVpnControlEndpoint =
+          (this.allowedEndpointHost && host === this.allowedEndpointHost) ||
+          (this.allowedCloudHost && host === this.allowedCloudHost);
+        if (!isVpnControlEndpoint) {
+          return {
+            block: true,
+            reason: this.blockReason || 'VPN Kill Switch engaged — outbound browser traffic blocked'
+          };
+        }
+      }
+
       if (
         this.ipv6Mode === 'block_unrouted' &&
         !this.tunnelHasIpv6 &&
@@ -261,21 +351,45 @@ export class VpnLeakShield {
           reason: 'Blocked direct IPv6 literal connection to prevent IPv6 tunnel bypass'
         };
       }
-
-      if (this.trafficBlocked) {
-        const isVpnControlEndpoint =
-          (this.allowedEndpointHost && host === this.allowedEndpointHost) ||
-          (this.allowedCloudHost && host === this.allowedCloudHost);
-        if (!isVpnControlEndpoint) {
-          return {
-            block: true,
-            reason: this.blockReason || 'VPN Kill Switch engaged — outbound browser traffic blocked'
-          };
-        }
-      }
     }
 
     return { block: false };
+  }
+
+  public async inspectSystemDnsServers(): Promise<string[]> {
+    const servers = new Set<string>();
+    try {
+      if (process.platform === 'darwin' && fs.existsSync('/usr/sbin/scutil')) {
+        const { stdout } = await execFileAsync('/usr/sbin/scutil', ['--dns'], { timeout: 2500 });
+        for (const line of stdout.split(/\r?\n/)) {
+          const m = /^\s*nameserver\[\d+\]\s*:\s*([^\s]+)/i.exec(line);
+          if (m) servers.add(m[1].trim());
+        }
+      } else if (fs.existsSync('/etc/resolv.conf')) {
+        const raw = fs.readFileSync('/etc/resolv.conf', 'utf8');
+        for (const line of raw.split(/\r?\n/)) {
+          const m = /^\s*nameserver\s+([^\s#]+)/i.exec(line);
+          if (m) servers.add(m[1].trim());
+        }
+      }
+    } catch {
+      // best effort
+    }
+    return Array.from(servers);
+  }
+
+  public inspectNonTunnelGlobalIpv6(): string[] {
+    const found: string[] = [];
+    const ifaces = os.networkInterfaces();
+    for (const [name, entries] of Object.entries(ifaces)) {
+      if (!entries || /^(lo|utun|wg|tun|tap)\d*/i.test(name)) continue;
+      for (const e of entries) {
+        if (e.family === 'IPv6' && !e.internal && !e.address.toLowerCase().startsWith('fe80:')) {
+          found.push(`${name}:${e.address}`);
+        }
+      }
+    }
+    return found;
   }
 
   public async probeMacOsPfAnchor(): Promise<boolean> {
@@ -287,7 +401,7 @@ export class VpnLeakShield {
       const { stdout } = await execFileAsync('/sbin/pfctl', ['-a', 'com.lavray.vpn.killswitch', '-sr'], {
         timeout: 2000
       });
-      this.systemPfArmed = stdout.trim().length > 0;
+      this.systemPfArmed = stdout.includes('block drop out all');
       return this.systemPfArmed;
     } catch {
       this.systemPfArmed = false;
@@ -309,7 +423,76 @@ export class VpnLeakShield {
       'pass quick from any to 172.16.0.0/12',
       `pass out quick proto udp to ${endpointHost} port ${safePort}`,
       `pass quick on ${safeIface} all`,
-      'block drop out all'
+      'block drop out all',
+      ''
     ].join('\n');
+  }
+
+  public async armMacOsPfAnchor(opts: {
+    runtimeDir: string;
+    endpointHost: string;
+    endpointPort: number;
+    ifaceName?: string;
+  }): Promise<{ armed: boolean; error?: string }> {
+    if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
+      return { armed: false, error: 'macOS pfctl unavailable on this platform' };
+    }
+    const rules = this.generateMacOsPfAnchorRules(opts.endpointHost, opts.endpointPort, opts.ifaceName);
+    fs.mkdirSync(opts.runtimeDir, { recursive: true, mode: 0o700 });
+    const pfFile = path.join(opts.runtimeDir, 'lavray-pf.conf');
+    fs.writeFileSync(pfFile, rules, { encoding: 'utf8', mode: 0o600 });
+    this.pfAnchorFilePath = pfFile;
+
+    const sq = (v: string) => `'${v.replace(/'/g, "'\\''")}'`;
+    const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
+    try {
+      if (isRoot) {
+        await execFileAsync('/sbin/pfctl', ['-a', 'com.lavray.vpn.killswitch', '-f', pfFile], { timeout: 5000 });
+        await execFileAsync('/sbin/pfctl', ['-e'], { timeout: 5000 }).catch(() => {});
+      } else {
+        try {
+          await execFileAsync('/usr/bin/sudo', ['-n', '/sbin/pfctl', '-a', 'com.lavray.vpn.killswitch', '-f', pfFile], {
+            timeout: 5000
+          });
+        } catch {
+          const cmd = `/sbin/pfctl -a com.lavray.vpn.killswitch -f ${sq(pfFile)} && (/sbin/pfctl -e || true)`;
+          await execFileAsync('/usr/bin/osascript', ['-e', `do shell script ${JSON.stringify(cmd)} with administrator privileges`], {
+            timeout: 30_000
+          });
+        }
+      }
+      const verified = await this.probeMacOsPfAnchor();
+      return { armed: verified, ...(verified ? {} : { error: 'PF anchor loaded but rule verification returned empty' }) };
+    } catch (err) {
+      this.systemPfArmed = false;
+      wipeAndRemoveFile(pfFile);
+      return {
+        armed: false,
+        error: err instanceof Error ? err.message : 'Failed to arm macOS PF Kill Switch anchor'
+      };
+    }
+  }
+
+  public async disarmMacOsPfAnchor(): Promise<void> {
+    if (this.pfAnchorFilePath) {
+      wipeAndRemoveFile(this.pfAnchorFilePath);
+      this.pfAnchorFilePath = null;
+    }
+    if (process.platform !== 'darwin' || !this.systemPfArmed) {
+      this.systemPfArmed = false;
+      return;
+    }
+    try {
+      const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
+      if (isRoot) {
+        await execFileAsync('/sbin/pfctl', ['-a', 'com.lavray.vpn.killswitch', '-F', 'all'], { timeout: 5000 });
+      } else {
+        await execFileAsync('/usr/bin/sudo', ['-n', '/sbin/pfctl', '-a', 'com.lavray.vpn.killswitch', '-F', 'all'], {
+          timeout: 5000
+        }).catch(() => {});
+      }
+    } finally {
+      this.systemPfArmed = false;
+    }
   }
 }

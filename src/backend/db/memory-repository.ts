@@ -21,7 +21,8 @@ import type {
   SyncPullResponse,
   SyncRecordEnvelope,
   VpnCloudDeviceRegistration,
-  VpnCloudServerRecord
+  VpnCloudServerRecord,
+  VpnDedicatedIpRecord
 } from '@shared/types';
 import { cosineSimilarity } from '@shared/text-utils';
 import type {
@@ -68,6 +69,7 @@ export class InMemoryCloudRepository implements CloudRepository {
   private readonly audits: CloudAuditEventRecord[] = [];
   private readonly vpnServers = new Map<string, VpnCloudServerRecord>();
   private readonly vpnRegistrations = new Map<string, VpnCloudDeviceRegistration>();
+  private readonly vpnDedicatedIps = new Map<string, VpnDedicatedIpRecord>();
 
   public async ping(): Promise<boolean> {
     return true;
@@ -866,6 +868,17 @@ export class InMemoryCloudRepository implements CloudRepository {
     for (const [k, v] of this.vpnRegistrations.entries()) {
       if (v.userId === userId) this.vpnRegistrations.delete(k);
     }
+    for (const [k, v] of this.vpnDedicatedIps.entries()) {
+      if (v.assignedUserId === userId) {
+        this.vpnDedicatedIps.set(k, {
+          ...v,
+          assignedUserId: null,
+          assignedDeviceId: null,
+          revokedAt: Date.now(),
+          available: true
+        });
+      }
+    }
   }
 
   public async upsertVpnServer(server: VpnCloudServerRecord): Promise<VpnCloudServerRecord> {
@@ -910,5 +923,15 @@ export class InMemoryCloudRepository implements CloudRepository {
       }
     }
     return count;
+  }
+
+  public async upsertVpnDedicatedIp(ip: VpnDedicatedIpRecord): Promise<VpnDedicatedIpRecord> {
+    const saved = { ...ip };
+    this.vpnDedicatedIps.set(saved.id, saved);
+    return saved;
+  }
+
+  public async listVpnDedicatedIps(): Promise<VpnDedicatedIpRecord[]> {
+    return Array.from(this.vpnDedicatedIps.values()).map((d) => ({ ...d }));
   }
 }

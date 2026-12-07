@@ -14,6 +14,8 @@ export interface VpnActiveTunnelContext {
   protocol: VpnProtocol;
   interfaceName: string;
   runtimeInterfaceName: string | null;
+  routedInterface?: string | null;
+  routeVerified?: boolean;
   configPath: string | null;
   endpointHost: string;
   endpointPort: number | null;
@@ -24,6 +26,8 @@ export interface VpnAdapterConnectResult {
   context: VpnActiveTunnelContext;
   assignedTunnelIpV4: string | null;
   assignedTunnelIpV6: string | null;
+  routedInterface: string | null;
+  routeVerified: boolean;
   lastHandshakeAt: number | null;
   bytesRx: number | null;
   bytesTx: number | null;
@@ -34,6 +38,8 @@ export interface VpnTunnelHealthSnapshot {
   interfaceName: string | null;
   assignedTunnelIpV4: string | null;
   assignedTunnelIpV6: string | null;
+  routedInterface?: string | null;
+  routeVerified?: boolean;
   lastHandshakeAt: number | null;
   bytesRx: number | null;
   bytesTx: number | null;
@@ -46,6 +52,7 @@ export type VpnAdapterErrorCode =
   | 'CONFIG_MISSING'
   | 'HANDSHAKE_TIMEOUT'
   | 'INTERFACE_MISSING'
+  | 'ROUTE_UNVERIFIED'
   | 'TUNNEL_FAILED';
 
 export class VpnAdapterError extends Error {
@@ -65,7 +72,7 @@ export interface VpnProviderAdapter {
   connect(
     server: VpnServerProfile,
     secrets: VpnTunnelSecretMaterial | null,
-    options: { interfaceName: string; runtimeDir: string }
+    options: { interfaceName: string; runtimeDir: string; allowedIpsOverride?: string[] }
   ): Promise<VpnAdapterConnectResult>;
   disconnect(ctx: VpnActiveTunnelContext): Promise<void>;
   pollHealth(ctx: VpnActiveTunnelContext): Promise<VpnTunnelHealthSnapshot>;

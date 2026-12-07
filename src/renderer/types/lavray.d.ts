@@ -468,6 +468,12 @@ export interface LavrayBridge {
   refreshCloudVpnServers: () => Promise<import('@shared/types').VpnServerProfile[]>;
   registerCloudVpnDevice: (cloudServerId: string) => Promise<import('@shared/types').VpnServerProfile>;
   revokeCloudVpnDevice: (cloudServerId: string) => Promise<import('@shared/types').VpnServerProfile[]>;
+  exportVpnProfile: (serverId: string) => Promise<{ saved: boolean; filePath?: string }>;
+  trustCurrentVpnNetwork: () => Promise<import('@shared/types').VpnStatus>;
+  listDedicatedVpnIps: () => Promise<{ configured: boolean; items: import('@shared/types').VpnDedicatedIpRecord[] }>;
+  claimDedicatedVpnIp: (dedicatedIpId: string) => Promise<import('@shared/types').VpnDedicatedIpRecord>;
+  releaseDedicatedVpnIp: (dedicatedIpId: string) => Promise<import('@shared/types').VpnDedicatedIpRecord>;
+  connectMultiHopVpn: (entryServerId: string, exitServerId: string) => Promise<import('@shared/types').VpnStatus>;
   onVpnStatusChanged: (cb: (status: import('@shared/types').VpnStatus) => void) => () => void;
 
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) => () => void;
