@@ -125,7 +125,23 @@ function stripJsonCodeFences(raw: string): string {
   }
 }
 
-function extractFallbackToolCalls(
+function normalizeTrailingCommas(jsonStr: string): string {
+  return jsonStr.replace(/,\s*([}\]])/g, '$1');
+}
+
+function tryParseJsonLoose<T>(raw: string): T | null {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    try {
+      return JSON.parse(normalizeTrailingCommas(raw)) as T;
+    } catch {
+      return null;
+    }
+  }
+}
+
+export function extractFallbackToolCalls(
   rawText: string,
   allowedToolNames?: Set<string>
 ): { functionCalls: ModelFunctionCall[]; cleanedText: string } {
@@ -135,28 +151,29 @@ function extractFallbackToolCalls(
   const calls: ModelFunctionCall[] = [];
   let cleaned = trimmed;
 
+  const tryExtractFromObj = (obj: Record<string, unknown> | null): ModelFunctionCall | 'finish' | null => {
+    if (!obj || typeof obj !== 'object') return null;
+    const rawName = String(obj.name || obj.tool || obj.tool_name || obj.action || obj.function || '').trim();
+    const rawArgs = obj.arguments ?? obj.args ?? obj.parameters ?? {};
+    const argsObj =
+      typeof rawArgs === 'string'
+        ? tryParseJsonLoose<Record<string, unknown>>(rawArgs) ?? {}
+        : ((rawArgs as Record<string, unknown>) ?? {});
+    if (rawName === 'finish' || rawName === 'done') return 'finish';
+    if (rawName && (!allowedToolNames || allowedToolNames.has(rawName))) {
+      return { name: rawName, args: argsObj };
+    }
+    return null;
+  };
+
   // 1. Qwen/Hermes <tool_call>{...}</tool_call> tags
   const tagRegex = /<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/gi;
   let match: RegExpExecArray | null;
   while ((match = tagRegex.exec(trimmed)) !== null) {
-    try {
-      const obj = JSON.parse(stripJsonCodeFences(match[1])) as {
-        name?: string;
-        tool?: string;
-        arguments?: Record<string, unknown> | string;
-        args?: Record<string, unknown> | string;
-      };
-      const name = (obj.name || obj.tool || '').trim();
-      if (name && (!allowedToolNames || allowedToolNames.has(name))) {
-        const rawArgs = obj.arguments ?? obj.args ?? {};
-        const args =
-          typeof rawArgs === 'string'
-            ? (JSON.parse(rawArgs) as Record<string, unknown>)
-            : (rawArgs as Record<string, unknown>);
-        calls.push({ name, args: args ?? {} });
-      }
-    } catch {
-      // ignore malformed tag
+    const obj = tryParseJsonLoose<Record<string, unknown>>(stripJsonCodeFences(match[1]));
+    const extracted = tryExtractFromObj(obj);
+    if (extracted && extracted !== 'finish') {
+      calls.push(extracted);
     }
   }
   if (calls.length > 0) {
@@ -164,32 +181,45 @@ function extractFallbackToolCalls(
     return { functionCalls: calls, cleanedText: cleaned };
   }
 
-  // 2. Direct JSON object fallback: {"tool":"navigate","args":{...}} or {"name":"navigate","arguments":{...}}
+  // 2. Embedded fenced ```json { ... } ``` blocks inside prose
+  const fenceRegex = /```(?:json)?\s*\n([\s\S]*?)\n```/gi;
+  let fenceMatch: RegExpExecArray | null;
+  while ((fenceMatch = fenceRegex.exec(trimmed)) !== null) {
+    const obj = tryParseJsonLoose<Record<string, unknown>>(fenceMatch[1].trim());
+    const extracted = tryExtractFromObj(obj);
+    if (extracted === 'finish' && obj) {
+      const answer =
+        (typeof (obj.args as Record<string, unknown> | undefined)?.answer === 'string' &&
+          String((obj.args as Record<string, unknown>).answer)) ||
+        (typeof obj.thought === 'string' && obj.thought) ||
+        'Task completed.';
+      return { functionCalls: [], cleanedText: answer };
+    }
+    if (extracted && extracted !== 'finish') {
+      calls.push(extracted);
+    }
+  }
+  if (calls.length > 0) {
+    cleaned = trimmed.replace(fenceRegex, '').trim();
+    return { functionCalls: calls, cleanedText: cleaned };
+  }
+
+  // 3. Direct JSON object fallback: {"tool":"navigate","args":{...}} or {"name":"navigate","arguments":{...}}
   if (allowedToolNames && allowedToolNames.size > 0 && trimmed.includes('{')) {
-    try {
-      const obj = JSON.parse(stripJsonCodeFences(trimmed)) as {
-        name?: string;
-        tool?: string;
-        thought?: string;
-        arguments?: Record<string, unknown>;
-        args?: Record<string, unknown>;
-      };
-      const name = (obj.name || obj.tool || '').trim();
-      const argsObj = obj.arguments ?? obj.args ?? {};
-      if (name === 'finish' || name === 'done') {
-        const answer =
-          (typeof argsObj.answer === 'string' && argsObj.answer) ||
-          (typeof argsObj.summary === 'string' && argsObj.summary) ||
-          obj.thought ||
-          'Task completed.';
-        return { functionCalls: [], cleanedText: answer };
-      }
-      if (name && allowedToolNames.has(name)) {
-        calls.push({ name, args: argsObj });
-        return { functionCalls: calls, cleanedText: obj.thought || '' };
-      }
-    } catch {
-      // not a tool-call JSON
+    const obj = tryParseJsonLoose<Record<string, unknown>>(stripJsonCodeFences(trimmed));
+    const extracted = tryExtractFromObj(obj);
+    if (extracted === 'finish' && obj) {
+      const argsObj = (obj.arguments ?? obj.args ?? {}) as Record<string, unknown>;
+      const answer =
+        (typeof argsObj.answer === 'string' && argsObj.answer) ||
+        (typeof argsObj.summary === 'string' && argsObj.summary) ||
+        (typeof obj.thought === 'string' && obj.thought) ||
+        'Task completed.';
+      return { functionCalls: [], cleanedText: answer };
+    }
+    if (extracted && extracted !== 'finish') {
+      calls.push(extracted);
+      return { functionCalls: calls, cleanedText: typeof obj?.thought === 'string' ? obj.thought : '' };
     }
   }
 

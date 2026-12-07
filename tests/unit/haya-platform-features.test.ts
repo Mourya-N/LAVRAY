@@ -12,6 +12,7 @@ import { PermissionGate } from '@main/security/permission-gate';
 import { AuditLogger } from '@main/security/audit-logger';
 import { KillSwitch } from '@main/security/kill-switch';
 import { InjectionGuard } from '@main/security/injection-guard';
+import { extractFallbackToolCalls } from '@main/agent/providers/self-hosted-provider';
 import { generateQrMatrix } from '@shared/qr-code';
 
 function createTempDb() {
@@ -297,5 +298,21 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
       db.close();
     }
+  });
+
+  it('extracts tool calls embedded inside local-LLM prose, fenced JSON, and trailing commas', () => {
+    const allowed = new Set(['navigate', 'click', 'type']);
+    const fenced = extractFallbackToolCalls(
+      'I will open the page first.\n```json\n{"tool": "navigate", "args": {"url": "https://example.com",}}\n```\nDone.',
+      allowed
+    );
+    expect(fenced.functionCalls).toEqual([{ name: 'navigate', args: { url: 'https://example.com' } }]);
+    expect(fenced.cleanedText).toContain('I will open the page first.');
+
+    const actionAlias = extractFallbackToolCalls(
+      '<tool_call>{"action":"click","parameters":{"selector":"#submit",}}</tool_call>',
+      allowed
+    );
+    expect(actionAlias.functionCalls).toEqual([{ name: 'click', args: { selector: '#submit' } }]);
   });
 });

@@ -977,6 +977,7 @@ export class AgentOrchestrator {
           );
 
       let activeSubgoalIdx = 0;
+      let nudgedNoToolCount = 0;
       const messages: ModelMessage[] = [];
 
       while (!abortController.signal.aborted) {
@@ -1125,6 +1126,7 @@ export class AgentOrchestrator {
             ? 'MODE: TAKEOVER (Controlled Browser Handoff). Operate under explicit user-monitored control ownership, one verified step at a time, and stop immediately if the user regains control.'
             : 'MODE: AGENT (Autonomous Multi-Step). Plan, execute, observe, and verify actions step by step using browser tools with confirmation gates on sensitive actions.';
 
+        let turnStreamed = '';
         const resp = await provider.generate({
           model: run.model,
           systemInstruction:
@@ -1134,7 +1136,10 @@ export class AgentOrchestrator {
           temperature: 0.15,
           signal: abortController.signal,
           onTextDelta: (delta) => {
-            this.emit({ type: 'stream_delta', runId: run.id, delta });
+            turnStreamed += delta;
+            if (!turnStreamed.trimStart().startsWith('<tool_call') && !turnStreamed.trimStart().startsWith('{')) {
+              this.emit({ type: 'stream_delta', runId: run.id, delta });
+            }
           }
         });
 
@@ -1151,9 +1156,36 @@ export class AgentOrchestrator {
         budgetState.steps += 1;
         this.syncCostIntoRun(run);
 
-        // No tool calls -> model produced final answer
+        // No tool calls -> verify model isn't just announcing future intent without acting
         if (resp.functionCalls.length === 0) {
-          const finalAnswer = resp.text.trim() || 'Task completed.';
+          const textTrimmed = resp.text.trim();
+          const hasActionExecuted = run.steps.some((s) => s.phase === 'execute' && s.toolExecution?.success);
+          const looksLikeUnexecutedPromise =
+            !textTrimmed ||
+            (/\b(I will now|I'll now|Let me|First,? I will|Next,? I'll)\b/i.test(textTrimmed) &&
+              textTrimmed.length < 240);
+
+          if (
+            run.mode === 'agent' &&
+            !hasActionExecuted &&
+            run.subgoals.length > 0 &&
+            nudgedNoToolCount < 1 &&
+            looksLikeUnexecutedPromise
+          ) {
+            nudgedNoToolCount += 1;
+            messages.push({ role: 'model', parts: [{ text: textTrimmed || '...' }] });
+            messages.push({
+              role: 'user',
+              parts: [
+                {
+                  text: 'Execute the required browser tool call now instead of describing what you will do, OR provide the complete final answer if no browser action is needed.'
+                }
+              ]
+            });
+            continue;
+          }
+
+          const finalAnswer = textTrimmed || 'Task completed.';
           run.finalAnswer = finalAnswer;
           run.status = 'completed';
           run.endedAt = Date.now();
@@ -1286,6 +1318,29 @@ export class AgentOrchestrator {
 
         if (verification.outcome === 'failed') {
           throw new Error(verification.evidence || 'Action rejected or blocked');
+        }
+
+        // Refresh live DOM perception after failed DOM actions or replan outcomes so next step never uses stale selectors
+        if ((!execResult.outcome.success || verification.outcome === 'replan') && currentTabId) {
+          const wc = this.tabManager.getWebContents(currentTabId);
+          if (wc && !wc.isDestroyed()) {
+            try {
+              lastPerception = await this.perception.capture(currentTabId, wc);
+              toolCtx.lastPerception = lastPerception;
+            } catch {
+              // ignore transient perception error during navigation
+            }
+          }
+          if (verification.outcome === 'replan' && !loopCheck.stuck) {
+            messages.push({
+              role: 'user',
+              parts: [
+                {
+                  text: `STRATEGY ADJUSTMENT: Previous step "${fnCall.name}" needs an alternate approach (${verification.evidence}). Use the refreshed page elements above.`
+                }
+              ]
+            });
+          }
         }
 
         if (loopCheck.stuck) {

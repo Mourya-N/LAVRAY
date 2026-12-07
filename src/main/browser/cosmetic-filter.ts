@@ -50,6 +50,9 @@ const DEFAULT_COSMETIC_RULES = [
   'youtube.com##.ytp-ad-image-overlay',
   'youtube.com##ytd-enforcement-message-view-model',
   'youtube.com##ytd-companion-slot-renderer',
+  'youtube.com##.ytp-ad-preview-container',
+  'youtube.com##.ytp-ad-timed-pie-countdown-container',
+  'youtube.com##.ytp-ad-persistent-progress-bar-container',
   // Prime Video ad overlays
   'primevideo.com##.atvwebplayersdk-ad-timer',
   'primevideo.com##.atvwebplayersdk-ad-countdown',

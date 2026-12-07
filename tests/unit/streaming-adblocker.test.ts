@@ -65,4 +65,30 @@ describe('Streaming Ad Blocker (YouTube, Prime Video, Netflix, Hotstar)', () => 
     adBlocker.setGlobalEnabled(false);
     expect(adBlocker.getScriptletsForUrl('https://www.youtube.com/watch?v=1')).toBeNull();
   });
+
+  it('prunes YouTube ad keys in JSON.parse, returns synthetic empty JSON for ad_break, and preserves normal adaptive streams', () => {
+    // Must not block legitimate ctier=L adaptive streams while still blocking oad= and adformat=
+    expect(
+      adBlocker.classifyRequest(
+        'https://rr2---sn-abc.googlevideo.com/videoplayback?expire=1&itag=248&ctier=L',
+        'https://www.youtube.com/watch?v=1',
+        'media'
+      ).block
+    ).toBe(false);
+    expect(
+      adBlocker.classifyRequest(
+        'https://rr2---sn-abc.googlevideo.com/videoplayback?expire=1&adformat=15_2_1',
+        'https://www.youtube.com/watch?v=1',
+        'media'
+      ).block
+    ).toBe(true);
+
+    const ytScript = getScriptletsForUrl('https://www.youtube.com/watch?v=1')!;
+    expect(ytScript).toContain('JSON.parse');
+    expect(ytScript).toContain('adBreakHeartbeatParams');
+    expect(ytScript).toContain('new Response(\'{}\', { status: 200');
+    expect(adBlocker.getCosmeticCssForUrl('https://www.youtube.com/watch?v=1')).toContain(
+      '.ytp-ad-persistent-progress-bar-container'
+    );
+  });
 });

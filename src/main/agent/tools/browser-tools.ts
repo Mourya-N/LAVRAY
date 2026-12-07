@@ -42,6 +42,26 @@ function isSensitiveHostFilePath(filePath: string): boolean {
   return forbiddenPrefixes.some((p) => resolved === p || resolved.startsWith(p + path.sep));
 }
 
+async function waitForTabSettled(wc: WebContents, maxMs = 1500): Promise<void> {
+  if (wc.isDestroyed()) return;
+  if (!wc.isLoading()) {
+    await new Promise((r) => setTimeout(r, 90));
+    return;
+  }
+  await new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      wc.removeListener('did-stop-loading', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, maxMs);
+    wc.once('did-stop-loading', finish);
+  });
+}
+
 async function resolveAndVerifyElement(
   ctx: ToolExecutionContext,
   tabId: string,
@@ -102,7 +122,7 @@ export function registerAllBrowserTools(
           // Will be resolved by TabManager.navigate
         }
         const finalUrl = await ctx.tabManager.navigate(tabId, target);
-        await new Promise((r) => setTimeout(r, 250));
+        await waitForTabSettled(wc, 1800);
         const after = await ctx.perception.capture(tabId, wc);
         ctx.updateLastPerception(after);
         return {
@@ -151,7 +171,7 @@ export function registerAllBrowserTools(
         const check = await resolveAndVerifyElement(ctx, tabId, wc, args);
         if (!check.center) throw new Error('Could not resolve element coordinates');
         await ctx.cdp.clickAt(tabId, wc, check.center.x, check.center.y);
-        await new Promise((r) => setTimeout(r, 300));
+        await waitForTabSettled(wc, 1500);
         const after = await ctx.perception.capture(tabId, wc);
         ctx.updateLastPerception(after);
         return {

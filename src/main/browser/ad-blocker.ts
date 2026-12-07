@@ -186,7 +186,6 @@ const FIRST_PARTY_AD_PATTERNS: RegExp[] = [
   /youtube\.com\/pagead\//i,
   /youtube\.com\/ptracking/i,
   /googlevideo\.com\/videoplayback.*[&?]adformat=/i,
-  /googlevideo\.com\/videoplayback.*[&?]ctier=L/i,
   // Prime Video ad endpoints
   /(?:primevideo\.com|amazon\.[^/]+)\/.*\/(?:ad_?break|ad_?slot|adinsertion)/i,
   // Netflix ad endpoints
