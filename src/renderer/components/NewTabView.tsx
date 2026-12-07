@@ -154,7 +154,7 @@ export const NewTabView: React.FC = () => {
 
         {/* Focused Search & URL Entry */}
         <form onSubmit={(e) => void handleSearchSubmit(e)} className="mb-8">
-          <GlassSearchCapsule rounded="2xl" size="lg">
+          <GlassSearchCapsule rounded="full" size="lg">
             <LavrayMark className="h-5 w-5 shrink-0" />
             <input
               autoFocus
@@ -167,7 +167,7 @@ export const NewTabView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openLavraySearch(query.trim())}
-                className="rounded-lg border border-lavray-border bg-lavray-shell px-2.5 py-1 text-[11.5px] font-medium text-lavray-secondary hover:text-lavray-text transition-colors"
+                className="rounded-full border border-lavray-border bg-lavray-shell px-3 py-1 text-[11.5px] font-medium text-lavray-secondary hover:text-lavray-text transition-colors"
                 title="Open in LAVRAY Intelligent Search (Advanced Research)"
               >
                 Deep Research
@@ -185,7 +185,7 @@ export const NewTabView: React.FC = () => {
             <button
               type="submit"
               aria-label="Go"
-              className="flex h-7 w-7 items-center justify-center rounded-lg bg-lavray-accent text-lavray-accent-fg hover:opacity-90 transition-opacity"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-lavray-accent text-lavray-accent-fg hover:opacity-90 transition-opacity"
             >
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
             </button>
@@ -196,7 +196,7 @@ export const NewTabView: React.FC = () => {
         {!isPrivateWindow && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Primary Left Bento Panel (8 cols): Frequently Visited */}
-            <div className="glass-frosted md:col-span-8 rounded-2xl border p-4">
+            <div className="glass-frosted md:col-span-8 rounded-3xl border p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-lavray-muted">
                   Frequently Visited
@@ -224,9 +224,9 @@ export const NewTabView: React.FC = () => {
                         key={site.id}
                         type="button"
                         onClick={() => void openUrl(site.url)}
-                        className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-lavray-shell transition-colors"
+                        className="group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-lavray-shell transition-colors"
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-lavray-border bg-lavray-bg text-[11px] font-semibold text-lavray-secondary">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-lavray-border bg-lavray-bg text-[11px] font-semibold text-lavray-secondary">
                           {site.favicon ? (
                             <img src={site.favicon} alt="" className="h-4 w-4 rounded-sm object-contain" />
                           ) : (
@@ -252,7 +252,7 @@ export const NewTabView: React.FC = () => {
             </div>
 
             {/* Secondary Right Bento Panel (4 cols): Saved Reading & Shortcuts */}
-            <div className="glass-frosted md:col-span-4 flex flex-col justify-between rounded-2xl border p-4">
+            <div className="glass-frosted md:col-span-4 flex flex-col justify-between rounded-3xl border p-4">
               <div>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-[11px] font-semibold uppercase tracking-wider text-lavray-muted">
@@ -276,7 +276,7 @@ export const NewTabView: React.FC = () => {
                         key={item.id}
                         type="button"
                         onClick={() => void openUrl(item.url)}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-lavray-shell transition-colors"
+                        className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left hover:bg-lavray-shell transition-colors"
                       >
                         <span className="truncate text-[12px] font-medium text-lavray-text">
                           {item.title}
@@ -372,7 +372,7 @@ const QuickShortcut: React.FC<{ icon: React.ReactNode; label: string; onClick: (
   <button
     type="button"
     onClick={onClick}
-    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[12.5px] font-medium text-lavray-secondary hover:bg-lavray-shell hover:text-lavray-text transition-colors"
+    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[12.5px] font-medium text-lavray-secondary hover:bg-lavray-shell hover:text-lavray-text transition-colors"
   >
     <span className="text-lavray-muted">{icon}</span>
     <span>{label}</span>

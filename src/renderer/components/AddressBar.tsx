@@ -178,7 +178,7 @@ export const AddressBar: React.FC = () => {
           onClick={() => setSidebarOpen(!sidebarOpen)}
           title="Toggle Workspace Sidebar (Cmd/Ctrl+B)"
           aria-label="Toggle Workspace Sidebar"
-          className={`flex h-7 w-7 items-center justify-center rounded-[7px] transition-colors ${
+          className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
             sidebarOpen
               ? 'bg-lavray-elevated text-lavray-text'
               : 'text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text'
@@ -193,7 +193,7 @@ export const AddressBar: React.FC = () => {
           onClick={() => activeTab && window.lavray.goBack(activeTab.id)}
           title="Back"
           aria-label="Back"
-          className="flex h-7 w-7 items-center justify-center rounded-[7px] text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <ArrowLeft className="h-[15px] w-[15px]" strokeWidth={1.75} />
         </button>
@@ -204,7 +204,7 @@ export const AddressBar: React.FC = () => {
           onClick={() => activeTab && window.lavray.goForward(activeTab.id)}
           title="Forward"
           aria-label="Forward"
-          className="flex h-7 w-7 items-center justify-center rounded-[7px] text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <ArrowRight className="h-[15px] w-[15px]" strokeWidth={1.75} />
         </button>
@@ -219,7 +219,7 @@ export const AddressBar: React.FC = () => {
           }
           title={activeTab?.isLoading ? 'Stop Loading' : 'Reload'}
           aria-label={activeTab?.isLoading ? 'Stop Loading' : 'Reload'}
-          className="flex h-7 w-7 items-center justify-center rounded-[7px] text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text transition-colors"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text transition-colors"
         >
           {activeTab?.isLoading ? (
             <Square className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -236,7 +236,7 @@ export const AddressBar: React.FC = () => {
           }}
           title="Home / Start Page"
           aria-label="Home"
-          className="flex h-7 w-7 items-center justify-center rounded-[7px] text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text transition-colors"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text transition-colors"
         >
           <Home className="h-[15px] w-[15px]" strokeWidth={1.75} />
         </button>
@@ -249,7 +249,7 @@ export const AddressBar: React.FC = () => {
             e.preventDefault();
             void navigateTo(inputValue);
           }}
-          className="glass-capsule relative flex items-center gap-2 rounded-[10px] border px-3 h-[30px]"
+          className="glass-capsule relative flex items-center gap-2 rounded-full border px-3.5 h-[32px]"
         >
           {/* Connection Status */}
           <span
@@ -324,7 +324,7 @@ export const AddressBar: React.FC = () => {
                   setAdBlockPopoverOpen(!adBlockPopoverOpen);
                 }}
                 title={`LAVRAY Shield: ${activeTab?.blockedCount ?? 0} blocked on this tab`}
-                className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
                   isAllowlisted || !adBlockStats?.globalEnabled
                     ? 'text-lavray-warning hover:bg-lavray-elevated'
                     : (activeTab?.blockedCount ?? 0) > 0
@@ -361,7 +361,7 @@ export const AddressBar: React.FC = () => {
                   onClick={() => void handleBookmarkCurrent()}
                   title="Bookmark this page"
                   aria-label="Bookmark this page"
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-lavray-muted hover:text-lavray-warning hover:bg-lavray-elevated transition-colors"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-lavray-muted hover:text-lavray-warning hover:bg-lavray-elevated transition-colors"
                 >
                   <Star className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </button>
@@ -371,7 +371,7 @@ export const AddressBar: React.FC = () => {
                   onClick={() => setOverlayView(activeOverlayView === 'reader' ? null : 'reader')}
                   title="Reading Mode"
                   aria-label="Reading Mode"
-                  className={`flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                  className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
                     activeOverlayView === 'reader'
                       ? 'bg-lavray-accent/12 text-lavray-accent'
                       : 'text-lavray-muted hover:text-lavray-text hover:bg-lavray-elevated'
@@ -385,7 +385,7 @@ export const AddressBar: React.FC = () => {
 
           {/* Hairline Page Loading Indicator */}
           {activeTab?.isLoading && (
-            <div className="pointer-events-none absolute bottom-0 left-2 right-2 h-[1.5px] overflow-hidden rounded-full bg-lavray-accent/15">
+            <div className="pointer-events-none absolute bottom-0 left-4 right-4 h-[1.5px] overflow-hidden rounded-full bg-lavray-accent/15">
               <div className="lavray-loading-bar h-full w-1/3 rounded-full bg-lavray-accent" />
             </div>
           )}
@@ -399,7 +399,7 @@ export const AddressBar: React.FC = () => {
             withScrim={false}
             onDismiss={() => setFocused(false)}
           >
-            <div className="glass-popover lavray-popover-enter rounded-xl border p-1.5">
+            <div className="glass-popover lavray-popover-enter rounded-2xl border p-2">
               {inputValue.trim().length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 px-1.5 pb-1.5 mb-1 border-b border-lavray-border/70">
                   <button
@@ -408,7 +408,7 @@ export const AddressBar: React.FC = () => {
                       e.preventDefault();
                       void navigateTo(`lavray://search?q=${encodeURIComponent(inputValue.trim())}`);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-lavray-accent/12 px-2.5 py-1 text-[11px] font-medium text-lavray-accent hover:bg-lavray-accent/20 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-lavray-accent/12 px-3 py-1 text-[11px] font-medium text-lavray-accent hover:bg-lavray-accent/20 transition-colors"
                   >
                     <Search className="h-3 w-3" />
                     <span>Web Search</span>
@@ -420,7 +420,7 @@ export const AddressBar: React.FC = () => {
                       openLavraySearch(inputValue.trim());
                       setFocused(false);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-lavray-elevated/80 px-2.5 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-lavray-elevated/80 px-3 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover transition-colors"
                   >
                     <Sparkles className="h-3 w-3 text-lavray-accent" />
                     <span>Research</span>
@@ -441,7 +441,7 @@ export const AddressBar: React.FC = () => {
                         });
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-lavray-elevated/80 px-2.5 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-lavray-elevated/80 px-3 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover transition-colors"
                   >
                     <HayaMark className="h-3 w-3 text-lavray-accent" />
                     <span>Ask HAYA</span>
@@ -459,7 +459,7 @@ export const AddressBar: React.FC = () => {
                         e.preventDefault();
                         void navigateTo(s.url);
                       }}
-                      className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left text-xs hover:bg-lavray-elevated/80 transition-colors"
+                      className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-left text-xs hover:bg-lavray-elevated/80 transition-colors"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-medium text-lavray-text">{s.title}</div>
@@ -482,7 +482,7 @@ export const AddressBar: React.FC = () => {
             type="button"
             onClick={() => void handleKillSwitch()}
             title="Emergency Stop HAYA (Cmd/Ctrl+Shift+Esc)"
-            className="flex h-7 items-center gap-1.5 rounded-[7px] border border-lavray-danger/35 bg-lavray-danger/10 px-2.5 text-[11.5px] font-medium text-lavray-danger hover:bg-lavray-danger/15 transition-colors"
+            className="flex h-7 items-center gap-1.5 rounded-full border border-lavray-danger/35 bg-lavray-danger/10 px-2.5 text-[11.5px] font-medium text-lavray-danger hover:bg-lavray-danger/15 transition-colors"
           >
             <OctagonAlert className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Stop</span>
@@ -494,7 +494,7 @@ export const AddressBar: React.FC = () => {
           onClick={() => (activeOverlayView === 'search' ? setOverlayView(null) : openLavraySearch(''))}
           title="LAVRAY Intelligent Search"
           aria-label="LAVRAY Intelligent Search"
-          className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium transition-colors ${
+          className={`flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors ${
             activeOverlayView === 'search'
               ? 'bg-lavray-accent/12 text-lavray-accent'
               : 'text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text'

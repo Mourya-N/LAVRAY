@@ -500,7 +500,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative text-left"
           >
-            <div className="glass-capsule flex items-center gap-3 rounded-2xl border px-5 py-3.5">
+            <div className="glass-capsule flex items-center gap-3 rounded-full border px-5 py-3.5">
               <LavrayMark className="h-7 w-7 shrink-0" />
               <input
                 ref={inputRef}
@@ -673,7 +673,7 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             }}
             className="relative flex-1 max-w-2xl"
           >
-            <div className="glass-capsule flex items-center gap-2.5 rounded-xl border px-4 py-1.5">
+            <div className="glass-capsule flex items-center gap-2.5 rounded-full border px-4 py-1.5">
               <LavrayMark className="h-5 w-5 shrink-0" />
               <input
                 ref={inputRef}

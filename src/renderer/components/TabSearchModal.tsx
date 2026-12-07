@@ -35,7 +35,7 @@ export const TabSearchModal: React.FC = () => {
       onClick={(e) => {
         if (e.target === dialogRef.current) setTabSearchOpen(false);
       }}
-      className="lavray-glass w-full max-w-lg rounded-xl border border-lavray-border p-0 text-lavray-text shadow-lavray-float backdrop:bg-black/20"
+      className="lavray-glass w-full max-w-lg rounded-2xl border border-lavray-border p-0 text-lavray-text shadow-lavray-float backdrop:bg-black/20"
     >
       <div className="flex items-center gap-2.5 border-b border-lavray-border px-4 py-3">
         <Search className="h-4 w-4 text-lavray-muted" strokeWidth={1.75} />
@@ -49,7 +49,7 @@ export const TabSearchModal: React.FC = () => {
         <button
           type="button"
           onClick={() => setTabSearchOpen(false)}
-          className="rounded-lg p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
+          className="rounded-full p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
@@ -64,7 +64,7 @@ export const TabSearchModal: React.FC = () => {
               void window.lavray.activateTab(tab.id);
               setTabSearchOpen(false);
             }}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors ${
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors ${
               tab.id === activeTabId
                 ? 'bg-lavray-accent/12 text-lavray-accent'
                 : 'hover:bg-lavray-shell text-lavray-text'

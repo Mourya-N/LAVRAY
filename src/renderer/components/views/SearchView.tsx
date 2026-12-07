@@ -307,7 +307,7 @@ export const SearchView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCrawlerPanel((v) => !v)}
-              className="flex items-center gap-1 rounded-md border border-lavray-success/30 bg-lavray-success/10 px-2 py-0.5 text-[11px] font-medium text-lavray-success hover:bg-lavray-success/15 transition-colors"
+              className="flex items-center gap-1 rounded-full border border-lavray-success/30 bg-lavray-success/10 px-2.5 py-0.5 text-[11px] font-medium text-lavray-success hover:bg-lavray-success/15 transition-colors"
             >
               <Database className="h-3 w-3" />
               LAVRAY Index: {indexStats.totalDocuments} doc(s)
@@ -350,7 +350,7 @@ export const SearchView: React.FC = () => {
         <button
           type="button"
           onClick={() => setOverlayView(null)}
-          className="rounded-lg p-1.5 text-lavray-muted hover:bg-lavray-elevated"
+          className="rounded-full p-1.5 text-lavray-muted hover:bg-lavray-elevated"
         >
           <X className="h-4 w-4" />
         </button>
@@ -422,7 +422,7 @@ export const SearchView: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search LAVRAY Index, external web providers, non-private tabs, and personal knowledge..."
-            className="glass-capsule flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
+            className="glass-capsule flex-1 rounded-full border px-5 py-2.5 text-sm outline-none"
           />
           <VoiceMicButton
             status={searchVoice.status}
@@ -436,13 +436,13 @@ export const SearchView: React.FC = () => {
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="rounded-xl bg-lavray-accent px-5 py-2.5 text-xs font-semibold text-lavray-accent-fg shadow-lavray-sm hover:opacity-95 disabled:opacity-50 transition-opacity"
+            className="rounded-full bg-lavray-accent px-6 py-2.5 text-xs font-semibold text-lavray-accent-fg shadow-lavray-sm hover:opacity-95 disabled:opacity-50 transition-opacity"
           >
             {loading ? 'Searching...' : 'Search'}
           </button>
         </form>
 
-        <div className="glass-clear inline-flex flex-wrap items-center gap-0.5 rounded-xl border p-1 text-xs max-w-5xl">
+        <div className="glass-clear inline-flex flex-wrap items-center gap-0.5 rounded-full border p-1 text-xs max-w-5xl">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -451,7 +451,7 @@ export const SearchView: React.FC = () => {
                 setMode(m.id);
                 if (query.trim()) void runSearch(query, m.id, 1);
               }}
-              className={`rounded-lg px-3 py-1 font-medium transition-all ${
+              className={`rounded-full px-3.5 py-1 font-medium transition-all ${
                 mode === m.id
                   ? 'glass-liquid border text-lavray-accent font-semibold'
                   : 'text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'

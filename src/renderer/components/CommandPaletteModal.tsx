@@ -286,7 +286,7 @@ export const CommandPaletteModal: React.FC = () => {
             placeholder="Type a developer command or action..."
             className="flex-1 bg-transparent text-[13.5px] text-lavray-text placeholder:text-lavray-muted outline-none"
           />
-          <kbd className="rounded bg-lavray-elevated px-1.5 py-0.5 text-[10.5px] text-lavray-muted">ESC</kbd>
+          <kbd className="rounded-full bg-lavray-elevated px-2 py-0.5 text-[10.5px] text-lavray-muted">ESC</kbd>
         </div>
 
         <div className="max-h-80 overflow-y-auto p-1.5 space-y-0.5">

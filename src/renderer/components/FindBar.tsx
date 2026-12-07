@@ -41,7 +41,7 @@ export const FindBar: React.FC = () => {
   return (
     <div
       style={{ right: agentPanelOpen ? agentPanelWidth + 16 : 16 }}
-      className={`lavray-glass fixed z-40 flex items-center gap-1 rounded-xl border border-lavray-border px-3 py-1.5 shadow-lavray-float ${
+      className={`lavray-glass fixed z-40 flex items-center gap-1 rounded-full border border-lavray-border px-3.5 py-1.5 shadow-lavray-float ${
         verticalTabs ? 'top-14' : 'top-[90px]'
       }`}
     >
@@ -72,7 +72,7 @@ export const FindBar: React.FC = () => {
       <button
         type="button"
         onClick={() => find(false, true)}
-        className="rounded-md p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
+        className="rounded-full p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
         aria-label="Previous match"
       >
         <ChevronUp className="h-3.5 w-3.5" />
@@ -80,7 +80,7 @@ export const FindBar: React.FC = () => {
       <button
         type="button"
         onClick={() => find(true, true)}
-        className="rounded-md p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
+        className="rounded-full p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
         aria-label="Next match"
       >
         <ChevronDown className="h-3.5 w-3.5" />
@@ -88,7 +88,7 @@ export const FindBar: React.FC = () => {
       <button
         type="button"
         onClick={() => setFindBarOpen(false)}
-        className="rounded-md p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
+        className="rounded-full p-1 text-lavray-muted hover:bg-lavray-shell hover:text-lavray-text"
         aria-label="Close find bar"
       >
         <X className="h-3.5 w-3.5" />
