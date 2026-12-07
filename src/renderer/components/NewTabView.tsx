@@ -28,6 +28,7 @@ export const NewTabView: React.FC = () => {
     setOverlayView,
     setSettingsSection,
     openLavraySearch,
+    agentPanelOpen,
     setAgentPanelOpen
   } = useLavrayStore();
   const [query, setQuery] = useState('');
@@ -344,14 +345,16 @@ export const NewTabView: React.FC = () => {
           onClick={() => setCustomizeOpen(true)}
           aria-label="Customize search and new tab background"
           title="Customize page background"
-          className={`fixed bottom-4 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-sm transition-all ${
+          className={`absolute bottom-4 right-5 z-20 inline-flex items-center justify-center rounded-full border shadow-sm transition-all ${
+            agentPanelOpen ? 'h-8 w-8 p-0' : 'gap-1.5 px-3 py-1.5 text-[11.5px] font-medium'
+          } ${
             hasCustomBg
               ? 'border-white/25 bg-black/45 text-white backdrop-blur-md hover:bg-black/60'
               : 'glass-clear border-lavray-border/80 text-lavray-secondary hover:text-lavray-text hover:border-lavray-border-strong'
           }`}
         >
-          <Palette className="h-3.5 w-3.5 text-lavray-accent" />
-          <span>Customize</span>
+          <Palette className="h-3.5 w-3.5 shrink-0 text-lavray-accent" />
+          {!agentPanelOpen && <span>Customize</span>}
         </button>
       )}
 

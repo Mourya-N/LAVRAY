@@ -210,7 +210,7 @@ function SiteFavicon({ favicon, domain, size = 'md' }: { favicon?: string | null
 }
 
 export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
-  const { activeTabId, settings, openLavraySearch } = useLavrayStore();
+  const { activeTabId, settings, agentPanelOpen, openLavraySearch } = useLavrayStore();
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [bgPreview, setBgPreview] = useState<{
     url: string;
@@ -588,14 +588,16 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
           onClick={() => setCustomizeOpen(true)}
           aria-label="Customize search background"
           title="Customize search background"
-          className={`fixed bottom-4 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-sm transition-all ${
+          className={`absolute bottom-4 right-5 z-20 inline-flex items-center justify-center rounded-full border shadow-sm transition-all ${
+            agentPanelOpen ? 'h-8 w-8 p-0' : 'gap-1.5 px-3 py-1.5 text-[11.5px] font-medium'
+          } ${
             hasCustomBg
               ? 'border-white/25 bg-black/45 text-white backdrop-blur-md hover:bg-black/60'
               : 'glass-clear border-lavray-border/80 text-lavray-secondary hover:text-lavray-text hover:border-lavray-border-strong'
           }`}
         >
-          <Palette className="h-3.5 w-3.5 text-lavray-accent" />
-          <span>Customize</span>
+          <Palette className="h-3.5 w-3.5 shrink-0 text-lavray-accent" />
+          {!agentPanelOpen && <span>Customize</span>}
         </button>
 
         <SearchBackgroundModal

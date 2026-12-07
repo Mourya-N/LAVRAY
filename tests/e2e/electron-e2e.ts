@@ -1695,6 +1695,43 @@ app.whenReady().then(async () => {
       );
       assert.equal(initialBgPresent, false);
 
+      // 1b. Ensure HAYA starts closed, verify "Customize" label, then open ASK HAYA AI -> shifts left (zero overlap) & icon-only Palette
+      await win.webContents.executeJavaScript(`
+        (() => {
+          if (document.querySelector('aside')) {
+            document.querySelector('button[aria-label="Toggle HAYA (HAYAGRIVA) AI Panel"]')?.click();
+          }
+        })()
+      `);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          !document.querySelector('aside') &&
+          (document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.textContent || '').includes('Customize')
+        `)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Toggle HAYA (HAYAGRIVA) AI Panel"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          (() => {
+            const btn = document.querySelector('[data-testid="customize-newtab-bg-btn"]');
+            const panel = document.querySelector('aside');
+            if (!btn || !panel) return false;
+            const bRect = btn.getBoundingClientRect();
+            const pRect = panel.getBoundingClientRect();
+            return (btn.textContent || '').trim() === '' && bRect.right <= pRect.left;
+          })()
+        `)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Toggle HAYA (HAYAGRIVA) AI Panel"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          (document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.textContent || '').includes('Customize')
+        `)),
+        3000
+      );
+
       // 2. Open Customize modal & cancel native dialog -> no change
       await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
       await waitForCondition(
