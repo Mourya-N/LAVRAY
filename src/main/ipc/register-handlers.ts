@@ -74,6 +74,7 @@ import type { DevInspectorService } from '@main/cdp/dev-inspector';
 import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
 import type { VpnService } from '@main/vpn/vpn-service';
+import { writeSecureFileNoFollow } from '@main/vpn/wireguard-adapter';
 
 export interface MainServices {
   windowManager: WindowManager;
@@ -1639,7 +1640,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (res.canceled || !res.filePath) {
       return { saved: false };
     }
-    fs.writeFileSync(res.filePath, confText, { encoding: 'utf8', mode: 0o600 });
+    writeSecureFileNoFollow(res.filePath, confText, 0o600);
     return { saved: true, filePath: res.filePath };
   });
 

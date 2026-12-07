@@ -161,7 +161,21 @@ export interface VpnStatus {
     systemPfArmed: boolean;
   };
   lastLeakAudit: VpnLeakAuditResult | null;
+  recentSessions: VpnSessionRecord[];
   updatedAt: number;
+}
+
+export interface VpnSessionRecord {
+  id: string;
+  serverId: string;
+  serverName: string;
+  countryCode: string;
+  startedAt: number;
+  endedAt: number;
+  durationMs: number;
+  bytesRx: number | null;
+  bytesTx: number | null;
+  endReason: 'disconnected' | 'unexpected_drop' | 'failover' | 'shutdown';
 }
 
 export interface VpnLeakAuditCheck {

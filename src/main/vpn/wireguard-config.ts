@@ -382,3 +382,74 @@ export function sanitizeTunnelInterfaceName(raw = 'lavraywg0'): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
   return cleaned || 'lavraywg0';
 }
+
+function ipv4ToUint(ip: string): number {
+  const parts = ip.split('.').map(Number);
+  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+}
+
+function uintToIpv4(num: number): string {
+  return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join('.');
+}
+
+function parseIpv4Range(cidr: string): { start: number; end: number } | null {
+  const check = isValidCidr(cidr);
+  if (!check.valid || check.family !== 4) return null;
+  const [ipPart, prefixStr] = cidr.trim().split('/');
+  const prefix = prefixStr === undefined ? 32 : Number(prefixStr);
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  const start = (ipv4ToUint(ipPart) & mask) >>> 0;
+  const size = 2 ** (32 - prefix);
+  const end = start + size - 1;
+  return { start, end };
+}
+
+function rangeToCidrs(start: number, end: number): string[] {
+  const out: string[] = [];
+  let cur = start;
+  while (cur <= end) {
+    let maxShift = 0;
+    while (maxShift < 32) {
+      const step = 2 ** (maxShift + 1);
+      if (cur % step !== 0 || cur + step - 1 > end) break;
+      maxShift += 1;
+    }
+    const prefix = 32 - maxShift;
+    out.push(`${uintToIpv4(cur >>> 0)}/${prefix}`);
+    cur += 2 ** maxShift;
+  }
+  return out;
+}
+
+/**
+ * Computes exact IPv4 AllowedIPs CIDR prefixes when subtracting excluded IPv4 CIDRs
+ * from base AllowedIPs (preserving valid IPv6 entries unchanged).
+ */
+export function subtractExcludedIpv4Cidrs(baseCidrs: string[], excludedCidrs: string[]): string[] {
+  const v6Entries = baseCidrs.filter((c) => isValidCidr(c).family === 6);
+  let ranges = baseCidrs
+    .map(parseIpv4Range)
+    .filter((r): r is { start: number; end: number } => Boolean(r));
+
+  for (const ex of excludedCidrs) {
+    const exRange = parseIpv4Range(ex);
+    if (!exRange) continue;
+    const nextRanges: Array<{ start: number; end: number }> = [];
+    for (const r of ranges) {
+      if (exRange.end < r.start || exRange.start > r.end) {
+        nextRanges.push(r);
+      } else {
+        if (exRange.start > r.start) {
+          nextRanges.push({ start: r.start, end: exRange.start - 1 });
+        }
+        if (exRange.end < r.end) {
+          nextRanges.push({ start: exRange.end + 1, end: r.end });
+        }
+      }
+    }
+    ranges = nextRanges;
+  }
+
+  const ipv4Out = ranges.flatMap((r) => rangeToCidrs(r.start, r.end));
+  return [...ipv4Out, ...v6Entries];
+}

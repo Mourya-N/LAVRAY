@@ -12,6 +12,7 @@ import type {
   VpnProtectionScope,
   VpnRuntimeCapabilities,
   VpnServerProfile,
+  VpnSessionRecord,
   VpnSettings,
   VpnSplitTunnelRule,
   VpnStatus
@@ -33,11 +34,13 @@ import {
   isValidCidr,
   parseWireGuardConfig,
   renderCanonicalWireGuardConfig,
-  sanitizeTunnelInterfaceName
+  sanitizeTunnelInterfaceName,
+  subtractExcludedIpv4Cidrs
 } from './wireguard-config';
 
 const SETTING_VPN_SETTINGS = 'vpn.settings';
 const SETTING_VPN_SERVERS = 'vpn.servers';
+const SETTING_VPN_SESSIONS = 'vpn.sessions';
 
 export interface VpnServiceOptions {
   platformRepo: PlatformRepository;
@@ -145,6 +148,7 @@ export class VpnService {
   private lastError: string | null = null;
   private errorCode: string | null = null;
   private lastLeakAudit: VpnLeakAuditResult | null = null;
+  private recentSessions: VpnSessionRecord[] = [];
 
   private networkEnvironment: {
     online: boolean;
@@ -185,6 +189,9 @@ export class VpnService {
 
     const storedServers = opts.platformRepo.getSetting<VpnServerProfile[]>(SETTING_VPN_SERVERS, []);
     this.servers = Array.isArray(storedServers) ? storedServers.map(sanitizeServerProfile) : [];
+
+    const storedSessions = opts.platformRepo.getSetting<VpnSessionRecord[]>(SETTING_VPN_SESSIONS, []);
+    this.recentSessions = Array.isArray(storedSessions) ? storedSessions.slice(0, 50) : [];
 
     this.capabilities = {
       platform: process.platform,
@@ -564,8 +571,29 @@ export class VpnService {
       },
       leakShield: this.opts.leakShield.getLeakShieldSummary(this.settings),
       lastLeakAudit: this.lastLeakAudit,
+      recentSessions: [...this.recentSessions],
       updatedAt: Date.now()
     };
+  }
+
+  private recordSessionEnd(endReason: VpnSessionRecord['endReason']): void {
+    if (!this.connectedAt || !this.activeServerId) return;
+    const srv = this.servers.find((s) => s.id === this.activeServerId);
+    const endedAt = Date.now();
+    const record: VpnSessionRecord = {
+      id: `vpnsess-${randomUUID().slice(0, 10)}`,
+      serverId: this.activeServerId,
+      serverName: srv?.name || this.activeServerId,
+      countryCode: srv?.countryCode || 'XX',
+      startedAt: this.connectedAt,
+      endedAt,
+      durationMs: Math.max(0, endedAt - this.connectedAt),
+      bytesRx: this.bytesRx,
+      bytesTx: this.bytesTx,
+      endReason
+    };
+    this.recentSessions = [record, ...this.recentSessions].slice(0, 50);
+    this.opts.platformRepo.setSetting(SETTING_VPN_SESSIONS, this.recentSessions);
   }
 
   public listServers(): VpnServerProfile[] {
@@ -782,13 +810,30 @@ export class VpnService {
   }
 
   private computeAllowedIpsOverride(server: VpnServerProfile): string[] | undefined {
+    const cidrs = this.settings.splitTunnelRules
+      .filter((r) => r.enabled && r.kind === 'cidr')
+      .map((r) => r.pattern);
+    if (cidrs.length === 0) return server.allowedIps;
+
     if (this.settings.splitTunnelMode === 'include_only') {
-      const cidrs = this.settings.splitTunnelRules
-        .filter((r) => r.enabled && r.kind === 'cidr')
-        .map((r) => r.pattern);
-      if (cidrs.length > 0) return cidrs;
+      return cidrs;
+    }
+    if (this.settings.splitTunnelMode === 'exclude_destinations') {
+      const computed = subtractExcludedIpv4Cidrs(server.allowedIps, cidrs);
+      if (computed.length > 0) return computed;
     }
     return server.allowedIps;
+  }
+
+  private pickFailoverServer(failedServerId: string): VpnServerProfile | null {
+    const candidates = this.servers
+      .filter((s) => s.id !== failedServerId && s.available && (!s.expiresAt || s.expiresAt > Date.now()))
+      .sort((a, b) => {
+        const penaltyA = a.successRate !== null && a.successRate !== undefined ? (100 - a.successRate) * 2 : 0;
+        const penaltyB = b.successRate !== null && b.successRate !== undefined ? (100 - b.successRate) * 2 : 0;
+        return (a.latencyMs ?? 99999) + penaltyA - ((b.latencyMs ?? 99999) + penaltyB);
+      });
+    return candidates[0] ?? null;
   }
 
   private stopTimers(): void {
@@ -832,8 +877,12 @@ export class VpnService {
     return this.getStatus();
   }
 
-  public async connect(options: { serverId?: string; useFastest?: boolean } = {}): Promise<VpnStatus> {
-    this.reconnectAttempts = 0;
+  public async connect(
+    options: { serverId?: string; useFastest?: boolean; isAutoReconnect?: boolean } = {}
+  ): Promise<VpnStatus> {
+    if (!options.isAutoReconnect) {
+      this.reconnectAttempts = 0;
+    }
     this.stopTimers();
     this.multiHopRoute = null;
     const mySeq = ++this.operationSeq;
@@ -856,6 +905,13 @@ export class VpnService {
         this.errorCode = 'NO_SERVERS_CONFIGURED';
         this.lastError =
           'No VPN servers are configured. Import a WireGuard (.conf) profile, connect LAVRAY Cloud VPN, or select a macOS System VPN profile.';
+        this.emitStatus();
+        return this.getStatus();
+      }
+      if (target.expiresAt && target.expiresAt < Date.now()) {
+        this.state = 'configuration_required';
+        this.errorCode = 'PROFILE_EXPIRED';
+        this.lastError = `VPN profile "${target.name}" expired on ${new Date(target.expiresAt).toLocaleDateString()}.`;
         this.emitStatus();
         return this.getStatus();
       }
@@ -941,7 +997,8 @@ export class VpnService {
             runtimeDir: this.runtimeDir,
             endpointHost: target.endpointHost,
             endpointPort: target.endpointPort,
-            ifaceName: result.context.runtimeInterfaceName || 'utun+'
+            ifaceName: result.context.runtimeInterfaceName || 'utun+',
+            tunnelHasIpv6: Boolean(result.assignedTunnelIpV6)
           });
         }
 
@@ -1041,6 +1098,7 @@ export class VpnService {
 
     return this.enqueue(async () => {
       if (this.activeTunnel) {
+        this.recordSessionEnd('disconnected');
         this.state = 'disconnecting';
         this.emitStatus();
         const adapter =
@@ -1164,6 +1222,20 @@ export class VpnService {
 
     // Unexpected tunnel termination detected -> fail closed immediately if Kill Switch enabled!
     this.stopTimers();
+    const failingServerId = this.activeServerId;
+    const failoverTarget =
+      failingServerId && this.reconnectAttempts >= 2 ? this.pickFailoverServer(failingServerId) : null;
+    this.recordSessionEnd(failoverTarget ? 'failover' : 'unexpected_drop');
+
+    if (failingServerId) {
+      const failedSrv = this.servers.find((s) => s.id === failingServerId);
+      if (failedSrv) {
+        failedSrv.failureCount = (failedSrv.failureCount ?? 0) + 1;
+        this.servers = this.servers.map((s) => (s.id === failingServerId ? sanitizeServerProfile(failedSrv) : s));
+        this.persistServers();
+      }
+    }
+
     await adapter.disconnect(ctx).catch(() => {});
     this.activeTunnel = null;
     this.assignedTunnelIpV4 = null;
@@ -1187,28 +1259,36 @@ export class VpnService {
 
     const env = this.evaluateNetworkEnvironment();
 
-    if (this.settings.autoReconnect && env.online && this.reconnectAttempts < 3 && this.activeServerId) {
+    if (this.settings.autoReconnect && env.online && (this.reconnectAttempts < 3 || Boolean(failoverTarget)) && failingServerId) {
       this.state = 'reconnecting';
+      const targetId = failoverTarget ? failoverTarget.id : failingServerId;
       await this.syncLeakShield({
         trafficBlocked: killActive,
         blockReason: killActive
-          ? 'Tunnel dropped unexpectedly — Kill Switch active while reconnecting...'
+          ? failoverTarget
+            ? `Tunnel dropped on primary node — Kill Switch active while failing over to ${failoverTarget.name}...`
+            : 'Tunnel dropped unexpectedly — Kill Switch active while reconnecting...'
           : null,
         closePooledSockets: killActive
       });
       this.opts.auditLogger.log({
         category: 'security',
-        action: 'vpn_unexpected_drop_reconnecting',
+        action: failoverTarget ? 'vpn_failover_triggered' : 'vpn_unexpected_drop_reconnecting',
         actor: 'system',
-        details: { killSwitchArmed: killActive, attempt: this.reconnectAttempts + 1, reason: dropMsg }
+        details: {
+          killSwitchArmed: killActive,
+          attempt: this.reconnectAttempts + 1,
+          fromServerId: failingServerId,
+          toServerId: targetId,
+          reason: dropMsg
+        }
       });
       this.emitStatus();
 
-      const delayMs = 1000 * Math.pow(2, this.reconnectAttempts);
+      const delayMs = failoverTarget ? 500 : 1000 * Math.pow(2, this.reconnectAttempts);
       this.reconnectAttempts += 1;
-      const targetId = this.activeServerId;
       this.reconnectTimer = setTimeout(() => {
-        void this.connect({ serverId: targetId });
+        void this.connect({ serverId: targetId, isAutoReconnect: true });
       }, delayMs);
     } else {
       this.state = 'error';
@@ -1668,6 +1748,7 @@ export class VpnService {
       this.networkWatchTimer = null;
     }
     if (this.activeTunnel) {
+      this.recordSessionEnd('shutdown');
       const adapter =
         this.activeTunnel.protocol === 'macos_ne' ? this.macOsAdapter : this.wgAdapter;
       await adapter.disconnect(this.activeTunnel).catch(() => {});

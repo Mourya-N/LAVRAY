@@ -14,7 +14,7 @@ import type {
   VpnSplitTunnelRule,
   VpnWebRtcPolicy
 } from '@shared/types';
-import { wipeAndRemoveFile } from './wireguard-adapter';
+import { wipeAndRemoveFile, writeSecureFileNoFollow } from './wireguard-adapter';
 import { isValidCidr, isValidEndpointHost } from './wireguard-config';
 
 const execFileAsync = promisify(execFile);
@@ -409,7 +409,12 @@ export class VpnLeakShield {
     }
   }
 
-  public generateMacOsPfAnchorRules(endpointHost: string, endpointPort: number, ifaceName = 'utun+'): string {
+  public generateMacOsPfAnchorRules(
+    endpointHost: string,
+    endpointPort: number,
+    ifaceName = 'utun+',
+    tunnelHasIpv6 = false
+  ): string {
     if (!isValidEndpointHost(endpointHost)) {
       throw new Error('Invalid endpoint host for PF rule generation');
     }
@@ -421,6 +426,7 @@ export class VpnLeakShield {
       'pass quick from any to 192.168.0.0/16',
       'pass quick from any to 10.0.0.0/8',
       'pass quick from any to 172.16.0.0/12',
+      ...(tunnelHasIpv6 ? [] : ['block drop out quick inet6 all']),
       `pass out quick proto udp to ${endpointHost} port ${safePort}`,
       `pass quick on ${safeIface} all`,
       'block drop out all',
@@ -433,14 +439,19 @@ export class VpnLeakShield {
     endpointHost: string;
     endpointPort: number;
     ifaceName?: string;
+    tunnelHasIpv6?: boolean;
   }): Promise<{ armed: boolean; error?: string }> {
     if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
       return { armed: false, error: 'macOS pfctl unavailable on this platform' };
     }
-    const rules = this.generateMacOsPfAnchorRules(opts.endpointHost, opts.endpointPort, opts.ifaceName);
-    fs.mkdirSync(opts.runtimeDir, { recursive: true, mode: 0o700 });
+    const rules = this.generateMacOsPfAnchorRules(
+      opts.endpointHost,
+      opts.endpointPort,
+      opts.ifaceName,
+      Boolean(opts.tunnelHasIpv6)
+    );
     const pfFile = path.join(opts.runtimeDir, 'lavray-pf.conf');
-    fs.writeFileSync(pfFile, rules, { encoding: 'utf8', mode: 0o600 });
+    writeSecureFileNoFollow(pfFile, rules, 0o600);
     this.pfAnchorFilePath = pfFile;
 
     const sq = (v: string) => `'${v.replace(/'/g, "'\\''")}'`;

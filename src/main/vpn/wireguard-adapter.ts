@@ -58,11 +58,46 @@ function findExecutable(name: string): string | null {
   return null;
 }
 
+export function writeSecureFileNoFollow(filePath: string, content: string, mode = 0o600): void {
+  const dir = path.dirname(filePath);
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const dirStat = fs.lstatSync(dir);
+  if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
+    throw new Error('Refusing to write sensitive file inside a symlink or non-directory');
+  }
+  try {
+    const existing = fs.lstatSync(filePath);
+    if (existing.isSymbolicLink()) {
+      throw new Error(`Refusing symlink escape at sensitive file path: ${filePath}`);
+    }
+    fs.unlinkSync(filePath);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+      throw err;
+    }
+  }
+  const flags =
+    fs.constants.O_WRONLY |
+    fs.constants.O_CREAT |
+    fs.constants.O_EXCL |
+    (typeof fs.constants.O_NOFOLLOW === 'number' ? fs.constants.O_NOFOLLOW : 0);
+  const fd = fs.openSync(filePath, flags, mode);
+  try {
+    fs.writeFileSync(fd, content, { encoding: 'utf8' });
+    fs.fchmodSync(fd, mode);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 export function wipeAndRemoveFile(filePath: string | null): void {
   if (!filePath) return;
   try {
-    if (!fs.existsSync(filePath)) return;
-    const stat = fs.statSync(filePath);
+    const stat = fs.lstatSync(filePath);
+    if (stat.isSymbolicLink()) {
+      fs.unlinkSync(filePath);
+      return;
+    }
     if (stat.isFile() && stat.size > 0 && stat.size < 1_048_576) {
       fs.writeFileSync(filePath, Buffer.alloc(stat.size, 0), { mode: 0o600 });
     }
@@ -367,14 +402,14 @@ export class WireGuardCliAdapter implements VpnProviderAdapter {
     });
 
     const safeIface = sanitizeTunnelInterfaceName(options.interfaceName);
-    fs.mkdirSync(options.runtimeDir, { recursive: true, mode: 0o700 });
     try {
+      fs.mkdirSync(options.runtimeDir, { recursive: true, mode: 0o700 });
       fs.chmodSync(options.runtimeDir, 0o700);
     } catch {
       // ignore chmod failures on non-POSIX FS
     }
     const confPath = path.join(options.runtimeDir, `${safeIface}.conf`);
-    fs.writeFileSync(confPath, canonicalConf, { encoding: 'utf8', mode: 0o600 });
+    writeSecureFileNoFollow(confPath, canonicalConf, 0o600);
 
     try {
       if (process.platform === 'win32') {

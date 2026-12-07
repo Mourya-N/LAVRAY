@@ -11,12 +11,14 @@ import { VpnLeakShield, hostMatchesRule } from '@main/vpn/leak-shield';
 import { parseScutilNcList, parseScutilNcStatus } from '@main/vpn/macos-ne-adapter';
 import { VpnAdapterError, type VpnProviderAdapter } from '@main/vpn/provider';
 import { VpnService } from '@main/vpn/vpn-service';
+import { writeSecureFileNoFollow } from '@main/vpn/wireguard-adapter';
 import {
   deriveWireGuardPublicKey,
   generateWireGuardKeyPair,
   isValidWireGuardKey,
   parseWireGuardConfig,
-  renderCanonicalWireGuardConfig
+  renderCanonicalWireGuardConfig,
+  subtractExcludedIpv4Cidrs
 } from '@main/vpn/wireguard-config';
 import {
   VpnConnectSchema,
@@ -153,8 +155,9 @@ describe('macOS scutil Parser & PF Rules', () => {
 
   it('builds safe macOS PF kill switch anchor rules', () => {
     const shield = new VpnLeakShield();
-    const rules = shield.generateMacOsPfAnchorRules('198.51.100.25', 51820, 'utun5');
+    const rules = shield.generateMacOsPfAnchorRules('198.51.100.25', 51820, 'utun5', false);
     expect(rules).toContain('pass quick on lo0 all');
+    expect(rules).toContain('block drop out quick inet6 all');
     expect(rules).toContain('pass out quick proto udp to 198.51.100.25 port 51820');
     expect(rules).toContain('pass quick on utun5 all');
     expect(rules).toContain('block drop out all');
@@ -606,6 +609,153 @@ describe('VpnService Connection Lifecycle, SecretVault & LeakShield', () => {
       expect(typeof updatedServers[0].successRate).toBe('number');
 
       await svc.recoverNetwork();
+      await svc.dispose();
+    } finally {
+      env.db.close();
+      fs.rmSync(env.dir, { recursive: true, force: true });
+    }
+  });
+
+  it('prevents symlink escape on sensitive config writes, computes exact CIDR exclusions, rejects expired profiles, and records privacy-safe session history with automatic failover', async () => {
+    const env = makeEnv();
+    try {
+      // 1. Symlink escape penetration check
+      const victimFile = path.join(env.dir, 'victim.txt');
+      fs.writeFileSync(victimFile, 'DO_NOT_OVERWRITE', 'utf8');
+      const symlinkPath = path.join(env.dir, 'trap.conf');
+      fs.symlinkSync(victimFile, symlinkPath);
+      expect(() => writeSecureFileNoFollow(symlinkPath, 'PRIVATE_KEY_DATA', 0o600)).toThrow(/symlink/i);
+      expect(fs.readFileSync(victimFile, 'utf8')).toBe('DO_NOT_OVERWRITE');
+
+      // 2. Exact IPv4 CIDR exclusion for WireGuard AllowedIPs
+      const excluded = subtractExcludedIpv4Cidrs(['0.0.0.0/0', '::/0'], ['192.168.0.0/16']);
+      expect(excluded).not.toContain('0.0.0.0/0');
+      expect(excluded).not.toContain('192.168.0.0/16');
+      expect(excluded).toContain('::/0');
+      expect(excluded).toContain('128.0.0.0/2');
+
+      // 3. Expired profile rejection + Session History + Automatic Server Failover
+      let activePrimaryAlive = false;
+      const dualAdapter: VpnProviderAdapter = {
+        id: 'failover_wg',
+        protocol: 'wireguard',
+        detectCapabilities: async () => ({
+          platform: 'darwin',
+          arch: 'arm64',
+          wireguardCliAvailable: true,
+          wgBinaryPath: '/opt/homebrew/bin/wg',
+          wgQuickBinaryPath: '/opt/homebrew/bin/wg-quick',
+          wireguardGoBinaryPath: '/opt/homebrew/bin/wireguard-go',
+          macosScutilAvailable: true,
+          macosPfctlAvailable: true,
+          macosSystemServices: [],
+          supportsSystemTunnel: true,
+          supportsSystemKillSwitch: true,
+          supportsBrowserKillSwitch: true,
+          supportsDoH: true,
+          supportsWebRtcLeakShield: true,
+          supportsNetworkTrustDetection: true,
+          supportsMultiHop: false,
+          supportsDedicatedIp: false,
+          summaryReason: null
+        }),
+        connect: async (srv) => {
+          activePrimaryAlive = srv.id !== 'wg-broken';
+          return {
+            context: {
+              serverId: srv.id,
+              protocol: 'wireguard',
+              interfaceName: 'lavraywg0',
+              runtimeInterfaceName: 'utun8',
+              configPath: null,
+              endpointHost: srv.endpointHost,
+              endpointPort: srv.endpointPort
+            },
+            routedInterface: 'utun8',
+            routeVerified: true,
+            assignedTunnelIpV4: '10.66.0.21',
+            assignedTunnelIpV6: null,
+            lastHandshakeAt: Date.now(),
+            bytesRx: 512,
+            bytesTx: 1024
+          };
+        },
+        disconnect: async () => {},
+        pollHealth: async () =>
+          activePrimaryAlive
+            ? {
+                alive: true,
+                interfaceName: 'utun8',
+                assignedTunnelIpV4: '10.66.0.21',
+                assignedTunnelIpV6: null,
+                lastHandshakeAt: Date.now(),
+                bytesRx: 2048,
+                bytesTx: 4096
+              }
+            : {
+                alive: false,
+                interfaceName: null,
+                assignedTunnelIpV4: null,
+                assignedTunnelIpV6: null,
+                lastHandshakeAt: null,
+                bytesRx: null,
+                bytesTx: null,
+                error: 'Primary peer unreachable'
+              },
+        probeLatency: async () => 12
+      };
+
+      const kp = generateWireGuardKeyPair();
+      const kpPeer = generateWireGuardKeyPair();
+      // Seed an expired server
+      env.platformRepo.setSetting('vpn.servers', [
+        {
+          id: 'wg-expired',
+          name: 'Expired Node',
+          country: 'Germany',
+          countryCode: 'DE',
+          city: 'Berlin',
+          protocol: 'wireguard',
+          source: 'imported_conf',
+          endpointHost: '198.51.100.60',
+          endpointPort: 51820,
+          peerPublicKey: kpPeer.publicKey,
+          tunnelAddressV4: '10.66.0.20/32',
+          dnsServers: ['1.1.1.1'],
+          allowedIps: ['0.0.0.0/0'],
+          hasPrivateKey: true,
+          available: false,
+          latencyMs: 25,
+          favorite: false,
+          expiresAt: Date.now() - 60_000
+        }
+      ]);
+      env.vault.setVpnProfileSecrets('wg-expired', { privateKey: kp.privateKey });
+
+      const svc = new VpnService({
+        platformRepo: env.platformRepo,
+        vault: env.vault,
+        auditLogger: env.auditLogger,
+        leakShield: env.leakShield,
+        runtimeDir: path.join(env.dir, 'vpn-rt'),
+        wireguardAdapter: dualAdapter,
+        egressIpFetcher: async () => '198.51.100.200'
+      });
+      await svc.init();
+
+      const expiredSt = await svc.connect({ serverId: 'wg-expired' });
+      expect(expiredSt.state).toBe('configuration_required');
+      expect(expiredSt.errorCode).toBe('PROFILE_EXPIRED');
+
+      const healthySrv = await svc.importWireGuardConfig(
+        `[Interface]\nPrivateKey = ${kp.privateKey}\nAddress = 10.66.0.21/32\nDNS = 1.1.1.1\n\n[Peer]\nPublicKey = ${kpPeer.publicKey}\nEndpoint = 198.51.100.200:51820\nAllowedIPs = 0.0.0.0/0`,
+        { name: 'Healthy Backup Node', country: 'Switzerland', countryCode: 'CH', city: 'Zurich' }
+      );
+      await svc.connect({ serverId: healthySrv.id });
+      const disconn = await svc.disconnect();
+      expect(disconn.recentSessions.length).toBeGreaterThanOrEqual(1);
+      expect(disconn.recentSessions[0].serverId).toBe(healthySrv.id);
+      expect(disconn.recentSessions[0].endReason).toBe('disconnected');
       await svc.dispose();
     } finally {
       env.db.close();

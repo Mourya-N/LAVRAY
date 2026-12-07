@@ -52,8 +52,15 @@ export class VpnValidationError extends Error {
 
 export class VpnControlPlaneService {
   private readonly maxDevicesPerUserPerServer = 5;
+  private mutationQueue: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly repo: CloudRepository) {}
+
+  private withMutationLock<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.mutationQueue.then(fn, fn);
+    this.mutationQueue = next.catch(() => {});
+    return next;
+  }
 
   public async bootstrapFromEnv(serversJson?: string | null, dedicatedIpsJson?: string | null): Promise<void> {
     if (serversJson?.trim()) {
@@ -152,73 +159,75 @@ export class VpnControlPlaneService {
     serverId: string;
     publicKey: string;
   }): Promise<VpnCloudDeviceRegistration> {
-    if (!isValidWireGuardPublicKey(params.publicKey)) {
-      throw new VpnValidationError('Invalid WireGuard Curve25519 public key');
-    }
+    return this.withMutationLock(async () => {
+      if (!isValidWireGuardPublicKey(params.publicKey)) {
+        throw new VpnValidationError('Invalid WireGuard Curve25519 public key');
+      }
 
-    const servers = await this.repo.listVpnServers();
-    const server = servers.find((s) => s.id === params.serverId);
-    if (!server) {
-      throw new VpnValidationError('VPN server node not found');
-    }
-    if (!server.healthy) {
-      throw new VpnValidationError('Selected VPN server node is currently unhealthy');
-    }
+      const servers = await this.repo.listVpnServers();
+      const server = servers.find((s) => s.id === params.serverId);
+      if (!server) {
+        throw new VpnValidationError('VPN server node not found');
+      }
+      if (!server.healthy) {
+        throw new VpnValidationError('Selected VPN server node is currently unhealthy');
+      }
 
-    const existingRegs = await this.repo.listVpnRegistrationsForServer(server.id);
-    const activeRegs = existingRegs.filter((r) => !r.revokedAt);
+      const existingRegs = await this.repo.listVpnRegistrationsForServer(server.id);
+      const activeRegs = existingRegs.filter((r) => !r.revokedAt);
 
-    const ownExisting = activeRegs.find(
-      (r) => r.userId === params.userId && r.deviceId === params.deviceId
-    );
-    const now = Date.now();
-    if (ownExisting) {
-      return this.repo.saveVpnRegistration({
-        ...ownExisting,
-        publicKey: params.publicKey.trim(),
-        updatedAt: now
-      });
-    }
-
-    const userDevicesOnServer = activeRegs.filter((r) => r.userId === params.userId).length;
-    if (userDevicesOnServer >= this.maxDevicesPerUserPerServer) {
-      throw new VpnValidationError(
-        `Device limit reached (${this.maxDevicesPerUserPerServer} active devices per server). Revoke an unused device first.`
+      const ownExisting = activeRegs.find(
+        (r) => r.userId === params.userId && r.deviceId === params.deviceId
       );
-    }
+      const now = Date.now();
+      if (ownExisting) {
+        return this.repo.saveVpnRegistration({
+          ...ownExisting,
+          publicKey: params.publicKey.trim(),
+          updatedAt: now
+        });
+      }
 
-    if (activeRegs.length >= server.maxPeers) {
-      throw new VpnValidationError('Selected VPN server node has reached maximum peer capacity');
-    }
+      const userDevicesOnServer = activeRegs.filter((r) => r.userId === params.userId).length;
+      if (userDevicesOnServer >= this.maxDevicesPerUserPerServer) {
+        throw new VpnValidationError(
+          `Device limit reached (${this.maxDevicesPerUserPerServer} active devices per server). Revoke an unused device first.`
+        );
+      }
 
-    const usedIps = new Set(activeRegs.map((r) => r.assignedIpV4));
-    const allocatedIp = allocateNextIpv4(server.tunnelCidrV4, usedIps);
-    if (!allocatedIp) {
-      throw new VpnValidationError('VPN server IPv4 subnet exhausted');
-    }
+      if (activeRegs.length >= server.maxPeers) {
+        throw new VpnValidationError('Selected VPN server node has reached maximum peer capacity');
+      }
 
-    const record: VpnCloudDeviceRegistration = {
-      id: randomUUID(),
-      userId: params.userId,
-      deviceId: params.deviceId,
-      serverId: server.id,
-      publicKey: params.publicKey.trim(),
-      assignedIpV4: allocatedIp,
-      assignedIpV6: null,
-      dnsServers: server.dnsServers,
-      allowedIps: server.allowedIps,
-      endpointHost: server.endpointHost,
-      endpointPort: server.endpointPort,
-      serverPublicKey: server.publicKey,
-      mtu: server.mtu,
-      revokedAt: null,
-      createdAt: now,
-      updatedAt: now
-    };
+      const usedIps = new Set(activeRegs.map((r) => r.assignedIpV4));
+      const allocatedIp = allocateNextIpv4(server.tunnelCidrV4, usedIps);
+      if (!allocatedIp) {
+        throw new VpnValidationError('VPN server IPv4 subnet exhausted');
+      }
 
-    const saved = await this.repo.saveVpnRegistration(record);
-    await this.recomputeServerActivePeers(server);
-    return saved;
+      const record: VpnCloudDeviceRegistration = {
+        id: randomUUID(),
+        userId: params.userId,
+        deviceId: params.deviceId,
+        serverId: server.id,
+        publicKey: params.publicKey.trim(),
+        assignedIpV4: allocatedIp,
+        assignedIpV6: null,
+        dnsServers: server.dnsServers,
+        allowedIps: server.allowedIps,
+        endpointHost: server.endpointHost,
+        endpointPort: server.endpointPort,
+        serverPublicKey: server.publicKey,
+        mtu: server.mtu,
+        revokedAt: null,
+        createdAt: now,
+        updatedAt: now
+      };
+
+      const saved = await this.repo.saveVpnRegistration(record);
+      await this.recomputeServerActivePeers(server);
+      return saved;
+    });
   }
 
   private async recomputeServerActivePeers(server: VpnCloudServerRecord): Promise<void> {
@@ -277,40 +286,51 @@ export class VpnControlPlaneService {
     deviceId: string;
     dedicatedIpId: string;
   }): Promise<VpnDedicatedIpRecord> {
-    const all = await this.repo.listVpnDedicatedIps();
-    const target = all.find((d) => d.id === params.dedicatedIpId);
-    if (!target) {
-      throw new VpnValidationError('Dedicated IP allocation not found');
-    }
-    if (target.assignedUserId && target.assignedUserId !== params.userId) {
-      throw new VpnValidationError('Dedicated IP is already assigned to another user');
-    }
-    const updated: VpnDedicatedIpRecord = {
-      ...target,
-      assignedUserId: params.userId,
-      assignedDeviceId: params.deviceId,
-      assignedAt: Date.now(),
-      revokedAt: null,
-      available: false
-    };
-    return this.repo.upsertVpnDedicatedIp(updated);
+    return this.withMutationLock(async () => {
+      const [all, servers] = await Promise.all([
+        this.repo.listVpnDedicatedIps(),
+        this.repo.listVpnServers()
+      ]);
+      const target = all.find((d) => d.id === params.dedicatedIpId);
+      if (!target) {
+        throw new VpnValidationError('Dedicated IP allocation not found');
+      }
+      const hostingServer = servers.find((s) => s.id === target.serverId);
+      if (!hostingServer) {
+        throw new VpnValidationError('Dedicated IP hosting server is not configured or unavailable');
+      }
+      if (target.assignedUserId && target.assignedUserId !== params.userId) {
+        throw new VpnValidationError('Dedicated IP is already assigned to another user');
+      }
+      const updated: VpnDedicatedIpRecord = {
+        ...target,
+        assignedUserId: params.userId,
+        assignedDeviceId: params.deviceId,
+        assignedAt: Date.now(),
+        revokedAt: null,
+        available: false
+      };
+      return this.repo.upsertVpnDedicatedIp(updated);
+    });
   }
 
   public async releaseDedicatedIp(params: {
     userId: string;
     dedicatedIpId: string;
   }): Promise<VpnDedicatedIpRecord> {
-    const all = await this.repo.listVpnDedicatedIps();
-    const target = all.find((d) => d.id === params.dedicatedIpId && d.assignedUserId === params.userId);
-    if (!target) {
-      throw new VpnValidationError('Dedicated IP allocation not owned by current user');
-    }
-    return this.repo.upsertVpnDedicatedIp({
-      ...target,
-      assignedUserId: null,
-      assignedDeviceId: null,
-      revokedAt: Date.now(),
-      available: true
+    return this.withMutationLock(async () => {
+      const all = await this.repo.listVpnDedicatedIps();
+      const target = all.find((d) => d.id === params.dedicatedIpId && d.assignedUserId === params.userId);
+      if (!target) {
+        throw new VpnValidationError('Dedicated IP allocation not owned by current user');
+      }
+      return this.repo.upsertVpnDedicatedIp({
+        ...target,
+        assignedUserId: null,
+        assignedDeviceId: null,
+        revokedAt: Date.now(),
+        available: true
+      });
     });
   }
 }

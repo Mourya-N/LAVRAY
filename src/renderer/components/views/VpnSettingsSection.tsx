@@ -1041,6 +1041,38 @@ export const VpnSettingsSection: React.FC = () => {
         )}
       </div>
 
+      {/* Privacy-Safe Connection Session History (No Browsing / DNS Logs) */}
+      {vpnStatus.recentSessions && vpnStatus.recentSessions.length > 0 && (
+        <div className="rounded-xl border border-lavray-border bg-lavray-surface p-4 space-y-2.5">
+          <div className="text-[12.5px] font-semibold text-lavray-text">
+            Recent VPN Sessions (No Browsing URLs or DNS Logs)
+          </div>
+          <div className="space-y-1.5 max-h-40 overflow-y-auto text-[11px]">
+            {vpnStatus.recentSessions.slice(0, 10).map((sess) => (
+              <div
+                key={sess.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-lavray-border/60 bg-lavray-bg px-3 py-1.5"
+              >
+                <div>
+                  <span className="font-semibold text-lavray-text">
+                    [{sess.countryCode}] {sess.serverName}
+                  </span>
+                  <span className="ml-2 text-lavray-muted">
+                    {new Date(sess.startedAt).toLocaleString()} · {Math.round(sess.durationMs / 1000)}s
+                  </span>
+                </div>
+                <div className="font-mono text-lavray-muted">
+                  {sess.endReason}
+                  {typeof sess.bytesRx === 'number'
+                    ? ` · ↓${Math.round(sess.bytesRx / 1024)}KB / ↑${Math.round((sess.bytesTx ?? 0) / 1024)}KB`
+                    : ''}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Honest Privacy Notice */}
       <div className="rounded-xl border border-lavray-border bg-lavray-bg p-3.5 text-[11.5px] text-lavray-muted space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-lavray-text">

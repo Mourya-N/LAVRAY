@@ -76,6 +76,13 @@ describe('LAVRAY Cloud Backend VPN Control Plane Integration', () => {
           country: 'Germany',
           city: 'Frankfurt',
           ipAddress: '10.66.0.6'
+        },
+        {
+          id: 'dip-orphan-01',
+          serverId: 'nonexistent-server',
+          country: 'Unknown',
+          city: 'Nowhere',
+          ipAddress: '10.99.0.5'
         }
       ])
     });
@@ -235,5 +242,40 @@ describe('LAVRAY Cloud Backend VPN Control Plane Integration', () => {
     expect(releaseRes.status).toBe(200);
     const releaseBody = (await releaseRes.json()) as { item: { available: boolean } };
     expect(releaseBody.item.available).toBe(true);
+
+    // Claiming a dedicated IP tied to a nonexistent server must fail cleanly (400)
+    const orphanRes = await fetch(`${baseUrl}/api/v1/vpn/dedicated-ips/claim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ dedicatedIpId: 'dip-orphan-01', deviceId: 'dev-1' })
+    });
+    expect(orphanRes.status).toBe(400);
+  });
+
+  it('allocates distinct IPs without collisions under concurrent multi-device registration', async () => {
+    const kps = [generateWireGuardKeyPair(), generateWireGuardKeyPair(), generateWireGuardKeyPair()];
+    const results = await Promise.all([
+      fetch(`${baseUrl}/api/v1/vpn/devices/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ deviceId: 'race-dev-1', serverId: 'ch-zrh-entry', publicKey: kps[0].publicKey })
+      }),
+      fetch(`${baseUrl}/api/v1/vpn/devices/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ deviceId: 'race-dev-2', serverId: 'ch-zrh-entry', publicKey: kps[1].publicKey })
+      }),
+      fetch(`${baseUrl}/api/v1/vpn/devices/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ deviceId: 'race-dev-3', serverId: 'ch-zrh-entry', publicKey: kps[2].publicKey })
+      })
+    ]);
+    for (const r of results) expect(r.status).toBe(201);
+    const payloads = (await Promise.all(results.map((r) => r.json()))) as Array<{
+      registration: { assignedIpV4: string };
+    }>;
+    const allocatedIps = payloads.map((p) => p.registration.assignedIpV4);
+    expect(new Set(allocatedIps).size).toBe(3);
   });
 });
