@@ -665,9 +665,52 @@ export interface AppSettings {
   cloudConsent?: CloudConsentSettings;
   localProfileName?: string | null;
   localProfileAvatarUrl?: string | null;
+  searchBackground?: SearchBackgroundSettings;
+  searchBackgroundUrl?: string | null;
+  searchBackgroundMissing?: boolean;
   budgets: BudgetConfig;
   mcp: McpConfig;
 }
+
+export type SearchBackgroundPosition = 'cover' | 'contain' | 'center';
+
+export interface SearchBackgroundSettings {
+  enabled: boolean;
+  assetId: string | null;
+  originalName: string | null;
+  mimeType: string | null;
+  fileSizeBytes: number | null;
+  width?: number | null;
+  height?: number | null;
+  position: SearchBackgroundPosition;
+  dimming: number;
+  blurPx: number;
+  updatedAt: number | null;
+}
+
+export interface SearchBackgroundPreview {
+  stageId: string;
+  previewUrl: string;
+  originalName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  width: number | null;
+  height: number | null;
+}
+
+export const DEFAULT_SEARCH_BACKGROUND_SETTINGS: SearchBackgroundSettings = {
+  enabled: false,
+  assetId: null,
+  originalName: null,
+  mimeType: null,
+  fileSizeBytes: null,
+  width: null,
+  height: null,
+  position: 'cover',
+  dimming: 24,
+  blurPx: 0,
+  updatedAt: null
+};
 
 export interface ProviderStatusInfo {
   activeProvider: 'gemini' | 'self_hosted' | 'custom_openai_compatible' | 'mock';

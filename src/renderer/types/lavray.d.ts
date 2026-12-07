@@ -349,6 +349,23 @@ export interface LavrayBridge {
 
   getSettings: () => Promise<AppSettings>;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
+  onSettingsChanged: (cb: (settings: AppSettings) => void) => () => void;
+  pickSearchBackgroundImage: () => Promise<import('@shared/types').SearchBackgroundPreview | null>;
+  applyStagedSearchBackground: (payload: {
+    stageId: string;
+    position?: import('@shared/types').SearchBackgroundPosition;
+    dimming?: number;
+    blurPx?: number;
+    enabled?: boolean;
+  }) => Promise<AppSettings>;
+  discardStagedSearchBackground: (stageId: string) => Promise<boolean>;
+  updateSearchBackgroundOptions: (patch: {
+    enabled?: boolean;
+    position?: import('@shared/types').SearchBackgroundPosition;
+    dimming?: number;
+    blurPx?: number;
+  }) => Promise<AppSettings>;
+  resetSearchBackground: () => Promise<AppSettings>;
   setApiKey: (provider: 'gemini' | 'self_hosted' | 'custom_openai_compatible' | 'brave_search', apiKey: string) => Promise<AppSettings>;
   clearApiKey: () => Promise<AppSettings>;
   getProviderStatus: () => Promise<ProviderStatusInfo>;

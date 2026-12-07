@@ -16,6 +16,9 @@ import {
   NavGoSchema,
   SearchExecuteSchema,
   SettingsSetApiKeySchema,
+  SearchBackgroundApplySchema,
+  SearchBackgroundOptionsSchema,
+  SearchBackgroundStageSchema,
   TabCreateSchema,
   TabIdSchema,
   TabRenameSchema,
@@ -56,6 +59,7 @@ import type { BrowserRepository } from '@main/db/repositories/browser-repo';
 import type { AgentRepository } from '@main/db/repositories/agent-repo';
 import type { PlatformRepository } from '@main/db/repositories/platform-repo';
 import type { DownloadManager } from '@main/browser/download-manager';
+import type { SearchBackgroundService } from '@main/browser/search-background-service';
 import type { AdBlocker } from '@main/browser/ad-blocker';
 import { DEFAULT_BUDGETS, type AgentOrchestrator } from '@main/agent/orchestrator';
 import { AttachmentService } from '@main/agent/attachment-service';
@@ -107,6 +111,7 @@ export interface MainServices {
   perception: PerceptionEngine;
   screenshotsDir: string;
   vpnService?: VpnService;
+  searchBackgroundService?: SearchBackgroundService;
 }
 
 export function registerAllIpcHandlers(services: MainServices): void {
@@ -140,7 +145,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
     resolver,
     perception,
     screenshotsDir,
-    vpnService
+    vpnService,
+    searchBackgroundService
   } = services;
 
   const devUrl = process.env.LAVRAY_DEV_SERVER_URL;
@@ -915,6 +921,16 @@ export function registerAllIpcHandlers(services: MainServices): void {
       },
       localProfileName: platformRepo.getSetting<string | null>('profile.localName', null),
       localProfileAvatarUrl: platformRepo.getSetting<string | null>('profile.localAvatarUrl', null),
+      ...(searchBackgroundService
+        ? (() => {
+            const bgState = searchBackgroundService.getResolvedState();
+            return {
+              searchBackground: bgState.settings,
+              searchBackgroundUrl: bgState.assetUrl,
+              searchBackgroundMissing: bgState.missing
+            };
+          })()
+        : {}),
       budgets: platformRepo.getSetting('agent.budgets', DEFAULT_BUDGETS),
       mcp: platformRepo.getSetting('mcp.config', DEFAULT_MCP_CONFIG)
     };
@@ -980,7 +996,62 @@ export function registerAllIpcHandlers(services: MainServices): void {
       platformRepo.setSetting('cloud.consent', patch.cloudConsent);
     if (patch.budgets !== undefined) platformRepo.setSetting('agent.budgets', patch.budgets);
     if (patch.mcp !== undefined) await mcpServer.configure(patch.mcp);
-    return getSettings();
+    const updated = getSettings();
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    return updated;
+  });
+
+  // --- Search / New Tab Background Customization ---
+  handleTrusted(IPC_CHANNELS.SEARCH_BG_PICK, async (e) => {
+    if (!searchBackgroundService) throw new Error('Search background service unavailable');
+    const win = BrowserWindow.fromWebContents(e.sender) ?? BrowserWindow.getFocusedWindow();
+    const res = await dialog.showOpenDialog(win!, {
+      title: 'Choose Search Background Image',
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'] }]
+    });
+    if (res.canceled || res.filePaths.length === 0) {
+      return null;
+    }
+    return searchBackgroundService.validateAndStageFile(res.filePaths[0]);
+  });
+
+  handleTrusted(IPC_CHANNELS.SEARCH_BG_APPLY, (_e, payload) => {
+    if (!searchBackgroundService) throw new Error('Search background service unavailable');
+    const data = validateIpcPayload(SearchBackgroundApplySchema, payload);
+    searchBackgroundService.applyStagedImage(data.stageId, {
+      position: data.position,
+      dimming: data.dimming,
+      blurPx: data.blurPx,
+      enabled: data.enabled
+    });
+    const updated = getSettings();
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    return updated;
+  });
+
+  handleTrusted(IPC_CHANNELS.SEARCH_BG_DISCARD_STAGE, (_e, payload) => {
+    if (!searchBackgroundService) return true;
+    const data = validateIpcPayload(SearchBackgroundStageSchema, payload);
+    searchBackgroundService.discardStagedFile(data.stageId);
+    return true;
+  });
+
+  handleTrusted(IPC_CHANNELS.SEARCH_BG_UPDATE_OPTIONS, (_e, payload) => {
+    if (!searchBackgroundService) throw new Error('Search background service unavailable');
+    const data = validateIpcPayload(SearchBackgroundOptionsSchema, payload);
+    searchBackgroundService.updateOptions(data);
+    const updated = getSettings();
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    return updated;
+  });
+
+  handleTrusted(IPC_CHANNELS.SEARCH_BG_RESET, () => {
+    if (!searchBackgroundService) throw new Error('Search background service unavailable');
+    searchBackgroundService.resetToDefault();
+    const updated = getSettings();
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    return updated;
   });
 
   handleTrusted(IPC_CHANNELS.SETTINGS_SET_API_KEY, (_e, p) => {

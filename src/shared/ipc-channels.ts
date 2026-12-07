@@ -151,6 +151,14 @@ export const IPC_CHANNELS = {
   SETTINGS_CLEAR_API_KEY: 'lavray:settings:clear-api-key',
   SETTINGS_PROVIDER_STATUS: 'lavray:settings:provider-status',
   SETTINGS_TEST_PROVIDER: 'lavray:settings:test-provider',
+  SETTINGS_CHANGED: 'lavray:settings:changed',
+
+  // Search / New Tab Background Customization
+  SEARCH_BG_PICK: 'lavray:search-bg:pick',
+  SEARCH_BG_APPLY: 'lavray:search-bg:apply',
+  SEARCH_BG_DISCARD_STAGE: 'lavray:search-bg:discard-stage',
+  SEARCH_BG_UPDATE_OPTIONS: 'lavray:search-bg:update-options',
+  SEARCH_BG_RESET: 'lavray:search-bg:reset',
 
   // Advanced Intelligence: Checkpoints, Research, Page Understanding, Cross-Tab, Proactive, Skills
   AGENT_LIST_INTERRUPTED: 'lavray:agent:list-interrupted',
@@ -461,4 +469,29 @@ export const VpnCloudServerIdSchema = z.object({
 
 export const VpnLeakAuditRequestSchema = z.object({
   checkPublicIp: z.boolean().optional()
+});
+
+export const SearchBackgroundPositionSchema = z.enum(['cover', 'contain', 'center']);
+
+export const SearchBackgroundStageSchema = z.object({
+  stageId: z
+    .string()
+    .regex(/^stage-[a-f0-9-]{8,40}\.(png|jpg|webp|gif|avif)$/, 'Invalid staged background identifier')
+});
+
+export const SearchBackgroundApplySchema = z.object({
+  stageId: z
+    .string()
+    .regex(/^stage-[a-f0-9-]{8,40}\.(png|jpg|webp|gif|avif)$/, 'Invalid staged background identifier'),
+  position: SearchBackgroundPositionSchema.optional(),
+  dimming: z.number().min(0).max(70).optional(),
+  blurPx: z.number().min(0).max(16).optional(),
+  enabled: z.boolean().optional()
+});
+
+export const SearchBackgroundOptionsSchema = z.object({
+  enabled: z.boolean().optional(),
+  position: SearchBackgroundPositionSchema.optional(),
+  dimming: z.number().min(0).max(70).optional(),
+  blurPx: z.number().min(0).max(16).optional()
 });

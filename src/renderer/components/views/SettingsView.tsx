@@ -18,6 +18,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { VpnSettingsSection } from './VpnSettingsSection';
+import { SearchBackgroundCustomizer } from '../SearchBackgroundCustomizer';
 import {
   LIQUID_GLASS_PRESET_INTENSITY,
   type AppSettings,
@@ -376,6 +377,23 @@ export const SettingsView: React.FC = () => {
                       <span>Balanced (60%)</span>
                       <span>Extreme (100%)</span>
                     </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-lavray-border/70 pt-5 space-y-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Palette className="h-4 w-4 text-lavray-accent" />
+                      <h3 className="text-[13px] font-semibold text-lavray-text">
+                        Search &amp; New Tab Background
+                      </h3>
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-lavray-muted">
+                      Personalize your LAVRAY Search and New Tab page with a local image from your device.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-lavray-border/80 bg-lavray-surface/50 p-4">
+                    <SearchBackgroundCustomizer />
                   </div>
                 </div>
 

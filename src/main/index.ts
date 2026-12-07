@@ -1,4 +1,4 @@
-import { Menu, app, crashReporter, globalShortcut, powerMonitor, session, systemPreferences } from 'electron';
+import { Menu, app, crashReporter, globalShortcut, powerMonitor, protocol, session, systemPreferences } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LavrayDatabase } from './db/database';
@@ -17,6 +17,10 @@ import { InjectionGuard } from './security/injection-guard';
 import { PermissionGate } from './security/permission-gate';
 import { AdBlocker } from './browser/ad-blocker';
 import { DownloadManager } from './browser/download-manager';
+import {
+  SearchBackgroundService,
+  registerSearchBackgroundProtocol
+} from './browser/search-background-service';
 import { PrivateSessionManager } from './browser/private-session';
 import { SessionRestoreService } from './browser/session-restore';
 import { TabManager, resolveContentPreloadPath } from './browser/tab-manager';
@@ -47,6 +51,17 @@ import { registerAllIpcHandlers } from './ipc/register-handlers';
 
 // Disable Electron remote module & enforce secure defaults
 app.enableSandbox();
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'lavray-asset',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      bypassCSP: false
+    }
+  }
+]);
 app.setName('LAVRAY Browser');
 app.setAboutPanelOptions({
   applicationName: 'LAVRAY Browser',
@@ -138,7 +153,7 @@ app.whenReady().then(async () => {
           responseHeaders: {
             ...details.responseHeaders,
             'Content-Security-Policy': [
-              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self';"
+              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' lavray-asset: data: https:; connect-src 'self';"
             ]
           }
         });
@@ -161,6 +176,10 @@ app.whenReady().then(async () => {
   const browserRepo = new BrowserRepository(db.db);
   const agentRepo = new AgentRepository(db.db);
   const platformRepo = new PlatformRepository(db.db);
+
+  const searchBackgroundService = new SearchBackgroundService(platformRepo, userDataDir);
+  searchBackgroundService.init();
+  registerSearchBackgroundProtocol(session.defaultSession, searchBackgroundService);
 
   // Ensure default conversation exists
   if (agentRepo.listConversations(1).length === 0) {
@@ -440,7 +459,8 @@ app.whenReady().then(async () => {
     resolver,
     perception,
     screenshotsDir,
-    vpnService
+    vpnService,
+    searchBackgroundService
   });
 
   void vpnService.init().catch((err) => {

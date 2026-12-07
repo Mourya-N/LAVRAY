@@ -1,4 +1,4 @@
-import { app, session } from 'electron';
+import { app, dialog, nativeImage, protocol, session } from 'electron';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -15,6 +15,10 @@ import { InjectionGuard } from '@main/security/injection-guard';
 import { PermissionGate } from '@main/security/permission-gate';
 import { AdBlocker } from '@main/browser/ad-blocker';
 import { DownloadManager } from '@main/browser/download-manager';
+import {
+  SearchBackgroundService,
+  registerSearchBackgroundProtocol
+} from '@main/browser/search-background-service';
 import { PrivateSessionManager } from '@main/browser/private-session';
 import { SessionRestoreService } from '@main/browser/session-restore';
 import { TabManager, resolveContentPreloadPath } from '@main/browser/tab-manager';
@@ -108,6 +112,17 @@ app.enableSandbox();
 
 const tempUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'lavray-e2e-userdata-'));
 app.setPath('userData', tempUserData);
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'lavray-asset',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      bypassCSP: false
+    }
+  }
+]);
 
 app.whenReady().then(async () => {
   const server = await startE2EHttpServer();
@@ -118,6 +133,9 @@ app.whenReady().then(async () => {
   const browserRepo = new BrowserRepository(db.db);
   const agentRepo = new AgentRepository(db.db);
   const platformRepo = new PlatformRepository(db.db);
+  const searchBackgroundService = new SearchBackgroundService(platformRepo, tempUserData);
+  searchBackgroundService.init();
+  registerSearchBackgroundProtocol(session.defaultSession, searchBackgroundService);
   const conv = agentRepo.createConversation('E2E Assistant');
 
   platformRepo.setSetting('browser.homeUrl', `${server.baseUrl}/`);
@@ -267,7 +285,8 @@ app.whenReady().then(async () => {
     resolver,
     perception,
     screenshotsDir,
-    vpnService
+    vpnService,
+    searchBackgroundService
   });
 
   // Override prompter after registerAllIpcHandlers so E2E suite can test both reject & approve deterministically
@@ -1644,6 +1663,174 @@ app.whenReady().then(async () => {
     // Cleanup test server profile & close settings overlay
     await win.webContents.executeJavaScript(`window.lavray.removeVpnServer(${JSON.stringify(imported.id)})`);
     await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Close Settings"]')?.click()`);
+  });
+
+  await runCase('SEARCH-BG', 'NewTab/Search background upload, preview, apply, replace, persist across tabs/restart & reset', async () => {
+    const tmpImgDir = fs.mkdtempSync(path.join(tempUserData, 'e2e-bg-samples-'));
+    const validPngPath = path.join(tmpImgDir, 'wallpaper-one.png');
+    const validJpgPath = path.join(tmpImgDir, 'wallpaper-two.jpg');
+    const spoofedSvgPath = path.join(tmpImgDir, 'fake.png');
+    const real1x1Png = Buffer.from(
+      '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
+      'hex'
+    );
+    fs.writeFileSync(validPngPath, real1x1Png);
+    fs.writeFileSync(validJpgPath, nativeImage.createFromBuffer(real1x1Png).toJPEG(90));
+    fs.writeFileSync(spoofedSvgPath, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+    let mockDialogResult: Electron.OpenDialogReturnValue = { canceled: true, filePaths: [] };
+    const origShowOpenDialog = dialog.showOpenDialog.bind(dialog);
+    (dialog as unknown as { showOpenDialog: typeof dialog.showOpenDialog }).showOpenDialog = async () =>
+      mockDialogResult;
+
+    try {
+      // 1. Open lavray://newtab and confirm default background (no layer) & Customize trigger present
+      const newTab = await tabManager.createTab(win.id, { url: 'lavray://newtab', activate: true });
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="customize-newtab-bg-btn"]'))`)),
+        3000
+      );
+      const initialBgPresent = await win.webContents.executeJavaScript(
+        `Boolean(document.querySelector('[data-testid="search-background-layer"]'))`
+      );
+      assert.equal(initialBgPresent, false);
+
+      // 2. Open Customize modal & cancel native dialog -> no change
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-upload-btn"]'))`)),
+        3000
+      );
+      mockDialogResult = { canceled: true, filePaths: [] };
+      await win.webContents.executeJavaScript(`window.lavray.pickSearchBackgroundImage()`);
+      const afterCancelSettings = (await win.webContents.executeJavaScript(`window.lavray.getSettings()`)) as {
+        searchBackground?: { enabled: boolean; assetId: string | null };
+      };
+      assert.equal(afterCancelSettings.searchBackground?.enabled, false);
+
+      // 3. Reject spoofed SVG pretending to be .png cleanly over real IPC
+      mockDialogResult = { canceled: false, filePaths: [spoofedSvgPath] };
+      const svgRejected = (await win.webContents.executeJavaScript(`
+        (async () => {
+          try { await window.lavray.pickSearchBackgroundImage(); return false; } catch { return true; }
+        })()
+      `)) as boolean;
+      assert.equal(svgRejected, true);
+
+      // 4. Upload valid PNG via UI button -> preview before applying -> Apply via UI button!
+      mockDialogResult = { canceled: false, filePaths: [validPngPath] };
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-upload-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-apply-btn"]'))`)),
+        3000
+      );
+      // Staged preview MUST NOT have persisted active background yet!
+      const preApplySettings = (await win.webContents.executeJavaScript(`window.lavray.getSettings()`)) as {
+        searchBackground?: { assetId: string | null };
+      };
+      assert.equal(preApplySettings.searchBackground?.assetId, null);
+
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-apply-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          (() => {
+            const img = document.querySelector('[data-testid="search-background-image"]');
+            return Boolean(img && img.complete && img.naturalWidth > 0 && img.src.startsWith('lavray-asset://bg/'));
+          })()
+        `)),
+        4000
+      );
+      const applied1 = (await win.webContents.executeJavaScript(`window.lavray.getSettings()`)) as {
+        searchBackground: { assetId: string; enabled: boolean };
+      };
+      assert.equal(applied1.searchBackground.enabled, true);
+      const firstAssetId = applied1.searchBackground.assetId;
+
+      // 5. Navigate away to regular webpage (verify Search background does NOT affect web tabs), then return & check persistence
+      await tabManager.navigate(newTab.id, `${server.baseUrl}/`);
+      await waitForTabLoad(tabManager, newTab.id);
+      const onWebPageHasBg = await win.webContents.executeJavaScript(
+        `Boolean(document.querySelector('[data-testid="search-background-layer"]'))`
+      );
+      assert.equal(onWebPageHasBg, false);
+
+      await tabManager.navigate(newTab.id, 'lavray://newtab');
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-background-image"]'))`)),
+        3000
+      );
+
+      // Simulated service restart over persisted SQLite + disk storage resolves same asset cleanly
+      const restartedService = new SearchBackgroundService(platformRepo, tempUserData);
+      restartedService.init();
+      const restored = restartedService.getResolvedState();
+      assert.equal(restored.settings.assetId, firstAssetId);
+      assert.equal(restored.missing, false);
+
+      // 6. Replace with JPEG & verify old PNG is deleted and new image loads cleanly
+      mockDialogResult = { canceled: false, filePaths: [validJpgPath] };
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-upload-btn"]'))`)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-upload-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-apply-btn"]'))`)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-apply-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          (() => {
+            const img = document.querySelector('[data-testid="search-background-image"]');
+            return Boolean(img && img.complete && img.naturalWidth > 0 && img.src.endsWith('.jpg'));
+          })()
+        `)),
+        4000
+      );
+      assert.equal(fs.existsSync(path.join(searchBackgroundService.baseDir, firstAssetId)), false);
+
+      // 6b. Verify Settings -> Appearance displays the synchronized background metadata
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-modal"] button[aria-label="Open Appearance Settings"]'))`)),
+        2000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-modal"] button[aria-label="Open Appearance Settings"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          (() => {
+            const meta = document.querySelector('[data-testid="search-bg-metadata"]')?.textContent || '';
+            return meta.includes('wallpaper-two.jpg');
+          })()
+        `)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="Close Settings"]')?.click()`);
+
+      // 7. Reset to default via confirmation flow -> restores default ambient canvas & cleans disk file
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-reset-btn"]'))`)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-reset-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="search-bg-confirm-reset-btn"]'))`)),
+        2000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-confirm-reset-btn"]')?.click()`);
+      await waitForCondition(
+        async () => Boolean(await win.webContents.executeJavaScript(`!document.querySelector('[data-testid="search-background-layer"]')`)),
+        3000
+      );
+      await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-modal-close"]')?.click()`);
+      await tabManager.closeTab(newTab.id);
+    } finally {
+      (dialog as unknown as { showOpenDialog: typeof dialog.showOpenDialog }).showOpenDialog = origShowOpenDialog;
+      fs.rmSync(tmpImgDir, { recursive: true, force: true });
+    }
   });
 
   const passedCount = results.filter((r) => r.passed).length;

@@ -10,6 +10,7 @@ import {
   Link2,
   MapPin,
   Minus,
+  Palette,
   Play,
   Plus,
   Search,
@@ -19,10 +20,17 @@ import {
   VolumeX,
   X
 } from 'lucide-react';
-import type { NormalizedSearchResult, OmniboxSuggestion, SearchResponse } from '@shared/types';
+import type {
+  NormalizedSearchResult,
+  OmniboxSuggestion,
+  SearchBackgroundPosition,
+  SearchResponse
+} from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
 import { PixelRocketGame } from './PixelRocketGame';
+import { SearchBackgroundLayer } from './SearchBackgroundLayer';
+import { SearchBackgroundModal } from './SearchBackgroundModal';
 import { VoiceMicButton } from './VoiceMicButton';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 
@@ -202,7 +210,14 @@ function SiteFavicon({ favicon, domain, size = 'md' }: { favicon?: string | null
 }
 
 export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
-  const { activeTabId, openLavraySearch } = useLavrayStore();
+  const { activeTabId, settings, openLavraySearch } = useLavrayStore();
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [bgPreview, setBgPreview] = useState<{
+    url: string;
+    position: SearchBackgroundPosition;
+    dimming: number;
+    blurPx: number;
+  } | null>(null);
 
   const [input, setInput] = useState(tabQuery);
   const [focused, setFocused] = useState(false);
@@ -449,10 +464,29 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
   const highlightTerms = response?.understanding.coreTokens ?? input.split(/\s+/);
 
   if (!tabQuery.trim() && !response && !loading) {
+    const hasCustomBg = Boolean(
+      bgPreview || (settings?.searchBackground?.enabled && settings?.searchBackgroundUrl)
+    );
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-lavray-bg glass-ambient-canvas px-6 text-lavray-text select-text">
-        <div className="w-full max-w-2xl -mt-12 space-y-6 text-center">
-          <div className="inline-flex items-center gap-3.5">
+      <div
+        data-testid="search-home-canvas"
+        data-has-custom-bg={hasCustomBg ? 'true' : 'false'}
+        className="relative flex h-full w-full flex-col items-center justify-center bg-lavray-bg glass-ambient-canvas px-6 text-lavray-text select-text overflow-hidden"
+      >
+        <SearchBackgroundLayer
+          background={settings?.searchBackground}
+          assetUrl={settings?.searchBackgroundUrl}
+          previewOverride={bgPreview}
+        />
+
+        <div className="relative z-10 w-full max-w-2xl -mt-12 space-y-6 text-center">
+          <div
+            className={`inline-flex items-center gap-3.5 ${
+              hasCustomBg
+                ? 'rounded-2xl border border-white/25 bg-black/35 px-4 py-2 text-white backdrop-blur-md shadow-sm'
+                : ''
+            }`}
+          >
             <LavrayMark className="h-16 w-16 shrink-0" />
             <h1 className="text-[38px] leading-none font-semibold tracking-[-0.03em]">
               <LavrayWordmark /> Search
@@ -529,7 +563,13 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             )}
           </form>
 
-          <p className="text-[12px] text-lavray-muted">
+          <p
+            className={`text-[12px] inline-flex flex-wrap items-center justify-center gap-1 ${
+              hasCustomBg
+                ? 'rounded-full border border-white/20 bg-black/35 px-3.5 py-1 text-white/90 backdrop-blur-md'
+                : 'text-lavray-muted'
+            }`}
+          >
             Fast, private web search with AI Overviews. Need deep multi-source research?{' '}
             <button
               type="button"
@@ -541,6 +581,28 @@ export const WebSearchView: React.FC<WebSearchViewProps> = ({ tabQuery }) => {
             </button>
           </p>
         </div>
+
+        <button
+          type="button"
+          data-testid="customize-search-bg-btn"
+          onClick={() => setCustomizeOpen(true)}
+          aria-label="Customize search background"
+          title="Customize search background"
+          className={`fixed bottom-4 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-sm transition-all ${
+            hasCustomBg
+              ? 'border-white/25 bg-black/45 text-white backdrop-blur-md hover:bg-black/60'
+              : 'glass-clear border-lavray-border/80 text-lavray-secondary hover:text-lavray-text hover:border-lavray-border-strong'
+          }`}
+        >
+          <Palette className="h-3.5 w-3.5 text-lavray-accent" />
+          <span>Customize</span>
+        </button>
+
+        <SearchBackgroundModal
+          open={customizeOpen}
+          onClose={() => setCustomizeOpen(false)}
+          onPreviewChange={setBgPreview}
+        />
       </div>
     );
   }

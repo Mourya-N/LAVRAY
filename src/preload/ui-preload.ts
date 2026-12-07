@@ -258,6 +258,24 @@ const lavrayApi = {
 
   getSettings: () => invoke<AppSettings>(IPC_CHANNELS.SETTINGS_GET),
   updateSettings: (patch: Partial<AppSettings>) => invoke<AppSettings>(IPC_CHANNELS.SETTINGS_UPDATE, patch),
+  onSettingsChanged: (cb: (settings: AppSettings) => void) => subscribe(IPC_CHANNELS.SETTINGS_CHANGED, cb),
+  pickSearchBackgroundImage: () => invoke(IPC_CHANNELS.SEARCH_BG_PICK),
+  applyStagedSearchBackground: (payload: {
+    stageId: string;
+    position?: 'cover' | 'contain' | 'center';
+    dimming?: number;
+    blurPx?: number;
+    enabled?: boolean;
+  }) => invoke<AppSettings>(IPC_CHANNELS.SEARCH_BG_APPLY, payload),
+  discardStagedSearchBackground: (stageId: string) =>
+    invoke(IPC_CHANNELS.SEARCH_BG_DISCARD_STAGE, { stageId }),
+  updateSearchBackgroundOptions: (patch: {
+    enabled?: boolean;
+    position?: 'cover' | 'contain' | 'center';
+    dimming?: number;
+    blurPx?: number;
+  }) => invoke<AppSettings>(IPC_CHANNELS.SEARCH_BG_UPDATE_OPTIONS, patch),
+  resetSearchBackground: () => invoke<AppSettings>(IPC_CHANNELS.SEARCH_BG_RESET),
   setApiKey: (provider: 'gemini' | 'self_hosted' | 'custom_openai_compatible' | 'brave_search', apiKey: string) =>
     invoke(IPC_CHANNELS.SETTINGS_SET_API_KEY, { provider, apiKey }),
   clearApiKey: () => invoke(IPC_CHANNELS.SETTINGS_CLEAR_API_KEY),

@@ -221,6 +221,11 @@ export const App: React.FC = () => {
       }
     });
 
+    const unsubSettings = window.lavray.onSettingsChanged((nextSettings) => {
+      setSettings(nextSettings);
+      useLavrayStore.getState().setVerticalTabs(nextSettings.verticalTabs);
+    });
+
     return () => {
       unsubTabs();
       unsubDownloads();
@@ -230,6 +235,7 @@ export const App: React.FC = () => {
       unsubContextAction();
       unsubAgent();
       unsubVpn();
+      unsubSettings();
     };
   }, []);
 

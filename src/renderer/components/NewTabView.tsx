@@ -6,22 +6,44 @@ import {
   ExternalLink,
   History,
   Lock,
+  Palette,
   Search,
   Settings,
   Sparkles
 } from 'lucide-react';
-import type { HistoryEntry, ReadingListItem } from '@shared/types';
+import type { HistoryEntry, ReadingListItem, SearchBackgroundPosition } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AskHayaLoopLabel, HayaMark, LavrayMark, LavrayWordmark } from './BrandMarks';
 import { GlassSearchCapsule } from './GlassPrimitives';
+import { SearchBackgroundLayer } from './SearchBackgroundLayer';
+import { SearchBackgroundModal } from './SearchBackgroundModal';
 import { VoiceMicButton } from './VoiceMicButton';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 
 export const NewTabView: React.FC = () => {
-  const { activeTabId, isPrivateWindow, setOverlayView, openLavraySearch, setAgentPanelOpen } = useLavrayStore();
+  const {
+    activeTabId,
+    isPrivateWindow,
+    settings,
+    setOverlayView,
+    setSettingsSection,
+    openLavraySearch,
+    setAgentPanelOpen
+  } = useLavrayStore();
   const [query, setQuery] = useState('');
   const [topSites, setTopSites] = useState<HistoryEntry[]>([]);
   const [readingList, setReadingList] = useState<ReadingListItem[]>([]);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [bgPreview, setBgPreview] = useState<{
+    url: string;
+    position: SearchBackgroundPosition;
+    dimming: number;
+    blurPx: number;
+  } | null>(null);
+
+  const hasCustomBg = Boolean(
+    bgPreview || (settings?.searchBackground?.enabled && settings?.searchBackgroundUrl)
+  );
 
   const newTabVoice = useVoiceInput({
     resetKey: activeTabId,
@@ -66,48 +88,69 @@ export const NewTabView: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full w-full flex-col overflow-y-auto lavray-view-canvas glass-ambient-canvas text-lavray-text select-text">
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-8 py-12">
-        {/* Identity Header */}
-        <div className="mb-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            {isPrivateWindow ? (
-              <span className="flex h-10 w-10 items-center justify-center text-lavray-accent">
-                <Lock className="h-5 w-5" strokeWidth={1.75} />
-              </span>
-            ) : (
-              <LavrayMark className="h-16 w-16 shrink-0" />
-            )}
-            <div>
-              <h1
-                className={
-                  isPrivateWindow
-                    ? 'text-[20px] font-semibold tracking-[-0.02em] text-lavray-text'
-                    : 'text-[32px] leading-none font-semibold tracking-[-0.02em] text-lavray-text'
-                }
-              >
-                {isPrivateWindow ? 'Private Window' : <LavrayWordmark />}
-              </h1>
-              {isPrivateWindow && (
-                <p className="text-[12px] text-lavray-muted">
-                  History, cookies, and form data stay isolated and are cleared when closed.
-                </p>
-              )}
-            </div>
-          </div>
+    <div
+      data-testid="newtab-canvas"
+      data-has-custom-bg={hasCustomBg ? 'true' : 'false'}
+      className="relative flex h-full w-full flex-col overflow-hidden lavray-view-canvas glass-ambient-canvas text-lavray-text select-text"
+    >
+      <SearchBackgroundLayer
+        background={settings?.searchBackground}
+        assetUrl={settings?.searchBackgroundUrl}
+        previewOverride={bgPreview}
+      />
 
-          {!isPrivateWindow && (
-            <button
-              type="button"
-              onClick={() => setAgentPanelOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-lavray-accent/55 bg-lavray-accent/14 px-3 py-1 text-[12px] font-semibold tracking-wide text-lavray-accent shadow-lavray-sm ring-1 ring-lavray-accent/20 hover:bg-lavray-accent/22 hover:border-lavray-accent transition-all"
-              title="Open HAYAGRIVA (HAYA) AI Assistant"
+      <div className="relative z-10 flex-1 overflow-y-auto">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-8 py-12">
+          {/* Identity Header */}
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <div
+              className={`flex items-center gap-3.5 transition-all ${
+                hasCustomBg
+                  ? 'rounded-2xl border border-white/25 bg-black/35 px-4 py-2 text-white backdrop-blur-md shadow-sm'
+                  : ''
+              }`}
             >
-              <HayaMark className="h-3.5 w-3.5 text-lavray-accent" />
-              <AskHayaLoopLabel />
-            </button>
-          )}
-        </div>
+              {isPrivateWindow ? (
+                <span className="flex h-10 w-10 items-center justify-center text-lavray-accent">
+                  <Lock className="h-5 w-5" strokeWidth={1.75} />
+                </span>
+              ) : (
+                <LavrayMark className="h-16 w-16 shrink-0" />
+              )}
+              <div>
+                <h1
+                  className={
+                    isPrivateWindow
+                      ? 'text-[20px] font-semibold tracking-[-0.02em]'
+                      : 'text-[32px] leading-none font-semibold tracking-[-0.02em]'
+                  }
+                >
+                  {isPrivateWindow ? 'Private Window' : <LavrayWordmark />}
+                </h1>
+                {isPrivateWindow && (
+                  <p className={`text-[12px] ${hasCustomBg ? 'text-white/80' : 'text-lavray-muted'}`}>
+                    History, cookies, and form data stay isolated and are cleared when closed.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {!isPrivateWindow && (
+              <button
+                type="button"
+                onClick={() => setAgentPanelOpen(true)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold tracking-wide shadow-lavray-sm transition-all ${
+                  hasCustomBg
+                    ? 'border-white/30 bg-black/40 text-white backdrop-blur-md hover:bg-black/55'
+                    : 'border-lavray-accent/55 bg-lavray-accent/14 text-lavray-accent ring-1 ring-lavray-accent/20 hover:bg-lavray-accent/22 hover:border-lavray-accent'
+                }`}
+                title="Open HAYAGRIVA (HAYA) AI Assistant"
+              >
+                <HayaMark className="h-3.5 w-3.5 text-lavray-accent" />
+                <AskHayaLoopLabel />
+              </button>
+            )}
+          </div>
 
         {/* Focused Search & URL Entry */}
         <form onSubmit={(e) => void handleSearchSubmit(e)} className="mb-8">
@@ -278,7 +321,10 @@ export const NewTabView: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOverlayView('settings')}
+                  onClick={() => {
+                    setSettingsSection('appearance');
+                    setOverlayView('settings');
+                  }}
                   className="inline-flex items-center gap-1 hover:text-lavray-text transition-colors"
                 >
                   <Settings className="h-3 w-3" /> Appearance
@@ -287,7 +333,33 @@ export const NewTabView: React.FC = () => {
             </div>
           </div>
         )}
+        </div>
       </div>
+
+      {/* Subtle Chrome/Brave/Edge-style Bottom-Right Customization Trigger */}
+      {!isPrivateWindow && (
+        <button
+          type="button"
+          data-testid="customize-newtab-bg-btn"
+          onClick={() => setCustomizeOpen(true)}
+          aria-label="Customize search and new tab background"
+          title="Customize page background"
+          className={`fixed bottom-4 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-sm transition-all ${
+            hasCustomBg
+              ? 'border-white/25 bg-black/45 text-white backdrop-blur-md hover:bg-black/60'
+              : 'glass-clear border-lavray-border/80 text-lavray-secondary hover:text-lavray-text hover:border-lavray-border-strong'
+          }`}
+        >
+          <Palette className="h-3.5 w-3.5 text-lavray-accent" />
+          <span>Customize</span>
+        </button>
+      )}
+
+      <SearchBackgroundModal
+        open={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
+        onPreviewChange={setBgPreview}
+      />
     </div>
   );
 };
