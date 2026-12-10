@@ -67,6 +67,7 @@ export class WindowManager {
       y: savedBounds.y,
       minWidth: 960,
       minHeight: 620,
+      fullscreenable: true,
       title: isPrivate ? 'LAVRAY Browser — Private' : 'LAVRAY Browser',
       icon: windowIconPath,
       backgroundColor: process.platform === 'darwin' ? '#00000000' : isDarkWindow ? '#0b0e17' : '#f6f7fb',

@@ -73,6 +73,7 @@ export class TabManager {
   private closedStack: ClosedTabRecord[] = [];
   private layoutByWindow = new Map<number, WindowLayoutInsets>();
   private windows = new Map<number, { win: BrowserWindow; isPrivate: boolean; partitionId?: string }>();
+  private htmlFullscreenByWindow = new Map<number, string>();
   private stateListeners = new Set<(windowId: number) => void>();
   private contextActionListeners = new Set<
     (action: string, payload: { tabId: string; url: string; selectedText?: string }) => void
@@ -112,7 +113,16 @@ export class TabManager {
     });
 
     win.on('resize', () => this.relayoutWindow(win.id));
+    win.on('enter-full-screen', () => this.relayoutWindow(win.id));
+    win.on('leave-full-screen', () => {
+      if (this.htmlFullscreenByWindow.has(win.id)) {
+        this.exitHtmlFullscreenForWindow(win.id, true);
+        return;
+      }
+      this.relayoutWindow(win.id);
+    });
     win.on('closed', () => {
+      this.htmlFullscreenByWindow.delete(win.id);
       const tabIds = this.getTabsForWindow(win.id).map((t) => t.id);
       for (const id of tabIds) {
         this.destroyTabView(id);
@@ -177,19 +187,58 @@ export class TabManager {
 
     const [contentW, contentH] = winMeta.win.getContentSize();
     const activeId = this.activeTabByWindow.get(windowId);
+    const fsTabId = this.htmlFullscreenByWindow.get(windowId);
+    const isHtmlFullscreen = Boolean(fsTabId && fsTabId === activeId);
 
     for (const tab of this.tabs.values()) {
       if (tab.info.windowId !== windowId) continue;
-      const isVisible = !insets.hideBrowserView && tab.info.id === activeId;
+      const isVisible = isHtmlFullscreen
+        ? tab.info.id === activeId
+        : !insets.hideBrowserView && tab.info.id === activeId;
       tab.view.setVisible(isVisible);
       if (isVisible) {
-        const x = Math.max(0, Math.round(insets.leftInset));
-        const y = Math.max(0, Math.round(insets.topInset));
-        const width = Math.max(100, Math.round(contentW - insets.leftInset - insets.rightInset));
-        const height = Math.max(100, Math.round(contentH - insets.topInset));
-        tab.view.setBounds({ x, y, width, height });
+        if (isHtmlFullscreen) {
+          tab.view.setBounds({
+            x: 0,
+            y: 0,
+            width: Math.max(100, Math.round(contentW)),
+            height: Math.max(100, Math.round(contentH))
+          });
+        } else {
+          const x = Math.max(0, Math.round(insets.leftInset));
+          const y = Math.max(0, Math.round(insets.topInset));
+          const width = Math.max(100, Math.round(contentW - insets.leftInset - insets.rightInset));
+          const height = Math.max(100, Math.round(contentH - insets.topInset));
+          tab.view.setBounds({ x, y, width, height });
+        }
       }
     }
+  }
+
+  public isTabInHtmlFullscreen(windowId: number, tabId?: string): boolean {
+    const fsTabId = this.htmlFullscreenByWindow.get(windowId);
+    if (!fsTabId) return false;
+    return tabId ? fsTabId === tabId : true;
+  }
+
+  public getTabBounds(tabId: string): Electron.Rectangle | null {
+    const managed = this.tabs.get(tabId);
+    if (!managed) return null;
+    return managed.view.getBounds();
+  }
+
+  private exitHtmlFullscreenForWindow(windowId: number, notifyPage: boolean): void {
+    const fsTabId = this.htmlFullscreenByWindow.get(windowId);
+    if (!fsTabId) return;
+    this.htmlFullscreenByWindow.delete(windowId);
+
+    const managed = this.tabs.get(fsTabId);
+    if (notifyPage && managed && !managed.view.webContents.isDestroyed()) {
+      void managed.view.webContents
+        .executeJavaScript('document.fullscreenElement ? document.exitFullscreen() : Promise.resolve()', true)
+        .catch(() => undefined);
+    }
+    this.relayoutWindow(windowId);
   }
 
   public createTab(
@@ -475,7 +524,28 @@ export class TabManager {
       this.emitState(info.windowId);
     });
 
+    wc.on('enter-html-full-screen', () => {
+      const windowId = info.windowId;
+      if (this.activeTabByWindow.get(windowId) !== info.id) {
+        void wc
+          .executeJavaScript('document.fullscreenElement ? document.exitFullscreen() : Promise.resolve()', true)
+          .catch(() => undefined);
+        return;
+      }
+      this.htmlFullscreenByWindow.set(windowId, info.id);
+      this.relayoutWindow(windowId);
+    });
+
+    wc.on('leave-html-full-screen', () => {
+      if (this.htmlFullscreenByWindow.get(info.windowId) === info.id) {
+        this.exitHtmlFullscreenForWindow(info.windowId, false);
+      }
+    });
+
     wc.on('render-process-gone', (_ev, details) => {
+      if (this.htmlFullscreenByWindow.get(info.windowId) === info.id) {
+        this.exitHtmlFullscreenForWindow(info.windowId, false);
+      }
       info.crashed = true;
       info.isLoading = false;
       console.error(`[TabManager] Tab ${info.id} renderer crashed:`, details.reason);
@@ -726,6 +796,10 @@ export class TabManager {
   public activateTab(tabId: string): boolean {
     const managed = this.tabs.get(tabId);
     if (!managed) return false;
+    const fsTabId = this.htmlFullscreenByWindow.get(managed.info.windowId);
+    if (fsTabId && fsTabId !== tabId) {
+      this.exitHtmlFullscreenForWindow(managed.info.windowId, true);
+    }
     managed.info.lastActiveAt = Date.now();
     this.activeTabByWindow.set(managed.info.windowId, tabId);
     this.relayoutWindow(managed.info.windowId);
@@ -737,6 +811,9 @@ export class TabManager {
     const managed = this.tabs.get(tabId);
     if (!managed) return false;
     const { windowId } = managed.info;
+    if (this.htmlFullscreenByWindow.get(windowId) === tabId) {
+      this.exitHtmlFullscreenForWindow(windowId, true);
+    }
 
     if (!managed.info.isPrivate) {
       this.closedStack.push({

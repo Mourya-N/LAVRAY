@@ -1,4 +1,4 @@
-import { Menu, app, crashReporter, globalShortcut, powerMonitor, protocol, session, systemPreferences } from 'electron';
+import { Menu, app, crashReporter, globalShortcut, powerMonitor, protocol, session } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LavrayDatabase } from './db/database';
@@ -22,6 +22,7 @@ import {
   registerSearchBackgroundProtocol
 } from './browser/search-background-service';
 import { PrivateSessionManager } from './browser/private-session';
+import { cleanBrowserUserAgent, configureSessionMediaAndFullscreenPermissions } from './browser/session-permissions';
 import { SessionRestoreService } from './browser/session-restore';
 import { TabManager, resolveContentPreloadPath } from './browser/tab-manager';
 import { WindowManager, resolveUiPreloadPath } from './window-manager';
@@ -479,32 +480,12 @@ app.whenReady().then(async () => {
     void killSwitch.trigger('Emergency kill switch shortcut pressed');
   });
 
+  app.userAgentFallback = cleanBrowserUserAgent(app.userAgentFallback);
+  configureSessionMediaAndFullscreenPermissions(session.defaultSession, {
+    allowTrustedVoiceMic: true
+  });
+
   windowManager.createWindow({ isPrivate: false });
-
-  // Grant microphone ('media') permission to trusted LAVRAY UI pages for voice input
-  const isTrustedVoiceOrigin = (url: string) =>
-    url.startsWith('file://') || url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost');
-
-  session.defaultSession.setPermissionCheckHandler((wc, permission) => {
-    if (!wc) return false;
-    return isTrustedVoiceOrigin(wc.getURL()) && permission === 'media';
-  });
-
-  session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => {
-    const isTrustedUi = isTrustedVoiceOrigin(wc.getURL());
-    if (!isTrustedUi || permission !== 'media') {
-      callback(false);
-      return;
-    }
-    if (process.platform === 'darwin') {
-      void systemPreferences
-        .askForMediaAccess('microphone')
-        .then((granted) => callback(granted))
-        .catch(() => callback(false));
-      return;
-    }
-    callback(true);
-  });
 
   app.on('activate', () => {
     if (!windowManager.getMainWindow()) {

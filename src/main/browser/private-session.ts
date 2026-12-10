@@ -1,6 +1,7 @@
 import { session } from 'electron';
 import { randomUUID } from 'node:crypto';
 import type { AdBlocker } from './ad-blocker';
+import { configureSessionMediaAndFullscreenPermissions } from './session-permissions';
 import type { VpnLeakShield } from '@main/vpn/leak-shield';
 
 export class PrivateSessionManager {
@@ -15,9 +16,7 @@ export class PrivateSessionManager {
     const partitionId = `lavray-private-${randomUUID()}`;
     // Partition WITHOUT `persist:` prefix is strictly in-memory & isolated
     const sess = session.fromPartition(partitionId, { cache: false });
-    sess.setPermissionRequestHandler((_wc, _permission, callback) => {
-      callback(false);
-    });
+    configureSessionMediaAndFullscreenPermissions(sess, { allowTrustedVoiceMic: false });
     adBlocker?.attachToSession(sess);
     this.leakShield?.registerSession(sess);
     this.sessions.set(partitionId, sess);

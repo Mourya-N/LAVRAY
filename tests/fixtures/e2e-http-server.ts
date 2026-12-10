@@ -162,6 +162,19 @@ export async function startE2EHttpServer(): Promise<E2EServerHandle> {
 </html>`);
         break;
 
+      case '/video-player':
+        res.end(`<!doctype html>
+<html>
+<head><title>LAVRAY Streaming Player Test</title></head>
+<body style="margin:0;background:#111;color:#fff;">
+  <div id="player-container" style="width:640px;height:360px;background:#000;position:relative;">
+    <video id="player-video" playsinline style="width:100%;height:100%;background:#000;"></video>
+    <button id="fs-btn" onclick="const c=document.getElementById('player-container'); if(!document.fullscreenElement){c.requestFullscreen();}else{document.exitFullscreen();}">Fullscreen</button>
+  </div>
+</body>
+</html>`);
+        break;
+
       case '/error-500':
         res.statusCode = 500;
         res.end('<!doctype html><html><head><title>Server Error 500</title></head><body><h1>500 Error</h1></body></html>');

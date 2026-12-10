@@ -20,6 +20,7 @@ import {
   registerSearchBackgroundProtocol
 } from '@main/browser/search-background-service';
 import { PrivateSessionManager } from '@main/browser/private-session';
+import { cleanBrowserUserAgent, configureSessionMediaAndFullscreenPermissions } from '@main/browser/session-permissions';
 import { SessionRestoreService } from '@main/browser/session-restore';
 import { TabManager, resolveContentPreloadPath } from '@main/browser/tab-manager';
 import { WindowManager, resolveUiPreloadPath } from '@main/window-manager';
@@ -157,6 +158,10 @@ app.whenReady().then(async () => {
   const vpnLeakShield = new VpnLeakShield();
   adBlocker.setOutboundRequestGuard((url) => vpnLeakShield.shouldBlockRequest(url));
   adBlocker.attachToSession(session.defaultSession);
+  app.userAgentFallback = cleanBrowserUserAgent(app.userAgentFallback);
+  configureSessionMediaAndFullscreenPermissions(session.defaultSession, {
+    allowTrustedVoiceMic: true
+  });
   const privateSessionManager = new PrivateSessionManager();
   privateSessionManager.setVpnLeakShield(vpnLeakShield);
   const sessionRestore = new SessionRestoreService(browserRepo);
@@ -1868,6 +1873,93 @@ app.whenReady().then(async () => {
       (dialog as unknown as { showOpenDialog: typeof dialog.showOpenDialog }).showOpenDialog = origShowOpenDialog;
       fs.rmSync(tmpImgDir, { recursive: true, force: true });
     }
+  });
+
+  await runCase('FULLSCREEN', 'HTML5 video fullscreen permission, WebContentsView full bounds & tab-switch restore', async () => {
+    // 1. User-Agent should be cleaned of Electron/LAVRAY tokens for streaming player compatibility
+    const ua = app.userAgentFallback;
+    assert.equal(/\bElectron\//i.test(ua), false, `Expected Electron token stripped from UA: ${ua}`);
+    assert.equal(/Chrome\//.test(ua), true, `Expected Chromium token preserved in UA: ${ua}`);
+
+    const fsTab = tabManager.createTab(win.id, {
+      url: `${server.baseUrl}/video-player`,
+      activate: true
+    });
+    await waitForTabLoad(tabManager, fsTab.id);
+
+    const fsWc = tabManager.getWebContents(fsTab.id)!;
+    assert.ok(fsWc, 'Fullscreen test WebContents missing');
+
+    // 2. Document reports fullscreenEnabled and clean navigator.userAgent
+    const pageCaps = (await fsWc.executeJavaScript(`({
+      fullscreenEnabled: document.fullscreenEnabled,
+      ua: navigator.userAgent
+    })`)) as { fullscreenEnabled: boolean; ua: string };
+    assert.equal(pageCaps.fullscreenEnabled, true, 'document.fullscreenEnabled must be true');
+    assert.equal(/\bElectron\//i.test(pageCaps.ua), false, 'navigator.userAgent must omit Electron token');
+
+    // Record baseline layout bounds before fullscreen (driven by live React UI shell)
+    const [contentW, contentH] = win.getContentSize();
+    const normalBounds = tabManager.getTabBounds(fsTab.id);
+    assert.ok(normalBounds, 'Normal tab bounds missing');
+    assert.equal(normalBounds.y > 0, true, `Expected chrome top inset > 0 before fullscreen, got ${normalBounds.y}`);
+    assert.equal(normalBounds.height < contentH, true);
+    const baselineRightInset = Math.max(0, contentW - normalBounds.x - normalBounds.width);
+
+    // 3. Enter HTML5 fullscreen with a real user gesture -> WebContentsView fills full content area
+    await fsWc.executeJavaScript(`document.getElementById('player-container').requestFullscreen()`, true);
+    await waitForCondition(async () => {
+      const activeId = await fsWc.executeJavaScript(`document.fullscreenElement?.id || null`);
+      return activeId === 'player-container' && tabManager.isTabInHtmlFullscreen(win.id, fsTab.id);
+    }, 5000);
+
+    // Even if renderer sends a layout update (e.g. during window resize / HAYA panel), fullscreen view stays full-bleed
+    tabManager.setLayout(win.id, {
+      topInset: normalBounds.y,
+      leftInset: normalBounds.x,
+      rightInset: baselineRightInset,
+      hideBrowserView: false
+    });
+    const [fsContentW, fsContentH] = win.getContentSize();
+    const fsBounds = tabManager.getTabBounds(fsTab.id);
+    assert.ok(fsBounds, 'Fullscreen tab bounds missing');
+    assert.equal(fsBounds.x, 0);
+    assert.equal(fsBounds.y, 0);
+    assert.equal(fsBounds.width, fsContentW);
+    assert.equal(fsBounds.height, fsContentH);
+
+    // 4. Exit HTML5 fullscreen -> restores normal WebContentsView bounds and non-fullscreen window state
+    await fsWc.executeJavaScript(`document.exitFullscreen()`, true);
+    await waitForCondition(async () => {
+      const activeId = await fsWc.executeJavaScript(`document.fullscreenElement?.id || null`);
+      return activeId === null && !tabManager.isTabInHtmlFullscreen(win.id, fsTab.id);
+    }, 5000);
+
+    // Wait for macOS native fullscreen exit animation if it transitioned
+    await waitForCondition(async () => !win.isFullScreen(), 6000);
+
+    const [restoredW, restoredH] = win.getContentSize();
+    const restoredBounds = tabManager.getTabBounds(fsTab.id);
+    assert.ok(restoredBounds, 'Restored tab bounds missing');
+    assert.equal(restoredBounds.y, normalBounds.y);
+    assert.equal(restoredBounds.x, normalBounds.x);
+    assert.equal(restoredBounds.width, Math.max(100, restoredW - normalBounds.x - baselineRightInset));
+    assert.equal(restoredBounds.height, Math.max(100, restoredH - normalBounds.y));
+
+    // 5. Switching away from a fullscreen tab cleanly exits HTML5 fullscreen on the previous tab
+    await fsWc.executeJavaScript(`document.getElementById('player-container').requestFullscreen()`, true);
+    await waitForCondition(async () => tabManager.isTabInHtmlFullscreen(win.id, fsTab.id), 5000);
+
+    const otherTab = tabManager.createTab(win.id, { url: `${server.baseUrl}/`, activate: true });
+    await waitForTabLoad(tabManager, otherTab.id);
+    await waitForCondition(async () => {
+      const activeId = await fsWc.executeJavaScript(`document.fullscreenElement?.id || null`);
+      return activeId === null && !tabManager.isTabInHtmlFullscreen(win.id);
+    }, 5000);
+    await waitForCondition(async () => !win.isFullScreen(), 6000);
+
+    tabManager.closeTab(otherTab.id);
+    tabManager.closeTab(fsTab.id);
   });
 
   const passedCount = results.filter((r) => r.passed).length;
