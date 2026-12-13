@@ -1783,9 +1783,17 @@ app.whenReady().then(async () => {
         4000
       );
       const applied1 = (await win.webContents.executeJavaScript(`window.lavray.getSettings()`)) as {
+        theme: string;
+        adaptiveThemePalette?: { isDark: boolean } | null;
         searchBackground: { assetId: string; enabled: boolean };
       };
       assert.equal(applied1.searchBackground.enabled, true);
+      assert.equal(applied1.theme, 'adaptive');
+      assert.ok(applied1.adaptiveThemePalette, 'Expected adaptiveThemePalette extracted from uploaded image');
+      const domAdaptiveTheme = await win.webContents.executeJavaScript(
+        `document.documentElement.getAttribute('data-lavray-theme')`
+      );
+      assert.equal(domAdaptiveTheme, 'adaptive');
       const firstAssetId = applied1.searchBackground.assetId;
 
       // 5. Navigate away to regular webpage (verify Search background does NOT affect web tabs), then return & check persistence
@@ -1864,7 +1872,10 @@ app.whenReady().then(async () => {
       );
       await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-confirm-reset-btn"]')?.click()`);
       await waitForCondition(
-        async () => Boolean(await win.webContents.executeJavaScript(`!document.querySelector('[data-testid="search-background-layer"]')`)),
+        async () => Boolean(await win.webContents.executeJavaScript(`
+          !document.querySelector('[data-testid="search-background-layer"]') &&
+          document.documentElement.getAttribute('data-lavray-theme') === 'light'
+        `)),
         3000
       );
       await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-modal-close"]')?.click()`);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BROWSER_THEMES,
+  buildAdaptiveThemeFromStats,
   getBrowserTheme,
   isBrowserThemeDark
 } from '@shared/themes';
@@ -43,5 +44,35 @@ describe('browser-wide studio color themes', () => {
     expect(isBrowserThemeDark('ocean_frost', true)).toBe(false);
     expect(isBrowserThemeDark('system', true)).toBe(true);
     expect(isBrowserThemeDark('system', false)).toBe(false);
+    expect(isBrowserThemeDark('adaptive', false, true)).toBe(true);
+    expect(isBrowserThemeDark('adaptive', true, false)).toBe(false);
+  });
+
+  it('generates calibrated dark and light adaptive themes from image color stats', () => {
+    const darkPalette = buildAdaptiveThemeFromStats({
+      avgR: 22,
+      avgG: 30,
+      avgB: 72,
+      accentR: 139,
+      accentG: 92,
+      accentB: 246,
+      hasAccent: true
+    });
+    expect(darkPalette.isDark).toBe(true);
+    expect(darkPalette.cssVars['--lavray-bg']).toMatch(/^\d{1,3}\s+\d{1,3}\s+\d{1,3}$/);
+    expect(darkPalette.cssVars['--lavray-accent']).toMatch(/^\d{1,3}\s+\d{1,3}\s+\d{1,3}$/);
+    expect(darkPalette.ambientGradient).toContain('gradient(');
+
+    const lightPalette = buildAdaptiveThemeFromStats({
+      avgR: 235,
+      avgG: 226,
+      avgB: 248,
+      accentR: 236,
+      accentG: 72,
+      accentB: 153,
+      hasAccent: true
+    });
+    expect(lightPalette.isDark).toBe(false);
+    expect(lightPalette.cssVars['--lavray-bg']).toMatch(/^\d{1,3}\s+\d{1,3}\s+\d{1,3}$/);
   });
 });

@@ -245,11 +245,13 @@ export const App: React.FC = () => {
     applyLiquidGlassTokens(settings?.liquidGlassPreset, settings?.liquidGlassIntensity);
   }, [settings?.liquidGlassPreset, settings?.liquidGlassIntensity]);
 
-  // Theme application (light default + browser-wide studio color themes)
+  // Theme application (light default + browser-wide studio color themes + image-adaptive theme)
   useEffect(() => {
     const theme = settings?.theme ?? 'light';
     const root = document.documentElement;
     const customTheme = getBrowserTheme(theme);
+    const adaptivePalette = theme === 'adaptive' ? settings?.adaptiveThemePalette ?? null : null;
+    const activePalette = customTheme ?? adaptivePalette;
     const themeVarKeys = [
       '--lavray-bg',
       '--lavray-shell',
@@ -279,11 +281,11 @@ export const App: React.FC = () => {
       for (const k of themeVarKeys) {
         root.style.removeProperty(k);
       }
-      if (customTheme) {
-        for (const [k, v] of Object.entries(customTheme.cssVars)) {
+      if (activePalette) {
+        for (const [k, v] of Object.entries(activePalette.cssVars)) {
           root.style.setProperty(k, v);
         }
-        root.style.setProperty('--lavray-theme-ambient', customTheme.ambientGradient);
+        root.style.setProperty('--lavray-theme-ambient', activePalette.ambientGradient);
       }
     };
 
@@ -294,9 +296,9 @@ export const App: React.FC = () => {
       mq.addEventListener('change', handler);
       return () => mq.removeEventListener('change', handler);
     }
-    applyTheme(isBrowserThemeDark(theme, false));
+    applyTheme(isBrowserThemeDark(theme, false, adaptivePalette?.isDark));
     return undefined;
-  }, [settings?.theme]);
+  }, [settings?.theme, settings?.adaptiveThemePalette]);
 
   // Keep provider status fresh whenever self-hosted model settings change
   useEffect(() => {

@@ -601,6 +601,7 @@ export function registerSearchBackgroundProtocol(
         status: 200,
         headers: {
           'Content-Type': resolved.mimeType,
+          'Access-Control-Allow-Origin': '*',
           'X-Content-Type-Options': 'nosniff',
           'Cache-Control': kind === 'bg' ? 'public, max-age=31536000, immutable' : 'no-store'
         }

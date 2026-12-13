@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain, nativeImage } from 'electron';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +45,7 @@ import {
   type ProviderStatusInfo,
   type Skill
 } from '@shared/types';
+import { buildAdaptiveThemeFromStats, type AdaptiveThemePalette } from '@shared/themes';
 import { analyzePageTrust } from '@main/security/trust-analyzer';
 import type { SelfHostedOpenAiProvider } from '@main/agent/providers/self-hosted-provider';
 import type { ResearchEngine } from '@main/agent/research-engine';
@@ -81,6 +82,78 @@ import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
 import type { VpnService } from '@main/vpn/vpn-service';
 import { writeSecureFileNoFollow } from '@main/vpn/wireguard-adapter';
+
+function extractAdaptivePaletteFromAsset(filePath: string | null): AdaptiveThemePalette | null {
+  if (!filePath) return null;
+  try {
+    const img = nativeImage.createFromPath(filePath);
+    if (img.isEmpty()) return null;
+    const bitmap = img.resize({ width: 32, height: 32 }).toBitmap();
+    if (!bitmap || bitmap.length < 4) return null;
+
+    let sumR = 0;
+    let sumG = 0;
+    let sumB = 0;
+    let count = 0;
+    let bestScore = 0;
+    let accentR = 0;
+    let accentG = 0;
+    let accentB = 0;
+
+    for (let i = 0; i + 3 < bitmap.length; i += 4) {
+      // Electron nativeImage.toBitmap() uses BGRA byte order
+      const b = bitmap[i];
+      const g = bitmap[i + 1];
+      const r = bitmap[i + 2];
+      const a = bitmap[i + 3];
+      if (a < 32) continue;
+
+      sumR += r;
+      sumG += g;
+      sumB += b;
+      count++;
+
+      const max = Math.max(r, g, b) / 255;
+      const min = Math.min(r, g, b) / 255;
+      const d = max - min;
+      const l = (max + min) / 2;
+      const s = d === 0 ? 0 : l > 0.5 ? d / (2 - max - min) : d / (max + min);
+
+      if (s > 0.22 && l > 0.14 && l < 0.88) {
+        const score = s * (1 - Math.abs(l - 0.52));
+        if (score > bestScore) {
+          bestScore = score;
+          accentR = r;
+          accentG = g;
+          accentB = b;
+        }
+      }
+    }
+
+    if (count === 0) {
+      return buildAdaptiveThemeFromStats({
+        avgR: 18,
+        avgG: 22,
+        avgB: 42,
+        accentR: 152,
+        accentG: 138,
+        accentB: 255,
+        hasAccent: true
+      });
+    }
+    return buildAdaptiveThemeFromStats({
+      avgR: sumR / count,
+      avgG: sumG / count,
+      avgB: sumB / count,
+      accentR,
+      accentG,
+      accentB,
+      hasAccent: bestScore > 0
+    });
+  } catch {
+    return null;
+  }
+}
 
 export interface MainServices {
   windowManager: WindowManager;
@@ -890,6 +963,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
     const model = getConfiguredModel();
     return {
       theme: platformRepo.getSetting('ui.theme', 'light'),
+      adaptiveThemePalette: platformRepo.getSetting('ui.adaptiveThemePalette', null),
       liquidGlassPreset: platformRepo.getSetting<LiquidGlassPreset>('ui.liquidGlassPreset', 'extreme'),
       liquidGlassIntensity: platformRepo.getSetting<number>('ui.liquidGlassIntensity', 100),
       searchEngine: platformRepo.getSetting('browser.searchEngine', 'lavray'),
@@ -949,6 +1023,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.SETTINGS_GET, () => getSettings());
   handleTrusted(IPC_CHANNELS.SETTINGS_UPDATE, async (_e, patch: Partial<AppSettings>) => {
     if (patch.theme !== undefined) platformRepo.setSetting('ui.theme', patch.theme);
+    if (patch.adaptiveThemePalette !== undefined)
+      platformRepo.setSetting('ui.adaptiveThemePalette', patch.adaptiveThemePalette);
     if (patch.liquidGlassPreset !== undefined)
       platformRepo.setSetting('ui.liquidGlassPreset', patch.liquidGlassPreset);
     if (patch.liquidGlassIntensity !== undefined)
@@ -1029,7 +1105,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
       platformRepo.setSetting('profile.localAvatarUrl', patch.localProfileAvatarUrl);
     if (patch.activeProfileId !== undefined)
       platformRepo.setSetting('memory.activeProfileId', patch.activeProfileId);
-    if (patch.theme !== undefined || patch.newTabWidgets !== undefined) {
+    if (patch.theme !== undefined || patch.adaptiveThemePalette !== undefined || patch.newTabWidgets !== undefined) {
       void cloudClient?.syncPreferencesIfLoggedIn();
     }
     platformRepo.setSetting('agent.defaultProvider', 'self_hosted');
@@ -1076,12 +1152,21 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.SEARCH_BG_APPLY, (_e, payload) => {
     if (!searchBackgroundService) throw new Error('Search background service unavailable');
     const data = validateIpcPayload(SearchBackgroundApplySchema, payload);
-    searchBackgroundService.applyStagedImage(data.stageId, {
+    const bgState = searchBackgroundService.applyStagedImage(data.stageId, {
       position: data.position,
       dimming: data.dimming,
       blurPx: data.blurPx,
       enabled: data.enabled
     });
+    const adaptivePalette = extractAdaptivePaletteFromAsset(
+      bgState.settings.assetId
+        ? searchBackgroundService.resolveSafeAssetPath('bg', bgState.settings.assetId)?.filePath ?? null
+        : null
+    );
+    if (adaptivePalette) {
+      platformRepo.setSetting('ui.theme', 'adaptive');
+      platformRepo.setSetting('ui.adaptiveThemePalette', adaptivePalette);
+    }
     const updated = getSettings();
     windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
     void cloudClient?.syncPreferencesIfLoggedIn();
@@ -1108,6 +1193,10 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.SEARCH_BG_RESET, () => {
     if (!searchBackgroundService) throw new Error('Search background service unavailable');
     searchBackgroundService.resetToDefault();
+    if (platformRepo.getSetting<string>('ui.theme', 'light') === 'adaptive') {
+      platformRepo.setSetting('ui.theme', 'light');
+      platformRepo.setSetting('ui.adaptiveThemePalette', null);
+    }
     const updated = getSettings();
     windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
     void cloudClient?.syncPreferencesIfLoggedIn();

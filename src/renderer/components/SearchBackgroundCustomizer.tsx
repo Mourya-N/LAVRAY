@@ -162,7 +162,12 @@ export const SearchBackgroundCustomizer: React.FC<SearchBackgroundCustomizerProp
       });
       setStaged(null);
       applyUpdatedSettings(updated);
-      pushToast('Search background applied', 'success');
+      pushToast(
+        updated.theme === 'adaptive'
+          ? 'Search background & matching browser theme applied'
+          : 'Search background applied',
+        'success'
+      );
       if (compact && onClose) {
         onClose();
       }

@@ -2,7 +2,7 @@ export * from './cloud-types';
 export * from './vpn-types';
 export * from './themes';
 import type { CloudConsentSettings } from './cloud-types';
-import type { ThemeMode } from './themes';
+import type { AdaptiveThemePalette, ThemeMode } from './themes';
 
 export type LiquidGlassPreset = 'extreme' | 'balanced' | 'minimal' | 'off';
 
@@ -635,6 +635,7 @@ export interface McpServerStatus {
 
 export interface AppSettings {
   theme: ThemeMode;
+  adaptiveThemePalette?: AdaptiveThemePalette | null;
   liquidGlassPreset?: LiquidGlassPreset;
   liquidGlassIntensity?: number;
   searchEngine: SearchEngineId;

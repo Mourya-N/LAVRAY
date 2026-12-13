@@ -2,6 +2,7 @@ export type ThemeMode =
   | 'light'
   | 'dark'
   | 'system'
+  | 'adaptive'
   | 'midnight_horizon'
   | 'lavender_dusk'
   | 'nordic_slate'
@@ -276,12 +277,188 @@ export function getBrowserTheme(theme: ThemeMode | string | undefined): BrowserT
   return BROWSER_THEME_MAP[theme] ?? null;
 }
 
+export interface AdaptiveThemePalette {
+  isDark: boolean;
+  ambientGradient: string;
+  cssVars: Record<string, string>;
+}
+
 export function isBrowserThemeDark(
   theme: ThemeMode | string | undefined,
-  systemPrefersDark: boolean
+  systemPrefersDark: boolean,
+  adaptiveIsDark?: boolean
 ): boolean {
   if (!theme || theme === 'light') return false;
   if (theme === 'dark') return true;
   if (theme === 'system') return systemPrefersDark;
+  if (theme === 'adaptive') return Boolean(adaptiveIsDark);
   return BROWSER_THEME_MAP[theme]?.isDark ?? false;
+}
+
+function clampByte(n: number): number {
+  return Math.max(0, Math.min(255, Math.round(n)));
+}
+
+function mixRgb(
+  a: [number, number, number],
+  b: [number, number, number],
+  weightB: number
+): [number, number, number] {
+  const wb = Math.max(0, Math.min(1, weightB));
+  const wa = 1 - wb;
+  return [
+    clampByte(a[0] * wa + b[0] * wb),
+    clampByte(a[1] * wa + b[1] * wb),
+    clampByte(a[2] * wa + b[2] * wb)
+  ];
+}
+
+function rgbStr(c: [number, number, number]): string {
+  return `${c[0]} ${c[1]} ${c[2]}`;
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h / 6, s, l];
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  if (s === 0) {
+    const v = clampByte(l * 255);
+    return [v, v, v];
+  }
+  const hue2rgb = (p: number, q: number, t: number) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return [
+    clampByte(hue2rgb(p, q, h + 1 / 3) * 255),
+    clampByte(hue2rgb(p, q, h) * 255),
+    clampByte(hue2rgb(p, q, h - 1 / 3) * 255)
+  ];
+}
+
+/**
+ * Generates a high-contrast browser-wide theme palette calibrated from an image's
+ * dominant average RGB and most vibrant chromatic accent RGB.
+ */
+export function buildAdaptiveThemeFromStats(stats: {
+  avgR: number;
+  avgG: number;
+  avgB: number;
+  accentR: number;
+  accentG: number;
+  accentB: number;
+  hasAccent: boolean;
+}): AdaptiveThemePalette {
+  const avg: [number, number, number] = [
+    clampByte(stats.avgR),
+    clampByte(stats.avgG),
+    clampByte(stats.avgB)
+  ];
+  const luminance = (0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2]) / 255;
+  const isDark = luminance < 0.54;
+
+  const rawAccent: [number, number, number] = stats.hasAccent
+    ? [clampByte(stats.accentR), clampByte(stats.accentG), clampByte(stats.accentB)]
+    : isDark
+      ? [152, 138, 255]
+      : [82, 67, 194];
+
+  const [ah, as, al] = rgbToHsl(rawAccent[0], rawAccent[1], rawAccent[2]);
+  const calibratedAccent = hslToRgb(
+    ah,
+    Math.max(0.45, Math.min(0.88, as || 0.65)),
+    isDark ? Math.max(0.65, Math.min(0.76, al)) : Math.max(0.38, Math.min(0.48, al))
+  );
+
+  if (isDark) {
+    const bg = mixRgb(avg, [12, 14, 24], 0.72);
+    const shell = mixRgb(bg, [255, 255, 255], 0.05);
+    const surface = mixRgb(bg, [255, 255, 255], 0.09);
+    const elevated = mixRgb(bg, [255, 255, 255], 0.14);
+    const hover = mixRgb(bg, [255, 255, 255], 0.2);
+    const border = mixRgb(bg, [255, 255, 255], 0.24);
+    const borderStrong = mixRgb(bg, [255, 255, 255], 0.36);
+    const rim = mixRgb(calibratedAccent, [255, 255, 255], 0.72);
+
+    return {
+      isDark: true,
+      ambientGradient: `radial-gradient(64% 70% at 22% 24%, rgba(${calibratedAccent[0]}, ${calibratedAccent[1]}, ${calibratedAccent[2]}, 0.32) 0%, transparent 72%), radial-gradient(60% 68% at 82% 78%, rgba(${avg[0]}, ${avg[1]}, ${avg[2]}, 0.36) 0%, transparent 70%), linear-gradient(125deg, rgb(${rgbStr(bg)}) 0%, rgb(${rgbStr(shell)}) 100%)`,
+      cssVars: {
+        '--lavray-bg': rgbStr(bg),
+        '--lavray-shell': rgbStr(shell),
+        '--lavray-surface': rgbStr(surface),
+        '--lavray-elevated': rgbStr(elevated),
+        '--lavray-hover': rgbStr(hover),
+        '--lavray-border': rgbStr(border),
+        '--lavray-border-strong': rgbStr(borderStrong),
+        '--lavray-text': '242 244 252',
+        '--lavray-secondary': '196 202 224',
+        '--lavray-muted': '138 145 170',
+        '--lavray-accent': rgbStr(calibratedAccent),
+        '--lavray-accent-fg': '12 14 24',
+        '--lavray-periwinkle': rgbStr(calibratedAccent),
+        '--lavray-cyan': rgbStr(mixRgb(calibratedAccent, [125, 211, 252], 0.45)),
+        '--lavray-lavender': rgbStr(mixRgb(calibratedAccent, [192, 132, 252], 0.45)),
+        '--lavray-glass-tint': rgbStr(surface),
+        '--lavray-glass-tint-secondary': rgbStr(bg),
+        '--lavray-glass-tint-subtle': rgbStr(elevated),
+        '--lavray-glass-rim': rgbStr(rim)
+      }
+    };
+  }
+
+  const bg = mixRgb(avg, [248, 249, 253], 0.8);
+  const shell = mixRgb(bg, [20, 24, 48], 0.04);
+  const surface = mixRgb(bg, [255, 255, 255], 0.88);
+  const elevated = mixRgb(bg, [20, 24, 48], 0.08);
+  const hover = mixRgb(bg, [20, 24, 48], 0.12);
+  const border = mixRgb(bg, [20, 24, 48], 0.16);
+  const borderStrong = mixRgb(bg, [20, 24, 48], 0.28);
+
+  return {
+    isDark: false,
+    ambientGradient: `radial-gradient(66% 62% at 18% 18%, rgba(${calibratedAccent[0]}, ${calibratedAccent[1]}, ${calibratedAccent[2]}, 0.22) 0%, transparent 72%), radial-gradient(58% 60% at 84% 80%, rgba(${avg[0]}, ${avg[1]}, ${avg[2]}, 0.24) 0%, transparent 70%), linear-gradient(125deg, rgb(${rgbStr(bg)}) 0%, rgb(${rgbStr(surface)}) 100%)`,
+    cssVars: {
+      '--lavray-bg': rgbStr(bg),
+      '--lavray-shell': rgbStr(shell),
+      '--lavray-surface': rgbStr(surface),
+      '--lavray-elevated': rgbStr(elevated),
+      '--lavray-hover': rgbStr(hover),
+      '--lavray-border': rgbStr(border),
+      '--lavray-border-strong': rgbStr(borderStrong),
+      '--lavray-text': '18 20 30',
+      '--lavray-secondary': '66 70 88',
+      '--lavray-muted': '108 112 132',
+      '--lavray-accent': rgbStr(calibratedAccent),
+      '--lavray-accent-fg': '255 255 255',
+      '--lavray-periwinkle': rgbStr(calibratedAccent),
+      '--lavray-cyan': rgbStr(mixRgb(calibratedAccent, [125, 211, 252], 0.45)),
+      '--lavray-lavender': rgbStr(mixRgb(calibratedAccent, [192, 132, 252], 0.45)),
+      '--lavray-glass-tint': rgbStr(surface),
+      '--lavray-glass-tint-secondary': rgbStr(shell),
+      '--lavray-glass-tint-subtle': rgbStr(elevated),
+      '--lavray-glass-rim': '255 255 255'
+    }
+  };
 }

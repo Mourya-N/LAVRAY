@@ -456,6 +456,7 @@ export class CloudClientService {
     this.platformRepo.setSetting('cloud.syncEntityUpdatedAt', {});
     this.platformRepo.setSetting('cloud.syncEntityVersions', {});
     this.platformRepo.setSetting('ui.theme', 'light');
+    this.platformRepo.setSetting('ui.adaptiveThemePalette', null);
     this.platformRepo.setSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS);
     this.platformRepo.setSetting('profile.localAvatarUrl', null);
     this.platformRepo.setSetting('profile.localName', null);
@@ -753,6 +754,7 @@ export class CloudClientService {
         if (prefUpdatedAt > 0) {
           addPushItem('preference', 'browser-prefs', prefUpdatedAt, {
             theme: this.platformRepo.getSetting('ui.theme', 'light'),
+            adaptiveThemePalette: this.platformRepo.getSetting('ui.adaptiveThemePalette', null),
             searchEngine: this.platformRepo.getSetting('search.engine', 'lavray'),
             verticalTabs: this.platformRepo.getSetting('ui.verticalTabs', false),
             adBlockEnabled: this.platformRepo.getSetting('privacy.adBlockEnabled', true),
@@ -1003,6 +1005,9 @@ export class CloudClientService {
       }
     } else if (record.entityType === 'preference' && consent.syncPreferences) {
       if (typeof payload.theme === 'string') this.platformRepo.setSetting('ui.theme', payload.theme);
+      if (payload.adaptiveThemePalette !== undefined) {
+        this.platformRepo.setSetting('ui.adaptiveThemePalette', payload.adaptiveThemePalette);
+      }
       if (typeof payload.searchEngine === 'string') this.platformRepo.setSetting('search.engine', payload.searchEngine);
       if (typeof payload.verticalTabs === 'boolean') this.platformRepo.setSetting('ui.verticalTabs', payload.verticalTabs);
       if (typeof payload.adBlockEnabled === 'boolean') this.platformRepo.setSetting('privacy.adBlockEnabled', payload.adBlockEnabled);
