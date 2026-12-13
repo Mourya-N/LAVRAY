@@ -72,6 +72,7 @@ export const AccountView: React.FC = () => {
       const s = await window.lavray.getCloudStatus();
       setStatus(s);
       setProfileNameInput(s.displayName || '');
+      void window.lavray.getSettings().then(setSettings).catch(() => {});
       if (s.authenticated && s.reachable) {
         try {
           const list = await window.lavray.listCloudDevices();
@@ -619,7 +620,8 @@ export const AccountView: React.FC = () => {
                   onClick={async () => {
                     const next = await window.lavray.cloudLogout();
                     setStatus(next);
-                    pushToast('Signed out. All local browser & HAYA data preserved.', 'info');
+                    void window.lavray.getSettings().then(setSettings).catch(() => {});
+                    pushToast('Signed out. Local guest appearance restored.', 'info');
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-lavray-border px-3.5 py-2 text-[12.5px] hover:bg-lavray-elevated"
                 >

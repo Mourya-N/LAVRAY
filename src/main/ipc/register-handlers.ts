@@ -1029,6 +1029,9 @@ export function registerAllIpcHandlers(services: MainServices): void {
       platformRepo.setSetting('profile.localAvatarUrl', patch.localProfileAvatarUrl);
     if (patch.activeProfileId !== undefined)
       platformRepo.setSetting('memory.activeProfileId', patch.activeProfileId);
+    if (patch.theme !== undefined || patch.newTabWidgets !== undefined) {
+      void cloudClient?.syncPreferencesIfLoggedIn();
+    }
     platformRepo.setSetting('agent.defaultProvider', 'self_hosted');
     if (patch.selfHostedModel !== undefined) {
       const m = patch.selfHostedModel.trim() || 'qwen2.5:3b';
@@ -1081,6 +1084,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
     });
     const updated = getSettings();
     windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    void cloudClient?.syncPreferencesIfLoggedIn();
     return updated;
   });
 
@@ -1097,6 +1101,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
     searchBackgroundService.updateOptions(data);
     const updated = getSettings();
     windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    void cloudClient?.syncPreferencesIfLoggedIn();
     return updated;
   });
 
@@ -1105,6 +1110,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
     searchBackgroundService.resetToDefault();
     const updated = getSettings();
     windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, updated);
+    void cloudClient?.syncPreferencesIfLoggedIn();
     return updated;
   });
 
@@ -1451,7 +1457,9 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.CLOUD_LOGIN, async (_e, raw) => {
     if (!cloudClient) throw new Error('Cloud client unavailable');
     const data = CloudAuthSchema.omit({ displayName: true }).parse(raw);
-    return cloudClient.login(data);
+    const status = await cloudClient.login(data);
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, getSettings());
+    return status;
   });
 
   handleTrusted(IPC_CHANNELS.CLOUD_OAUTH_PROVIDERS, async () => {
@@ -1462,12 +1470,16 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.CLOUD_OAUTH_LOGIN, async (_e, raw) => {
     if (!cloudClient) throw new Error('Cloud client unavailable');
     const data = CloudOAuthSchema.parse(raw);
-    return cloudClient.oauthLogin(data.provider);
+    const status = await cloudClient.oauthLogin(data.provider);
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, getSettings());
+    return status;
   });
 
   handleTrusted(IPC_CHANNELS.CLOUD_LOGOUT, async () => {
     if (!cloudClient) throw new Error('Cloud client unavailable');
-    return cloudClient.logout();
+    const status = await cloudClient.logout();
+    windowManager.broadcast(IPC_CHANNELS.SETTINGS_CHANGED, getSettings());
+    return status;
   });
 
   handleTrusted(IPC_CHANNELS.CLOUD_UPDATE_CONSENT, async (_e, patch) => {

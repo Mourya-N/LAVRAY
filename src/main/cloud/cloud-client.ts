@@ -28,7 +28,7 @@ import type {
   SyncPushResponse,
   SyncRecordEnvelope
 } from '@shared/types';
-import { DEFAULT_CLOUD_CONSENT } from '@shared/types';
+import { DEFAULT_CLOUD_CONSENT, DEFAULT_NEW_TAB_WIDGETS } from '@shared/types';
 import {
   decryptSyncPayload,
   encryptSyncPayload,
@@ -59,6 +59,7 @@ import { SsrfGuard } from '../../backend/security/ssrf-guard';
 import type { RawSearchCandidate } from '../../backend/modules/search/provider';
 import { InjectionGuard } from '@main/security/injection-guard';
 import type { VpnLeakShield } from '@main/vpn/leak-shield';
+import type { SearchBackgroundService } from '@main/browser/search-background-service';
 
 export class CloudClientService {
   private readonly queryUnderstanding = new QueryUnderstandingEngine();
@@ -83,9 +84,14 @@ export class CloudClientService {
   private cachedProfileId: string | null = null;
   private syncState: CloudSyncState = 'idle';
   private vpnLeakShield?: VpnLeakShield;
+  private searchBackgroundService?: SearchBackgroundService;
 
   public setVpnLeakShield(shield: VpnLeakShield): void {
     this.vpnLeakShield = shield;
+  }
+
+  public setSearchBackgroundService(service: SearchBackgroundService): void {
+    this.searchBackgroundService = service;
   }
 
   constructor(
@@ -284,6 +290,7 @@ export class CloudClientService {
         ...body.profile.consent
       });
     }
+    await this.restoreAccountPreferencesOnLogin();
     return this.getStatus();
   }
 
@@ -414,6 +421,7 @@ export class CloudClientService {
       actor: 'user',
       details: { provider, endpoint }
     });
+    await this.restoreAccountPreferencesOnLogin();
     return this.getStatus();
   }
 
@@ -440,6 +448,14 @@ export class CloudClientService {
     this.cachedProfileId = null;
     this.syncState = 'idle';
     this.lastError = null;
+    // Reset account-restored appearance so guest mode does not retain a signed-out user's theme or wallpaper
+    this.platformRepo.setSetting('cloud.prefUpdatedAt', 0);
+    this.platformRepo.setSetting('cloud.syncCursor', 0);
+    this.platformRepo.setSetting('cloud.syncEntityUpdatedAt', {});
+    this.platformRepo.setSetting('cloud.syncEntityVersions', {});
+    this.platformRepo.setSetting('ui.theme', 'light');
+    this.platformRepo.setSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS);
+    this.searchBackgroundService?.resetToDefault();
     return this.getStatus();
   }
 
@@ -729,14 +745,18 @@ export class CloudClientService {
       }
 
       if (consent.syncPreferences) {
-        const prefUpdatedAt = this.platformRepo.getSetting<number>('cloud.prefUpdatedAt', Date.now());
-        addPushItem('preference', 'browser-prefs', prefUpdatedAt, {
-          theme: this.platformRepo.getSetting('ui.theme', 'system'),
-          searchEngine: this.platformRepo.getSetting('search.engine', 'lavray'),
-          verticalTabs: this.platformRepo.getSetting('ui.verticalTabs', false),
-          adBlockEnabled: this.platformRepo.getSetting('privacy.adBlockEnabled', true),
-          updatedAt: prefUpdatedAt
-        });
+        const prefUpdatedAt = this.platformRepo.getSetting<number>('cloud.prefUpdatedAt', 0);
+        if (prefUpdatedAt > 0) {
+          addPushItem('preference', 'browser-prefs', prefUpdatedAt, {
+            theme: this.platformRepo.getSetting('ui.theme', 'light'),
+            searchEngine: this.platformRepo.getSetting('search.engine', 'lavray'),
+            verticalTabs: this.platformRepo.getSetting('ui.verticalTabs', false),
+            adBlockEnabled: this.platformRepo.getSetting('privacy.adBlockEnabled', true),
+            newTabWidgets: this.platformRepo.getSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS),
+            searchBackground: this.searchBackgroundService?.exportSyncedPayload() ?? null,
+            updatedAt: prefUpdatedAt
+          });
+        }
       } else {
         skipped.push('preferences (consent off)');
       }
@@ -982,12 +1002,52 @@ export class CloudClientService {
       if (typeof payload.searchEngine === 'string') this.platformRepo.setSetting('search.engine', payload.searchEngine);
       if (typeof payload.verticalTabs === 'boolean') this.platformRepo.setSetting('ui.verticalTabs', payload.verticalTabs);
       if (typeof payload.adBlockEnabled === 'boolean') this.platformRepo.setSetting('privacy.adBlockEnabled', payload.adBlockEnabled);
+      if (payload.newTabWidgets && typeof payload.newTabWidgets === 'object') {
+        this.platformRepo.setSetting('ui.newTabWidgets', {
+          ...DEFAULT_NEW_TAB_WIDGETS,
+          ...(payload.newTabWidgets as Record<string, unknown>)
+        });
+      }
+      if (payload.searchBackground && typeof payload.searchBackground === 'object') {
+        try {
+          this.searchBackgroundService?.restoreFromSyncedPayload(
+            payload.searchBackground as Parameters<SearchBackgroundService['restoreFromSyncedPayload']>[0]
+          );
+        } catch {
+          // ignore malformed remote background payload
+        }
+      }
     } else if (record.entityType === 'haya_preference' && consent.syncHayaPreferences) {
       if (typeof payload.modelProvider === 'string') this.platformRepo.setSetting('ai.provider', payload.modelProvider);
       if (typeof payload.selfHostedModel === 'string') this.platformRepo.setSetting('ai.selfHostedModel', payload.selfHostedModel);
       if (typeof payload.customInstructions === 'string') this.platformRepo.setSetting('ai.customInstructions', payload.customInstructions);
     }
     return true;
+  }
+
+  public async syncPreferencesIfLoggedIn(): Promise<void> {
+    if (!this.isCloudEnabled() || !this.vault.getCloudTokens().accessToken) {
+      return;
+    }
+    if (!this.getConsent().syncPreferences) {
+      return;
+    }
+    this.platformRepo.setSetting('cloud.prefUpdatedAt', Date.now());
+    try {
+      await this.syncApprovedData();
+    } catch {
+      // non-fatal background sync
+    }
+  }
+
+  private async restoreAccountPreferencesOnLogin(): Promise<void> {
+    if (!this.isCloudEnabled() || !this.vault.getCloudTokens().accessToken) return;
+    if (!this.getConsent().syncPreferences) return;
+    try {
+      await this.syncApprovedData();
+    } catch {
+      // non-fatal offline fallback on login
+    }
   }
 
   public async listNotes(): Promise<CloudNoteRecord[]> {

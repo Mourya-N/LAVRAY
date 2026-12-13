@@ -605,7 +605,7 @@ export function createCloudApiRouter(services: BackendServicesContainer) {
 
       if (method === 'POST' && pathname === '/api/v1/sync/push') {
         const claims = await requireAuth(req);
-        const body = SyncPushSchema.parse(await readJsonBody(req));
+        const body = SyncPushSchema.parse(await readJsonBody(req, 8 * 1024 * 1024));
         const profile = await identity.getProfile(claims.sub, claims.profileId);
         if (!profile) {
           throw new AuthError('Active profile not found', 404);

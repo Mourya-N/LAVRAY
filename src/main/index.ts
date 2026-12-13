@@ -405,6 +405,7 @@ app.whenReady().then(async () => {
     selfHostedProvider
   );
   cloudClient.setVpnLeakShield(vpnLeakShield);
+  cloudClient.setSearchBackgroundService(searchBackgroundService);
   cloudClientRef = cloudClient;
 
   orchestrator.setOfflineFallbackHandler(async (goal) => {

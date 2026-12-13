@@ -440,6 +440,139 @@ export class SearchBackgroundService {
     this.persistSettings(clean);
     return { settings: clean, assetUrl: null, missing: false };
   }
+
+  /**
+   * Exports current search background metadata and validated image bytes (up to maxBytes)
+   * for encrypted account sync when a user is signed in.
+   */
+  public exportSyncedPayload(maxBytes = 5 * 1024 * 1024): {
+    enabled: boolean;
+    position: SearchBackgroundPosition;
+    dimming: number;
+    blurPx: number;
+    originalName: string | null;
+    mimeType: string | null;
+    imageBase64: string | null;
+    updatedAt: number | null;
+  } {
+    const cur = this.readStoredSettings();
+    if (!cur.enabled || !cur.assetId) {
+      return {
+        enabled: false,
+        position: cur.position,
+        dimming: cur.dimming,
+        blurPx: cur.blurPx,
+        originalName: null,
+        mimeType: null,
+        imageBase64: null,
+        updatedAt: cur.updatedAt
+      };
+    }
+    const resolved = this.resolveSafeAssetPath('bg', cur.assetId);
+    if (!resolved) {
+      return {
+        enabled: false,
+        position: cur.position,
+        dimming: cur.dimming,
+        blurPx: cur.blurPx,
+        originalName: null,
+        mimeType: null,
+        imageBase64: null,
+        updatedAt: cur.updatedAt
+      };
+    }
+    try {
+      const buf = fs.readFileSync(resolved.filePath);
+      if (buf.length > maxBytes) {
+        return {
+          enabled: false,
+          position: cur.position,
+          dimming: cur.dimming,
+          blurPx: cur.blurPx,
+          originalName: null,
+          mimeType: null,
+          imageBase64: null,
+          updatedAt: cur.updatedAt
+        };
+      }
+      return {
+        enabled: true,
+        position: cur.position,
+        dimming: cur.dimming,
+        blurPx: cur.blurPx,
+        originalName: cur.originalName,
+        mimeType: cur.mimeType,
+        imageBase64: buf.toString('base64'),
+        updatedAt: cur.updatedAt
+      };
+    } catch {
+      return {
+        enabled: false,
+        position: cur.position,
+        dimming: cur.dimming,
+        blurPx: cur.blurPx,
+        originalName: null,
+        mimeType: null,
+        imageBase64: null,
+        updatedAt: cur.updatedAt
+      };
+    }
+  }
+
+  /**
+   * Validates and restores a synced search background image from an account payload.
+   */
+  public restoreFromSyncedPayload(payload: {
+    enabled?: boolean;
+    position?: SearchBackgroundPosition;
+    dimming?: number;
+    blurPx?: number;
+    originalName?: string | null;
+    imageBase64?: string | null;
+    updatedAt?: number | null;
+  }): void {
+    if (!payload.enabled || typeof payload.imageBase64 !== 'string' || !payload.imageBase64) {
+      this.resetToDefault();
+      return;
+    }
+    const bytes = Buffer.from(payload.imageBase64, 'base64');
+    if (bytes.length === 0 || bytes.length > MAX_BACKGROUND_FILE_BYTES) {
+      return;
+    }
+    const info = inspectImageBuffer(bytes);
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+    const assetId = `bg-${hash}.${info.ext}`;
+    if (!SAFE_BG_ASSET_RE.test(assetId)) return;
+
+    this.init();
+    const targetPath = path.join(this.baseDir, assetId);
+    const tmpPath = path.join(this.baseDir, `.tmp-${randomUUID()}-${assetId}`);
+    fs.writeFileSync(tmpPath, bytes, { mode: 0o600 });
+    fs.renameSync(tmpPath, targetPath);
+
+    const prev = this.readStoredSettings();
+    if (prev.assetId && prev.assetId !== assetId) {
+      this.safeDeleteFile(this.baseDir, prev.assetId);
+    }
+
+    const next: SearchBackgroundSettings = {
+      enabled: true,
+      assetId,
+      originalName:
+        typeof payload.originalName === 'string' && payload.originalName.trim()
+          ? path.basename(payload.originalName.trim()).slice(0, 180)
+          : assetId,
+      mimeType: info.mimeType,
+      fileSizeBytes: bytes.length,
+      width: info.width,
+      height: info.height,
+      position: normalizePosition(payload.position),
+      dimming: clampDimming(payload.dimming),
+      blurPx: clampBlurPx(payload.blurPx),
+      updatedAt: typeof payload.updatedAt === 'number' ? payload.updatedAt : Date.now()
+    };
+    this.persistSettings(next);
+  }
 }
 
 /**

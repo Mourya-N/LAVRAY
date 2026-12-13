@@ -389,7 +389,7 @@ export const DEFAULT_CLOUD_CONSENT: CloudConsentSettings = {
   syncResearch: false,
   syncMemory: false,
   syncSkills: false,
-  syncPreferences: false,
+  syncPreferences: true,
   syncReadingList: false,
   syncHistory: false,
   syncTabs: false,
