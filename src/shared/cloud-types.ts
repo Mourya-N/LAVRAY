@@ -506,11 +506,75 @@ export type SyncEntityType =
   | 'preference'
   | 'reading_list'
   | 'history'
+  | 'search_history'
   | 'open_tab'
+  | 'tab_group'
   | 'note'
   | 'haya_conversation'
   | 'haya_preference'
   | 'haya_memory';
+
+export interface ProfileActiveContext {
+  scope: string; // 'local' or 'account:<userId>'
+  authenticated: boolean;
+  userId: string | null;
+  profileId: string | null;
+  userEmail: string | null;
+  displayName: string;
+  includeLocalInSuggestions: boolean;
+  consent: CloudConsentSettings;
+  syncState: CloudSyncState;
+  pendingSyncCount: number;
+  lastSyncedAt: number | null;
+}
+
+export interface MigrationCategoryCounts {
+  history: number;
+  searchHistory: number;
+  openTabs: number;
+  bookmarks: number;
+  bookmarkFolders: number;
+  tabGroups: number;
+  closedTabs: number;
+}
+
+export interface MigrationSelection {
+  history: boolean;
+  searchHistory: boolean;
+  openTabs: boolean;
+  bookmarks: boolean;
+  tabGroups: boolean;
+  closedTabs: boolean;
+}
+
+export interface PendingMigrationStatus {
+  pending: boolean;
+  userId: string | null;
+  userEmail: string | null;
+  displayName: string | null;
+  dismissed: boolean;
+  counts: MigrationCategoryCounts;
+}
+
+export interface SyncedRemoteTabItem {
+  id: string;
+  url: string;
+  title: string;
+  favicon?: string | null;
+  isPinned: boolean;
+  groupId?: string | null;
+  groupTitle?: string | null;
+  groupColor?: string | null;
+  lastActiveAt: number;
+}
+
+export interface SyncedDeviceSession {
+  deviceId: string;
+  deviceName: string;
+  platform: string;
+  updatedAt: number;
+  tabs: SyncedRemoteTabItem[];
+}
 
 export interface SyncRecordEnvelope {
   id: string;

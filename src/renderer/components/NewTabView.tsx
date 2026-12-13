@@ -39,7 +39,8 @@ export const NewTabView: React.FC = () => {
     setSettingsSection,
     openLavraySearch,
     agentPanelOpen,
-    setAgentPanelOpen
+    setAgentPanelOpen,
+    profileContext
   } = useLavrayStore();
   const [query, setQuery] = useState('');
   const [topSites, setTopSites] = useState<HistoryEntry[]>([]);
@@ -79,7 +80,7 @@ export const NewTabView: React.FC = () => {
       .listReadingList()
       .then((list) => setReadingList(list.slice(0, 4)))
       .catch(() => {});
-  }, [isPrivateWindow]);
+  }, [isPrivateWindow, profileContext?.scope, profileContext?.includeLocalInSuggestions]);
 
   useEffect(() => {
     if (isPrivateWindow || !widgets.showAdTrackerStats) return;

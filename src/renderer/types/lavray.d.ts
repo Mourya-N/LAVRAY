@@ -69,6 +69,11 @@ export interface LavrayBridge {
   createTabGroup: (title: string, color?: string) => Promise<TabGroup>;
   updateTabGroup: (groupId: string, patch: { title?: string; color?: string; collapsed?: boolean }) => Promise<TabGroup | null>;
   assignTabGroup: (tabId: string, groupId: string | null) => Promise<boolean>;
+  deleteTabGroup: (groupId: string) => Promise<boolean>;
+  closeTabGroup: (groupId: string) => Promise<boolean>;
+  reopenClosedTabGroup: () => Promise<TabGroup | null>;
+  reorderTabGroup: (groupId: string, newIndex: number) => Promise<TabGroup[]>;
+  moveTabToWindow: (tabId: string, targetWindowId?: number) => Promise<boolean>;
   newPrivateWindow: () => Promise<{ windowId: number }>;
   setLayout: (layout: { topInset: number; leftInset: number; rightInset: number; hideBrowserView: boolean }) => Promise<boolean>;
   onTabsChanged: (cb: (data: { tabs: TabInfo[]; activeTabId: string | null; groups: TabGroup[] }) => void) => () => void;
@@ -215,15 +220,33 @@ export interface LavrayBridge {
   setApiSecret: (secretId: string, value: string) => Promise<{ secretIds: string[] }>;
   deleteApiSecret: (secretId: string) => Promise<{ secretIds: string[] }>;
 
-  listHistory: (query?: string) => Promise<HistoryEntry[]>;
-  deleteHistory: (id: string) => Promise<void>;
-  clearHistory: () => Promise<void>;
+  listHistory: (
+    query?: string,
+    opts?: { limit?: number; offset?: number; sinceMs?: number; domain?: string }
+  ) => Promise<HistoryEntry[]>;
+  deleteHistory: (id: string) => Promise<boolean>;
+  deleteHistoryBatch: (ids: string[]) => Promise<boolean>;
+  clearHistory: () => Promise<string[]>;
+  clearHistoryRange: (opts: { sinceMs?: number; scope?: 'active' | 'local' | 'account' | 'both' }) => Promise<boolean>;
   getTopSites: () => Promise<HistoryEntry[]>;
+  listLocalSearchHistory: (query?: string, limit?: number) => Promise<import('@shared/types').LocalSearchHistoryEntry[]>;
+  clearLocalSearchHistory: () => Promise<string[]>;
   listBookmarks: (query?: string) => Promise<{ bookmarks: BookmarkEntry[]; folders: BookmarkFolder[] }>;
   addBookmark: (url: string, title: string, folderId?: string | null) => Promise<BookmarkEntry>;
-  updateBookmark: (id: string, patch: { title?: string; url?: string; folderId?: string | null }) => Promise<void>;
+  updateBookmark: (
+    id: string,
+    patch: { title?: string; url?: string; folderId?: string | null; orderIndex?: number }
+  ) => Promise<BookmarkEntry | null>;
   deleteBookmark: (id: string) => Promise<void>;
-  createBookmarkFolder: (name: string) => Promise<BookmarkFolder>;
+  reorderBookmarks: (orderedIds: string[]) => Promise<boolean>;
+  createBookmarkFolder: (name: string, parentId?: string | null) => Promise<BookmarkFolder>;
+  updateBookmarkFolder: (
+    id: string,
+    patch: { name?: string; parentId?: string | null }
+  ) => Promise<BookmarkFolder | null>;
+  deleteBookmarkFolder: (id: string) => Promise<boolean>;
+  importBookmarksHtml: () => Promise<{ imported: number }>;
+  exportBookmarksHtml: () => Promise<{ exported: boolean; count: number; filePath?: string }>;
   listReadingList: () => Promise<import('@shared/types').ReadingListItem[]>;
   saveReadingListItem: (input: { tabId?: string; url: string; title: string; siteName?: string | null; excerpt?: string | null; progress?: number }) => Promise<import('@shared/types').ReadingListItem>;
   updateReadingListStatus: (id: string, patch: { status?: 'unread' | 'reading' | 'read'; progress?: number }) => Promise<void>;
@@ -492,6 +515,28 @@ export interface LavrayBridge {
   releaseDedicatedVpnIp: (dedicatedIpId: string) => Promise<import('@shared/types').VpnDedicatedIpRecord>;
   connectMultiHopVpn: (entryServerId: string, exitServerId: string) => Promise<import('@shared/types').VpnStatus>;
   onVpnStatusChanged: (cb: (status: import('@shared/types').VpnStatus) => void) => () => void;
+
+  getProfileContext: () => Promise<import('@shared/types').ProfileActiveContext>;
+  onProfileContextChanged: (cb: (ctx: import('@shared/types').ProfileActiveContext) => void) => () => void;
+  checkPendingMigration: () => Promise<import('@shared/types').PendingMigrationStatus>;
+  executeMigration: (
+    selection: import('@shared/types').MigrationSelection
+  ) => Promise<{
+    migrated: Record<string, number>;
+    syncResult?: { synced: Record<string, number>; pulled: number; conflictsResolved: number; skipped: string[] } | null;
+  }>;
+  dismissMigration: (permanently?: boolean) => Promise<void>;
+  listSyncedDeviceTabs: () => Promise<import('@shared/types').SyncedDeviceSession[]>;
+
+  listExtensions: () => Promise<import('@shared/types').BrowserExtensionInfo[]>;
+  pickUnpackedExtension: () => Promise<import('@shared/types').ExtensionInstallPreview | null>;
+  pickExtensionPackage: () => Promise<import('@shared/types').ExtensionInstallPreview | null>;
+  confirmExtensionInstall: (stageId: string) => Promise<import('@shared/types').BrowserExtensionInfo>;
+  discardExtensionStage: (stageId: string) => Promise<void>;
+  setExtensionEnabled: (extensionId: string, enabled: boolean) => Promise<import('@shared/types').BrowserExtensionInfo[]>;
+  removeExtension: (extensionId: string) => Promise<import('@shared/types').BrowserExtensionInfo[]>;
+  reloadExtension: (extensionId: string) => Promise<import('@shared/types').BrowserExtensionInfo[]>;
+  openExtensionPopup: (extensionId: string) => Promise<TabInfo | null>;
 
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) => () => void;
   onContentContextAction: (

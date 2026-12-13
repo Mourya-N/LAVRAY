@@ -256,7 +256,42 @@ export const IPC_CHANNELS = {
   VPN_CLOUD_LIST_DEDICATED_IPS: 'lavray:vpn:cloud-list-dedicated-ips',
   VPN_CLOUD_CLAIM_DEDICATED_IP: 'lavray:vpn:cloud-claim-dedicated-ip',
   VPN_CLOUD_RELEASE_DEDICATED_IP: 'lavray:vpn:cloud-release-dedicated-ip',
-  VPN_CONNECT_MULTIHOP: 'lavray:vpn:connect-multihop'
+  VPN_CONNECT_MULTIHOP: 'lavray:vpn:connect-multihop',
+
+  // Profile Context & Account Migration
+  PROFILE_CONTEXT_GET: 'lavray:profile:context-get',
+  PROFILE_CONTEXT_CHANGED: 'lavray:profile:context-changed',
+  PROFILE_MIGRATION_CHECK: 'lavray:profile:migration-check',
+  PROFILE_MIGRATION_EXECUTE: 'lavray:profile:migration-execute',
+  PROFILE_MIGRATION_DISMISS: 'lavray:profile:migration-dismiss',
+
+  // Enhanced History, Bookmarks, Tab Groups & Synced Tabs
+  HISTORY_CLEAR_RANGE: 'lavray:history:clear-range',
+  HISTORY_DELETE_BATCH: 'lavray:history:delete-batch',
+  SEARCH_HISTORY_LOCAL_LIST: 'lavray:search-history:local-list',
+  SEARCH_HISTORY_LOCAL_CLEAR: 'lavray:search-history:local-clear',
+  BOOKMARK_FOLDER_UPDATE: 'lavray:bookmark-folder:update',
+  BOOKMARK_FOLDER_DELETE: 'lavray:bookmark-folder:delete',
+  BOOKMARK_REORDER: 'lavray:bookmark:reorder',
+  BOOKMARK_IMPORT_HTML: 'lavray:bookmark:import-html',
+  BOOKMARK_EXPORT_HTML: 'lavray:bookmark:export-html',
+  TAB_GROUP_DELETE: 'lavray:tab-group:delete',
+  TAB_GROUP_CLOSE: 'lavray:tab-group:close',
+  TAB_GROUP_REOPEN_CLOSED: 'lavray:tab-group:reopen-closed',
+  TAB_GROUP_REORDER: 'lavray:tab-group:reorder',
+  TAB_MOVE_TO_WINDOW: 'lavray:tab:move-to-window',
+  CLOUD_SYNCED_TABS_LIST: 'lavray:cloud:synced-tabs-list',
+
+  // Browser Extensions
+  EXTENSIONS_LIST: 'lavray:extensions:list',
+  EXTENSION_PICK_UNPACKED: 'lavray:extensions:pick-unpacked',
+  EXTENSION_PICK_PACKAGE: 'lavray:extensions:pick-package',
+  EXTENSION_INSTALL_CONFIRM: 'lavray:extensions:install-confirm',
+  EXTENSION_DISCARD_STAGE: 'lavray:extensions:discard-stage',
+  EXTENSION_SET_ENABLED: 'lavray:extensions:set-enabled',
+  EXTENSION_REMOVE: 'lavray:extensions:remove',
+  EXTENSION_RELOAD: 'lavray:extensions:reload',
+  EXTENSION_OPEN_POPUP: 'lavray:extensions:open-popup'
 } as const;
 
 export const TabCreateSchema = z.object({
@@ -494,4 +529,26 @@ export const SearchBackgroundOptionsSchema = z.object({
   position: SearchBackgroundPositionSchema.optional(),
   dimming: z.number().min(0).max(70).optional(),
   blurPx: z.number().min(0).max(16).optional()
+});
+
+export const ProfileMigrationExecuteSchema = z.object({
+  history: z.boolean().default(false),
+  searchHistory: z.boolean().default(false),
+  openTabs: z.boolean().default(false),
+  bookmarks: z.boolean().default(false),
+  tabGroups: z.boolean().default(false),
+  closedTabs: z.boolean().default(false)
+});
+
+export const HistoryClearRangeSchema = z.object({
+  sinceMs: z.number().int().min(0).optional(),
+  scope: z.enum(['active', 'local', 'account', 'both']).default('active')
+});
+
+export const ExtensionStageIdSchema = z.object({
+  stageId: z.string().regex(/^ext-stage-[a-f0-9-]{8,40}$/, 'Invalid extension stage ID')
+});
+
+export const ExtensionIdSchema = z.object({
+  extensionId: z.string().min(1).max(128)
 });

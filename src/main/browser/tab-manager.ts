@@ -71,6 +71,9 @@ export class TabManager {
   private groups = new Map<string, TabGroup>();
   private activeTabByWindow = new Map<number, string>();
   private closedStack: ClosedTabRecord[] = [];
+  private closedGroupStack: Array<{ group: TabGroup; tabs: ClosedTabRecord[] }> = [];
+  private profileScopeResolver: () => string = () => 'local';
+  private deviceIdResolver: () => string | null = () => null;
   private layoutByWindow = new Map<number, WindowLayoutInsets>();
   private windows = new Map<number, { win: BrowserWindow; isPrivate: boolean; partitionId?: string }>();
   private htmlFullscreenByWindow = new Map<number, string>();
@@ -457,20 +460,33 @@ export class TabManager {
       }
       syncNavFlags();
       if (!info.isPrivate && !url.startsWith('data:') && url !== 'about:blank' && !url.startsWith('lavray://')) {
-        this.browserRepo.recordVisit(url, info.title, info.favicon);
+        this.browserRepo.recordVisit(url, info.title, info.favicon, this.profileScopeResolver(), {
+          sourceDeviceId: this.deviceIdResolver(),
+          skipIncrementIfRecentMs: 2500
+        });
       }
       this.emitState(info.windowId);
     });
 
     wc.on('did-navigate-in-page', (_ev, url) => {
+      const prevUrl = info.url;
       if (!(url === 'about:blank' && isInternalLavrayUrl(info.url))) {
         info.url = url;
         this.adBlocker.trackNavigation(wc.id, url);
       }
       applyAdBlockPageProtections();
       syncNavFlags();
-      if (!info.isPrivate && !url.startsWith('data:') && url !== 'about:blank' && !url.startsWith('lavray://')) {
-        this.browserRepo.recordVisit(url, info.title, info.favicon);
+      if (
+        !info.isPrivate &&
+        url !== prevUrl &&
+        !url.startsWith('data:') &&
+        url !== 'about:blank' &&
+        !url.startsWith('lavray://')
+      ) {
+        this.browserRepo.recordVisit(url, info.title, info.favicon, this.profileScopeResolver(), {
+          sourceDeviceId: this.deviceIdResolver(),
+          skipIncrementIfRecentMs: 5000
+        });
       }
       this.emitState(info.windowId);
     });
@@ -482,8 +498,11 @@ export class TabManager {
         return;
       }
       info.title = title || info.url;
-      if (!info.isPrivate && info.url && !info.url.startsWith('data:') && info.url !== 'about:blank') {
-        this.browserRepo.recordVisit(info.url, info.title, info.favicon);
+      if (!info.isPrivate && info.url && !info.url.startsWith('data:') && info.url !== 'about:blank' && !info.url.startsWith('lavray://')) {
+        this.browserRepo.recordVisit(info.url, info.title, info.favicon, this.profileScopeResolver(), {
+          sourceDeviceId: this.deviceIdResolver(),
+          skipIncrementIfRecentMs: 60_000
+        });
       }
       this.emitState(info.windowId);
     });
@@ -950,41 +969,203 @@ export class TabManager {
     this.emitState(m.info.windowId);
   }
 
-  public createGroup(title: string, color = '#3b82f6'): TabGroup {
+  public setProfileScopeResolver(
+    scopeResolver: () => string,
+    deviceIdResolver?: () => string | null
+  ): void {
+    this.profileScopeResolver = scopeResolver;
+    if (deviceIdResolver) this.deviceIdResolver = deviceIdResolver;
+  }
+
+  public getClosedTabsCount(): number {
+    return this.closedStack.length;
+  }
+
+  public getClosedTabsSnapshot(): ClosedTabRecord[] {
+    return [...this.closedStack];
+  }
+
+  public createGroup(title: string, color = '#6366f1', windowId?: number): TabGroup {
+    const now = Date.now();
     const group: TabGroup = {
       id: randomUUID(),
       title: title.trim() || 'Group',
       color,
       collapsed: false,
-      createdAt: Date.now()
+      windowId: windowId ?? Array.from(this.windows.keys())[0] ?? 1,
+      orderIndex: this.groups.size,
+      createdAt: now,
+      updatedAt: now
     };
     this.groups.set(group.id, group);
-    for (const windowId of this.windows.keys()) {
-      this.emitState(windowId);
+    for (const wId of this.windows.keys()) {
+      this.emitState(wId);
     }
     return group;
   }
 
-  public updateGroup(groupId: string, patch: Partial<Pick<TabGroup, 'title' | 'color' | 'collapsed'>>): TabGroup | null {
+  public updateGroup(
+    groupId: string,
+    patch: Partial<Pick<TabGroup, 'title' | 'color' | 'collapsed' | 'orderIndex'>>
+  ): TabGroup | null {
     const g = this.groups.get(groupId);
     if (!g) return null;
-    Object.assign(g, patch);
+    Object.assign(g, patch, { updatedAt: Date.now() });
     for (const windowId of this.windows.keys()) {
       this.emitState(windowId);
     }
     return { ...g };
   }
 
+  public deleteGroup(groupId: string): boolean {
+    const g = this.groups.get(groupId);
+    if (!g) return false;
+    for (const tab of this.tabs.values()) {
+      if (tab.info.groupId === groupId) {
+        tab.info.groupId = null;
+      }
+    }
+    this.groups.delete(groupId);
+    for (const windowId of this.windows.keys()) {
+      this.emitState(windowId);
+    }
+    return true;
+  }
+
+  public closeGroup(groupId: string): boolean {
+    const g = this.groups.get(groupId);
+    if (!g) return false;
+    const groupTabs = this.tabOrder
+      .map((id) => this.tabs.get(id))
+      .filter((t): t is ManagedTab => Boolean(t && t.info.groupId === groupId));
+
+    const closedRecords: ClosedTabRecord[] = groupTabs
+      .filter((t) => !t.info.isPrivate)
+      .map((t) => ({
+        id: t.info.id,
+        url: t.info.url,
+        title: t.info.title,
+        favicon: t.info.favicon,
+        isPinned: t.info.isPinned,
+        groupId: g.id,
+        closedAt: Date.now()
+      }));
+
+    if (closedRecords.length > 0) {
+      this.closedGroupStack.push({ group: { ...g }, tabs: closedRecords });
+      if (this.closedGroupStack.length > 10) this.closedGroupStack.shift();
+    }
+
+    for (const t of groupTabs) {
+      this.closeTab(t.info.id);
+    }
+    this.groups.delete(groupId);
+    for (const windowId of this.windows.keys()) {
+      this.emitState(windowId);
+    }
+    return true;
+  }
+
+  public reopenClosedGroup(windowId: number): TabGroup | null {
+    const item = this.closedGroupStack.pop();
+    if (!item) return null;
+    const restoredGroup: TabGroup = {
+      ...item.group,
+      windowId,
+      collapsed: false,
+      updatedAt: Date.now()
+    };
+    this.groups.set(restoredGroup.id, restoredGroup);
+    item.tabs.forEach((rec, idx) => {
+      this.createTab(windowId, {
+        url: rec.url,
+        activate: idx === 0,
+        groupId: restoredGroup.id,
+        isPinned: rec.isPinned
+      });
+    });
+    this.emitState(windowId);
+    return restoredGroup;
+  }
+
+  public reorderGroup(groupId: string, newOrderIndex: number): TabGroup[] {
+    const ordered = this.listGroups();
+    const idx = ordered.findIndex((g) => g.id === groupId);
+    if (idx === -1) return ordered;
+    const [moved] = ordered.splice(idx, 1);
+    const bounded = Math.max(0, Math.min(ordered.length, newOrderIndex));
+    ordered.splice(bounded, 0, moved);
+    ordered.forEach((g, i) => {
+      const stored = this.groups.get(g.id);
+      if (stored) {
+        stored.orderIndex = i;
+        stored.updatedAt = Date.now();
+      }
+    });
+    for (const windowId of this.windows.keys()) {
+      this.emitState(windowId);
+    }
+    return this.listGroups();
+  }
+
+  public moveTabToWindow(tabId: string, targetWindowId: number): boolean {
+    const managed = this.tabs.get(tabId);
+    const targetWin = this.windows.get(targetWindowId);
+    if (!managed || !targetWin || managed.info.windowId === targetWindowId) return false;
+    const oldWindowId = managed.info.windowId;
+    const oldWin = this.windows.get(oldWindowId);
+    try {
+      oldWin?.win.contentView.removeChildView(managed.view);
+    } catch {
+      // ignore if already detached
+    }
+    managed.info.windowId = targetWindowId;
+    managed.info.groupId = null;
+    targetWin.win.contentView.addChildView(managed.view);
+    this.activeTabByWindow.set(targetWindowId, tabId);
+    const remainingOld = this.getTabsForWindow(oldWindowId);
+    if (this.activeTabByWindow.get(oldWindowId) === tabId) {
+      if (remainingOld[0]) {
+        this.activeTabByWindow.set(oldWindowId, remainingOld[0].id);
+      } else {
+        this.activeTabByWindow.delete(oldWindowId);
+      }
+    }
+    this.relayoutWindow(oldWindowId);
+    this.relayoutWindow(targetWindowId);
+    this.emitState(oldWindowId);
+    this.emitState(targetWindowId);
+    return true;
+  }
+
   public assignTabToGroup(tabId: string, groupId: string | null): boolean {
     const m = this.tabs.get(tabId);
     if (!m) return false;
     m.info.groupId = groupId;
+    if (groupId) {
+      // Move tab next to existing tabs in the same group so group rendering is contiguous
+      const currentIdx = this.tabOrder.indexOf(tabId);
+      const siblingIndices = this.tabOrder
+        .map((id, i) => ({ id, i, tab: this.tabs.get(id) }))
+        .filter((x) => x.id !== tabId && x.tab?.info.groupId === groupId && x.tab?.info.windowId === m.info.windowId)
+        .map((x) => x.i);
+      if (currentIdx !== -1 && siblingIndices.length > 0) {
+        const targetIdx = siblingIndices[siblingIndices.length - 1];
+        this.tabOrder.splice(currentIdx, 1);
+        const insertAt = currentIdx < targetIdx ? targetIdx : targetIdx + 1;
+        this.tabOrder.splice(insertAt, 0, tabId);
+        this.tabOrder.forEach((id, idx) => {
+          const tabItem = this.tabs.get(id);
+          if (tabItem) tabItem.info.orderIndex = idx;
+        });
+      }
+    }
     this.emitState(m.info.windowId);
     return true;
   }
 
   public listGroups(): TabGroup[] {
-    return Array.from(this.groups.values());
+    return Array.from(this.groups.values()).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
   }
 
   public restoreGroups(groups: TabGroup[]): void {

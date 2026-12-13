@@ -33,7 +33,8 @@ type AuthScreen = 'welcome' | 'signin' | 'signup' | 'forgot';
 type AccountTab = 'profile' | 'sync' | 'devices' | 'security';
 
 export const AccountView: React.FC = () => {
-  const { setOverlayView, settings, setSettings, pushToast } = useLavrayStore();
+  const { setOverlayView, settings, setSettings, setMigrationModalOpen, setPendingMigration, pushToast } =
+    useLavrayStore();
   const [status, setStatus] = useState<CloudConnectionStatus | null>(null);
   const [devices, setDevices] = useState<CloudDevice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -843,7 +844,8 @@ export const AccountView: React.FC = () => {
                       ['syncPreferences', 'Browser Preferences & Theme'],
                       ['syncReadingList', 'Reading List'],
                       ['syncHistory', 'Browsing History (E2EE when enabled)'],
-                      ['syncTabs', 'Open Non-Private Tabs'],
+                      ['syncSearchHistory', 'Search History'],
+                      ['syncTabs', 'Open Non-Private Tabs & Tab Groups'],
                       ['syncNotes', 'Saved Notes']
                     ] as Array<[keyof CloudConsentSettings, string]>
                   ).map(([k, label]) => (
@@ -857,6 +859,34 @@ export const AccountView: React.FC = () => {
                       />
                     </label>
                   ))}
+
+                  <div className="pt-2 border-t border-lavray-border/70 space-y-2">
+                    <label className="flex items-center justify-between py-1 text-[12px] cursor-pointer">
+                      <span>Include local profile history in address bar suggestions</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(settings?.includeLocalInSuggestions)}
+                        onChange={async (e) => {
+                          const next = await window.lavray.updateSettings({
+                            includeLocalInSuggestions: e.target.checked
+                          });
+                          setSettings(next);
+                        }}
+                        className="h-4 w-4 accent-lavray-accent"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const mig = await window.lavray.checkPendingMigration();
+                        setPendingMigration({ ...mig, pending: true, dismissed: false });
+                        setMigrationModalOpen(true);
+                      }}
+                      className="w-full rounded-xl border border-lavray-border bg-lavray-elevated px-3 py-2 text-xs font-medium hover:border-lavray-accent"
+                    >
+                      Import Local Profile Data into Account...
+                    </button>
+                  </div>
                 </div>
 
                 <div className="rounded-2xl border border-lavray-border bg-lavray-surface p-5 space-y-3">

@@ -21,6 +21,8 @@ import {
   SearchBackgroundService,
   registerSearchBackgroundProtocol
 } from './browser/search-background-service';
+import { ProfileDataService } from './browser/profile-data-service';
+import { BrowserExtensionService } from './browser/extension-service';
 import { PrivateSessionManager } from './browser/private-session';
 import { cleanBrowserUserAgent, configureSessionMediaAndFullscreenPermissions } from './browser/session-permissions';
 import { SessionRestoreService } from './browser/session-restore';
@@ -193,6 +195,10 @@ app.whenReady().then(async () => {
   const vault = new SecretVault(userDataDir);
   const killSwitch = new KillSwitch();
   const auditLogger = new AuditLogger(platformRepo);
+  const extensionService = new BrowserExtensionService(userDataDir, browserRepo, auditLogger);
+  await extensionService.loadEnabledOnStartup().catch((err) => {
+    console.warn('[Extensions] Startup load warning:', err instanceof Error ? err.message : err);
+  });
   const injectionGuard = new InjectionGuard();
   const permissionGate = new PermissionGate(platformRepo, auditLogger, killSwitch);
 
@@ -406,6 +412,16 @@ app.whenReady().then(async () => {
   );
   cloudClient.setVpnLeakShield(vpnLeakShield);
   cloudClient.setSearchBackgroundService(searchBackgroundService);
+  const profileDataService = new ProfileDataService(browserRepo, platformRepo, tabManager);
+  profileDataService.setCloudClient(cloudClient);
+  cloudClient.setProfileDataService(profileDataService);
+  tabManager.setProfileScopeResolver(
+    () => profileDataService.getActiveScope(),
+    () => vault.getOrCreateDeviceId()
+  );
+  profileDataService.onContextChanged((ctx) => {
+    windowManagerRef?.broadcast(IPC_CHANNELS.PROFILE_CONTEXT_CHANGED, ctx);
+  });
   cloudClientRef = cloudClient;
 
   orchestrator.setOfflineFallbackHandler(async (goal) => {
@@ -462,7 +478,9 @@ app.whenReady().then(async () => {
     perception,
     screenshotsDir,
     vpnService,
-    searchBackgroundService
+    searchBackgroundService,
+    profileDataService,
+    extensionService
   });
 
   void vpnService.init().catch((err) => {

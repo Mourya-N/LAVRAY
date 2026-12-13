@@ -13,6 +13,7 @@ import {
   Menu,
   OctagonAlert,
   PanelLeft,
+  Puzzle,
   RotateCw,
   Search,
   Settings,
@@ -62,6 +63,8 @@ export const AddressBar: React.FC = () => {
     setSettingsSection,
     activeConversationId,
     settings,
+    profileContext,
+    extensions,
     pushToast
   } = useLavrayStore();
 
@@ -123,11 +126,22 @@ export const AddressBar: React.FC = () => {
     setFloatingMenuOpen(menuOpen || (focused && (suggestions.length > 0 || inputValue.trim().length > 0)));
   }, [menuOpen, focused, suggestions.length, inputValue, setFloatingMenuOpen]);
 
-  const handleInputChange = async (val: string) => {
+  const suggestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSuggestions([]);
+    if (focused && inputValue.trim().length > 0) {
+      void window.lavray.getSuggestions(inputValue).then(setSuggestions).catch(() => {});
+    }
+  }, [profileContext?.scope, profileContext?.includeLocalInSuggestions]);
+
+  const handleInputChange = (val: string) => {
     setInputValue(val);
+    if (suggestTimerRef.current) clearTimeout(suggestTimerRef.current);
     if (val.trim().length > 0) {
-      const sugg = await window.lavray.getSuggestions(val);
-      setSuggestions(sugg);
+      suggestTimerRef.current = setTimeout(() => {
+        void window.lavray.getSuggestions(val).then(setSuggestions).catch(() => {});
+      }, 80);
     } else {
       setSuggestions([]);
     }
@@ -653,6 +667,7 @@ export const AddressBar: React.FC = () => {
               </div>
               <MenuBtn icon={<History className="h-3.5 w-3.5" />} label="History" onClick={() => { setOverlayView('history'); setMenuOpen(false); }} />
               <MenuBtn icon={<Bookmark className="h-3.5 w-3.5" />} label="Bookmarks" onClick={() => { setOverlayView('bookmarks'); setMenuOpen(false); }} />
+              <MenuBtn icon={<Puzzle className="h-3.5 w-3.5" />} label={`Extensions (${extensions.filter((e) => e.enabled).length})`} onClick={() => { setOverlayView('extensions'); setMenuOpen(false); }} />
               <MenuBtn icon={<Download className="h-3.5 w-3.5" />} label="Downloads" onClick={() => { setOverlayView('downloads'); setMenuOpen(false); }} />
 
               <div className="my-1 border-t border-lavray-border" />

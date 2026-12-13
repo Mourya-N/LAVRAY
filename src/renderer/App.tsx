@@ -22,6 +22,8 @@ const DevWorkbenchView = lazy(() =>
   import('./components/views/DevWorkbenchView').then((m) => ({ default: m.DevWorkbenchView }))
 );
 import { BookmarksView, DownloadsView, HistoryView } from './components/views/BrowserDataViews';
+import { ExtensionsView } from './components/views/ExtensionsView';
+import { SignInMigrationBanner } from './components/SignInMigrationBanner';
 import { ExtractionView, MemoryView, SkillsView } from './components/views/SkillsAndMemoryViews';
 import { AuditAndRulesView, DashboardView, McpServerView, RunsAndReplayView, SchedulerView } from './components/views/OperationsViews';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
@@ -71,6 +73,9 @@ export const App: React.FC = () => {
     setProviderStatus,
     setVpnStatus,
     setVpnServers,
+    setProfileContext,
+    setPendingMigration,
+    setExtensions,
     setSkillSuggestion,
     setProactiveSuggestions,
     setFindBarOpen,
@@ -82,16 +87,20 @@ export const App: React.FC = () => {
   // Bootstrap initial state and IPC event listeners
   useEffect(() => {
     void (async () => {
-      const [tabData, convs, appSettings, adStats, dls, provStatus, vpnSt, vpnSrvs] = await Promise.all([
-        window.lavray.listTabs(),
-        window.lavray.listConversations(),
-        window.lavray.getSettings(),
-        window.lavray.getAdBlockStats(),
-        window.lavray.listDownloads(),
-        window.lavray.getProviderStatus(),
-        window.lavray.getVpnStatus().catch(() => null),
-        window.lavray.listVpnServers().catch(() => [])
-      ]);
+      const [tabData, convs, appSettings, adStats, dls, provStatus, vpnSt, vpnSrvs, profCtx, migStatus, exts] =
+        await Promise.all([
+          window.lavray.listTabs(),
+          window.lavray.listConversations(),
+          window.lavray.getSettings(),
+          window.lavray.getAdBlockStats(),
+          window.lavray.listDownloads(),
+          window.lavray.getProviderStatus(),
+          window.lavray.getVpnStatus().catch(() => null),
+          window.lavray.listVpnServers().catch(() => []),
+          window.lavray.getProfileContext().catch(() => null),
+          window.lavray.checkPendingMigration().catch(() => null),
+          window.lavray.listExtensions().catch(() => [])
+        ]);
 
       setTabsState(tabData);
       setSettings(appSettings);
@@ -99,6 +108,9 @@ export const App: React.FC = () => {
       setAdBlockStats(adStats);
       if (vpnSt) setVpnStatus(vpnSt);
       setVpnServers(vpnSrvs);
+      if (profCtx) setProfileContext(profCtx);
+      if (migStatus) setPendingMigration(migStatus);
+      setExtensions(exts);
       useLavrayStore.getState().setDownloads(dls);
       if (appSettings.proactiveAssistanceEnabled && tabData.activeTabId) {
         void window.lavray.checkProactiveSuggestions(tabData.activeTabId).then(setProactiveSuggestions);
@@ -227,6 +239,15 @@ export const App: React.FC = () => {
       useLavrayStore.getState().setVerticalTabs(nextSettings.verticalTabs);
     });
 
+    const unsubProfile = window.lavray.onProfileContextChanged((ctx) => {
+      setProfileContext(ctx);
+      if (ctx.authenticated) {
+        void window.lavray.checkPendingMigration().then(setPendingMigration).catch(() => {});
+      } else {
+        setPendingMigration(null);
+      }
+    });
+
     return () => {
       unsubTabs();
       unsubDownloads();
@@ -237,6 +258,7 @@ export const App: React.FC = () => {
       unsubAgent();
       unsubVpn();
       unsubSettings();
+      unsubProfile();
     };
   }, []);
 
@@ -400,6 +422,8 @@ export const App: React.FC = () => {
         return <HistoryView />;
       case 'bookmarks':
         return <BookmarksView />;
+      case 'extensions':
+        return <ExtensionsView />;
       case 'downloads':
         return <DownloadsView />;
       case 'skills':
@@ -435,6 +459,7 @@ export const App: React.FC = () => {
     <div className="lavray-app-shell flex h-screen w-screen flex-col text-lavray-text overflow-hidden">
       {!verticalTabs && <TabBar vertical={false} />}
       <AddressBar />
+      <SignInMigrationBanner />
       <HitlBanner />
 
       <div className="relative flex flex-1 min-h-0">

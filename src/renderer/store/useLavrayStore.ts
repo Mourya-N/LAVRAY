@@ -7,10 +7,13 @@ import type {
   AgentMode,
   AgentRun,
   AppSettings,
+  BrowserExtensionInfo,
   ConfirmationRequest,
   DownloadItem,
   HitlPauseState,
+  PendingMigrationStatus,
   ProactiveSuggestion,
+  ProfileActiveContext,
   ProviderStatusInfo,
   SkillSuggestion,
   SubAgentProgress,
@@ -34,6 +37,7 @@ export type OverlayView =
   | null
   | 'history'
   | 'bookmarks'
+  | 'extensions'
   | 'downloads'
   | 'skills'
   | 'memory'
@@ -96,6 +100,10 @@ interface LavrayState {
   downloads: DownloadItem[];
   adBlockStats: AdBlockStats | null;
   settings: AppSettings | null;
+  profileContext: ProfileActiveContext | null;
+  pendingMigration: PendingMigrationStatus | null;
+  migrationModalOpen: boolean;
+  extensions: BrowserExtensionInfo[];
   toasts: ToastItem[];
 
   setTabsState: (payload: { tabs: TabInfo[]; activeTabId: string | null; groups: TabGroup[]; isPrivate?: boolean }) => void;
@@ -139,6 +147,10 @@ interface LavrayState {
   setDownloads: (d: DownloadItem[]) => void;
   setAdBlockStats: (s: AdBlockStats) => void;
   setSettings: (s: AppSettings) => void;
+  setProfileContext: (ctx: ProfileActiveContext | null) => void;
+  setPendingMigration: (m: PendingMigrationStatus | null) => void;
+  setMigrationModalOpen: (open: boolean) => void;
+  setExtensions: (exts: BrowserExtensionInfo[]) => void;
   pushToast: (title: string, tone?: ToastItem['tone']) => void;
   dismissToast: (id: string) => void;
 }
@@ -186,6 +198,10 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   downloads: [],
   adBlockStats: null,
   settings: null,
+  profileContext: null,
+  pendingMigration: null,
+  migrationModalOpen: false,
+  extensions: [],
   toasts: [],
 
   setTabsState: (payload) =>
@@ -258,6 +274,10 @@ export const useLavrayStore = create<LavrayState>((set) => ({
   setDownloads: (downloads) => set({ downloads }),
   setAdBlockStats: (adBlockStats) => set({ adBlockStats }),
   setSettings: (settings) => set({ settings, verticalTabs: settings.verticalTabs }),
+  setProfileContext: (profileContext) => set({ profileContext }),
+  setPendingMigration: (pendingMigration) => set({ pendingMigration }),
+  setMigrationModalOpen: (migrationModalOpen) => set({ migrationModalOpen }),
+  setExtensions: (extensions) => set({ extensions }),
   pushToast: (title, tone = 'info') =>
     set((s) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

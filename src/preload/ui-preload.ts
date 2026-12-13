@@ -41,6 +41,13 @@ const lavrayApi = {
     invoke(IPC_CHANNELS.TAB_GROUP_UPDATE, { groupId, ...patch }),
   assignTabGroup: (tabId: string, groupId: string | null) =>
     invoke(IPC_CHANNELS.TAB_GROUP_ASSIGN, { tabId, groupId }),
+  deleteTabGroup: (groupId: string) => invoke(IPC_CHANNELS.TAB_GROUP_DELETE, { groupId }),
+  closeTabGroup: (groupId: string) => invoke(IPC_CHANNELS.TAB_GROUP_CLOSE, { groupId }),
+  reopenClosedTabGroup: () => invoke(IPC_CHANNELS.TAB_GROUP_REOPEN_CLOSED),
+  reorderTabGroup: (groupId: string, newIndex: number) =>
+    invoke(IPC_CHANNELS.TAB_GROUP_REORDER, { groupId, newIndex }),
+  moveTabToWindow: (tabId: string, targetWindowId?: number) =>
+    invoke(IPC_CHANNELS.TAB_MOVE_TO_WINDOW, { tabId, targetWindowId }),
   newPrivateWindow: () => invoke(IPC_CHANNELS.WINDOW_NEW_PRIVATE),
   setLayout: (layout: { topInset: number; leftInset: number; rightInset: number; hideBrowserView: boolean }) =>
     invoke(IPC_CHANNELS.WINDOW_SET_LAYOUT, layout),
@@ -93,17 +100,31 @@ const lavrayApi = {
   deleteApiSecret: (secretId: string) => invoke(IPC_CHANNELS.DEV_API_SECRET_DELETE, { secretId }),
 
   // History & Bookmarks
-  listHistory: (query = '') => invoke(IPC_CHANNELS.HISTORY_LIST, { query }),
+  listHistory: (query = '', opts?: { limit?: number; offset?: number; sinceMs?: number; domain?: string }) =>
+    invoke(IPC_CHANNELS.HISTORY_LIST, { query, ...opts }),
   deleteHistory: (id: string) => invoke(IPC_CHANNELS.HISTORY_DELETE, { id }),
+  deleteHistoryBatch: (ids: string[]) => invoke(IPC_CHANNELS.HISTORY_DELETE_BATCH, { ids }),
   clearHistory: () => invoke(IPC_CHANNELS.HISTORY_CLEAR),
+  clearHistoryRange: (opts: { sinceMs?: number; scope?: 'active' | 'local' | 'account' | 'both' }) =>
+    invoke(IPC_CHANNELS.HISTORY_CLEAR_RANGE, opts),
   getTopSites: () => invoke(IPC_CHANNELS.HISTORY_TOP_SITES),
+  listLocalSearchHistory: (query = '', limit = 50) =>
+    invoke(IPC_CHANNELS.SEARCH_HISTORY_LOCAL_LIST, { query, limit }),
+  clearLocalSearchHistory: () => invoke(IPC_CHANNELS.SEARCH_HISTORY_LOCAL_CLEAR),
   listBookmarks: (query = '') => invoke(IPC_CHANNELS.BOOKMARK_LIST, { query }),
   addBookmark: (url: string, title: string, folderId?: string | null) =>
     invoke(IPC_CHANNELS.BOOKMARK_ADD, { url, title, folderId }),
-  updateBookmark: (id: string, patch: { title?: string; url?: string; folderId?: string | null }) =>
+  updateBookmark: (id: string, patch: { title?: string; url?: string; folderId?: string | null; orderIndex?: number }) =>
     invoke(IPC_CHANNELS.BOOKMARK_UPDATE, { id, ...patch }),
   deleteBookmark: (id: string) => invoke(IPC_CHANNELS.BOOKMARK_DELETE, { id }),
-  createBookmarkFolder: (name: string) => invoke(IPC_CHANNELS.BOOKMARK_FOLDER_CREATE, { name }),
+  reorderBookmarks: (orderedIds: string[]) => invoke(IPC_CHANNELS.BOOKMARK_REORDER, { orderedIds }),
+  createBookmarkFolder: (name: string, parentId?: string | null) =>
+    invoke(IPC_CHANNELS.BOOKMARK_FOLDER_CREATE, { name, parentId }),
+  updateBookmarkFolder: (id: string, patch: { name?: string; parentId?: string | null }) =>
+    invoke(IPC_CHANNELS.BOOKMARK_FOLDER_UPDATE, { id, ...patch }),
+  deleteBookmarkFolder: (id: string) => invoke(IPC_CHANNELS.BOOKMARK_FOLDER_DELETE, { id }),
+  importBookmarksHtml: () => invoke(IPC_CHANNELS.BOOKMARK_IMPORT_HTML),
+  exportBookmarksHtml: () => invoke(IPC_CHANNELS.BOOKMARK_EXPORT_HTML),
   listReadingList: () => invoke(IPC_CHANNELS.READING_LIST_LIST),
   saveReadingListItem: (input: { tabId?: string; url: string; title: string; siteName?: string | null; excerpt?: string | null; progress?: number }) =>
     invoke(IPC_CHANNELS.READING_LIST_SAVE, input),
@@ -395,6 +416,32 @@ const lavrayApi = {
   connectMultiHopVpn: (entryServerId: string, exitServerId: string) =>
     invoke(IPC_CHANNELS.VPN_CONNECT_MULTIHOP, { entryServerId, exitServerId }),
   onVpnStatusChanged: (cb: (status: unknown) => void) => subscribe(IPC_CHANNELS.VPN_STATE_CHANGED, cb),
+
+  // Profile Context, Migration, Synced Tabs & Extensions
+  getProfileContext: () => invoke(IPC_CHANNELS.PROFILE_CONTEXT_GET),
+  onProfileContextChanged: (cb: (ctx: unknown) => void) => subscribe(IPC_CHANNELS.PROFILE_CONTEXT_CHANGED, cb),
+  checkPendingMigration: () => invoke(IPC_CHANNELS.PROFILE_MIGRATION_CHECK),
+  executeMigration: (selection: {
+    history: boolean;
+    searchHistory: boolean;
+    openTabs: boolean;
+    bookmarks: boolean;
+    tabGroups: boolean;
+    closedTabs: boolean;
+  }) => invoke(IPC_CHANNELS.PROFILE_MIGRATION_EXECUTE, selection),
+  dismissMigration: (permanently = false) => invoke(IPC_CHANNELS.PROFILE_MIGRATION_DISMISS, { permanently }),
+  listSyncedDeviceTabs: () => invoke(IPC_CHANNELS.CLOUD_SYNCED_TABS_LIST),
+
+  listExtensions: () => invoke(IPC_CHANNELS.EXTENSIONS_LIST),
+  pickUnpackedExtension: () => invoke(IPC_CHANNELS.EXTENSION_PICK_UNPACKED),
+  pickExtensionPackage: () => invoke(IPC_CHANNELS.EXTENSION_PICK_PACKAGE),
+  confirmExtensionInstall: (stageId: string) => invoke(IPC_CHANNELS.EXTENSION_INSTALL_CONFIRM, { stageId }),
+  discardExtensionStage: (stageId: string) => invoke(IPC_CHANNELS.EXTENSION_DISCARD_STAGE, { stageId }),
+  setExtensionEnabled: (extensionId: string, enabled: boolean) =>
+    invoke(IPC_CHANNELS.EXTENSION_SET_ENABLED, { extensionId, enabled }),
+  removeExtension: (extensionId: string) => invoke(IPC_CHANNELS.EXTENSION_REMOVE, { extensionId }),
+  reloadExtension: (extensionId: string) => invoke(IPC_CHANNELS.EXTENSION_RELOAD, { extensionId }),
+  openExtensionPopup: (extensionId: string) => invoke(IPC_CHANNELS.EXTENSION_OPEN_POPUP, { extensionId }),
 
   // Page selection / context menu actions
   onContentSelection: (cb: (data: { tabId: string; text: string; x: number; y: number }) => void) =>

@@ -503,6 +503,7 @@ describe('LAVRAY Cloud Backend, Security, Hybrid Search & Local-First Desktop Cl
       password: 'DesktopPassword!2026',
       displayName: 'Desktop Client'
     });
+    browserRepo.addBookmark('https://example.org/account-bm', 'Account Bookmark', null, null, client.getActiveScope());
     await client.updateConsent({ allowCloudSearch: true, syncBookmarks: true, allowCloudAi: true });
 
     const syncStats = await client.syncApprovedData();

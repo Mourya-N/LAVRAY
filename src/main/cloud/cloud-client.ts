@@ -23,6 +23,8 @@ import type {
   SearchSuggestion,
   SelfHostedRuntimeStatus,
   SyncEntityType,
+  SyncedDeviceSession,
+  SyncedRemoteTabItem,
   SyncPullResponse,
   SyncPushItem,
   SyncPushResponse,
@@ -60,6 +62,7 @@ import type { RawSearchCandidate } from '../../backend/modules/search/provider';
 import { InjectionGuard } from '@main/security/injection-guard';
 import type { VpnLeakShield } from '@main/vpn/leak-shield';
 import type { SearchBackgroundService } from '@main/browser/search-background-service';
+import type { ProfileDataService } from '@main/browser/profile-data-service';
 
 export class CloudClientService {
   private readonly queryUnderstanding = new QueryUnderstandingEngine();
@@ -85,6 +88,7 @@ export class CloudClientService {
   private syncState: CloudSyncState = 'idle';
   private vpnLeakShield?: VpnLeakShield;
   private searchBackgroundService?: SearchBackgroundService;
+  private profileDataService?: ProfileDataService;
 
   public setVpnLeakShield(shield: VpnLeakShield): void {
     this.vpnLeakShield = shield;
@@ -92,6 +96,35 @@ export class CloudClientService {
 
   public setSearchBackgroundService(service: SearchBackgroundService): void {
     this.searchBackgroundService = service;
+  }
+
+  public setProfileDataService(service: ProfileDataService): void {
+    this.profileDataService = service;
+  }
+
+  public getActiveUserId(): string | null {
+    const tokens = this.vault.getCloudTokens();
+    if (!tokens.accessToken) return null;
+    if (this.cachedUserId) return this.cachedUserId;
+    return this.platformRepo.getSetting<string | null>('cloud.lastUserId', null);
+  }
+
+  public getActiveScope(): string {
+    const uid = this.getActiveUserId();
+    return uid ? `account:${uid}` : 'local';
+  }
+
+  public listSyncedDeviceSessions(): SyncedDeviceSession[] {
+    const uid = this.getActiveUserId();
+    if (!uid) return [];
+    const currentDeviceId = this.vault.getOrCreateDeviceId();
+    const map = this.platformRepo.getSetting<Record<string, SyncedDeviceSession>>(
+      `cloud.syncedDeviceSessions.${uid}`,
+      {}
+    );
+    return Object.values(map)
+      .filter((s) => s.deviceId !== currentDeviceId && s.tabs.length > 0)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
   constructor(
@@ -226,6 +259,7 @@ export class CloudClientService {
     this.cachedAuthProviders = user.authProviders ?? [];
     this.cachedE2eeEnabled = Boolean(user.e2eeEnabled);
     this.cachedProfileId = profileId;
+    this.platformRepo.setSetting('cloud.lastUserId', user.id);
     this.platformRepo.setSetting('profile.localAvatarUrl', user.avatarUrl ?? null);
     this.platformRepo.setSetting('profile.localName', user.displayName ?? null);
   }
@@ -261,6 +295,7 @@ export class CloudClientService {
       actor: 'user',
       details: { endpoint }
     });
+    await this.profileDataService?.notifyContextChanged();
     const status = await this.getStatus();
     return { ...status, devVerificationToken: body.devVerificationToken ?? null };
   }
@@ -293,6 +328,7 @@ export class CloudClientService {
       });
     }
     await this.restoreAccountPreferencesOnLogin();
+    await this.profileDataService?.notifyContextChanged();
     return this.getStatus();
   }
 
@@ -424,6 +460,7 @@ export class CloudClientService {
       details: { provider, endpoint }
     });
     await this.restoreAccountPreferencesOnLogin();
+    await this.profileDataService?.notifyContextChanged();
     return this.getStatus();
   }
 
@@ -460,7 +497,10 @@ export class CloudClientService {
     this.platformRepo.setSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS);
     this.platformRepo.setSetting('profile.localAvatarUrl', null);
     this.platformRepo.setSetting('profile.localName', null);
+    this.platformRepo.setSetting('cloud.lastUserId', null);
     this.searchBackgroundService?.resetToDefault();
+    this.profileDataService?.resetSessionDismissal();
+    await this.profileDataService?.notifyContextChanged();
     return this.getStatus();
   }
 
@@ -633,6 +673,7 @@ export class CloudClientService {
         // Local consent remains authoritative even offline
       }
     }
+    await this.profileDataService?.notifyContextChanged();
     return this.getStatus();
   }
 
@@ -724,14 +765,32 @@ export class CloudClientService {
         pushCounts[entityType] = (pushCounts[entityType] ?? 0) + 1;
       };
 
+      const activeScope = this.getActiveScope();
+      const pendingTombstones = this.browserRepo.listPendingTombstones(activeScope);
+      for (const tomb of pendingTombstones) {
+        const key = `${tomb.entityType}:${tomb.entityId}`;
+        pushItems.push({
+          id: tomb.entityId,
+          entityType: tomb.entityType,
+          baseVersion: entityVersions[key] ?? 0,
+          updatedAt: tomb.deletedAt,
+          deletedAt: tomb.deletedAt,
+          clientChangeId: `${tomb.entityType}:${tomb.entityId}:del:${tomb.deletedAt}`,
+          encrypted: false,
+          payload: { deleted: true }
+        });
+      }
+
       if (consent.syncBookmarks) {
-        const { bookmarks, folders } = this.browserRepo.listBookmarks('');
+        const { bookmarks, folders } = this.browserRepo.listBookmarks('', activeScope);
         for (const f of folders) {
-          addPushItem('bookmark_folder', f.id, f.createdAt, {
+          addPushItem('bookmark_folder', f.id, f.updatedAt || f.createdAt, {
             id: f.id,
             name: f.name,
             parentId: f.parentId,
-            createdAt: f.createdAt
+            orderIndex: f.orderIndex ?? 0,
+            createdAt: f.createdAt,
+            updatedAt: f.updatedAt || f.createdAt
           });
         }
         for (const bm of bookmarks) {
@@ -741,6 +800,7 @@ export class CloudClientService {
             title: bm.title,
             folderId: bm.folderId,
             favicon: bm.favicon,
+            orderIndex: bm.orderIndex ?? 0,
             createdAt: bm.createdAt,
             updatedAt: bm.updatedAt
           });
@@ -776,27 +836,59 @@ export class CloudClientService {
       }
 
       if (consent.syncHistory) {
-        for (const h of this.browserRepo.searchHistory('', 200)) {
+        const syncedHistoryIds: string[] = [];
+        for (const h of this.browserRepo.searchHistory('', 500, undefined, activeScope)) {
           addPushItem(
             'history',
             h.id,
-            h.lastVisitedAt,
+            h.updatedAt || h.lastVisitedAt,
             { ...h },
             true
           );
+          syncedHistoryIds.push(h.id);
         }
+        this.browserRepo.markHistorySynced(syncedHistoryIds, activeScope);
       } else {
         skipped.push('history (consent off)');
       }
 
+      if (consent.syncSearchHistory) {
+        for (const s of this.browserRepo.listSearchHistory('', 200, activeScope)) {
+          addPushItem('search_history', s.id, s.updatedAt || s.createdAt, { ...s }, true);
+        }
+      }
+
       if (consent.syncTabs) {
+        const deviceId = this.vault.getOrCreateDeviceId();
+        const deviceName = process.env.HOSTNAME || 'LAVRAY Desktop';
+        const groups = this.tabManager.listGroups();
+        const groupById = new Map(groups.map((g) => [g.id, g]));
+        for (const g of groups) {
+          addPushItem('tab_group', g.id, g.updatedAt || g.createdAt, {
+            id: g.id,
+            title: g.title,
+            color: g.color,
+            collapsed: g.collapsed,
+            orderIndex: g.orderIndex ?? 0,
+            createdAt: g.createdAt,
+            updatedAt: g.updatedAt || g.createdAt
+          });
+        }
         const openTabs = this.tabManager.getAllTabs().filter((t) => !t.isPrivate && t.url && t.url !== 'about:blank');
         for (const t of openTabs.slice(0, 50)) {
-          addPushItem('open_tab', t.id, t.lastActiveAt, {
+          const grp = t.groupId ? groupById.get(t.groupId) : undefined;
+          addPushItem('open_tab', `${deviceId}:${t.id}`, t.lastActiveAt, {
             id: t.id,
+            deviceId,
+            deviceName,
+            platform: process.platform,
             url: t.url,
             title: t.title,
+            favicon: t.favicon ?? null,
             isPinned: t.isPinned,
+            groupId: t.groupId ?? null,
+            groupTitle: grp?.title ?? null,
+            groupColor: grp?.color ?? null,
             lastActiveAt: t.lastActiveAt
           });
         }
@@ -906,8 +998,14 @@ export class CloudClientService {
         }
       }
 
-      // Clear pending offline queue after successful push
+      // Clear pending offline queue & mark tombstones synced after successful push
       this.platformRepo.setSetting('cloud.pendingQueue', []);
+      if (pendingTombstones.length > 0) {
+        this.browserRepo.markTombstonesSynced(
+          activeScope,
+          pendingTombstones.map((t) => ({ entityType: t.entityType, entityId: t.entityId }))
+        );
+      }
 
       // Paginated Pull from server
       let cursor = this.platformRepo.getSetting<number>('cloud.syncCursor', 0);
@@ -957,13 +1055,16 @@ export class CloudClientService {
     }
     entityUpdatedAt[key] = record.updatedAt;
 
+    const activeScope = this.getActiveScope();
     if (record.deletedAt) {
       if (record.entityType === 'bookmark') {
-        this.browserRepo.deleteBookmark(record.id);
+        this.browserRepo.deleteBookmark(record.id, activeScope);
+      } else if (record.entityType === 'bookmark_folder') {
+        this.browserRepo.deleteBookmarkFolder(record.id, activeScope);
       } else if (record.entityType === 'reading_list') {
         this.browserRepo.deleteReadingListItem(record.id);
       } else if (record.entityType === 'history') {
-        this.browserRepo.deleteHistoryItem(record.id);
+        this.browserRepo.deleteHistoryItem(record.id, activeScope);
       }
       return true;
     }
@@ -982,14 +1083,108 @@ export class CloudClientService {
     }
 
     const consent = this.getConsent();
-    if (record.entityType === 'bookmark' && consent.syncBookmarks) {
+    if (record.entityType === 'bookmark_folder' && consent.syncBookmarks) {
+      const name = typeof payload.name === 'string' ? payload.name : null;
+      if (name) {
+        this.browserRepo.upsertSyncedBookmarkFolder(
+          {
+            id: record.id,
+            name,
+            parentId: (payload.parentId as string | null) ?? null,
+            orderIndex: typeof payload.orderIndex === 'number' ? payload.orderIndex : 0,
+            createdAt: typeof payload.createdAt === 'number' ? payload.createdAt : record.updatedAt,
+            updatedAt: record.updatedAt
+          },
+          activeScope
+        );
+      }
+    } else if (record.entityType === 'bookmark' && consent.syncBookmarks) {
       const url = typeof payload.url === 'string' ? payload.url : null;
       const title = typeof payload.title === 'string' ? payload.title : null;
       if (url && title) {
-        const existing = this.browserRepo.listBookmarks('').bookmarks.find((b) => b.url === url);
-        if (!existing) {
-          this.browserRepo.addBookmark(url, title, (payload.folderId as string | null) ?? null);
-        }
+        this.browserRepo.upsertSyncedBookmark(
+          {
+            id: record.id,
+            url,
+            title,
+            folderId: (payload.folderId as string | null) ?? null,
+            favicon: (payload.favicon as string | null) ?? null,
+            orderIndex: typeof payload.orderIndex === 'number' ? payload.orderIndex : 0,
+            createdAt: typeof payload.createdAt === 'number' ? payload.createdAt : record.updatedAt,
+            updatedAt: record.updatedAt
+          },
+          activeScope
+        );
+      }
+    } else if (record.entityType === 'history' && consent.syncHistory) {
+      const url = typeof payload.url === 'string' ? payload.url : null;
+      const title = typeof payload.title === 'string' ? payload.title : null;
+      if (url) {
+        this.browserRepo.upsertSyncedHistory(
+          {
+            id: record.id,
+            url,
+            title: title || url,
+            domain: typeof payload.domain === 'string' ? payload.domain : undefined,
+            searchQuery: (payload.searchQuery as string | null) ?? null,
+            favicon: (payload.favicon as string | null) ?? null,
+            visitCount: typeof payload.visitCount === 'number' ? payload.visitCount : 1,
+            lastVisitedAt: typeof payload.lastVisitedAt === 'number' ? payload.lastVisitedAt : record.updatedAt,
+            firstVisitedAt: typeof payload.firstVisitedAt === 'number' ? payload.firstVisitedAt : record.updatedAt,
+            updatedAt: record.updatedAt,
+            sourceDeviceId: (payload.sourceDeviceId as string | null) ?? null
+          },
+          activeScope
+        );
+      }
+    } else if (record.entityType === 'search_history' && consent.syncSearchHistory) {
+      const query = typeof payload.query === 'string' ? payload.query : null;
+      if (query) {
+        this.browserRepo.upsertSyncedSearchHistory(
+          {
+            id: record.id,
+            query,
+            mode: typeof payload.mode === 'string' ? payload.mode : 'web',
+            resultCount: typeof payload.resultCount === 'number' ? payload.resultCount : 0,
+            createdAt: typeof payload.createdAt === 'number' ? payload.createdAt : record.updatedAt,
+            updatedAt: record.updatedAt
+          },
+          activeScope
+        );
+      }
+    } else if (record.entityType === 'open_tab' && consent.syncTabs) {
+      const uid = this.getActiveUserId();
+      const remoteDeviceId = typeof payload.deviceId === 'string' ? payload.deviceId : null;
+      const url = typeof payload.url === 'string' ? payload.url : null;
+      const title = typeof payload.title === 'string' ? payload.title : null;
+      if (uid && remoteDeviceId && remoteDeviceId !== this.vault.getOrCreateDeviceId() && url && title) {
+        const storageKey = `cloud.syncedDeviceSessions.${uid}`;
+        const sessions = this.platformRepo.getSetting<Record<string, SyncedDeviceSession>>(storageKey, {});
+        const existingSession: SyncedDeviceSession = sessions[remoteDeviceId] ?? {
+          deviceId: remoteDeviceId,
+          deviceName: typeof payload.deviceName === 'string' ? payload.deviceName : 'Remote Device',
+          platform: typeof payload.platform === 'string' ? payload.platform : 'unknown',
+          updatedAt: record.updatedAt,
+          tabs: []
+        };
+        const tabItem: SyncedRemoteTabItem = {
+          id: typeof payload.id === 'string' ? payload.id : record.id,
+          url,
+          title,
+          favicon: (payload.favicon as string | null) ?? null,
+          isPinned: Boolean(payload.isPinned),
+          groupId: (payload.groupId as string | null) ?? null,
+          groupTitle: (payload.groupTitle as string | null) ?? null,
+          groupColor: (payload.groupColor as string | null) ?? null,
+          lastActiveAt: typeof payload.lastActiveAt === 'number' ? payload.lastActiveAt : record.updatedAt
+        };
+        existingSession.tabs = [
+          ...existingSession.tabs.filter((t) => t.id !== tabItem.id),
+          tabItem
+        ].slice(-50);
+        existingSession.updatedAt = Math.max(existingSession.updatedAt, record.updatedAt);
+        sessions[remoteDeviceId] = existingSession;
+        this.platformRepo.setSetting(storageKey, sessions);
       }
     } else if (record.entityType === 'reading_list' && consent.syncReadingList) {
       const url = typeof payload.url === 'string' ? payload.url : null;
@@ -1172,7 +1367,7 @@ export class CloudClientService {
       .split(/\s+/)
       .filter((t) => t.length >= 2);
     if (params.mode === 'personal_knowledge' || params.filters?.includePersonalKnowledge !== false) {
-      const { bookmarks } = this.browserRepo.listBookmarks('');
+      const { bookmarks } = this.browserRepo.listBookmarks('', this.getActiveScope());
       const matchedBookmarks = bookmarks.filter((bm) => {
         const hay = `${bm.title} ${bm.url}`.toLowerCase();
         return queryTokens.length === 0 || queryTokens.some((t) => hay.includes(t));

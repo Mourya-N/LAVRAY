@@ -90,31 +90,112 @@ export function getSecurityState(url: string): 'secure' | 'insecure' | 'internal
   }
 }
 
+export interface OmniboxSuggestionOptions {
+  scope?: string;
+  includeLocalInSuggestions?: boolean;
+  syncHistoryEnabled?: boolean;
+  syncBookmarksEnabled?: boolean;
+}
+
+function scoreMatch(text: string, qLower: string): number {
+  const lower = text.toLowerCase();
+  if (lower === qLower) return 100;
+  if (lower.startsWith(qLower)) return 65;
+  const idx = lower.indexOf(qLower);
+  if (idx === -1) return 0;
+  return Math.max(15, 45 - Math.min(idx, 30));
+}
+
 export function getOmniboxSuggestions(
   repo: BrowserRepository,
   query: string,
-  searchEngine: SearchEngineId = 'lavray'
+  searchEngine: SearchEngineId = 'lavray',
+  options?: OmniboxSuggestionOptions
 ): OmniboxSuggestion[] {
   const q = query.trim();
   if (!q) return [];
-  const results: OmniboxSuggestion[] = [];
+  const qLower = q.toLowerCase();
+  const activeScope = options?.scope || 'local';
+  const isAccount = activeScope.startsWith('account:');
+  const scopesToQuery =
+    isAccount && options?.includeLocalInSuggestions ? [activeScope, 'local'] : [activeScope];
+
+  interface RankedCandidate {
+    item: OmniboxSuggestion;
+    score: number;
+  }
+
+  const ranked: RankedCandidate[] = [];
   const seenUrls = new Set<string>();
+  const seenQueries = new Set<string>();
 
-  const { bookmarks } = repo.listBookmarks(q);
-  for (const bm of bookmarks.slice(0, 4)) {
-    if (!seenUrls.has(bm.url)) {
+  for (const scope of scopesToQuery) {
+    const scopeWeight = scope === activeScope ? 1.0 : 0.72;
+    const sourceScope: 'local' | 'account' = scope.startsWith('account:') ? 'account' : 'local';
+
+    const { bookmarks } = repo.listBookmarks(q, scope);
+    for (const bm of bookmarks.slice(0, 8)) {
+      if (seenUrls.has(bm.url)) continue;
       seenUrls.add(bm.url);
-      results.push({ type: 'bookmark', title: bm.title, url: bm.url, subtitle: 'Bookmark' });
+      const titleScore = scoreMatch(bm.title, qLower);
+      const urlScore = scoreMatch(bm.url.replace(/^https?:\/\//, ''), qLower);
+      const score = (Math.max(titleScore, urlScore) + 35) * scopeWeight;
+      ranked.push({
+        score,
+        item: {
+          type: 'bookmark',
+          title: bm.title,
+          url: bm.url,
+          subtitle: sourceScope === 'account' ? 'Account Bookmark' : 'Bookmark',
+          sourceScope
+        }
+      });
+    }
+
+    const history = repo.searchHistory(q, 14, undefined, scope);
+    for (const h of history) {
+      if (seenUrls.has(h.url)) continue;
+      seenUrls.add(h.url);
+      const titleScore = scoreMatch(h.title, qLower);
+      const domainScore = scoreMatch(h.domain || h.url.replace(/^https?:\/\//, ''), qLower);
+      const freqBoost = Math.min(30, Math.log2(Math.max(1, h.visitCount) + 1) * 8);
+      const ageHours = Math.max(0, (Date.now() - h.lastVisitedAt) / 3_600_000);
+      const recencyBoost = Math.max(0, 22 - Math.min(22, Math.log2(ageHours + 1) * 3.5));
+      const score = (Math.max(titleScore, domainScore) + freqBoost + recencyBoost) * scopeWeight;
+      ranked.push({
+        score,
+        item: {
+          type: 'history',
+          title: h.title,
+          url: h.url,
+          subtitle: `Visited ${h.visitCount}x`,
+          sourceScope
+        }
+      });
+    }
+
+    const searches = repo.listSearchHistory(q, 6, scope);
+    for (const s of searches) {
+      const normalized = s.query.trim().toLowerCase();
+      if (!normalized || seenQueries.has(normalized)) continue;
+      seenQueries.add(normalized);
+      const targetUrl = resolveNavigationInput(s.query, searchEngine);
+      const score = (scoreMatch(s.query, qLower) + 12) * scopeWeight;
+      ranked.push({
+        score,
+        item: {
+          type: 'search_history',
+          title: s.query,
+          url: targetUrl,
+          subtitle: sourceScope === 'account' ? 'Account Search' : 'Recent Search',
+          sourceScope
+        }
+      });
     }
   }
 
-  const history = repo.searchHistory(q, 6);
-  for (const h of history) {
-    if (!seenUrls.has(h.url)) {
-      seenUrls.add(h.url);
-      results.push({ type: 'history', title: h.title, url: h.url, subtitle: `Visited ${h.visitCount}x` });
-    }
-  }
+  ranked.sort((a, b) => b.score - a.score);
+  const results: OmniboxSuggestion[] = ranked.map((r) => r.item).slice(0, 7);
 
   const resolved = resolveNavigationInput(q, searchEngine);
   if (resolved.startsWith('lavray://search')) {

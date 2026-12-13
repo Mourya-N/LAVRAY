@@ -26,7 +26,10 @@ export interface TabGroup {
   title: string;
   color: string;
   collapsed: boolean;
+  windowId?: number;
+  orderIndex?: number;
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface TabInfo {
@@ -66,17 +69,37 @@ export interface HistoryEntry {
   id: string;
   url: string;
   title: string;
+  domain?: string;
+  searchQuery?: string | null;
   favicon?: string | null;
   visitCount: number;
   lastVisitedAt: number;
   firstVisitedAt: number;
+  updatedAt?: number;
+  sourceDeviceId?: string | null;
+  profileScope?: string;
+  syncState?: 'local' | 'pending' | 'synced';
+}
+
+export interface LocalSearchHistoryEntry {
+  id: string;
+  query: string;
+  mode: string;
+  resultCount: number;
+  createdAt: number;
+  updatedAt: number;
+  profileScope?: string;
+  syncState?: 'local' | 'pending' | 'synced';
 }
 
 export interface BookmarkFolder {
   id: string;
   name: string;
   parentId?: string | null;
+  orderIndex?: number;
   createdAt: number;
+  updatedAt?: number;
+  profileScope?: string;
 }
 
 export interface BookmarkEntry {
@@ -85,8 +108,10 @@ export interface BookmarkEntry {
   title: string;
   folderId?: string | null;
   favicon?: string | null;
+  orderIndex?: number;
   createdAt: number;
   updatedAt: number;
+  profileScope?: string;
 }
 
 export interface DownloadItem {
@@ -664,6 +689,7 @@ export interface AppSettings {
   cloudModeEnabled?: boolean;
   cloudEndpointUrl?: string;
   cloudConsent?: CloudConsentSettings;
+  includeLocalInSuggestions?: boolean;
   localProfileName?: string | null;
   localProfileAvatarUrl?: string | null;
   searchBackground?: SearchBackgroundSettings;
@@ -859,8 +885,47 @@ export interface SubAgentProgress {
 }
 
 export interface OmniboxSuggestion {
-  type: 'url' | 'history' | 'bookmark' | 'search';
+  type: 'url' | 'history' | 'bookmark' | 'search' | 'search_history';
   title: string;
   url: string;
   subtitle?: string;
+  sourceScope?: 'local' | 'account';
+}
+
+export interface BrowserExtensionInfo {
+  id: string;
+  runtimeId?: string | null;
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  installSource: 'unpacked' | 'package' | 'developer';
+  installPath: string;
+  enabled: boolean;
+  loaded: boolean;
+  permissions: string[];
+  hostPermissions: string[];
+  manifestVersion: number;
+  homepageUrl?: string | null;
+  actionPopup?: string | null;
+  actionTitle?: string | null;
+  actionIconDataUrl?: string | null;
+  errorMessage?: string | null;
+  unsupportedApis?: string[];
+  installedAt: number;
+  updatedAt: number;
+}
+
+export interface ExtensionInstallPreview {
+  stageId: string;
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  manifestVersion: number;
+  permissions: string[];
+  hostPermissions: string[];
+  installSource: 'unpacked' | 'package';
+  warnings: string[];
+  unsupportedApis: string[];
 }

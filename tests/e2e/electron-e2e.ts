@@ -19,6 +19,8 @@ import {
   SearchBackgroundService,
   registerSearchBackgroundProtocol
 } from '@main/browser/search-background-service';
+import { ProfileDataService } from '@main/browser/profile-data-service';
+import { BrowserExtensionService } from '@main/browser/extension-service';
 import { PrivateSessionManager } from '@main/browser/private-session';
 import { cleanBrowserUserAgent, configureSessionMediaAndFullscreenPermissions } from '@main/browser/session-permissions';
 import { SessionRestoreService } from '@main/browser/session-restore';
@@ -264,6 +266,14 @@ app.whenReady().then(async () => {
   );
 
   const devInspector = new DevInspectorService(cdp);
+  const profileDataService = new ProfileDataService(browserRepo, platformRepo, tabManager);
+  profileDataService.setCloudClient(cloudClient);
+  cloudClient.setProfileDataService(profileDataService);
+  tabManager.setProfileScopeResolver(
+    () => profileDataService.getActiveScope(),
+    () => vault.getOrCreateDeviceId()
+  );
+  const extensionService = new BrowserExtensionService(tempUserData, browserRepo, auditLogger);
 
   registerAllIpcHandlers({
     windowManager,
@@ -291,7 +301,9 @@ app.whenReady().then(async () => {
     perception,
     screenshotsDir,
     vpnService,
-    searchBackgroundService
+    searchBackgroundService,
+    profileDataService,
+    extensionService
   });
 
   // Override prompter after registerAllIpcHandlers so E2E suite can test both reject & approve deterministically
@@ -1887,6 +1899,9 @@ app.whenReady().then(async () => {
   });
 
   await runCase('FULLSCREEN', 'HTML5 video fullscreen permission, WebContentsView full bounds & tab-switch restore', async () => {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
     // 1. User-Agent should be cleaned of Electron/LAVRAY tokens for streaming player compatibility
     const ua = app.userAgentFallback;
     assert.equal(/\bElectron\//i.test(ua), false, `Expected Electron token stripped from UA: ${ua}`);
@@ -2073,6 +2088,69 @@ app.whenReady().then(async () => {
 
     await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-modal-close"]')?.click()`);
     tabManager.closeTab(wTab.id);
+  });
+
+  await runCase('PROFILE-GROUPS-EXT', 'Profile context, Chrome-like Tab Groups lifecycle & real Chromium Extension loading', async () => {
+    // 1. Verify profile context defaults to local scope when signed out
+    const ctx = (await win.webContents.executeJavaScript(`window.lavray.getProfileContext()`)) as {
+      scope: string;
+      authenticated: boolean;
+    };
+    assert.equal(ctx.scope, 'local');
+    assert.equal(ctx.authenticated, false);
+
+    // 2. Create a tab, create a tab group, assign tab, collapse/expand, close & reopen group
+    const gTab = tabManager.createTab(win.id, { url: `${server.baseUrl}/`, activate: true });
+    const grp = (await win.webContents.executeJavaScript(
+      `window.lavray.createTabGroup('E2E Research', '#6366f1')`
+    )) as { id: string; title: string };
+    assert.equal(grp.title, 'E2E Research');
+    await win.webContents.executeJavaScript(`window.lavray.assignTabGroup(${JSON.stringify(gTab.id)}, ${JSON.stringify(grp.id)})`);
+    await win.webContents.executeJavaScript(`window.lavray.updateTabGroup(${JSON.stringify(grp.id)}, { collapsed: true })`);
+    assert.equal(tabManager.listGroups().find((g) => g.id === grp.id)?.collapsed, true);
+    await win.webContents.executeJavaScript(`window.lavray.closeTabGroup(${JSON.stringify(grp.id)})`);
+    assert.equal(tabManager.listGroups().some((g) => g.id === grp.id), false);
+    const reopened = (await win.webContents.executeJavaScript(`window.lavray.reopenClosedTabGroup()`)) as { id: string } | null;
+    assert.ok(reopened);
+    assert.equal(reopened?.id, grp.id);
+    tabManager.closeGroup(grp.id);
+
+    // 3. Real Electron extension loading into session.defaultSession
+    const extDir = path.join(tempUserData, 'e2e-test-ext');
+    fs.mkdirSync(extDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(extDir, 'manifest.json'),
+      JSON.stringify({
+        manifest_version: 3,
+        name: 'LAVRAY E2E Extension',
+        version: '1.0.0',
+        description: 'Real Electron MV3 Extension',
+        permissions: ['storage']
+      })
+    );
+    const preview = await extensionService.stageUnpackedDirectory(extDir);
+    const installed = await extensionService.confirmInstall(preview.stageId);
+    assert.equal(installed.loaded, true);
+    assert.ok(installed.runtimeId);
+
+    const listed = (await win.webContents.executeJavaScript(`window.lavray.listExtensions()`)) as Array<{
+      id: string;
+      loaded: boolean;
+    }>;
+    assert.equal(listed.some((e) => e.id === installed.id && e.loaded), true);
+
+    await win.webContents.executeJavaScript(`window.lavray.setExtensionEnabled(${JSON.stringify(installed.id)}, false)`);
+    const afterDisable = (await win.webContents.executeJavaScript(`window.lavray.listExtensions()`)) as Array<{
+      id: string;
+      loaded: boolean;
+      enabled: boolean;
+    }>;
+    assert.equal(afterDisable.find((e) => e.id === installed.id)?.enabled, false);
+    assert.equal(afterDisable.find((e) => e.id === installed.id)?.loaded, false);
+
+    await win.webContents.executeJavaScript(`window.lavray.removeExtension(${JSON.stringify(installed.id)})`);
+    const afterRemove = (await win.webContents.executeJavaScript(`window.lavray.listExtensions()`)) as Array<{ id: string }>;
+    assert.equal(afterRemove.some((e) => e.id === installed.id), false);
   });
 
   const passedCount = results.filter((r) => r.passed).length;

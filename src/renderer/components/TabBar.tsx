@@ -17,9 +17,20 @@ import {
   VolumeX,
   X
 } from 'lucide-react';
-import type { TabInfo } from '@shared/types';
+import type { TabGroup, TabInfo } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { LavrayMark } from './BrandMarks';
+
+const TAB_GROUP_COLORS = [
+  '#6366f1', // Indigo
+  '#3b82f6', // Blue
+  '#06b6d4', // Cyan
+  '#10b981', // Emerald
+  '#f59e0b', // Amber
+  '#ef4444', // Red
+  '#ec4899', // Pink
+  '#8b5cf6'  // Violet
+];
 
 interface TabBarProps {
   vertical: boolean;
@@ -29,13 +40,16 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
   const { tabs, activeTabId, groups, isPrivateWindow, setTabSearchOpen, setVerticalTabs, setFloatingMenuOpen } =
     useLavrayStore();
   const [contextMenu, setContextMenu] = useState<{ tab: TabInfo; x: number; y: number } | null>(null);
+  const [groupMenu, setGroupMenu] = useState<{ group: TabGroup; x: number; y: number } | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState('');
+  const [renamingGroupId, setRenamingGroupId] = useState<string | null>(null);
+  const [renameGroupText, setRenameGroupText] = useState('');
   const [dragTabId, setDragTabId] = useState<string | null>(null);
 
   React.useEffect(() => {
-    setFloatingMenuOpen(Boolean(contextMenu));
-  }, [contextMenu, setFloatingMenuOpen]);
+    setFloatingMenuOpen(Boolean(contextMenu || groupMenu));
+  }, [contextMenu, groupMenu, setFloatingMenuOpen]);
 
   const startRename = (tab: TabInfo) => {
     setRenamingId(tab.id);
@@ -57,27 +71,94 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
   const renderTab = (tab: TabInfo, index: number) => {
     const active = tab.id === activeTabId;
     const nextTab = tabs[index + 1];
+    const prevTab = tabs[index - 1];
     const showDivider = !vertical && !active && nextTab && nextTab.id !== activeTabId;
     const group = groups.find((g) => g.id === tab.groupId);
-    if (group?.collapsed && !active) return null;
+    const isFirstInGroup = Boolean(group && prevTab?.groupId !== group.id);
+    const groupTabCount = group ? tabs.filter((t) => t.groupId === group.id).length : 0;
+
+    const groupHeaderChip =
+      group && isFirstInGroup ? (
+        <div
+          key={`grp-${group.id}`}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={() => {
+            if (dragTabId) {
+              void window.lavray.assignTabGroup(dragTabId, group.id);
+            }
+            setDragTabId(null);
+          }}
+          onClick={() => void window.lavray.updateTabGroup(group.id, { collapsed: !group.collapsed })}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setContextMenu(null);
+            setGroupMenu({ group, x: e.clientX, y: e.clientY });
+          }}
+          className={`app-no-drag flex items-center gap-1.5 shrink-0 cursor-pointer select-none rounded-lg px-2 py-1 text-[11px] font-semibold text-white shadow-sm transition-opacity hover:opacity-90 ${
+            vertical ? 'w-full justify-between my-0.5' : 'my-auto mx-1'
+          }`}
+          style={{ backgroundColor: group.color }}
+          title={`${group.title} (${groupTabCount} tab${groupTabCount === 1 ? '' : 's'}) — Click to ${group.collapsed ? 'expand' : 'collapse'}, right-click for options`}
+        >
+          {renamingGroupId === group.id ? (
+            <input
+              autoFocus
+              value={renameGroupText}
+              onChange={(e) => setRenameGroupText(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+              onBlur={async () => {
+                if (renameGroupText.trim()) {
+                  await window.lavray.updateTabGroup(group.id, { title: renameGroupText.trim() });
+                }
+                setRenamingGroupId(null);
+              }}
+              onKeyDown={async (e) => {
+                if (e.key === 'Enter') {
+                  if (renameGroupText.trim()) {
+                    await window.lavray.updateTabGroup(group.id, { title: renameGroupText.trim() });
+                  }
+                  setRenamingGroupId(null);
+                } else if (e.key === 'Escape') {
+                  setRenamingGroupId(null);
+                }
+              }}
+              className="w-20 bg-black/25 rounded px-1 text-[11px] text-white outline-none"
+            />
+          ) : (
+            <span className="flex items-center gap-1 truncate max-w-[110px]">
+              {group.collapsed ? <ChevronRight className="h-3 w-3 shrink-0" /> : <ChevronDown className="h-3 w-3 shrink-0" />}
+              <span className="truncate">{group.title}</span>
+              {group.collapsed && <span className="opacity-80">({groupTabCount})</span>}
+            </span>
+          )}
+        </div>
+      ) : null;
+
+    if (group?.collapsed && !active) {
+      return groupHeaderChip;
+    }
 
     const displayTitle = getTabTitle(tab);
 
     return (
-      <div
-        key={tab.id}
-        className={`relative flex items-center shrink-0 ${vertical ? 'w-full' : 'h-full'}`}
-      >
+      <React.Fragment key={tab.id}>
+        {groupHeaderChip}
         <div
-          draggable
-          onDragStart={() => setDragTabId(tab.id)}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={() => {
-            if (dragTabId && dragTabId !== tab.id) {
-              void window.lavray.reorderTab(dragTabId, index);
-            }
-            setDragTabId(null);
-          }}
+          className={`relative flex items-center shrink-0 ${vertical ? 'w-full' : 'h-full'}`}
+        >
+          <div
+            draggable
+            onDragStart={() => setDragTabId(tab.id)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => {
+              if (dragTabId && dragTabId !== tab.id) {
+                if (tab.groupId) {
+                  void window.lavray.assignTabGroup(dragTabId, tab.groupId);
+                }
+                void window.lavray.reorderTab(dragTabId, index);
+              }
+              setDragTabId(null);
+            }}
           onClick={() => void window.lavray.activateTab(tab.id)}
           onContextMenu={(e) => {
             e.preventDefault();
@@ -178,7 +259,8 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
 
         {/* Hairline separator between inactive tabs */}
         {showDivider && <span className="mx-0.5 h-3.5 w-px bg-lavray-border shrink-0" />}
-      </div>
+        </div>
+      </React.Fragment>
     );
   };
 
@@ -356,6 +438,38 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
                 setContextMenu(null);
               }}
             />
+            {groups
+              .filter((g) => g.id !== contextMenu.tab.groupId)
+              .slice(0, 5)
+              .map((g) => (
+                <CtxItem
+                  key={g.id}
+                  icon={<span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: g.color }} />}
+                  label={`Move to "${g.title}"`}
+                  onClick={async () => {
+                    await window.lavray.assignTabGroup(contextMenu.tab.id, g.id);
+                    setContextMenu(null);
+                  }}
+                />
+              ))}
+            {contextMenu.tab.groupId && (
+              <CtxItem
+                icon={<Layers className="h-3.5 w-3.5" />}
+                label="Remove from Group"
+                onClick={async () => {
+                  await window.lavray.assignTabGroup(contextMenu.tab.id, null);
+                  setContextMenu(null);
+                }}
+              />
+            )}
+            <CtxItem
+              icon={<ExternalLinkIcon />}
+              label="Move Tab to New Window"
+              onClick={async () => {
+                await window.lavray.moveTabToWindow(contextMenu.tab.id);
+                setContextMenu(null);
+              }}
+            />
             <CtxItem
               icon={<Columns2 className="h-3.5 w-3.5" />}
               label={vertical ? 'Use Horizontal Tabs' : 'Use Vertical Tabs'}
@@ -380,9 +494,89 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
           </>,
           document.body
         )}
+
+      {/* Tab Group Context Menu */}
+      {groupMenu &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <div
+              className="lavray-overlay-scrim fixed inset-0 z-[55]"
+              onClick={() => setGroupMenu(null)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setGroupMenu(null);
+              }}
+            />
+            <div
+              style={{ left: groupMenu.x, top: groupMenu.y }}
+              className="glass-popover lavray-popover-enter fixed z-[60] w-56 rounded-xl border p-2 text-xs text-lavray-text"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-2 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-lavray-muted">
+                Group Color
+              </div>
+              <div className="flex flex-wrap gap-1.5 px-2 pb-2">
+                {TAB_GROUP_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={async () => {
+                      await window.lavray.updateTabGroup(groupMenu.group.id, { color: c });
+                      setGroupMenu(null);
+                    }}
+                    className={`h-4 w-4 rounded-full border ${
+                      groupMenu.group.color === c ? 'border-white ring-2 ring-lavray-accent' : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: c }}
+                    aria-label={`Set group color ${c}`}
+                  />
+                ))}
+              </div>
+              <div className="my-1 border-t border-lavray-border" />
+              <CtxItem
+                icon={<Layers className="h-3.5 w-3.5" />}
+                label="Rename Group"
+                onClick={() => {
+                  setRenamingGroupId(groupMenu.group.id);
+                  setRenameGroupText(groupMenu.group.title);
+                  setGroupMenu(null);
+                }}
+              />
+              <CtxItem
+                icon={<Plus className="h-3.5 w-3.5" />}
+                label="New Tab in Group"
+                onClick={async () => {
+                  await window.lavray.createTab({ url: 'lavray://newtab', activate: true, groupId: groupMenu.group.id });
+                  setGroupMenu(null);
+                }}
+              />
+              <CtxItem
+                icon={<RotateCcw className="h-3.5 w-3.5" />}
+                label="Ungroup Tabs"
+                onClick={async () => {
+                  await window.lavray.deleteTabGroup(groupMenu.group.id);
+                  setGroupMenu(null);
+                }}
+              />
+              <CtxItem
+                icon={<X className="h-3.5 w-3.5" />}
+                label="Close Group"
+                danger
+                onClick={async () => {
+                  await window.lavray.closeTabGroup(groupMenu.group.id);
+                  setGroupMenu(null);
+                }}
+              />
+            </div>
+          </>,
+          document.body
+        )}
     </>
   );
 };
+
+const ExternalLinkIcon: React.FC = () => <Columns2 className="h-3.5 w-3.5" />;
 
 const CtxItem: React.FC<{
   icon: React.ReactNode;

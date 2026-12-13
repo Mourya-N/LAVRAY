@@ -11,9 +11,13 @@ import {
   DevHttpRequestSchema,
   DevInspectorDomQuerySchema,
   DomainRuleSetSchema,
+  ExtensionIdSchema,
+  ExtensionStageIdSchema,
+  HistoryClearRangeSchema,
   IPC_CHANNELS,
   LayoutSchema,
   NavGoSchema,
+  ProfileMigrationExecuteSchema,
   SearchExecuteSchema,
   SettingsSetApiKeySchema,
   SearchBackgroundApplySchema,
@@ -63,6 +67,8 @@ import type { AgentRepository } from '@main/db/repositories/agent-repo';
 import type { PlatformRepository } from '@main/db/repositories/platform-repo';
 import type { DownloadManager } from '@main/browser/download-manager';
 import type { SearchBackgroundService } from '@main/browser/search-background-service';
+import type { ProfileDataService } from '@main/browser/profile-data-service';
+import type { BrowserExtensionService } from '@main/browser/extension-service';
 import type { AdBlocker } from '@main/browser/ad-blocker';
 import { DEFAULT_BUDGETS, type AgentOrchestrator } from '@main/agent/orchestrator';
 import { AttachmentService } from '@main/agent/attachment-service';
@@ -187,6 +193,8 @@ export interface MainServices {
   screenshotsDir: string;
   vpnService?: VpnService;
   searchBackgroundService?: SearchBackgroundService;
+  profileDataService?: ProfileDataService;
+  extensionService?: BrowserExtensionService;
 }
 
 export function registerAllIpcHandlers(services: MainServices): void {
@@ -221,8 +229,12 @@ export function registerAllIpcHandlers(services: MainServices): void {
     perception,
     screenshotsDir,
     vpnService,
-    searchBackgroundService
+    searchBackgroundService,
+    profileDataService,
+    extensionService
   } = services;
+
+  const getActiveScope = (): string => profileDataService?.getActiveScope() ?? cloudClient?.getActiveScope() ?? 'local';
 
   const devUrl = process.env.LAVRAY_DEV_SERVER_URL;
   const allowOrigins = ['file://', ...(devUrl ? [devUrl] : [])];
@@ -386,8 +398,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
 
   handleTrusted(IPC_CHANNELS.TAB_RESTORE_CLOSED, (_e, _p, win) => tabManager.restoreClosedTab(win.id));
   handleTrusted(IPC_CHANNELS.TAB_GROUPS_LIST, () => tabManager.listGroups());
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_CREATE, (_e, p: { title: string; color?: string }) =>
-    tabManager.createGroup(String(p.title || 'Group'), p.color)
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_CREATE, (_e, p: { title: string; color?: string }, win) =>
+    tabManager.createGroup(String(p.title || 'Group'), p.color, win.id)
   );
   handleTrusted(IPC_CHANNELS.TAB_GROUP_UPDATE, (_e, p: { groupId: string; title?: string; color?: string; collapsed?: boolean }) =>
     tabManager.updateGroup(p.groupId, { title: p.title, color: p.color, collapsed: p.collapsed })
@@ -395,6 +407,26 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.TAB_GROUP_ASSIGN, (_e, p: { tabId: string; groupId: string | null }) =>
     tabManager.assignTabToGroup(p.tabId, p.groupId)
   );
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_DELETE, (_e, p: { groupId: string }) =>
+    tabManager.deleteGroup(String(p.groupId))
+  );
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_CLOSE, (_e, p: { groupId: string }) =>
+    tabManager.closeGroup(String(p.groupId))
+  );
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_REOPEN_CLOSED, (_e, _p, win) =>
+    tabManager.reopenClosedGroup(win.id)
+  );
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_REORDER, (_e, p: { groupId: string; newIndex: number }) =>
+    tabManager.reorderGroup(String(p.groupId), Number(p.newIndex ?? 0))
+  );
+  handleTrusted(IPC_CHANNELS.TAB_MOVE_TO_WINDOW, (_e, p: { tabId: string; targetWindowId?: number }) => {
+    let targetId = p.targetWindowId;
+    if (!targetId) {
+      const newWin = windowManager.createWindow({ isPrivate: false });
+      targetId = newWin.id;
+    }
+    return tabManager.moveTabToWindow(String(p.tabId), targetId);
+  });
   handleTrusted(IPC_CHANNELS.WINDOW_NEW_PRIVATE, () => {
     const privWin = windowManager.createWindow({ isPrivate: true });
     return { windowId: privWin.id };
@@ -424,7 +456,10 @@ export function registerAllIpcHandlers(services: MainServices): void {
       'browser.searchEngine',
       'lavray'
     );
-    return getOmniboxSuggestions(browserRepo, String(p?.query || ''), engine);
+    return getOmniboxSuggestions(browserRepo, String(p?.query || ''), engine, {
+      scope: getActiveScope(),
+      includeLocalInSuggestions: platformRepo.getSetting<boolean>('profile.includeLocalInSuggestions', false)
+    });
   });
   handleTrusted(IPC_CHANNELS.BROWSER_ZOOM, (_e, p: { tabId: string; mode: 'in' | 'out' | 'reset' }) =>
     tabManager.setZoom(p.tabId, p.mode)
@@ -548,31 +583,154 @@ export function registerAllIpcHandlers(services: MainServices): void {
     return { secretIds: vault.listApiSecretIds() };
   });
 
-  // --- History & Bookmarks ---
-  handleTrusted(IPC_CHANNELS.HISTORY_LIST, (_e, p: { query?: string }) =>
-    browserRepo.searchHistory(p?.query ?? '', 150)
+  // --- History & Bookmarks (Profile-Scoped) ---
+  handleTrusted(
+    IPC_CHANNELS.HISTORY_LIST,
+    (_e, p: { query?: string; limit?: number; offset?: number; sinceMs?: number; domain?: string }) =>
+      browserRepo.searchHistory(
+        p?.query ?? '',
+        Math.min(500, Math.max(1, Number(p?.limit ?? 150))),
+        p?.sinceMs,
+        getActiveScope(),
+        Math.max(0, Number(p?.offset ?? 0)),
+        p?.domain
+      )
   );
-  handleTrusted(IPC_CHANNELS.HISTORY_DELETE, (_e, p: { id: string }) => browserRepo.deleteHistoryItem(p.id));
-  handleTrusted(IPC_CHANNELS.HISTORY_CLEAR, () => browserRepo.clearHistory());
-  handleTrusted(IPC_CHANNELS.HISTORY_TOP_SITES, () => browserRepo.getTopSites(8));
+  handleTrusted(IPC_CHANNELS.HISTORY_DELETE, (_e, p: { id: string }) =>
+    browserRepo.deleteHistoryItem(p.id, getActiveScope())
+  );
+  handleTrusted(IPC_CHANNELS.HISTORY_DELETE_BATCH, (_e, p: { ids: string[] }) => {
+    const scope = getActiveScope();
+    for (const id of (p?.ids ?? []).slice(0, 500)) {
+      browserRepo.deleteHistoryItem(String(id), scope);
+    }
+    return true;
+  });
+  handleTrusted(IPC_CHANNELS.HISTORY_CLEAR, () => browserRepo.clearHistory(undefined, getActiveScope()));
+  handleTrusted(IPC_CHANNELS.HISTORY_CLEAR_RANGE, (_e, p) => {
+    const parsed = validateIpcPayload(HistoryClearRangeSchema, p ?? {});
+    const activeScope = getActiveScope();
+    if (parsed.scope === 'both') {
+      browserRepo.clearHistory(parsed.sinceMs, 'local');
+      if (activeScope !== 'local') browserRepo.clearHistory(parsed.sinceMs, activeScope);
+    } else if (parsed.scope === 'local') {
+      browserRepo.clearHistory(parsed.sinceMs, 'local');
+    } else if (parsed.scope === 'account') {
+      if (activeScope !== 'local') browserRepo.clearHistory(parsed.sinceMs, activeScope);
+    } else {
+      browserRepo.clearHistory(parsed.sinceMs, activeScope);
+    }
+    return true;
+  });
+  handleTrusted(IPC_CHANNELS.HISTORY_TOP_SITES, () => {
+    const activeScope = getActiveScope();
+    const primary = browserRepo.getTopSites(8, activeScope);
+    if (
+      activeScope !== 'local' &&
+      primary.length < 8 &&
+      platformRepo.getSetting<boolean>('profile.includeLocalInSuggestions', false)
+    ) {
+      const seen = new Set(primary.map((h) => h.url));
+      for (const localItem of browserRepo.getTopSites(8, 'local')) {
+        if (!seen.has(localItem.url) && primary.length < 8) {
+          primary.push(localItem);
+        }
+      }
+    }
+    return primary;
+  });
+  handleTrusted(IPC_CHANNELS.SEARCH_HISTORY_LOCAL_LIST, (_e, p: { query?: string; limit?: number }) =>
+    browserRepo.listSearchHistory(p?.query ?? '', Math.min(200, Number(p?.limit ?? 50)), getActiveScope())
+  );
+  handleTrusted(IPC_CHANNELS.SEARCH_HISTORY_LOCAL_CLEAR, () =>
+    browserRepo.clearSearchHistory(getActiveScope())
+  );
 
   handleTrusted(IPC_CHANNELS.BOOKMARK_LIST, (_e, p: { query?: string }) =>
-    browserRepo.listBookmarks(p?.query ?? '')
+    browserRepo.listBookmarks(p?.query ?? '', getActiveScope())
   );
   handleTrusted(
     IPC_CHANNELS.BOOKMARK_ADD,
     (_e, p: { url: string; title: string; folderId?: string | null }) =>
-      browserRepo.addBookmark(p.url, p.title, p.folderId)
+      browserRepo.addBookmark(p.url, p.title, p.folderId, null, getActiveScope())
   );
   handleTrusted(
     IPC_CHANNELS.BOOKMARK_UPDATE,
-    (_e, p: { id: string; title?: string; url?: string; folderId?: string | null }) =>
-      browserRepo.updateBookmark(p.id, p)
+    (_e, p: { id: string; title?: string; url?: string; folderId?: string | null; orderIndex?: number }) =>
+      browserRepo.updateBookmark(p.id, p, getActiveScope())
   );
-  handleTrusted(IPC_CHANNELS.BOOKMARK_DELETE, (_e, p: { id: string }) => browserRepo.deleteBookmark(p.id));
-  handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_CREATE, (_e, p: { name: string }) =>
-    browserRepo.createBookmarkFolder(p.name)
+  handleTrusted(IPC_CHANNELS.BOOKMARK_DELETE, (_e, p: { id: string }) =>
+    browserRepo.deleteBookmark(p.id, getActiveScope())
   );
+  handleTrusted(IPC_CHANNELS.BOOKMARK_REORDER, (_e, p: { orderedIds: string[] }) => {
+    browserRepo.reorderBookmarks(Array.isArray(p?.orderedIds) ? p.orderedIds.map(String) : [], getActiveScope());
+    return true;
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_CREATE, (_e, p: { name: string; parentId?: string | null }) =>
+    browserRepo.createBookmarkFolder(p.name, p.parentId ?? null, getActiveScope())
+  );
+  handleTrusted(
+    IPC_CHANNELS.BOOKMARK_FOLDER_UPDATE,
+    (_e, p: { id: string; name?: string; parentId?: string | null }) =>
+      browserRepo.updateBookmarkFolder(p.id, { name: p.name, parentId: p.parentId }, getActiveScope())
+  );
+  handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_DELETE, (_e, p: { id: string }) => {
+    browserRepo.deleteBookmarkFolder(p.id, getActiveScope());
+    return true;
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_EXPORT_HTML, async (_e, _p, win) => {
+    const { bookmarks, folders } = browserRepo.listBookmarks('', getActiveScope());
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const folderMap = new Map(folders.map((f) => [f.id, f]));
+    const lines = [
+      '<!DOCTYPE NETSCAPE-Bookmark-file-1>',
+      '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+      '<TITLE>LAVRAY Bookmarks</TITLE>',
+      '<H1>LAVRAY Bookmarks</H1>',
+      '<DL><p>'
+    ];
+    for (const f of folders) {
+      lines.push(`  <DT><H3>${esc(f.name)}</H3>\n  <DL><p>`);
+      for (const bm of bookmarks.filter((b) => b.folderId === f.id)) {
+        lines.push(`    <DT><A HREF="${esc(bm.url)}">${esc(bm.title)}</A>`);
+      }
+      lines.push('  </DL><p>');
+    }
+    for (const bm of bookmarks.filter((b) => !b.folderId || !folderMap.has(b.folderId))) {
+      lines.push(`  <DT><A HREF="${esc(bm.url)}">${esc(bm.title)}</A>`);
+    }
+    lines.push('</DL><p>');
+    const res = await dialog.showSaveDialog(win, {
+      title: 'Export LAVRAY Bookmarks',
+      defaultPath: 'lavray-bookmarks.html',
+      filters: [{ name: 'HTML Bookmarks', extensions: ['html', 'htm'] }]
+    });
+    if (res.canceled || !res.filePath) return { exported: false, count: 0 };
+    fs.writeFileSync(res.filePath, lines.join('\n'), 'utf-8');
+    return { exported: true, count: bookmarks.length, filePath: res.filePath };
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_IMPORT_HTML, async (_e, _p, win) => {
+    const res = await dialog.showOpenDialog(win, {
+      title: 'Import Bookmarks HTML',
+      properties: ['openFile'],
+      filters: [{ name: 'HTML Bookmarks', extensions: ['html', 'htm'] }]
+    });
+    if (res.canceled || !res.filePaths[0]) return { imported: 0 };
+    const html = fs.readFileSync(res.filePaths[0], 'utf-8');
+    const scope = getActiveScope();
+    const linkRe = /<A\s+[^>]*HREF="([^"]+)"[^>]*>([^<]*)<\/A>/gi;
+    let imported = 0;
+    let match: RegExpExecArray | null;
+    while ((match = linkRe.exec(html)) !== null && imported < 5000) {
+      const url = match[1].trim();
+      const title = match[2].trim() || url;
+      if (/^https?:\/\//i.test(url)) {
+        browserRepo.addBookmark(url, title, null, null, scope);
+        imported += 1;
+      }
+    }
+    return { imported };
+  });
   handleTrusted(IPC_CHANNELS.READING_LIST_LIST, () => browserRepo.listReadingList());
   handleTrusted(
     IPC_CHANNELS.READING_LIST_SAVE,
@@ -995,6 +1153,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
         ...DEFAULT_CLOUD_CONSENT,
         ...platformRepo.getSetting('cloud.consent', DEFAULT_CLOUD_CONSENT)
       },
+      includeLocalInSuggestions: platformRepo.getSetting('profile.includeLocalInSuggestions', false),
       localProfileName: platformRepo.getSetting<string | null>('profile.localName', null),
       localProfileAvatarUrl: platformRepo.getSetting<string | null>('profile.localAvatarUrl', null),
       ...(searchBackgroundService
@@ -1123,6 +1282,10 @@ export function registerAllIpcHandlers(services: MainServices): void {
       platformRepo.setSetting('agent.selfHostedEndpointUrl', patch.selfHostedEndpointUrl);
     if (patch.cloudModeEnabled !== undefined)
       platformRepo.setSetting('cloud.enabled', patch.cloudModeEnabled);
+    if (patch.includeLocalInSuggestions !== undefined) {
+      platformRepo.setSetting('profile.includeLocalInSuggestions', Boolean(patch.includeLocalInSuggestions));
+      void profileDataService?.notifyContextChanged();
+    }
     if (patch.cloudEndpointUrl !== undefined)
       platformRepo.setSetting('cloud.endpointUrl', patch.cloudEndpointUrl);
     if (patch.cloudConsent !== undefined)
@@ -1896,5 +2059,116 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (!vpnService) throw new Error('VPN service unavailable');
     const data = validateIpcPayload(VpnMultiHopConnectSchema, payload);
     return vpnService.connectMultiHop(data.entryServerId, data.exitServerId);
+  });
+
+  // --- Profile Context & Sign-In Migration ---
+  handleTrusted(IPC_CHANNELS.PROFILE_CONTEXT_GET, async () => {
+    if (profileDataService) return profileDataService.getActiveContext();
+    return {
+      scope: getActiveScope(),
+      authenticated: false,
+      userId: null,
+      profileId: null,
+      userEmail: null,
+      displayName: platformRepo.getSetting<string | null>('profile.localName', null) || 'Local Profile',
+      includeLocalInSuggestions: platformRepo.getSetting<boolean>('profile.includeLocalInSuggestions', false),
+      consent: DEFAULT_CLOUD_CONSENT,
+      syncState: 'idle',
+      pendingSyncCount: 0,
+      lastSyncedAt: null
+    };
+  });
+
+  handleTrusted(IPC_CHANNELS.PROFILE_MIGRATION_CHECK, () => {
+    if (!profileDataService) {
+      return {
+        pending: false,
+        userId: null,
+        userEmail: null,
+        displayName: null,
+        dismissed: false,
+        counts: { history: 0, searchHistory: 0, openTabs: 0, bookmarks: 0, bookmarkFolders: 0, tabGroups: 0, closedTabs: 0 }
+      };
+    }
+    return profileDataService.detectPendingMigration();
+  });
+
+  handleTrusted(IPC_CHANNELS.PROFILE_MIGRATION_EXECUTE, (_e, payload) => {
+    if (!profileDataService) throw new Error('Profile data service unavailable');
+    const selection = validateIpcPayload(ProfileMigrationExecuteSchema, payload ?? {});
+    return profileDataService.migrateLocalToAccount(selection);
+  });
+
+  handleTrusted(IPC_CHANNELS.PROFILE_MIGRATION_DISMISS, (_e, p: { permanently?: boolean }) => {
+    if (!profileDataService) return;
+    return profileDataService.dismissMigrationPrompt(Boolean(p?.permanently));
+  });
+
+  handleTrusted(IPC_CHANNELS.CLOUD_SYNCED_TABS_LIST, () => {
+    return cloudClient?.listSyncedDeviceSessions() ?? [];
+  });
+
+  // --- Browser Extensions ---
+  handleTrusted(IPC_CHANNELS.EXTENSIONS_LIST, () => {
+    return extensionService?.listExtensions() ?? [];
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_PICK_UNPACKED, async (_e, _p, win) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const res = await dialog.showOpenDialog(win, {
+      title: 'Load Unpacked Extension Directory',
+      properties: ['openDirectory']
+    });
+    if (res.canceled || !res.filePaths[0]) return null;
+    return extensionService.stageUnpackedDirectory(res.filePaths[0]);
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_PICK_PACKAGE, async (_e, _p, win) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const res = await dialog.showOpenDialog(win, {
+      title: 'Install Extension Package (.zip / .crx)',
+      properties: ['openFile'],
+      filters: [{ name: 'Browser Extension Package', extensions: ['zip', 'crx'] }]
+    });
+    if (res.canceled || !res.filePaths[0]) return null;
+    return extensionService.stagePackageFile(res.filePaths[0]);
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_INSTALL_CONFIRM, (_e, payload) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const data = validateIpcPayload(ExtensionStageIdSchema, payload);
+    return extensionService.confirmInstall(data.stageId);
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_DISCARD_STAGE, (_e, payload) => {
+    if (!extensionService) return;
+    const data = validateIpcPayload(ExtensionStageIdSchema, payload);
+    extensionService.discardStage(data.stageId);
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_SET_ENABLED, (_e, p: { extensionId: string; enabled: boolean }) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const data = validateIpcPayload(ExtensionIdSchema, { extensionId: p?.extensionId });
+    return extensionService.setEnabled(data.extensionId, Boolean(p?.enabled));
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_REMOVE, (_e, payload) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const data = validateIpcPayload(ExtensionIdSchema, payload);
+    return extensionService.removeExtension(data.extensionId);
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_RELOAD, (_e, payload) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const data = validateIpcPayload(ExtensionIdSchema, payload);
+    return extensionService.reloadExtension(data.extensionId);
+  });
+
+  handleTrusted(IPC_CHANNELS.EXTENSION_OPEN_POPUP, (_e, payload, win) => {
+    if (!extensionService) throw new Error('Extension service unavailable');
+    const data = validateIpcPayload(ExtensionIdSchema, payload);
+    const popupUrl = extensionService.getActionPopupUrl(data.extensionId);
+    if (!popupUrl) return null;
+    return tabManager.createTab(win.id, { url: popupUrl, activate: true });
   });
 }
