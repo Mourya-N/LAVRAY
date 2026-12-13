@@ -11,12 +11,13 @@ import {
 } from 'lucide-react';
 import type {
   AppSettings,
+  NewTabWidgetSettings,
   SearchBackgroundPosition,
   SearchBackgroundPreview,
   ThemeMode
 } from '@shared/types';
 import { BROWSER_THEMES } from '@shared/themes';
-import { DEFAULT_SEARCH_BACKGROUND_SETTINGS } from '@shared/types';
+import { DEFAULT_NEW_TAB_WIDGETS, DEFAULT_SEARCH_BACKGROUND_SETTINGS } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 
 export interface SearchBackgroundCustomizerProps {
@@ -98,6 +99,23 @@ export const SearchBackgroundCustomizer: React.FC<SearchBackgroundCustomizerProp
   };
 
   const activeTheme: ThemeMode = settings?.theme ?? 'light';
+  const widgets: NewTabWidgetSettings = settings?.newTabWidgets ?? DEFAULT_NEW_TAB_WIDGETS;
+
+  const handleToggleWidget = async (
+    key: 'showFrequentlyVisited' | 'showWorkspaces' | 'showAdTrackerStats' | 'showShortcuts'
+  ) => {
+    try {
+      const updated = await window.lavray.updateSettings({
+        newTabWidgets: {
+          ...widgets,
+          [key]: !widgets[key]
+        }
+      });
+      applyUpdatedSettings(updated);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update search page cards.');
+    }
+  };
 
   const handleSelectTheme = async (theme: ThemeMode) => {
     try {
@@ -264,6 +282,72 @@ export const SearchBackgroundCustomizer: React.FC<SearchBackgroundCustomizerProp
                     <div className="truncate text-[11px] font-semibold text-lavray-text">{theme.name}</div>
                   </div>
                   {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-lavray-accent" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {compact && (
+        <div
+          data-testid="newtab-widgets-picker"
+          className="space-y-2 rounded-xl border border-lavray-border/80 bg-lavray-surface/65 p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11.5px] font-semibold text-lavray-text">Search Page Cards</span>
+            <span className="text-[10.5px] text-lavray-muted">Adjusts layout dynamically</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                {
+                  key: 'showFrequentlyVisited',
+                  label: 'Frequently Visited',
+                  desc: 'Top visited sites'
+                },
+                {
+                  key: 'showWorkspaces',
+                  label: 'Workspaces',
+                  desc: 'Quick tools & reading'
+                },
+                {
+                  key: 'showAdTrackerStats',
+                  label: 'Ads & Tracker Stats',
+                  desc: 'Brave-style shield stats'
+                },
+                {
+                  key: 'showShortcuts',
+                  label: 'Quick Shortcuts',
+                  desc: 'Chrome-style site tiles'
+                }
+              ] as const
+            ).map((item) => {
+              const enabled = widgets[item.key];
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  data-widget-toggle={item.key}
+                  aria-pressed={enabled}
+                  onClick={() => void handleToggleWidget(item.key)}
+                  className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
+                    enabled
+                      ? 'border-lavray-accent bg-lavray-accent/12 ring-1 ring-lavray-accent/30'
+                      : 'border-lavray-border/80 bg-lavray-bg/60 hover:border-lavray-border-strong'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-[11px] font-semibold text-lavray-text">{item.label}</div>
+                    <div className="truncate text-[9.5px] text-lavray-muted">{item.desc}</div>
+                  </div>
+                  <span
+                    className={`inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                      enabled ? 'bg-lavray-accent justify-end' : 'bg-lavray-border-strong/60 justify-start'
+                    }`}
+                  >
+                    <span className="h-3 w-3 rounded-full bg-white shadow-sm" />
+                  </span>
                 </button>
               );
             })}

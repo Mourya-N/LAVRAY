@@ -36,10 +36,12 @@ import {
 } from '@shared/ipc-channels';
 import {
   DEFAULT_CLOUD_CONSENT,
+  DEFAULT_NEW_TAB_WIDGETS,
   type AppSettings,
   type LiquidGlassPreset,
   type McpConfig,
   type MemoryCategory,
+  type NewTabWidgetSettings,
   type ProviderStatusInfo,
   type Skill
 } from '@shared/types';
@@ -931,6 +933,14 @@ export function registerAllIpcHandlers(services: MainServices): void {
             };
           })()
         : {}),
+      newTabWidgets: (() => {
+        const saved = platformRepo.getSetting<Partial<NewTabWidgetSettings>>('ui.newTabWidgets', {});
+        return {
+          ...DEFAULT_NEW_TAB_WIDGETS,
+          ...saved,
+          shortcuts: Array.isArray(saved.shortcuts) ? saved.shortcuts : DEFAULT_NEW_TAB_WIDGETS.shortcuts
+        };
+      })(),
       budgets: platformRepo.getSetting('agent.budgets', DEFAULT_BUDGETS),
       mcp: platformRepo.getSetting('mcp.config', DEFAULT_MCP_CONFIG)
     };
@@ -954,6 +964,50 @@ export function registerAllIpcHandlers(services: MainServices): void {
     if (patch.homeUrl !== undefined) platformRepo.setSetting('browser.homeUrl', patch.homeUrl);
     if (patch.downloadDir !== undefined) platformRepo.setSetting('browser.downloadDir', patch.downloadDir);
     if (patch.verticalTabs !== undefined) platformRepo.setSetting('ui.verticalTabs', patch.verticalTabs);
+    if (patch.newTabWidgets !== undefined) {
+      const current = {
+        ...DEFAULT_NEW_TAB_WIDGETS,
+        ...platformRepo.getSetting<Partial<NewTabWidgetSettings>>('ui.newTabWidgets', {})
+      };
+      const nextShortcuts = Array.isArray(patch.newTabWidgets.shortcuts)
+        ? patch.newTabWidgets.shortcuts
+            .slice(0, 12)
+            .filter(
+              (s): s is { id: string; title: string; url: string } =>
+                Boolean(
+                  s &&
+                    typeof s.id === 'string' &&
+                    typeof s.title === 'string' &&
+                    typeof s.url === 'string' &&
+                    /^(https?:|lavray:)/i.test(s.url.trim())
+                )
+            )
+            .map((s) => ({
+              id: s.id.slice(0, 64),
+              title: s.title.trim().slice(0, 48) || s.url.trim(),
+              url: s.url.trim().slice(0, 512)
+            }))
+        : current.shortcuts;
+      platformRepo.setSetting('ui.newTabWidgets', {
+        showFrequentlyVisited:
+          typeof patch.newTabWidgets.showFrequentlyVisited === 'boolean'
+            ? patch.newTabWidgets.showFrequentlyVisited
+            : current.showFrequentlyVisited,
+        showWorkspaces:
+          typeof patch.newTabWidgets.showWorkspaces === 'boolean'
+            ? patch.newTabWidgets.showWorkspaces
+            : current.showWorkspaces,
+        showAdTrackerStats:
+          typeof patch.newTabWidgets.showAdTrackerStats === 'boolean'
+            ? patch.newTabWidgets.showAdTrackerStats
+            : current.showAdTrackerStats,
+        showShortcuts:
+          typeof patch.newTabWidgets.showShortcuts === 'boolean'
+            ? patch.newTabWidgets.showShortcuts
+            : current.showShortcuts,
+        shortcuts: nextShortcuts
+      });
+    }
     if (patch.adBlockEnabled !== undefined) adBlocker.setGlobalEnabled(patch.adBlockEnabled);
     if (patch.restoreSessionOnStart !== undefined)
       platformRepo.setSetting('browser.restoreSessionOnStart', patch.restoreSessionOnStart);

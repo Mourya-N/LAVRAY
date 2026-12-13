@@ -2012,6 +2012,58 @@ app.whenReady().then(async () => {
     tabManager.closeTab(themeTab.id);
   });
 
+  await runCase('NEWTAB-WIDGETS', 'Customize modal toggles Frequently Visited, Workspaces, Shield Stats & Shortcuts with dynamic layout', async () => {
+    const wTab = tabManager.createTab(win.id, { url: 'lavray://newtab', activate: true });
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="customize-newtab-bg-btn"]'))`)),
+      3000
+    );
+
+    await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-widget-toggle="showAdTrackerStats"]'))`)),
+      3000
+    );
+
+    // 1. Enable Brave-style Ads & Tracker Stats + Chrome-style Quick Shortcuts
+    await win.webContents.executeJavaScript(`document.querySelector('[data-widget-toggle="showAdTrackerStats"]')?.click()`);
+    await win.webContents.executeJavaScript(`document.querySelector('[data-widget-toggle="showShortcuts"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`
+        Boolean(document.querySelector('[data-testid="newtab-adstats-card"]')) &&
+        Boolean(document.querySelector('[data-testid="newtab-shortcuts-card"]'))
+      `)),
+      3000
+    );
+
+    // 2. Toggle Workspaces OFF -> Frequently Visited expands dynamically to full width (md:col-span-12)
+    await win.webContents.executeJavaScript(`document.querySelector('[data-widget-toggle="showWorkspaces"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`
+        !document.querySelector('[data-testid="newtab-workspaces-card"]') &&
+        Boolean(document.querySelector('[data-testid="newtab-frequently-visited-card"]')?.className.includes('md:col-span-12'))
+      `)),
+      3000
+    );
+
+    // 3. Restore defaults (Workspaces ON -> md:col-span-8, Stats & Shortcuts OFF)
+    await win.webContents.executeJavaScript(`document.querySelector('[data-widget-toggle="showWorkspaces"]')?.click()`);
+    await win.webContents.executeJavaScript(`document.querySelector('[data-widget-toggle="showAdTrackerStats"]')?.click()`);
+    await win.webContents.executeJavaScript(`document.querySelector('[data-widget-toggle="showShortcuts"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`
+        Boolean(document.querySelector('[data-testid="newtab-workspaces-card"]')) &&
+        Boolean(document.querySelector('[data-testid="newtab-frequently-visited-card"]')?.className.includes('md:col-span-8')) &&
+        !document.querySelector('[data-testid="newtab-adstats-card"]') &&
+        !document.querySelector('[data-testid="newtab-shortcuts-card"]')
+      `)),
+      3000
+    );
+
+    await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-modal-close"]')?.click()`);
+    tabManager.closeTab(wTab.id);
+  });
+
   const passedCount = results.filter((r) => r.passed).length;
   const failedCount = results.filter((r) => !r.passed).length;
   console.log(`\n=== LIVE E2E SUMMARY: ${passedCount}/${results.length} PASSED, ${failedCount} FAILED ===`);

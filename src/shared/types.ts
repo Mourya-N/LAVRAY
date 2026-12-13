@@ -668,9 +668,37 @@ export interface AppSettings {
   searchBackground?: SearchBackgroundSettings;
   searchBackgroundUrl?: string | null;
   searchBackgroundMissing?: boolean;
+  newTabWidgets?: NewTabWidgetSettings;
   budgets: BudgetConfig;
   mcp: McpConfig;
 }
+
+export interface NewTabShortcutItem {
+  id: string;
+  title: string;
+  url: string;
+}
+
+export interface NewTabWidgetSettings {
+  showFrequentlyVisited: boolean;
+  showWorkspaces: boolean;
+  showAdTrackerStats: boolean;
+  showShortcuts: boolean;
+  shortcuts: NewTabShortcutItem[];
+}
+
+export const DEFAULT_NEW_TAB_WIDGETS: NewTabWidgetSettings = {
+  showFrequentlyVisited: true,
+  showWorkspaces: true,
+  showAdTrackerStats: false,
+  showShortcuts: false,
+  shortcuts: [
+    { id: 'sc-youtube', title: 'YouTube', url: 'https://www.youtube.com' },
+    { id: 'sc-github', title: 'GitHub', url: 'https://github.com' },
+    { id: 'sc-wikipedia', title: 'Wikipedia', url: 'https://www.wikipedia.org' },
+    { id: 'sc-gmail', title: 'Gmail', url: 'https://mail.google.com' }
+  ]
+};
 
 export type SearchBackgroundPosition = 'cover' | 'contain' | 'center';
 
