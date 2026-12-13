@@ -1,6 +1,6 @@
 # LAVRAY Browser
 
-> **"Browse normally. Delegate intelligently. Stay in control."**
+> **"Search Beyond. The browser that thinks with you."**
 
 LAVRAY Browser is an AI-native desktop web browser built with Electron (`WebContentsView`), TypeScript (strict), React, Tailwind CSS, Zustand, SQLite (`better-sqlite3`), and Chrome DevTools Protocol (`webContents.debugger`).
 
@@ -8,20 +8,21 @@ LAVRAY Browser is an AI-native desktop web browser built with Electron (`WebCont
 
 ## Core Capabilities
 
-- **Full Desktop Browser**: Multi-tab `WebContentsView` architecture, horizontal & vertical tabs, tab groups, pinning, muting, renaming, duplicate, closed-tab restore, tab search, omnibox with history/bookmark/search suggestions, HTTPS security indicator, zoom, find-in-page, print, DevTools, view source, real Readability-based Reading Mode, crash-safe Session Restore, isolated Private Windows, Download Manager with safety checks, and `webRequest`-based Ad & Tracker Blocker.
-- **Autonomous Browser Agent (Planner → Executor → Verifier)**: Operates real browser tabs via CDP (`webContents.debugger`), Accessibility Tree, DOM (including Shadow DOM & same-origin iframes), and Set-of-Marks screenshots.
-- **Interaction Modes**: `Ask`, `Assist`, `Agent`, and `Takeover`.
-- **Multi-Agent Parallel Research**: Decomposes complex tasks across isolated sub-agents and tabs, merges findings, and cites sources.
-- **Skills (Record & Replay)**: Captures verified agent runs as parameterized, versioned JSON workflows with deterministic-first replay and fallback recovery.
-- **Local Memory & Structured Extraction**: TF-IDF/domain-weighted local memory (with strict secret filtering) and Ajv JSON Schema-validated extraction with JSON/CSV export.
-- **Persistent Scheduler & Local MCP Server**: Cron/daily/weekly/one-time/event skill runner and localhost-only Bearer-authenticated MCP server (disabled by default).
-- **Safety & Observability**: Permission tiers (`read_only`, `interact`, `sensitive`), domain rules, interactive confirmation modal, prompt-injection detection & untrusted-content isolation, global emergency Kill Switch (`Cmd/Ctrl+Shift+Esc`), `safeStorage` API key encryption, step-by-step Replay Viewer, Audit Log, and Cost/Budget Dashboard.
+- **Full Desktop Browser**: Multi-tab `WebContentsView` architecture, horizontal & vertical tabs, color-coded tab groups, pinning, muting, renaming, duplicate, closed-tab restore, tab search, command palette (`Cmd/Ctrl+K`), omnibox with history/bookmark/search suggestions, HTTPS security indicator, zoom, find-in-page, HTML5 video fullscreen support, print, DevTools, view source, Readability-based Reading Mode, crash-safe Session Restore, isolated Private Windows, Download Manager with safety checks, and `webRequest` + cosmetic/scriptlet Ad & Tracker Blocker.
+- **HAYAGRIVA (HAYA) Autonomous AI Agent**: Operates real browser tabs via CDP (`webContents.debugger`), Accessibility Tree, DOM (including Shadow DOM & same-origin iframes), and Set-of-Marks screenshots across **Ask**, **Assist**, **Agent**, and **Takeover** modes, with voice input, multimodal attachments, and multi-tab cross-tab intelligence.
+- **LAVRAY Intelligent Search**: Hybrid local-first SQLite FTS5 personal index combined with web discovery, controlled web crawling, instant tools, voice search, and grounded AI answers with citations.
+- **Browser-Wide Studio & Image-Adaptive Themes**: Includes Light, Dark, System, 8 built-in Studio Color Themes (`Midnight Horizon`, `Lavender Dusk`, `Nordic Slate`, `Orchid Glow`, `Emerald Aurora`, `Crimson Velvet`, `Lavender Mist`, `Ocean Frost`), and automatic **Image-Adaptive Theming** that calibrates the entire browser palette from any uploaded Search/New Tab background image.
+- **Customizable Search & New Tab Page**: Upload custom PNG/JPG/WebP/GIF/AVIF wallpapers with live preview, dimming, and blur controls, plus dynamic **Search Page Cards** toggles in **Customize** for **Frequently Visited**, **Workspaces**, **Ads & Tracker Stats**, and **Quick Shortcuts** (with custom shortcut add/remove).
+- **Built-In WireGuard VPN & Leak Shield**: Main-process VPN engine with WireGuard CLI and macOS System VPN adapters, safe `.conf` import/export, OS keychain private-key storage, Kill Switch, DNS/IPv6/WebRTC leak protection, split tunneling, and self-hosted Docker Compose WireGuard blueprint *(bring-your-own-config / self-hosted ready)*.
+- **LAVRAY Account & Encrypted Sync**: Email/password and Google/Microsoft/GitHub OAuth sign-in, E2EE sync, device/session management, and automatic account persistence for browser themes, Search Page cards, uploaded background images, and profile avatars (with clean Guest Mode isolation on sign-out).
+- **Built-In Developer Platform & Local MCP Server**: API Composer with `{{var}}` environment interpolation and SSRF protection, 50,000-node JSON Tree Viewer, live CDP DOM/CSS Inspector, and localhost Bearer-authenticated MCP server.
+- **Multi-Agent Research, Skills, Memory & Scheduler**: Parallel research reports with citation integrity, record/replay JSON workflow Skills, TF-IDF local memory with secret filtering, cron Job Scheduler, prompt-injection defense, Permission Gate, and global Kill Switch (`Cmd/Ctrl+Shift+Esc`).
 
 ---
 
 ## Prerequisites
 
-- **Node.js**: v20.x (tested on `v20.19.6`)
+- **Node.js**: `>=22.12.0`
 - **npm**: v10.x
 - **macOS / Windows / Linux** native build tools for `better-sqlite3` (Xcode Command Line Tools on macOS)
 
@@ -34,37 +35,41 @@ npm install
 # 2. Rebuild native better-sqlite3 for Electron's Node ABI
 npm run rebuild
 
-# 3. Typecheck (strict) & build
+# 3. Typecheck (strict) & build (desktop + backend)
 npm run typecheck
 npm run build
 
-# 4. Run in development mode (Vite HMR + Electron)
+# 4. Start LAVRAY Cloud Backend (optional for Account & Cloud Search)
+npm run backend:start
+
+# 5. Run in development mode (Vite HMR + Electron)
 npm run dev
 
-# 5. Launch production build
+# 6. Launch production build
 npm start
 ```
 
 ## API Key Configuration
 
 1. Open **Menu → Settings** inside LAVRAY Browser (or set `GEMINI_API_KEY` in the environment for CLI/development).
-2. Enter your Gemini API key under **AI Provider & Encrypted Key Storage**.
-3. LAVRAY encrypts the key using Electron `safeStorage` (`lavray-secrets.enc` in `userData`) and never writes it to `localStorage`, cookies, logs, or plaintext config.
+2. Configure **Google Gemini** or a **Self-Hosted OpenAI-Compatible** endpoint (e.g. Ollama / vLLM / llama.cpp).
+3. LAVRAY encrypts API keys and VPN/account secrets using Electron `safeStorage` (`lavray-secrets.enc` in `userData`) and never writes them to `localStorage`, cookies, logs, or plaintext config.
 
 ## Testing & Packaging
 
 ```bash
-# Run unit, integration, and 27-scenario evaluation suite
+# Run Vitest unit & integration suites
 npm test
 
 # Individual suites
 npm run test:unit
 npm run test:integration
 npm run test:eval
+npm run test:e2e      # Real-Chromium Electron E2E suite
 
 # Package desktop application
-npm run package   # unpacked directory in release/
-npm run dist      # platform installer (dmg / nsis / AppImage)
+npm run package       # unpacked directory in release/
+npm run dist          # platform installer (dmg / nsis / AppImage)
 ```
 
 ## Documentation Index
