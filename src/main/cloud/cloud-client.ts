@@ -226,6 +226,8 @@ export class CloudClientService {
     this.cachedAuthProviders = user.authProviders ?? [];
     this.cachedE2eeEnabled = Boolean(user.e2eeEnabled);
     this.cachedProfileId = profileId;
+    this.platformRepo.setSetting('profile.localAvatarUrl', user.avatarUrl ?? null);
+    this.platformRepo.setSetting('profile.localName', user.displayName ?? null);
   }
 
   public async register(input: {
@@ -455,6 +457,8 @@ export class CloudClientService {
     this.platformRepo.setSetting('cloud.syncEntityVersions', {});
     this.platformRepo.setSetting('ui.theme', 'light');
     this.platformRepo.setSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS);
+    this.platformRepo.setSetting('profile.localAvatarUrl', null);
+    this.platformRepo.setSetting('profile.localName', null);
     this.searchBackgroundService?.resetToDefault();
     return this.getStatus();
   }

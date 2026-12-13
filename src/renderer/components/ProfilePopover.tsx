@@ -34,7 +34,9 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
     }).catch(() => {});
   }, []);
 
-  const avatarSrc = status?.avatarUrl || settings?.localProfileAvatarUrl || null;
+  const avatarSrc = status?.authenticated
+    ? status.avatarUrl || settings?.localProfileAvatarUrl || null
+    : settings?.localProfileAvatarUrl || null;
   const displayName = status?.authenticated
     ? status.displayName || status.userEmail?.split('@')[0] || 'LAVRAY User'
     : settings?.localProfileName || 'Local Profile';
@@ -219,7 +221,8 @@ export const ProfilePopover: React.FC<Props> = ({ onClose }) => {
             label="Sign out"
             onClick={async () => {
               await window.lavray.cloudLogout();
-              pushToast('Signed out. Local profile & HAYA data preserved.', 'info');
+              void window.lavray.getSettings().then(setSettings).catch(() => {});
+              pushToast('Signed out. Local guest profile restored.', 'info');
               onClose();
             }}
           />

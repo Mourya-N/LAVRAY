@@ -106,10 +106,18 @@ describe('account theme, widget & search background sync', () => {
     await client.syncPreferencesIfLoggedIn();
     expect(platformRepo.getSetting<number>('cloud.prefUpdatedAt', 0)).toBeGreaterThan(0);
 
-    // 3. Sign out -> local appearance resets cleanly to guest defaults
+    // Update profile avatar while logged in -> synced to localProfileAvatarUrl
+    await client.updateProfile({ avatarUrl: 'data:image/png;base64,iVBORw0KGgo=' });
+    expect(platformRepo.getSetting<string | null>('profile.localAvatarUrl', null)).toBe(
+      'data:image/png;base64,iVBORw0KGgo='
+    );
+
+    // 3. Sign out -> local appearance AND profile photo reset cleanly to guest defaults
     await client.logout();
     expect(platformRepo.getSetting('ui.theme', 'light')).toBe('light');
     expect(platformRepo.getSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS).showAdTrackerStats).toBe(false);
+    expect(platformRepo.getSetting<string | null>('profile.localAvatarUrl', null)).toBeNull();
+    expect(platformRepo.getSetting<string | null>('profile.localName', null)).toBeNull();
     expect(searchBgService.getResolvedState().assetUrl).toBeNull();
 
     // 4. Sign back in -> account automatically restores theme, widgets, and uploaded search background image
@@ -129,5 +137,8 @@ describe('account theme, widget & search background sync', () => {
     expect(restoredBg.settings.dimming).toBe(30);
     expect(restoredBg.settings.blurPx).toBe(4);
     expect(restoredBg.assetUrl).toMatch(/^lavray-asset:\/\/bg\/bg-[a-f0-9]+\.png$/);
+    expect(platformRepo.getSetting<string | null>('profile.localAvatarUrl', null)).toBe(
+      'data:image/png;base64,iVBORw0KGgo='
+    );
   });
 });

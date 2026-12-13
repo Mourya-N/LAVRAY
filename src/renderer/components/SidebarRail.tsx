@@ -26,7 +26,8 @@ export const SidebarRail: React.FC = () => {
     verticalTabs,
     setVerticalTabs,
     downloads,
-    adBlockStats
+    adBlockStats,
+    settings
   } = useLavrayStore();
 
   if (!sidebarOpen) return null;
@@ -144,7 +145,16 @@ export const SidebarRail: React.FC = () => {
         {navBtn(
           activeOverlayView === 'account',
           'LAVRAY Account & Sync',
-          <UserCircle2 className="h-[15px] w-[15px]" strokeWidth={1.75} />,
+          settings?.localProfileAvatarUrl ? (
+            <img
+              src={settings.localProfileAvatarUrl}
+              alt="Account profile"
+              data-testid="sidebar-profile-avatar"
+              className="h-5 w-5 rounded-full object-cover ring-1 ring-lavray-border-strong"
+            />
+          ) : (
+            <UserCircle2 className="h-[15px] w-[15px]" strokeWidth={1.75} />
+          ),
           () => toggleOverlay('account')
         )}
         {navBtn(
