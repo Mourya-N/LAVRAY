@@ -1962,6 +1962,56 @@ app.whenReady().then(async () => {
     tabManager.closeTab(fsTab.id);
   });
 
+  await runCase('BROWSER-THEME', 'Customize modal studio color themes apply across entire browser and persist', async () => {
+    const themeTab = tabManager.createTab(win.id, { url: 'lavray://newtab', activate: true });
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-testid="customize-newtab-bg-btn"]'))`)),
+      3000
+    );
+
+    await win.webContents.executeJavaScript(`document.querySelector('[data-testid="customize-newtab-bg-btn"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`Boolean(document.querySelector('[data-theme-pill="midnight_horizon"]'))`)),
+      3000
+    );
+
+    // Select Midnight Horizon -> entire browser adopts dark navy/plum palette
+    await win.webContents.executeJavaScript(`document.querySelector('[data-theme-pill="midnight_horizon"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`
+        document.documentElement.getAttribute('data-lavray-theme') === 'midnight_horizon' &&
+        document.documentElement.classList.contains('dark') &&
+        getComputedStyle(document.documentElement).getPropertyValue('--lavray-bg').trim() === '13 20 46'
+      `)),
+      3000
+    );
+
+    const savedMidnight = (await win.webContents.executeJavaScript(`window.lavray.getSettings()`)) as { theme: string };
+    assert.equal(savedMidnight.theme, 'midnight_horizon');
+
+    // Switch to Lavender Mist -> entire browser adopts light lavender palette
+    await win.webContents.executeJavaScript(`document.querySelector('[data-theme-pill="lavender_mist"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`
+        document.documentElement.getAttribute('data-lavray-theme') === 'lavender_mist' &&
+        !document.documentElement.classList.contains('dark') &&
+        getComputedStyle(document.documentElement).getPropertyValue('--lavray-bg').trim() === '246 244 255'
+      `)),
+      3000
+    );
+
+    // Restore default light theme and close modal
+    await win.webContents.executeJavaScript(`document.querySelector('[data-theme-pill="light"]')?.click()`);
+    await waitForCondition(
+      async () => Boolean(await win.webContents.executeJavaScript(`
+        document.documentElement.getAttribute('data-lavray-theme') === 'light'
+      `)),
+      3000
+    );
+    await win.webContents.executeJavaScript(`document.querySelector('[data-testid="search-bg-modal-close"]')?.click()`);
+    tabManager.closeTab(themeTab.id);
+  });
+
   const passedCount = results.filter((r) => r.passed).length;
   const failedCount = results.filter((r) => !r.passed).length;
   console.log(`\n=== LIVE E2E SUMMARY: ${passedCount}/${results.length} PASSED, ${failedCount} FAILED ===`);

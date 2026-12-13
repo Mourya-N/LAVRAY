@@ -12,8 +12,10 @@ import {
 import type {
   AppSettings,
   SearchBackgroundPosition,
-  SearchBackgroundPreview
+  SearchBackgroundPreview,
+  ThemeMode
 } from '@shared/types';
+import { BROWSER_THEMES } from '@shared/themes';
 import { DEFAULT_SEARCH_BACKGROUND_SETTINGS } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 
@@ -93,6 +95,17 @@ export const SearchBackgroundCustomizer: React.FC<SearchBackgroundCustomizerProp
 
   const applyUpdatedSettings = (next: AppSettings) => {
     setSettings(next);
+  };
+
+  const activeTheme: ThemeMode = settings?.theme ?? 'light';
+
+  const handleSelectTheme = async (theme: ThemeMode) => {
+    try {
+      const updated = await window.lavray.updateSettings({ theme });
+      applyUpdatedSettings(updated);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update browser theme.');
+    }
   };
 
   const handleUploadFromDevice = async () => {
@@ -188,6 +201,76 @@ export const SearchBackgroundCustomizer: React.FC<SearchBackgroundCustomizerProp
 
   return (
     <div data-testid="search-bg-customizer" className="space-y-4">
+      {compact && (
+        <div
+          data-testid="browser-theme-picker"
+          className="space-y-2.5 rounded-xl border border-lavray-border/80 bg-lavray-surface/65 p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11.5px] font-semibold text-lavray-text">Browser Color Theme</span>
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  { id: 'light', label: 'Light' },
+                  { id: 'dark', label: 'Dark' },
+                  { id: 'system', label: 'System' }
+                ] as const
+              ).map((base) => {
+                const isSelected = activeTheme === base.id;
+                return (
+                  <button
+                    key={base.id}
+                    type="button"
+                    data-theme-pill={base.id}
+                    aria-pressed={isSelected}
+                    onClick={() => void handleSelectTheme(base.id)}
+                    className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                      isSelected
+                        ? 'border-lavray-accent bg-lavray-accent/15 text-lavray-accent'
+                        : 'border-lavray-border bg-lavray-bg/70 text-lavray-secondary hover:text-lavray-text'
+                    }`}
+                  >
+                    {base.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            {BROWSER_THEMES.map((theme) => {
+              const isSelected = activeTheme === theme.id;
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  data-theme-pill={theme.id}
+                  aria-pressed={isSelected}
+                  onClick={() => void handleSelectTheme(theme.id)}
+                  className={`group flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
+                    isSelected
+                      ? 'border-lavray-accent bg-lavray-accent/12 ring-1 ring-lavray-accent/35'
+                      : 'border-lavray-border/80 bg-lavray-bg/60 hover:border-lavray-border-strong'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 rounded-full border border-white/25 shadow-sm"
+                    style={{
+                      background: `linear-gradient(135deg, ${theme.swatch[1]} 0%, ${theme.swatch[0]} 55%, ${theme.swatch[2]} 100%)`
+                    }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[11px] font-semibold text-lavray-text">{theme.name}</div>
+                  </div>
+                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-lavray-accent" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Error / Missing stored file banner */}
       {(errorMsg || assetMissing) && (
         <div

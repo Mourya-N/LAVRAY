@@ -51,7 +51,7 @@ export const SearchBackgroundModal: React.FC<SearchBackgroundModalProps> = ({
           onClose();
         }
       }}
-      className="glass-popover lavray-popover-enter backdrop:bg-black/30 backdrop:backdrop-blur-sm m-auto w-[92vw] max-w-[440px] rounded-2xl border p-0 text-lavray-text shadow-2xl"
+      className="glass-popover lavray-popover-enter backdrop:bg-black/30 backdrop:backdrop-blur-sm m-auto w-[92vw] max-w-[520px] rounded-2xl border p-0 text-lavray-text shadow-2xl"
     >
       <div className="flex items-center justify-between border-b border-lavray-border px-4 py-3">
         <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export const SearchBackgroundModal: React.FC<SearchBackgroundModalProps> = ({
         </div>
       </div>
 
-      <div className="p-4">
+      <div className="max-h-[82vh] overflow-y-auto p-4">
         <SearchBackgroundCustomizer compact onPreviewChange={onPreviewChange} onClose={onClose} />
       </div>
     </dialog>

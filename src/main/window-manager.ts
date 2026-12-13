@@ -1,6 +1,7 @@
 import { BrowserWindow, Menu, app, nativeTheme, type MenuItemConstructorOptions } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isBrowserThemeDark, type ThemeMode } from '@shared/themes';
 import type { PlatformRepository } from '@main/db/repositories/platform-repo';
 import type { PrivateSessionManager } from './browser/private-session';
 import type { SessionRestoreService } from './browser/session-restore';
@@ -51,8 +52,8 @@ export class WindowManager {
       partitionId = this.privateSessionManager.createEphemeralSession().partitionId;
     }
 
-    const savedTheme = this.platformRepo.getSetting<'light' | 'dark' | 'system'>('ui.theme', 'light');
-    const isDarkWindow = savedTheme === 'dark' || (savedTheme === 'system' && nativeTheme.shouldUseDarkColors);
+    const savedTheme = this.platformRepo.getSetting<ThemeMode>('ui.theme', 'light');
+    const isDarkWindow = isBrowserThemeDark(savedTheme, nativeTheme.shouldUseDarkColors);
 
     const iconCandidates = [
       path.join(app.getAppPath(), 'assets/icon.png'),

@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
+import { getBrowserTheme, isBrowserThemeDark } from '@shared/themes';
 import { useLavrayStore } from './store/useLavrayStore';
 import { TabBar } from './components/TabBar';
 import { AddressBar } from './components/AddressBar';
@@ -244,21 +245,56 @@ export const App: React.FC = () => {
     applyLiquidGlassTokens(settings?.liquidGlassPreset, settings?.liquidGlassIntensity);
   }, [settings?.liquidGlassPreset, settings?.liquidGlassIntensity]);
 
-  // Theme application (light default)
+  // Theme application (light default + browser-wide studio color themes)
   useEffect(() => {
     const theme = settings?.theme ?? 'light';
     const root = document.documentElement;
-    const apply = (dark: boolean) => {
+    const customTheme = getBrowserTheme(theme);
+    const themeVarKeys = [
+      '--lavray-bg',
+      '--lavray-shell',
+      '--lavray-surface',
+      '--lavray-elevated',
+      '--lavray-hover',
+      '--lavray-border',
+      '--lavray-border-strong',
+      '--lavray-text',
+      '--lavray-secondary',
+      '--lavray-muted',
+      '--lavray-accent',
+      '--lavray-accent-fg',
+      '--lavray-periwinkle',
+      '--lavray-cyan',
+      '--lavray-lavender',
+      '--lavray-glass-tint',
+      '--lavray-glass-tint-secondary',
+      '--lavray-glass-tint-subtle',
+      '--lavray-glass-rim',
+      '--lavray-theme-ambient'
+    ];
+
+    const applyTheme = (dark: boolean) => {
       root.classList.toggle('dark', dark);
+      root.setAttribute('data-lavray-theme', theme);
+      for (const k of themeVarKeys) {
+        root.style.removeProperty(k);
+      }
+      if (customTheme) {
+        for (const [k, v] of Object.entries(customTheme.cssVars)) {
+          root.style.setProperty(k, v);
+        }
+        root.style.setProperty('--lavray-theme-ambient', customTheme.ambientGradient);
+      }
     };
+
     if (theme === 'system') {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      apply(mq.matches);
-      const handler = (e: MediaQueryListEvent) => apply(e.matches);
+      applyTheme(mq.matches);
+      const handler = (e: MediaQueryListEvent) => applyTheme(e.matches);
       mq.addEventListener('change', handler);
       return () => mq.removeEventListener('change', handler);
     }
-    apply(theme === 'dark');
+    applyTheme(isBrowserThemeDark(theme, false));
     return undefined;
   }, [settings?.theme]);
 

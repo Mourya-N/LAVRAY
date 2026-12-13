@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { VpnSettingsSection } from './VpnSettingsSection';
 import { SearchBackgroundCustomizer } from '../SearchBackgroundCustomizer';
+import { BROWSER_THEMES } from '@shared/themes';
 import {
   LIQUID_GLASS_PRESET_INTENSITY,
   type AppSettings,
@@ -263,6 +264,58 @@ export const SettingsView: React.FC = () => {
                         </button>
                       );
                     })}
+                  </div>
+
+                  <div className="pt-2">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-[11.5px] font-medium text-lavray-secondary">
+                        Studio Color Themes
+                      </span>
+                      <span className="text-[11px] text-lavray-muted">
+                        Applied across the entire browser
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {BROWSER_THEMES.map((theme) => {
+                        const active = local.theme === theme.id;
+                        return (
+                          <button
+                            key={theme.id}
+                            type="button"
+                            data-theme-option={theme.id}
+                            aria-pressed={active}
+                            onClick={() => void update({ theme: theme.id })}
+                            className={`group rounded-xl border p-2.5 text-left transition-all ${
+                              active
+                                ? 'border-lavray-accent bg-lavray-surface ring-2 ring-lavray-accent/20'
+                                : 'border-lavray-border bg-lavray-surface hover:border-lavray-border-strong'
+                            }`}
+                          >
+                            <div
+                              className="mb-2 h-9 w-full rounded-lg border border-white/15 p-1.5 shadow-inner"
+                              style={{ background: theme.ambientGradient }}
+                            >
+                              <div
+                                className="h-2 w-10 rounded-full"
+                                style={{ backgroundColor: theme.swatch[0] }}
+                              />
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: theme.swatch[0] }}
+                              />
+                              <span className="truncate text-[11.5px] font-semibold text-lavray-text">
+                                {theme.name}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 truncate text-[10px] text-lavray-muted">
+                              {theme.description}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 

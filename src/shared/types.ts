@@ -1,8 +1,8 @@
 export * from './cloud-types';
 export * from './vpn-types';
+export * from './themes';
 import type { CloudConsentSettings } from './cloud-types';
-
-export type ThemeMode = 'light' | 'dark' | 'system';
+import type { ThemeMode } from './themes';
 
 export type LiquidGlassPreset = 'extreme' | 'balanced' | 'minimal' | 'off';
 

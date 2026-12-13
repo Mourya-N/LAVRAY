@@ -328,6 +328,17 @@ html[data-glass-preset='off'] .lavray-overlay-scrim {
     );
 }
 
+/* Browser-wide Studio Color Themes (applied across chrome, tabs, sidebar, HAYA & search canvases) */
+html[data-lavray-theme]:not([data-lavray-theme='light']):not([data-lavray-theme='dark']):not([data-lavray-theme='system']) .lavray-app-shell {
+  background-color: rgb(var(--lavray-bg) / 0.88);
+  background-image: var(--lavray-theme-ambient, none);
+}
+
+html[data-lavray-theme]:not([data-lavray-theme='light']):not([data-lavray-theme='dark']):not([data-lavray-theme='system']) .glass-ambient-canvas {
+  background-color: rgb(var(--lavray-bg));
+  background-image: var(--lavray-theme-ambient);
+}
+
 /* Dark mode border & specular rim calibration (deep obsidian glass) */
 html.dark .glass-liquid,
 html.dark .glass-primary {
