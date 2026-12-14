@@ -9,7 +9,7 @@ LAVRAY Browser is an AI-native desktop web browser built with Electron (`WebCont
 ## Core Capabilities
 
 - **Full Desktop Browser**: Multi-tab `WebContentsView` architecture, horizontal & vertical tabs, color-coded tab groups, pinning, muting, renaming, duplicate, closed-tab restore, tab search, command palette (`Cmd/Ctrl+K`), omnibox with history/bookmark/search suggestions, HTTPS security indicator, zoom, find-in-page, HTML5 video fullscreen support, print, DevTools, view source, Readability-based Reading Mode, crash-safe Session Restore, isolated Private Windows, Download Manager with safety checks, and `webRequest` + cosmetic/scriptlet Ad & Tracker Blocker.
-- **HAYAGRIVA (HAYA) Autonomous AI Agent**: Operates real browser tabs via CDP (`webContents.debugger`), Accessibility Tree, DOM (including Shadow DOM & same-origin iframes), and Set-of-Marks screenshots across **Ask**, **Assist**, **Agent**, and **Takeover** modes, with voice input, multimodal attachments, and multi-tab cross-tab intelligence.
+- **HAYAGRIVA (HAYA) Autonomous AI Agent**: Operates real browser tabs via CDP (`webContents.debugger`), Accessibility Tree, DOM (including Shadow DOM & same-origin iframes), and Set-of-Marks screenshots across **Ask**, **Assist**, **Agent**, and **Takeover** modes, with voice input, multimodal vision (`haya-v2:latest` / `gemma4:e4b`), hybrid model routing, time-sensitive live retrieval, profile-scoped bookmark/history/tab-group tools, and multi-tab cross-tab intelligence.
 - **LAVRAY Intelligent Search**: Hybrid local-first SQLite FTS5 personal index combined with web discovery, controlled web crawling, instant tools, voice search, and grounded AI answers with citations.
 - **Browser-Wide Studio & Image-Adaptive Themes**: Includes Light, Dark, System, 8 built-in Studio Color Themes (`Midnight Horizon`, `Lavender Dusk`, `Nordic Slate`, `Orchid Glow`, `Emerald Aurora`, `Crimson Velvet`, `Lavender Mist`, `Ocean Frost`), and automatic **Image-Adaptive Theming** that calibrates the entire browser palette from any uploaded Search/New Tab background image.
 - **Customizable Search & New Tab Page**: Upload custom PNG/JPG/WebP/GIF/AVIF wallpapers with live preview, dimming, and blur controls, plus dynamic **Search Page Cards** toggles in **Customize** for **Frequently Visited**, **Workspaces**, **Ads & Tracker Stats**, and **Quick Shortcuts** (with custom shortcut add/remove).
@@ -54,6 +54,23 @@ npm start
 1. Open **Menu → Settings** inside LAVRAY Browser (or set `GEMINI_API_KEY` in the environment for CLI/development).
 2. Configure **Google Gemini** or a **Self-Hosted OpenAI-Compatible** endpoint (e.g. Ollama / vLLM / llama.cpp).
 3. LAVRAY encrypts API keys and VPN/account secrets using Electron `safeStorage` (`lavray-secrets.enc` in `userData`) and never writes them to `localStorage`, cookies, logs, or plaintext config.
+
+## HAYA Local Model, Dataset & Benchmark
+
+LAVRAY supports local Ollama inference with automatic vision routing and `reasoning_effort: "none"` handling for thinking-capable models (`gemma4:e4b`, `haya-v2:latest`).
+
+```bash
+# Build the upgraded local HAYA v2 Ollama model (from gemma4:e4b, Apache 2.0)
+ollama create haya-v2:latest -f training/haya-agent/Modelfile.haya-v2
+
+# Regenerate the unified 207-example multi-domain v3 dataset (train / valid / eval)
+npm run haya:dataset
+
+# Run the 20-case live Ollama intelligence, coding, tool-use, vision & safety benchmark
+node scripts/eval-haya-benchmark.mjs
+```
+
+On Apple Silicon M4 (16 GB unified memory), `haya-v2:latest` scores **19/20 (95.0%)** at **42.7 tok/s** (`9.50 GB` VRAM) compared to **13/19 (68.4%)** for `haya-agent:v1` (`38.5 tok/s`, `2.32 GB` VRAM, vision skipped).
 
 ## Testing & Packaging
 
