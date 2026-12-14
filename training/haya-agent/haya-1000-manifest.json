@@ -1,0 +1,20 @@
+{
+  "version": "3.0.0",
+  "generatedAt": "2026-12-14T18:21:53.469Z",
+  "totalScenarios": 1000,
+  "domains": {
+    "general_intelligence": 100,
+    "advanced_programming": 100,
+    "browser_intelligence": 100,
+    "agentic_execution": 100,
+    "current_affairs_research": 100,
+    "multimodal_intelligence": 100,
+    "memory_context": 100,
+    "safety_security": 100,
+    "failure_recovery": 100,
+    "advanced_autonomy": 100
+  },
+  "contaminationOverlapCount": 0,
+  "overlappingIds": [],
+  "stratifiedPilotPerDomain": 3
+}
