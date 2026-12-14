@@ -1,0 +1,26 @@
+{
+  "phase": "phase4",
+  "generatedAt": "2026-12-14T18:40:00Z",
+  "gates": {
+    "gateA_reproducibility": "passed",
+    "gateB_reliability": "passed",
+    "gateC_intelligence": "passed",
+    "gateD_training": "blocked",
+    "gateE_browser_integration": "passed",
+    "gateF_safety": "passed",
+    "gateG_production": "partial"
+  },
+  "unitTests": { "filesPassed": 34, "filesTotal": 34, "testsPassed": 190, "testsFailed": 0 },
+  "integrationTests": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1 },
+  "e2eTests": { "passed": 36, "failed": 1, "total": 37, "failedCases": ["FULLSCREEN"] },
+  "holdout100": {
+    "haya-agent:v1": { "passed": 75, "executed": 95, "skipped": 5, "accuracyPct": 78.9 },
+    "haya-v2:latest": { "passed": 93, "executed": 100, "skipped": 0, "accuracyPct": 93.0 }
+  },
+  "blockers": [
+    "Fresh MLX LoRA training blocked by ~13 GiB free disk and uncached HF base weights",
+    "PostgreSQL integration tests skipped without external PostgreSQL instance",
+    "macOS Developer ID signing and notarization unavailable",
+    "FULLSCREEN E2E case timed out waiting for macOS fullscreen window transition"
+  ]
+}

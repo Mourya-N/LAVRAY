@@ -33,7 +33,7 @@ import { ContextManager } from './context-manager';
 import { CostTracker } from './cost-tracker';
 import { isTimeSensitiveQuery, modelSupportsVision as isVisionCapableModel } from './model-router';
 import { AgentPlanner } from './planner';
-import { RecoveryMonitor } from './recovery';
+import { classifyToolFailure, RecoveryMonitor } from './recovery';
 import type { ToolExecutionContext, ToolRegistry } from './tool-registry';
 import { ActionVerifier } from './verifier';
 
@@ -1227,12 +1227,30 @@ export class AgentOrchestrator {
 
         const stepId = randomUUID();
         const screenshotHolder: { meta: { id: string; path: string } | null } = { meta: null };
-        toolCtx.onScreenshotCaptured = (b64, url, w, h) => {
-          screenshotHolder.meta = this.saveScreenshotFile(run, stepId, b64, url, w, h);
-        };
+        const argsKey = JSON.stringify(fnCall.args);
+        const dupGuard = recovery.shouldBlockDuplicateFailure(fnCall.name, argsKey);
 
-        const execResult = await this.toolRegistry.invoke(fnCall.name, fnCall.args, toolCtx);
-        toolCtx.onScreenshotCaptured = undefined;
+        let execResult: Awaited<ReturnType<ToolRegistry['invoke']>>;
+        if (dupGuard.block) {
+          execResult = {
+            validated: false,
+            permissionTier: 'read_only',
+            permissionDecision: 'denied',
+            durationMs: 0,
+            outcome: {
+              success: false,
+              error: dupGuard.reason || 'Duplicate failed action blocked'
+            }
+          };
+        } else {
+          toolCtx.onScreenshotCaptured = (b64, url, w, h) => {
+            screenshotHolder.meta = this.saveScreenshotFile(run, stepId, b64, url, w, h);
+          };
+          execResult = await this.toolRegistry.invoke(fnCall.name, fnCall.args, toolCtx);
+          toolCtx.onScreenshotCaptured = undefined;
+        }
+
+        const failureClass = execResult.outcome.success ? null : classifyToolFailure(execResult.outcome.error);
 
         const verification = this.verifier.verifyToolStep({
           subgoal: currentSubgoal,
@@ -1253,9 +1271,10 @@ export class AgentOrchestrator {
 
         recovery.record({
           toolName: fnCall.name,
-          argsKey: JSON.stringify(fnCall.args),
+          argsKey,
           url: lastPerception?.url || '',
-          success: execResult.outcome.success
+          success: execResult.outcome.success,
+          failureKind: failureClass?.kind
         });
 
         const loopCheck = recovery.analyze();
@@ -1310,6 +1329,8 @@ export class AgentOrchestrator {
                   success: execResult.outcome.success,
                   data: execResult.outcome.data ?? null,
                   error: execResult.outcome.error ?? null,
+                  failureKind: failureClass?.kind ?? null,
+                  recoveryHint: failureClass?.recoveryHint ?? null,
                   verification: verification.outcome,
                   evidence: verification.evidence
                 }

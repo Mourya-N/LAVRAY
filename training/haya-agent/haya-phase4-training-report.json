@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-14T18:36:40.693Z",
+  "status": "blocked",
+  "reason": "Available root disk space (~13 GiB) is insufficient to safely download Qwen2.5-3B-Instruct or Gemma 4 E4B HF weights, run MLX LoRA checkpoints, fuse, and export GGUF without exhausting disk.",
+  "pipelineReady": true,
+  "scripts": [
+    "training/haya-agent/train_mlx.sh",
+    "training/haya-agent/lora_config.yaml",
+    "scripts/generate-haya-dataset.mjs"
+  ],
+  "datasetRecords": 153,
+  "learnedWeightsProducedInPhase4": false
+}

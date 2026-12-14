@@ -1902,6 +1902,7 @@ app.whenReady().then(async () => {
     if (win.isMinimized()) win.restore();
     win.show();
     win.focus();
+    await new Promise((r) => setTimeout(r, 150));
     // 1. User-Agent should be cleaned of Electron/LAVRAY tokens for streaming player compatibility
     const ua = app.userAgentFallback;
     assert.equal(/\bElectron\//i.test(ua), false, `Expected Electron token stripped from UA: ${ua}`);
