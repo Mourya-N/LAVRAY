@@ -140,6 +140,12 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
 
     const displayTitle = getTabTitle(tab);
 
+    const activeTabSurface =
+      'bg-lavray-accent text-lavray-accent-fg border-lavray-accent shadow-lavray-tab';
+
+    const inactiveTabSurface =
+      'text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text';
+
     return (
       <React.Fragment key={tab.id}>
         {groupHeaderChip}
@@ -168,20 +174,18 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
           className={`group app-no-drag relative flex items-center gap-2 select-none cursor-pointer transition-all duration-150 ease-lavray ${
             vertical
               ? `w-full rounded-xl px-2.5 h-8 ${
-                  active
-                    ? 'glass-liquid border text-lavray-text shadow-lavray-tab'
-                    : 'text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
+                  active ? `${activeTabSurface} border` : inactiveTabSurface
                 }`
               : tab.isPinned
               ? `h-[32px] mt-auto px-2.5 ${
                   active
-                    ? 'glass-liquid rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
-                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
+                    ? `${activeTabSurface} rounded-t-[10px] border-x border-t -mb-[1px] pb-[1px] z-10`
+                    : `my-auto rounded-lg ${inactiveTabSurface}`
                 }`
               : `h-[32px] w-44 min-w-[116px] max-w-[208px] px-2.5 ${
                   active
-                    ? 'glass-liquid mt-auto rounded-t-[10px] border-x border-t text-lavray-text -mb-[1px] pb-[1px] z-10 shadow-lavray-tab'
-                    : 'my-auto rounded-lg text-lavray-secondary hover:bg-lavray-hover/40 hover:text-lavray-text'
+                    ? `${activeTabSurface} mt-auto rounded-t-[10px] border-x border-t -mb-[1px] pb-[1px] z-10`
+                    : `my-auto rounded-lg ${inactiveTabSurface}`
                 }`
           }`}
           style={
@@ -193,7 +197,11 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
           {/* Favicon / Loader / Monogram */}
           <div className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
             {tab.isLoading ? (
-              <span className="h-3 w-3 rounded-full border-[1.5px] border-lavray-accent border-t-transparent animate-spin" />
+              <span
+                className={`h-3 w-3 rounded-full border-[1.5px] border-t-transparent animate-spin ${
+                  active ? 'border-lavray-accent-fg' : 'border-lavray-accent'
+                }`}
+              />
             ) : tab.favicon ? (
               <img src={tab.favicon} alt="" className="h-3.5 w-3.5 rounded-[3px] object-contain" />
             ) : (
@@ -248,7 +256,7 @@ export const TabBar: React.FC<TabBarProps> = ({ vertical }) => {
               aria-label="Close tab"
               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] transition-opacity duration-150 ${
                 active
-                  ? 'opacity-65 hover:opacity-100 hover:bg-lavray-elevated text-lavray-secondary hover:text-lavray-text'
+                  ? 'opacity-80 hover:opacity-100 hover:bg-white/20 text-lavray-accent-fg'
                   : 'opacity-0 group-hover:opacity-75 hover:!opacity-100 hover:bg-lavray-hover text-lavray-muted hover:text-lavray-text'
               }`}
             >
