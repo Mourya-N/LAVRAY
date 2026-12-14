@@ -1288,6 +1288,7 @@ export function registerAllBrowserTools(
             sourceProvider: r.sourceProvider,
             publishedAt: r.publishedAt,
             relevanceScore: r.relevanceScore,
+            contentScope: r.scholarly?.abstract ? 'abstract' : 'snippet',
             scholarly: r.scholarly ?? null,
             evidenceText: wrappedText
           };

@@ -389,6 +389,10 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
       stream: streaming
     };
 
+    if (/gemma4|haya-v2|deepseek-r1|qwq/i.test(request.model)) {
+      bodyPayload.reasoning_effort = 'none';
+    }
+
     if (streaming) {
       bodyPayload.stream_options = { include_usage: true };
     }

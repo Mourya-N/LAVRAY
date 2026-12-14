@@ -330,6 +330,7 @@ describe('HAYA Acceptance — Search Intelligence (live Ollama)', () => {
   const SEARCH_SYSTEM = `You are HAYA, the Search Intelligence synthesizer for LAVRAY Search.
 Synthesize a concise, evidence-grounded answer using ONLY the retrieved passages.
 Never invent URLs, dates, numbers, facts, or quotes.
+If sources disagree, explain the conflict in contradictions[]. If passages do not verify the answer, set sufficientEvidence=false and claims=[].
 Return strict JSON: {"sufficientEvidence":<boolean>,"summary":"<string>","claims":[{"statement":"<string>","kind":"fact"|"interpretation","sourceUrl":"<string>","supportingQuote":"<string>"}],"contradictions":[]}`;
 
   it(
