@@ -461,14 +461,13 @@ export class TabManager {
       syncNavFlags();
       if (!info.isPrivate && !url.startsWith('data:') && url !== 'about:blank' && !url.startsWith('lavray://')) {
         this.browserRepo.recordVisit(url, info.title, info.favicon, this.profileScopeResolver(), {
-          sourceDeviceId: this.deviceIdResolver(),
-          skipIncrementIfRecentMs: 2500
+          sourceDeviceId: this.deviceIdResolver()
         });
       }
       this.emitState(info.windowId);
     });
 
-    wc.on('did-navigate-in-page', (_ev, url) => {
+    wc.on('did-navigate-in-page', (_ev, url, isMainFrame) => {
       const prevUrl = info.url;
       if (!(url === 'about:blank' && isInternalLavrayUrl(info.url))) {
         info.url = url;
@@ -477,6 +476,7 @@ export class TabManager {
       applyAdBlockPageProtections();
       syncNavFlags();
       if (
+        isMainFrame &&
         !info.isPrivate &&
         url !== prevUrl &&
         !url.startsWith('data:') &&
@@ -484,8 +484,7 @@ export class TabManager {
         !url.startsWith('lavray://')
       ) {
         this.browserRepo.recordVisit(url, info.title, info.favicon, this.profileScopeResolver(), {
-          sourceDeviceId: this.deviceIdResolver(),
-          skipIncrementIfRecentMs: 5000
+          sourceDeviceId: this.deviceIdResolver()
         });
       }
       this.emitState(info.windowId);
@@ -499,10 +498,7 @@ export class TabManager {
       }
       info.title = title || info.url;
       if (!info.isPrivate && info.url && !info.url.startsWith('data:') && info.url !== 'about:blank' && !info.url.startsWith('lavray://')) {
-        this.browserRepo.recordVisit(info.url, info.title, info.favicon, this.profileScopeResolver(), {
-          sourceDeviceId: this.deviceIdResolver(),
-          skipIncrementIfRecentMs: 60_000
-        });
+        this.browserRepo.updateHistoryMetadata(info.url, info.title, info.favicon, this.profileScopeResolver());
       }
       this.emitState(info.windowId);
     });

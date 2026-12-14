@@ -120,6 +120,14 @@ export class BrowserRepository {
         );
       // Clear any tombstone if the user revisited the URL
       this.clearTombstone(scope, 'history', String(existing.id));
+      if (shouldIncrement) {
+        this.db
+          .prepare(
+            `INSERT INTO history_visits (id, history_id, profile_scope, url, title, search_query, visited_at, source_device_id, deleted_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+          )
+          .run(randomUUID(), existing.id, scope, url, resolvedTitle, searchQuery, now, options?.sourceDeviceId ?? null);
+      }
       return {
         id: String(existing.id),
         url,
@@ -160,6 +168,13 @@ export class BrowserRepository {
         options?.sourceDeviceId ?? null,
         syncState
       );
+
+    this.db
+      .prepare(
+        `INSERT INTO history_visits (id, history_id, profile_scope, url, title, search_query, visited_at, source_device_id, deleted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+      )
+      .run(randomUUID(), id, scope, url, title || url, searchQuery, now, options?.sourceDeviceId ?? null);
 
     return {
       id,
@@ -304,7 +319,19 @@ export class BrowserRepository {
     return rows.map((r) => this.mapHistoryRow(r));
   }
 
-  deleteHistoryItem(id: string, scope?: string): boolean {
+  updateHistoryMetadata(url: string, title?: string | null, favicon?: string | null, scope = 'local'): void {
+    const existing = this.db
+      .prepare('SELECT id, title, favicon FROM history WHERE profile_scope = ? AND url = ? AND deleted_at IS NULL')
+      .get(scope, url) as { id: string; title: string; favicon: string | null } | undefined;
+    if (!existing) return;
+    const nextTitle = title?.trim() || existing.title;
+    const nextFavicon = favicon ?? existing.favicon;
+    this.db
+      .prepare('UPDATE history SET title = ?, favicon = ?, updated_at = ? WHERE id = ?')
+      .run(nextTitle, nextFavicon, Date.now(), existing.id);
+  }
+
+  deleteHistoryItem(id: string, scope?: string, opts?: { fromSync?: boolean }): boolean {
     const existing = (scope
       ? this.db.prepare('SELECT id, profile_scope FROM history WHERE id = ? AND profile_scope = ?').get(id, scope)
       : this.db.prepare('SELECT id, profile_scope FROM history WHERE id = ?').get(id)) as
@@ -315,13 +342,16 @@ export class BrowserRepository {
     this.db
       .prepare('UPDATE history SET deleted_at = ?, updated_at = ? WHERE id = ?')
       .run(now, now, existing.id);
-    if (existing.profile_scope !== 'local') {
+    this.db
+      .prepare('UPDATE history_visits SET deleted_at = ? WHERE history_id = ? AND profile_scope = ?')
+      .run(now, existing.id, existing.profile_scope);
+    if (existing.profile_scope !== 'local' && !opts?.fromSync) {
       this.recordTombstone(existing.profile_scope, 'history', existing.id, now);
     }
     return true;
   }
 
-  clearHistory(beforeMs?: number, scope = 'local'): string[] {
+  clearHistory(beforeMs?: number, scope = 'local', opts?: { fromSync?: boolean }): string[] {
     const now = Date.now();
     const rows = (beforeMs
       ? this.db
@@ -339,12 +369,18 @@ export class BrowserRepository {
         this.db
           .prepare('UPDATE history SET deleted_at = ?, updated_at = ? WHERE profile_scope = ? AND last_visited_at >= ?')
           .run(now, now, scope, beforeMs);
+        this.db
+          .prepare('UPDATE history_visits SET deleted_at = ? WHERE profile_scope = ? AND visited_at >= ?')
+          .run(now, scope, beforeMs);
       } else {
         this.db
           .prepare('UPDATE history SET deleted_at = ?, updated_at = ? WHERE profile_scope = ?')
           .run(now, now, scope);
+        this.db
+          .prepare('UPDATE history_visits SET deleted_at = ? WHERE profile_scope = ?')
+          .run(now, scope);
       }
-      if (scope !== 'local') {
+      if (scope !== 'local' && !opts?.fromSync) {
         for (const id of ids) {
           this.recordTombstone(scope, 'history', id, now);
         }
@@ -472,7 +508,17 @@ export class BrowserRepository {
     return Number(row?.cnt ?? 0);
   }
 
-  clearSearchHistory(scope = 'local'): string[] {
+  deleteSearchHistoryItem(id: string, scope = 'local', opts?: { fromSync?: boolean }): void {
+    const now = Date.now();
+    this.db
+      .prepare('UPDATE local_search_history SET deleted_at = ?, updated_at = ? WHERE id = ? AND profile_scope = ?')
+      .run(now, now, id, scope);
+    if (scope !== 'local' && !opts?.fromSync) {
+      this.recordTombstone(scope, 'search_history', id, now);
+    }
+  }
+
+  clearSearchHistory(scope = 'local', opts?: { fromSync?: boolean }): string[] {
     const now = Date.now();
     const rows = this.db
       .prepare('SELECT id FROM local_search_history WHERE profile_scope = ? AND deleted_at IS NULL')
@@ -482,7 +528,7 @@ export class BrowserRepository {
       this.db
         .prepare('UPDATE local_search_history SET deleted_at = ?, updated_at = ? WHERE profile_scope = ?')
         .run(now, now, scope);
-      if (scope !== 'local') {
+      if (scope !== 'local' && !opts?.fromSync) {
         for (const id of ids) {
           this.recordTombstone(scope, 'search_history', id, now);
         }
@@ -704,7 +750,7 @@ export class BrowserRepository {
     };
   }
 
-  deleteBookmark(id: string, scope?: string): void {
+  deleteBookmark(id: string, scope?: string, opts?: { fromSync?: boolean }): void {
     const existing = (scope
       ? this.db.prepare('SELECT id, profile_scope FROM bookmarks WHERE id = ? AND profile_scope = ?').get(id, scope)
       : this.db.prepare('SELECT id, profile_scope FROM bookmarks WHERE id = ?').get(id)) as
@@ -713,7 +759,7 @@ export class BrowserRepository {
     if (!existing) return;
     const now = Date.now();
     this.db.prepare('UPDATE bookmarks SET deleted_at = ?, updated_at = ? WHERE id = ?').run(now, now, existing.id);
-    if (existing.profile_scope !== 'local') {
+    if (existing.profile_scope !== 'local' && !opts?.fromSync) {
       this.recordTombstone(existing.profile_scope, 'bookmark', existing.id, now);
     }
   }
@@ -825,7 +871,7 @@ export class BrowserRepository {
     };
   }
 
-  deleteBookmarkFolder(id: string, scope = 'local'): void {
+  deleteBookmarkFolder(id: string, scope = 'local', opts?: { fromSync?: boolean }): void {
     const now = Date.now();
     const tx = this.db.transaction(() => {
       this.db
@@ -834,11 +880,67 @@ export class BrowserRepository {
       this.db
         .prepare('UPDATE bookmark_folders SET deleted_at = ?, updated_at = ? WHERE id = ? AND profile_scope = ?')
         .run(now, now, id, scope);
-      if (scope !== 'local') {
+      if (scope !== 'local' && !opts?.fromSync) {
         this.recordTombstone(scope, 'bookmark_folder', id, now);
       }
     });
     tx();
+  }
+
+  // --- Synced Tab Groups ---
+  upsertSyncedTabGroup(
+    group: {
+      id: string;
+      title: string;
+      color: string;
+      collapsed: boolean;
+      windowId?: number;
+      orderIndex?: number;
+      createdAt?: number;
+      updatedAt?: number;
+    },
+    scope: string
+  ): void {
+    const now = group.updatedAt || group.createdAt || Date.now();
+    const existing = this.db
+      .prepare('SELECT * FROM tab_groups WHERE profile_scope = ? AND id = ?')
+      .get(scope, group.id) as Record<string, unknown> | undefined;
+    if (existing) {
+      if (existing.deleted_at && Number(existing.deleted_at) >= now) return;
+      if (Number(existing.updated_at || existing.created_at) > now) return;
+      this.db
+        .prepare(
+          'UPDATE tab_groups SET title = ?, color = ?, collapsed = ?, order_index = ?, updated_at = ?, deleted_at = NULL WHERE id = ?'
+        )
+        .run(group.title, group.color, group.collapsed ? 1 : 0, group.orderIndex ?? 0, now, group.id);
+      return;
+    }
+    this.db
+      .prepare(
+        `INSERT INTO tab_groups (id, profile_scope, title, color, collapsed, window_id, order_index, created_at, updated_at, deleted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+      )
+      .run(
+        group.id,
+        scope,
+        group.title,
+        group.color,
+        group.collapsed ? 1 : 0,
+        group.windowId ?? 1,
+        group.orderIndex ?? 0,
+        group.createdAt || now,
+        now
+      );
+  }
+
+  deleteTabGroupRecord(id: string, scope = 'local', opts?: { fromSync?: boolean }): void {
+    const now = Date.now();
+    this.db
+      .prepare('UPDATE tab_groups SET deleted_at = ?, updated_at = ? WHERE id = ? AND profile_scope = ?')
+      .run(now, now, id, scope);
+    if (scope !== 'local' && !opts?.fromSync) {
+      this.recordTombstone(scope, 'tab_group', id, now);
+    }
   }
 
   // --- Sync Tombstones ---

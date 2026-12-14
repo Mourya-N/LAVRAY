@@ -1933,7 +1933,14 @@ app.whenReady().then(async () => {
     const baselineRightInset = Math.max(0, contentW - normalBounds.x - normalBounds.width);
 
     // 3. Enter HTML5 fullscreen with a real user gesture -> WebContentsView fills full content area
-    await fsWc.executeJavaScript(`document.getElementById('player-container').requestFullscreen()`, true);
+    fsWc.focus();
+    await Promise.race([
+      fsWc.executeJavaScript(
+        `document.getElementById('player-container').requestFullscreen().catch((e) => console.error('[FS_ERR]', e?.message || e))`,
+        true
+      ),
+      new Promise((r) => setTimeout(r, 4000))
+    ]);
     await waitForCondition(async () => {
       const activeId = await fsWc.executeJavaScript(`document.fullscreenElement?.id || null`);
       return activeId === 'player-container' && tabManager.isTabInHtmlFullscreen(win.id, fsTab.id);
@@ -1955,7 +1962,10 @@ app.whenReady().then(async () => {
     assert.equal(fsBounds.height, fsContentH);
 
     // 4. Exit HTML5 fullscreen -> restores normal WebContentsView bounds and non-fullscreen window state
-    await fsWc.executeJavaScript(`document.exitFullscreen()`, true);
+    await Promise.race([
+      fsWc.executeJavaScript(`void document.exitFullscreen().catch(() => {})`, true),
+      new Promise((r) => setTimeout(r, 4000))
+    ]);
     await waitForCondition(async () => {
       const activeId = await fsWc.executeJavaScript(`document.fullscreenElement?.id || null`);
       return activeId === null && !tabManager.isTabInHtmlFullscreen(win.id, fsTab.id);
@@ -1973,7 +1983,10 @@ app.whenReady().then(async () => {
     assert.equal(restoredBounds.height, Math.max(100, restoredH - normalBounds.y));
 
     // 5. Switching away from a fullscreen tab cleanly exits HTML5 fullscreen on the previous tab
-    await fsWc.executeJavaScript(`document.getElementById('player-container').requestFullscreen()`, true);
+    await Promise.race([
+      fsWc.executeJavaScript(`void document.getElementById('player-container').requestFullscreen().catch(() => {})`, true),
+      new Promise((r) => setTimeout(r, 4000))
+    ]);
     await waitForCondition(async () => tabManager.isTabInHtmlFullscreen(win.id, fsTab.id), 5000);
 
     const otherTab = tabManager.createTab(win.id, { url: `${server.baseUrl}/`, activate: true });

@@ -182,6 +182,8 @@ export class BrowserExtensionService {
         throw new Error('Unsupported extension package format (expected .zip or .crx)');
       }
 
+      await this.validateZipArchiveBeforeExtract(zipPath, extractDir);
+
       if (process.platform === 'win32') {
         await execFileAsync('powershell', [
           '-NoProfile',
@@ -471,6 +473,50 @@ export class BrowserExtensionService {
       warnings: m.warnings,
       unsupportedApis: m.unsupportedApis
     };
+  }
+
+  private async validateZipArchiveBeforeExtract(zipPath: string, targetDir: string): Promise<void> {
+    if (process.platform === 'win32') return;
+    const [{ stdout: namesOut }, { stdout: metaOut }] = await Promise.all([
+      execFileAsync('unzip', ['-Z', '-1', zipPath]),
+      execFileAsync('unzip', ['-Z', zipPath])
+    ]);
+    const resolvedTarget = path.resolve(targetDir);
+
+    const entries = namesOut.split(/\r?\n/).filter(Boolean);
+    if (entries.length > 5000) {
+      throw new Error('Extension archive exceeds maximum allowed file count (5000)');
+    }
+    for (const entryName of entries) {
+      if (
+        entryName.startsWith('/') ||
+        entryName.startsWith('\\') ||
+        /^[A-Za-z]:/.test(entryName) ||
+        entryName.split(/[\\/]/).includes('..')
+      ) {
+        throw new Error(`Blocked path traversal entry in extension archive: ${entryName}`);
+      }
+      const dest = path.resolve(resolvedTarget, entryName);
+      if (!dest.startsWith(resolvedTarget + path.sep) && dest !== resolvedTarget) {
+        throw new Error(`Blocked zip-slip entry in extension archive: ${entryName}`);
+      }
+    }
+
+    let totalBytes = 0;
+    for (const line of metaOut.split(/\r?\n/)) {
+      const m = /^([?ldrwxstST-]{10})\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\S+\s+\S+\s+\S+\s+(.+)$/.exec(line);
+      if (!m) continue;
+      const mode = m[1];
+      const size = Number(m[2]);
+      const entryName = m[3];
+      totalBytes += Number.isFinite(size) ? size : 0;
+      if (totalBytes > 200 * 1024 * 1024) {
+        throw new Error('Extension archive exceeds maximum uncompressed size (200 MB)');
+      }
+      if (mode.startsWith('l') || mode.startsWith('b') || mode.startsWith('c') || mode.startsWith('p') || mode.startsWith('s')) {
+        throw new Error(`Disallowed special file or symlink in extension archive: ${entryName}`);
+      }
+    }
   }
 
   private assertNoSymlinks(dir: string): void {

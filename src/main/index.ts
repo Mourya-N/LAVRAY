@@ -419,6 +419,7 @@ app.whenReady().then(async () => {
     () => profileDataService.getActiveScope(),
     () => vault.getOrCreateDeviceId()
   );
+  sessionRestore.setScopeResolver(() => profileDataService.getActiveScope());
   profileDataService.onContextChanged((ctx) => {
     windowManagerRef?.broadcast(IPC_CHANNELS.PROFILE_CONTEXT_CHANGED, ctx);
   });

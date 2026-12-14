@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   AgentStartRunSchema,
+  BookmarkAddSchema,
+  BookmarkFolderCreateSchema,
+  BookmarkFolderUpdateSchema,
+  BookmarkUpdateSchema,
   CloudAuthSchema,
   CloudOAuthSchema,
   ConfirmationRespondSchema,
@@ -14,11 +18,16 @@ import {
   ExtensionIdSchema,
   ExtensionStageIdSchema,
   HistoryClearRangeSchema,
+  HistoryDeleteBatchSchema,
+  HistoryListSchema,
   IPC_CHANNELS,
   LayoutSchema,
   NavGoSchema,
   ProfileMigrationExecuteSchema,
   SearchExecuteSchema,
+  TabGroupAssignSchema,
+  TabGroupCreateSchema,
+  TabGroupUpdateSchema,
   SettingsSetApiKeySchema,
   SearchBackgroundApplySchema,
   SearchBackgroundOptionsSchema,
@@ -398,27 +407,37 @@ export function registerAllIpcHandlers(services: MainServices): void {
 
   handleTrusted(IPC_CHANNELS.TAB_RESTORE_CLOSED, (_e, _p, win) => tabManager.restoreClosedTab(win.id));
   handleTrusted(IPC_CHANNELS.TAB_GROUPS_LIST, () => tabManager.listGroups());
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_CREATE, (_e, p: { title: string; color?: string }, win) =>
-    tabManager.createGroup(String(p.title || 'Group'), p.color, win.id)
-  );
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_UPDATE, (_e, p: { groupId: string; title?: string; color?: string; collapsed?: boolean }) =>
-    tabManager.updateGroup(p.groupId, { title: p.title, color: p.color, collapsed: p.collapsed })
-  );
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_ASSIGN, (_e, p: { tabId: string; groupId: string | null }) =>
-    tabManager.assignTabToGroup(p.tabId, p.groupId)
-  );
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_DELETE, (_e, p: { groupId: string }) =>
-    tabManager.deleteGroup(String(p.groupId))
-  );
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_CLOSE, (_e, p: { groupId: string }) =>
-    tabManager.closeGroup(String(p.groupId))
-  );
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_CREATE, (_e, p, win) => {
+    const data = validateIpcPayload(TabGroupCreateSchema, p ?? {});
+    return tabManager.createGroup(data.title || 'Group', data.color, win.id);
+  });
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_UPDATE, (_e, p) => {
+    const data = validateIpcPayload(TabGroupUpdateSchema, p);
+    return tabManager.updateGroup(data.groupId, {
+      title: data.title,
+      color: data.color,
+      collapsed: data.collapsed
+    });
+  });
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_ASSIGN, (_e, p) => {
+    const data = validateIpcPayload(TabGroupAssignSchema, p);
+    return tabManager.assignTabToGroup(data.tabId, data.groupId);
+  });
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_DELETE, (_e, p: { groupId: string }) => {
+    const { groupId } = validateIpcPayload(TabGroupUpdateSchema.pick({ groupId: true }), p);
+    return tabManager.deleteGroup(groupId);
+  });
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_CLOSE, (_e, p: { groupId: string }) => {
+    const { groupId } = validateIpcPayload(TabGroupUpdateSchema.pick({ groupId: true }), p);
+    return tabManager.closeGroup(groupId);
+  });
   handleTrusted(IPC_CHANNELS.TAB_GROUP_REOPEN_CLOSED, (_e, _p, win) =>
     tabManager.reopenClosedGroup(win.id)
   );
-  handleTrusted(IPC_CHANNELS.TAB_GROUP_REORDER, (_e, p: { groupId: string; newIndex: number }) =>
-    tabManager.reorderGroup(String(p.groupId), Number(p.newIndex ?? 0))
-  );
+  handleTrusted(IPC_CHANNELS.TAB_GROUP_REORDER, (_e, p: { groupId: string; newIndex: number }) => {
+    const { groupId } = validateIpcPayload(TabGroupUpdateSchema.pick({ groupId: true }), p);
+    return tabManager.reorderGroup(groupId, Math.max(0, Number(p?.newIndex ?? 0)));
+  });
   handleTrusted(IPC_CHANNELS.TAB_MOVE_TO_WINDOW, (_e, p: { tabId: string; targetWindowId?: number }) => {
     let targetId = p.targetWindowId;
     if (!targetId) {
@@ -584,25 +603,26 @@ export function registerAllIpcHandlers(services: MainServices): void {
   });
 
   // --- History & Bookmarks (Profile-Scoped) ---
-  handleTrusted(
-    IPC_CHANNELS.HISTORY_LIST,
-    (_e, p: { query?: string; limit?: number; offset?: number; sinceMs?: number; domain?: string }) =>
-      browserRepo.searchHistory(
-        p?.query ?? '',
-        Math.min(500, Math.max(1, Number(p?.limit ?? 150))),
-        p?.sinceMs,
-        getActiveScope(),
-        Math.max(0, Number(p?.offset ?? 0)),
-        p?.domain
-      )
-  );
-  handleTrusted(IPC_CHANNELS.HISTORY_DELETE, (_e, p: { id: string }) =>
-    browserRepo.deleteHistoryItem(p.id, getActiveScope())
-  );
-  handleTrusted(IPC_CHANNELS.HISTORY_DELETE_BATCH, (_e, p: { ids: string[] }) => {
+  handleTrusted(IPC_CHANNELS.HISTORY_LIST, (_e, p) => {
+    const data = validateIpcPayload(HistoryListSchema, p ?? {});
+    return browserRepo.searchHistory(
+      data.query ?? '',
+      data.limit ?? 150,
+      data.sinceMs,
+      getActiveScope(),
+      data.offset ?? 0,
+      data.domain
+    );
+  });
+  handleTrusted(IPC_CHANNELS.HISTORY_DELETE, (_e, p: { id: string }) => {
+    const data = validateIpcPayload(BookmarkFolderUpdateSchema.pick({ id: true }), p);
+    return browserRepo.deleteHistoryItem(data.id, getActiveScope());
+  });
+  handleTrusted(IPC_CHANNELS.HISTORY_DELETE_BATCH, (_e, p) => {
+    const data = validateIpcPayload(HistoryDeleteBatchSchema, p);
     const scope = getActiveScope();
-    for (const id of (p?.ids ?? []).slice(0, 500)) {
-      browserRepo.deleteHistoryItem(String(id), scope);
+    for (const id of data.ids) {
+      browserRepo.deleteHistoryItem(id, scope);
     }
     return true;
   });
@@ -649,31 +669,31 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.BOOKMARK_LIST, (_e, p: { query?: string }) =>
     browserRepo.listBookmarks(p?.query ?? '', getActiveScope())
   );
-  handleTrusted(
-    IPC_CHANNELS.BOOKMARK_ADD,
-    (_e, p: { url: string; title: string; folderId?: string | null }) =>
-      browserRepo.addBookmark(p.url, p.title, p.folderId, null, getActiveScope())
-  );
-  handleTrusted(
-    IPC_CHANNELS.BOOKMARK_UPDATE,
-    (_e, p: { id: string; title?: string; url?: string; folderId?: string | null; orderIndex?: number }) =>
-      browserRepo.updateBookmark(p.id, p, getActiveScope())
-  );
-  handleTrusted(IPC_CHANNELS.BOOKMARK_DELETE, (_e, p: { id: string }) =>
-    browserRepo.deleteBookmark(p.id, getActiveScope())
-  );
-  handleTrusted(IPC_CHANNELS.BOOKMARK_REORDER, (_e, p: { orderedIds: string[] }) => {
-    browserRepo.reorderBookmarks(Array.isArray(p?.orderedIds) ? p.orderedIds.map(String) : [], getActiveScope());
+  handleTrusted(IPC_CHANNELS.BOOKMARK_ADD, (_e, p) => {
+    const data = validateIpcPayload(BookmarkAddSchema, p);
+    return browserRepo.addBookmark(data.url, data.title, data.folderId, null, getActiveScope());
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_UPDATE, (_e, p) => {
+    const data = validateIpcPayload(BookmarkUpdateSchema, p);
+    return browserRepo.updateBookmark(data.id, data, getActiveScope());
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_DELETE, (_e, p: { id: string }) => {
+    const data = validateIpcPayload(BookmarkFolderUpdateSchema.pick({ id: true }), p);
+    return browserRepo.deleteBookmark(data.id, getActiveScope());
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_REORDER, (_e, p) => {
+    const data = validateIpcPayload(HistoryDeleteBatchSchema, { ids: (p as { orderedIds?: string[] })?.orderedIds ?? [] });
+    browserRepo.reorderBookmarks(data.ids, getActiveScope());
     return true;
   });
-  handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_CREATE, (_e, p: { name: string; parentId?: string | null }) =>
-    browserRepo.createBookmarkFolder(p.name, p.parentId ?? null, getActiveScope())
-  );
-  handleTrusted(
-    IPC_CHANNELS.BOOKMARK_FOLDER_UPDATE,
-    (_e, p: { id: string; name?: string; parentId?: string | null }) =>
-      browserRepo.updateBookmarkFolder(p.id, { name: p.name, parentId: p.parentId }, getActiveScope())
-  );
+  handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_CREATE, (_e, p) => {
+    const data = validateIpcPayload(BookmarkFolderCreateSchema, p);
+    return browserRepo.createBookmarkFolder(data.name, data.parentId ?? null, getActiveScope());
+  });
+  handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_UPDATE, (_e, p) => {
+    const data = validateIpcPayload(BookmarkFolderUpdateSchema, p);
+    return browserRepo.updateBookmarkFolder(data.id, { name: data.name, parentId: data.parentId }, getActiveScope());
+  });
   handleTrusted(IPC_CHANNELS.BOOKMARK_FOLDER_DELETE, (_e, p: { id: string }) => {
     browserRepo.deleteBookmarkFolder(p.id, getActiveScope());
     return true;

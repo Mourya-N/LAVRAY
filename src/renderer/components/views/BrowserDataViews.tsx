@@ -470,6 +470,7 @@ export const BookmarksView: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editUrl, setEditUrl] = useState('');
+  const [editFolderId, setEditFolderId] = useState<string | null>(null);
 
   const load = async (q = query) => {
     const res = await window.lavray.listBookmarks(q);
@@ -671,10 +672,26 @@ export const BookmarksView: React.FC = () => {
                     onChange={(e) => setEditUrl(e.target.value)}
                     className="flex-1 min-w-[180px] rounded-lg border border-lavray-border bg-lavray-bg px-2 py-1 text-xs outline-none"
                   />
+                  <select
+                    value={editFolderId ?? ''}
+                    onChange={(e) => setEditFolderId(e.target.value || null)}
+                    className="rounded-lg border border-lavray-border bg-lavray-bg px-2 py-1 text-xs outline-none"
+                  >
+                    <option value="">No Folder</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
                   <button
                     type="button"
                     onClick={async () => {
-                      await window.lavray.updateBookmark(bm.id, { title: editTitle, url: editUrl });
+                      await window.lavray.updateBookmark(bm.id, {
+                        title: editTitle,
+                        url: editUrl,
+                        folderId: editFolderId
+                      });
                       setEditingId(null);
                       void load();
                     }}
@@ -721,6 +738,7 @@ export const BookmarksView: React.FC = () => {
                     setEditingId(bm.id);
                     setEditTitle(bm.title);
                     setEditUrl(bm.url);
+                    setEditFolderId(bm.folderId ?? null);
                   }}
                   className="rounded p-1 text-lavray-muted hover:text-lavray-text"
                   title="Edit bookmark"

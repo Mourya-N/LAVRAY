@@ -3,8 +3,13 @@ import type { BrowserRepository, SavedTabRow } from '@main/db/repositories/brows
 
 export class SessionRestoreService {
   private saveTimer: NodeJS.Timeout | null = null;
+  private scopeResolver: () => string = () => 'local';
 
   constructor(private readonly repo: BrowserRepository) {}
+
+  public setScopeResolver(resolver: () => string): void {
+    this.scopeResolver = resolver;
+  }
 
   public scheduleSave(getState: () => { tabs: TabInfo[]; activeTabId: string | null; groups: TabGroup[] }): void {
     if (this.saveTimer) {
@@ -20,7 +25,7 @@ export class SessionRestoreService {
     try {
       // Only persist non-private tabs
       const safeTabs = state.tabs.filter((t) => !t.isPrivate);
-      this.repo.saveSessionSnapshot(safeTabs, state.activeTabId, state.groups);
+      this.repo.saveSessionSnapshot(safeTabs, state.activeTabId, state.groups, this.scopeResolver());
     } catch (err) {
       if (err instanceof Error && /not open/i.test(err.message)) return;
       console.error('[SessionRestore] Failed to save snapshot:', err);
@@ -34,7 +39,7 @@ export class SessionRestoreService {
     }
   }
 
-  public loadPreviousSession(): { tabs: SavedTabRow[]; groups: TabGroup[] } {
-    return this.repo.loadSessionSnapshot();
+  public loadPreviousSession(scope?: string): { tabs: SavedTabRow[]; groups: TabGroup[] } {
+    return this.repo.loadSessionSnapshot(scope ?? this.scopeResolver());
   }
 }

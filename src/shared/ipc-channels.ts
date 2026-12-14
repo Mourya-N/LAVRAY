@@ -552,3 +552,57 @@ export const ExtensionStageIdSchema = z.object({
 export const ExtensionIdSchema = z.object({
   extensionId: z.string().min(1).max(128)
 });
+
+export const HistoryListSchema = z.object({
+  query: z.string().max(500).optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+  offset: z.number().int().min(0).max(100_000).optional(),
+  sinceMs: z.number().int().min(0).optional(),
+  domain: z.string().max(255).optional()
+});
+
+export const HistoryDeleteBatchSchema = z.object({
+  ids: z.array(z.string().min(1).max(128)).max(500)
+});
+
+export const BookmarkAddSchema = z.object({
+  url: z.string().min(1).max(4096),
+  title: z.string().max(500),
+  folderId: z.string().max(128).nullable().optional()
+});
+
+export const BookmarkUpdateSchema = z.object({
+  id: z.string().min(1).max(128),
+  title: z.string().max(500).optional(),
+  url: z.string().min(1).max(4096).optional(),
+  folderId: z.string().max(128).nullable().optional(),
+  orderIndex: z.number().int().min(0).max(50_000).optional()
+});
+
+export const BookmarkFolderCreateSchema = z.object({
+  name: z.string().min(1).max(200),
+  parentId: z.string().max(128).nullable().optional()
+});
+
+export const BookmarkFolderUpdateSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().min(1).max(200).optional(),
+  parentId: z.string().max(128).nullable().optional()
+});
+
+export const TabGroupCreateSchema = z.object({
+  title: z.string().max(120).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional()
+});
+
+export const TabGroupUpdateSchema = z.object({
+  groupId: z.string().min(1).max(128),
+  title: z.string().max(120).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  collapsed: z.boolean().optional()
+});
+
+export const TabGroupAssignSchema = z.object({
+  tabId: z.string().min(1).max(128),
+  groupId: z.string().min(1).max(128).nullable()
+});

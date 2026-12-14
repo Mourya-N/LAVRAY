@@ -109,6 +109,11 @@ export class CloudClientService {
     return this.platformRepo.getSetting<string | null>('cloud.lastUserId', null);
   }
 
+  private getSyncKey(base: string): string {
+    const uid = this.getActiveUserId();
+    return uid ? `${base}.${uid}` : base;
+  }
+
   public getActiveScope(): string {
     const uid = this.getActiveUserId();
     return uid ? `account:${uid}` : 'local';
@@ -167,7 +172,10 @@ export class CloudClientService {
     const tokens = this.vault.getCloudTokens();
     const deviceId = this.vault.getOrCreateDeviceId();
     const e2eeKey = this.vault.getE2eeMasterKey();
-    const pendingQueue = this.platformRepo.getSetting<SyncPushItem[]>('cloud.pendingQueue', []);
+    const pendingQueue = this.platformRepo.getSetting<SyncPushItem[]>(
+      this.getSyncKey('cloud.pendingQueue'),
+      []
+    );
 
     let reachable = false;
     try {
@@ -477,6 +485,7 @@ export class CloudClientService {
         // Offline logout still clears local credentials
       }
     }
+    const prevUid = this.getActiveUserId();
     this.vault.clearCloudTokens();
     this.cachedUserId = null;
     this.cachedUserEmail = null;
@@ -487,11 +496,12 @@ export class CloudClientService {
     this.cachedProfileId = null;
     this.syncState = 'idle';
     this.lastError = null;
-    // Reset account-restored appearance so guest mode does not retain a signed-out user's theme or wallpaper
+    if (prevUid) {
+      this.platformRepo.setSetting(`cloud.syncCursor.${prevUid}`, 0);
+      this.platformRepo.setSetting(`cloud.syncEntityUpdatedAt.${prevUid}`, {});
+    }
     this.platformRepo.setSetting('cloud.prefUpdatedAt', 0);
-    this.platformRepo.setSetting('cloud.syncCursor', 0);
-    this.platformRepo.setSetting('cloud.syncEntityUpdatedAt', {});
-    this.platformRepo.setSetting('cloud.syncEntityVersions', {});
+    // Reset account-restored appearance so guest mode does not retain a signed-out user's theme or wallpaper
     this.platformRepo.setSetting('ui.theme', 'light');
     this.platformRepo.setSetting('ui.adaptiveThemePalette', null);
     this.platformRepo.setSetting('ui.newTabWidgets', DEFAULT_NEW_TAB_WIDGETS);
@@ -642,8 +652,10 @@ export class CloudClientService {
   }
 
   public queueSyncTombstone(entityType: SyncEntityType, id: string): void {
-    const queue = this.platformRepo.getSetting<SyncPushItem[]>('cloud.pendingQueue', []);
-    const versions = this.platformRepo.getSetting<Record<string, number>>('cloud.syncEntityVersions', {});
+    const queueKey = this.getSyncKey('cloud.pendingQueue');
+    const versionsKey = this.getSyncKey('cloud.syncEntityVersions');
+    const queue = this.platformRepo.getSetting<SyncPushItem[]>(queueKey, []);
+    const versions = this.platformRepo.getSetting<Record<string, number>>(versionsKey, {});
     const now = Date.now();
     queue.push({
       id,
@@ -655,7 +667,7 @@ export class CloudClientService {
       encrypted: false,
       payload: { deleted: true }
     });
-    this.platformRepo.setSetting('cloud.pendingQueue', queue.slice(-500));
+    this.platformRepo.setSetting(queueKey, queue.slice(-500));
   }
 
   public async updateConsent(patch: Partial<CloudConsentSettings>): Promise<CloudConnectionStatus> {
@@ -718,9 +730,13 @@ export class CloudClientService {
     this.lastError = null;
 
     try {
-      const entityVersions = this.platformRepo.getSetting<Record<string, number>>('cloud.syncEntityVersions', {});
-      const entityUpdatedAt = this.platformRepo.getSetting<Record<string, number>>('cloud.syncEntityUpdatedAt', {});
-      const pendingQueue = this.platformRepo.getSetting<SyncPushItem[]>('cloud.pendingQueue', []);
+      const versionsKey = this.getSyncKey('cloud.syncEntityVersions');
+      const updatedAtKey = this.getSyncKey('cloud.syncEntityUpdatedAt');
+      const queueKey = this.getSyncKey('cloud.pendingQueue');
+      const cursorKey = this.getSyncKey('cloud.syncCursor');
+      const entityVersions = this.platformRepo.getSetting<Record<string, number>>(versionsKey, {});
+      const entityUpdatedAt = this.platformRepo.getSetting<Record<string, number>>(updatedAtKey, {});
+      const pendingQueue = this.platformRepo.getSetting<SyncPushItem[]>(queueKey, []);
       const e2eeKey = this.vault.getE2eeMasterKey();
       const e2eeRequired = Boolean(consent.e2eeEnabled || this.cachedE2eeEnabled);
       if (e2eeRequired && !e2eeKey.keyB64) {
@@ -999,7 +1015,7 @@ export class CloudClientService {
       }
 
       // Clear pending offline queue & mark tombstones synced after successful push
-      this.platformRepo.setSetting('cloud.pendingQueue', []);
+      this.platformRepo.setSetting(queueKey, []);
       if (pendingTombstones.length > 0) {
         this.browserRepo.markTombstonesSynced(
           activeScope,
@@ -1008,7 +1024,7 @@ export class CloudClientService {
       }
 
       // Paginated Pull from server
-      let cursor = this.platformRepo.getSetting<number>('cloud.syncCursor', 0);
+      let cursor = this.platformRepo.getSetting<number>(cursorKey, 0);
       let hasMore = true;
       while (hasMore) {
         const pullRes = await this.withBackoff(async () => {
@@ -1026,9 +1042,9 @@ export class CloudClientService {
         hasMore = pullRes.hasMore;
       }
 
-      this.platformRepo.setSetting('cloud.syncCursor', cursor);
-      this.platformRepo.setSetting('cloud.syncEntityVersions', entityVersions);
-      this.platformRepo.setSetting('cloud.syncEntityUpdatedAt', entityUpdatedAt);
+      this.platformRepo.setSetting(cursorKey, cursor);
+      this.platformRepo.setSetting(versionsKey, entityVersions);
+      this.platformRepo.setSetting(updatedAtKey, entityUpdatedAt);
       this.lastSyncedAt = Date.now();
       this.syncState = 'idle';
       return { synced, pulled, conflictsResolved, skipped };
@@ -1058,13 +1074,27 @@ export class CloudClientService {
     const activeScope = this.getActiveScope();
     if (record.deletedAt) {
       if (record.entityType === 'bookmark') {
-        this.browserRepo.deleteBookmark(record.id, activeScope);
+        this.browserRepo.deleteBookmark(record.id, activeScope, { fromSync: true });
       } else if (record.entityType === 'bookmark_folder') {
-        this.browserRepo.deleteBookmarkFolder(record.id, activeScope);
+        this.browserRepo.deleteBookmarkFolder(record.id, activeScope, { fromSync: true });
       } else if (record.entityType === 'reading_list') {
         this.browserRepo.deleteReadingListItem(record.id);
       } else if (record.entityType === 'history') {
-        this.browserRepo.deleteHistoryItem(record.id, activeScope);
+        this.browserRepo.deleteHistoryItem(record.id, activeScope, { fromSync: true });
+      } else if (record.entityType === 'search_history') {
+        this.browserRepo.deleteSearchHistoryItem(record.id, activeScope, { fromSync: true });
+      } else if (record.entityType === 'tab_group') {
+        this.browserRepo.deleteTabGroupRecord(record.id, activeScope, { fromSync: true });
+      } else if (record.entityType === 'open_tab') {
+        const uid = this.getActiveUserId();
+        if (uid) {
+          const storageKey = `cloud.syncedDeviceSessions.${uid}`;
+          const sessions = this.platformRepo.getSetting<Record<string, SyncedDeviceSession>>(storageKey, {});
+          for (const sess of Object.values(sessions)) {
+            sess.tabs = sess.tabs.filter((t) => `${sess.deviceId}:${t.id}` !== record.id && t.id !== record.id);
+          }
+          this.platformRepo.setSetting(storageKey, sessions);
+        }
       }
       return true;
     }
@@ -1185,6 +1215,23 @@ export class CloudClientService {
         existingSession.updatedAt = Math.max(existingSession.updatedAt, record.updatedAt);
         sessions[remoteDeviceId] = existingSession;
         this.platformRepo.setSetting(storageKey, sessions);
+      }
+    } else if (record.entityType === 'tab_group' && consent.syncTabs) {
+      const title = typeof payload.title === 'string' ? payload.title : null;
+      const color = typeof payload.color === 'string' ? payload.color : '#6366f1';
+      if (title) {
+        this.browserRepo.upsertSyncedTabGroup(
+          {
+            id: record.id,
+            title,
+            color,
+            collapsed: Boolean(payload.collapsed),
+            orderIndex: typeof payload.orderIndex === 'number' ? payload.orderIndex : 0,
+            createdAt: typeof payload.createdAt === 'number' ? payload.createdAt : record.updatedAt,
+            updatedAt: record.updatedAt
+          },
+          activeScope
+        );
       }
     } else if (record.entityType === 'reading_list' && consent.syncReadingList) {
       const url = typeof payload.url === 'string' ? payload.url : null;
@@ -1315,6 +1362,15 @@ export class CloudClientService {
   }): Promise<SearchResponse> {
     const started = Date.now();
     const consent = this.getConsent();
+    if (params.query.trim()) {
+      this.browserRepo.recordSearchHistory(
+        params.query.trim(),
+        params.mode ?? 'web',
+        0,
+        this.getActiveScope(),
+        this.vault.getOrCreateDeviceId()
+      );
+    }
     const activeTabs = this.tabManager.getAllTabs().filter((t) => !t.isPrivate);
     const chosenTabs =
       params.selectedTabIds && params.selectedTabIds.length > 0
