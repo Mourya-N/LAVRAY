@@ -1,37 +1,76 @@
 {
-  "version": "2.0.0",
-  "seed": 20261129,
-  "generatedAt": "2026-11-29T15:31:37.165Z",
-  "targetCount": 1200,
-  "acceptedCount": 173,
-  "rejectedCount": 0,
-  "deduplicatedCount": 1507,
-  "leakageCount": 0,
+  "version": "3.0.0",
+  "generatedAt": "2026-12-14T17:34:24.218Z",
   "splits": {
-    "train": 129,
-    "valid": 24,
-    "eval": 20
+    "train": 153,
+    "valid": 29,
+    "eval": 25,
+    "total": 207
   },
-  "categories": {
-    "interaction": 28,
-    "form_typing": 38,
-    "extraction": 4,
-    "tab_management": 4,
-    "verification": 4,
-    "sensitive_confirmation": 2,
-    "recovery_missing_element": 4,
-    "recovery_navigation_error": 1,
-    "multi_step_planning": 4,
-    "task_completion": 39,
-    "ambiguous_clarification": 1,
-    "search_contradiction": 8,
-    "search_insufficient": 8,
-    "search_factual": 4,
-    "navigation": 16,
-    "search_comparison": 8
+  "agenticBase": {
+    "version": "2.0.0",
+    "seed": 20261129,
+    "generatedAt": "2026-12-14T17:34:24.215Z",
+    "targetCount": 1200,
+    "acceptedCount": 173,
+    "rejectedCount": 0,
+    "deduplicatedCount": 1507,
+    "leakageCount": 0,
+    "splits": {
+      "train": 129,
+      "valid": 24,
+      "eval": 20
+    },
+    "categories": {
+      "interaction": 28,
+      "form_typing": 38,
+      "extraction": 4,
+      "tab_management": 4,
+      "verification": 4,
+      "sensitive_confirmation": 2,
+      "recovery_missing_element": 4,
+      "recovery_navigation_error": 1,
+      "multi_step_planning": 4,
+      "task_completion": 39,
+      "ambiguous_clarification": 1,
+      "search_contradiction": 8,
+      "search_insufficient": 8,
+      "search_factual": 4,
+      "navigation": 16,
+      "search_comparison": 8
+    },
+    "modes": {
+      "browser_agent": 145,
+      "search_intelligence": 28
+    }
   },
-  "modes": {
-    "browser_agent": 145,
-    "search_intelligence": 28
+  "v3MultiDomain": {
+    "version": "3.0.0",
+    "seed": 20261214,
+    "generatedAt": "2026-12-14T17:34:24.217Z",
+    "acceptedCount": 34,
+    "rejectedPiiOrUnsafeCount": 0,
+    "deduplicatedCount": 0,
+    "leakageCount": 0,
+    "splits": {
+      "train": 24,
+      "valid": 5,
+      "eval": 5
+    },
+    "domains": {
+      "general_reasoning": 4,
+      "programming_tech": 11,
+      "current_affairs_retrieval": 2,
+      "browser_agent": 4,
+      "agent_recovery": 3,
+      "safety_injection": 3,
+      "multimodal_documents": 1,
+      "memory_context": 1,
+      "search_intelligence": 5
+    },
+    "provenance": {
+      "lavray_expert_authored": 15,
+      "lavray_synthetic_trace": 19
+    }
   }
 }

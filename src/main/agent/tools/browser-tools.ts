@@ -882,7 +882,8 @@ export function registerAllBrowserTools(
         if (ctx.isPrivate) {
           return { success: true, data: { entries: [], note: 'History search disabled in private browsing' } };
         }
-        const entries = ctx.browserRepo.searchHistory(String(args.query ?? ''), Number(args.limit ?? 15));
+        const scope = ctx.cloudClient?.getActiveScope() ?? 'local';
+        const entries = ctx.browserRepo.searchHistory(String(args.query ?? ''), Number(args.limit ?? 15), undefined, scope);
         return { success: true, data: { entries } };
       }
     },
@@ -898,8 +899,92 @@ export function registerAllBrowserTools(
         additionalProperties: false
       },
       execute: async (args, ctx) => {
-        const res = ctx.browserRepo.listBookmarks(String(args.query ?? ''));
+        const scope = ctx.cloudClient?.getActiveScope() ?? 'local';
+        const res = ctx.browserRepo.listBookmarks(String(args.query ?? ''), scope);
         return { success: true, data: res };
+      }
+    },
+    {
+      name: 'add_bookmark',
+      description: 'Save a URL (or the current tab URL) as a bookmark in the active profile.',
+      baseTier: 'interact',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: { type: 'string' },
+          title: { type: 'string' },
+          folderId: { type: 'string' }
+        },
+        additionalProperties: false
+      },
+      execute: async (args, ctx) => {
+        const tab = ctx.tabManager.getTab(ctx.tabId);
+        const url = String(args.url || tab?.info.url || '').trim();
+        if (!url || url === 'about:blank' || url.startsWith('lavray://')) {
+          return { success: false, error: 'No valid webpage URL to bookmark' };
+        }
+        const title = String(args.title || tab?.info.title || url).trim();
+        const scope = ctx.cloudClient?.getActiveScope() ?? 'local';
+        const bm = ctx.browserRepo.addBookmark(url, title, args.folderId ? String(args.folderId) : null, tab?.info.favicon ?? null, scope);
+        return { success: true, data: bm };
+      }
+    },
+    {
+      name: 'list_tab_groups',
+      description: 'List all Chrome-like tab groups in the current browser session.',
+      baseTier: 'read_only',
+      parameters: {
+        type: 'object',
+        properties: {},
+        additionalProperties: false
+      },
+      execute: async (_args, ctx) => {
+        return { success: true, data: ctx.tabManager.listGroups() };
+      }
+    },
+    {
+      name: 'create_tab_group',
+      description: 'Create a new tab group with a title and optional hex color, and optionally assign tabs to it.',
+      baseTier: 'interact',
+      parameters: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', minLength: 1 },
+          color: { type: 'string' },
+          tabIds: { type: 'array', items: { type: 'string' } }
+        },
+        required: ['title'],
+        additionalProperties: false
+      },
+      execute: async (args, ctx) => {
+        const tab = ctx.tabManager.getTab(ctx.tabId);
+        const color = typeof args.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(args.color) ? args.color : '#6366f1';
+        const group = ctx.tabManager.createGroup(String(args.title), color, tab?.info.windowId);
+        const tabIds = Array.isArray(args.tabIds) ? args.tabIds.map(String) : [];
+        for (const tid of tabIds) {
+          ctx.tabManager.assignTabToGroup(tid, group.id);
+        }
+        return { success: true, data: { group, assignedTabIds: tabIds } };
+      }
+    },
+    {
+      name: 'assign_tab_group',
+      description: 'Assign a tab to an existing tab group, or pass null groupId to ungroup it.',
+      baseTier: 'interact',
+      parameters: {
+        type: 'object',
+        properties: {
+          tabId: { type: 'string' },
+          groupId: { type: ['string', 'null'] }
+        },
+        required: ['groupId'],
+        additionalProperties: false
+      },
+      execute: async (args, ctx) => {
+        const tid = String(args.tabId || ctx.tabId);
+        const gid = args.groupId === null ? null : String(args.groupId);
+        const ok = ctx.tabManager.assignTabToGroup(tid, gid);
+        return ok ? { success: true, data: { tabId: tid, groupId: gid } } : { success: false, error: 'Tab not found' };
       }
     },
     {
