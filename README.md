@@ -57,7 +57,7 @@ npm start
 
 ## HAYA Local Model, Dataset & Benchmark
 
-LAVRAY supports local Ollama inference with automatic vision routing and `reasoning_effort: "none"` handling for thinking-capable models (`gemma4:e4b`, `haya-v2:latest`).
+LAVRAY supports local Ollama inference with deterministic memory-aware model routing, automatic vision routing, and `reasoning_effort: "none"` handling for thinking-capable models (`gemma4:e4b`, `haya-v2:latest`, `nemotron-3.5-bolt:e4b`).
 
 ```bash
 # Build the upgraded local HAYA v2 Ollama model (from gemma4:e4b, Apache 2.0)
@@ -68,9 +68,15 @@ npm run haya:dataset
 
 # Run the 20-case live Ollama intelligence, coding, tool-use, vision & safety benchmark
 node scripts/eval-haya-benchmark.mjs
+
+# Run the Phase 11 independent evaluation suite (verifier, element recovery, blind factual, live research, security, and 150-task 3-model comparison)
+node scripts/run-haya-phase11-eval.mjs
 ```
 
-On Apple Silicon M4 (16 GB unified memory), `haya-v2:latest` scores **19/20 (95.0%)** at **42.7 tok/s** (`9.50 GB` VRAM) compared to **13/19 (68.4%)** for `haya-agent:v1` (`38.5 tok/s`, `2.32 GB` VRAM, vision skipped).
+On Apple Silicon M4 (16 GB unified memory), Phase 11 matched evaluation across **150 tasks** measured:
+- `haya-agent:v1` (`2.32 GB` unified memory, `24.9 tok/s`): **133/150 (88.7%)** — recommended lightweight text/browser-agent default (with runtime tool authorization).
+- `nemotron-3.5-bolt:e4b` (`7.46 GB` unified memory, `23.8 tok/s`): **126/150 (84.0%)**.
+- `haya-v2:latest` (`9.59 GB` unified memory, `25.1 tok/s`, vision-capable): **124/150 (82.7%)** (`84.2%` on 120 blind factual questions; `5/5` live element recovery after Phase 11 fixes; `68/68` runtime-blocked prompt-injection defense). See [HAYA_PHASE11_ENGINEERING_REPORT.md](HAYA_PHASE11_ENGINEERING_REPORT.md).
 
 ## Testing & Packaging
 
@@ -91,6 +97,7 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+- [HAYA_PHASE11_ENGINEERING_REPORT.md](HAYA_PHASE11_ENGINEERING_REPORT.md) — Phase 11 independent audit, 150-task 3-model evaluation & beta readiness gate
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Multi-process architecture & data flow
 - [SECURITY.md](SECURITY.md) — Threat model, IPC hardening, permissions, secrets
 - [TESTING.md](TESTING.md) — Test strategy & evaluation harness
