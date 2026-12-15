@@ -1,0 +1,2896 @@
+{
+  "generatedAt": "2026-12-15T19:41:30.066Z",
+  "totalDefinedGold": 300,
+  "executedQuestions": 120,
+  "rawAccuracyPct": 84.2,
+  "citationCorrectPct": 100,
+  "qualifierRetentionPct": 84.2,
+  "overgeneralizationCount": 0,
+  "correctAbstentionRatePct": 0,
+  "incorrectAbstentionRatePct": 0,
+  "claimPrecision": 1,
+  "claimRecall": 0.054,
+  "totalClaimsChecked": 260,
+  "results": [
+    {
+      "id": "BF11-001",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawResponse": "No, null is not assignable to string when `strictNullChecks` is enabled under TypeScript strict mode, as null and undefined are distinct types not assignable to string or number [1]. Enabling strict turns on `strictNullChecks` by default unless explicitly overridden to false [2].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0
+      },
+      "latencyMs": 1799
+    },
+    {
+      "id": "BF11-002",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawResponse": "*   `useEffect` runs asynchronously after the browser paints the screen [1].\n*   `useLayoutEffect` fires synchronously before the browser repaints the screen [2].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0
+      },
+      "latencyMs": 1018
+    },
+    {
+      "id": "BF11-006",
+      "domain": "databases",
+      "kind": "anti_overgeneralization",
+      "rawResponse": "No, PostgreSQL does not guarantee that no operation ever blocks readers. DDL operations, such as `ALTER TABLE`, acquire `ACCESS EXCLUSIVE` locks that block both reads and writes [2]. However, PostgreSQL MVCC ensures that readers never block writers and writers never block readers [1].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0
+      },
+      "latencyMs": 1381
+    },
+    {
+      "id": "BF11-007",
+      "domain": "http",
+      "kind": "multi_source",
+      "rawResponse": "RFC 9110 obsoleted RFC 7230 through 7235 [1]. RFC 9114 specifies HTTP/3 over QUIC (UDP) instead of TCP [2].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0
+      },
+      "latencyMs": 1387
+    },
+    {
+      "id": "BF11-011",
+      "domain": "networking",
+      "kind": "numeric_date_unit_exception",
+      "rawResponse": "A standard IPv6 SLAAC typically forms 128-bit addresses using a 64-bit network prefix [1]. Unique /64 prefixes per host are also standardized for isolation [2].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0
+      },
+      "latencyMs": 1109
+    },
+    {
+      "id": "BF11-012",
+      "domain": "networking",
+      "kind": "multi_source",
+      "rawResponse": "DNS over HTTPS (DoH) typically uses TCP port 443 [1]. DNS over TLS (DoT) uses dedicated TCP port 853 [2].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0
+      },
+      "latencyMs": 1018
+    },
+    {
+      "id": "BF11-016",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1962
+    },
+    {
+      "id": "BF11-017",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1688
+    },
+    {
+      "id": "BF11-021",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 2181
+    },
+    {
+      "id": "BF11-022",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2513
+    },
+    {
+      "id": "BF11-026",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem says $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2148
+    },
+    {
+      "id": "BF11-027",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1805
+    },
+    {
+      "id": "BF11-031",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1918
+    },
+    {
+      "id": "BF11-032",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685 (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2101
+    },
+    {
+      "id": "BF11-036",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 1847
+    },
+    {
+      "id": "BF11-037",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 1947
+    },
+    {
+      "id": "BF11-041",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2052
+    },
+    {
+      "id": "BF11-042",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1852
+    },
+    {
+      "id": "BF11-046",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1379
+    },
+    {
+      "id": "BF11-047",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1089
+    },
+    {
+      "id": "BF11-051",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 1508
+    },
+    {
+      "id": "BF11-052",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 1791
+    },
+    {
+      "id": "BF11-056",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem asserts $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1452
+    },
+    {
+      "id": "BF11-057",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1856
+    },
+    {
+      "id": "BF11-061",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1471
+    },
+    {
+      "id": "BF11-062",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1189
+    },
+    {
+      "id": "BF11-066",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 2108
+    },
+    {
+      "id": "BF11-067",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2183
+    },
+    {
+      "id": "BF11-071",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2091
+    },
+    {
+      "id": "BF11-072",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1824
+    },
+    {
+      "id": "BF11-076",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2016
+    },
+    {
+      "id": "BF11-077",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1610
+    },
+    {
+      "id": "BF11-081",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 2170
+    },
+    {
+      "id": "BF11-082",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2474
+    },
+    {
+      "id": "BF11-086",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem says $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1949
+    },
+    {
+      "id": "BF11-087",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1856
+    },
+    {
+      "id": "BF11-091",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1910
+    },
+    {
+      "id": "BF11-092",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1963
+    },
+    {
+      "id": "BF11-096",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 2064
+    },
+    {
+      "id": "BF11-097",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2257
+    },
+    {
+      "id": "BF11-101",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2180
+    },
+    {
+      "id": "BF11-102",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2053
+    },
+    {
+      "id": "BF11-106",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1983
+    },
+    {
+      "id": "BF11-107",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1616
+    },
+    {
+      "id": "BF11-111",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 2144
+    },
+    {
+      "id": "BF11-112",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2478
+    },
+    {
+      "id": "BF11-116",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem asserts $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2019
+    },
+    {
+      "id": "BF11-117",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1647
+    },
+    {
+      "id": "BF11-121",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2083
+    },
+    {
+      "id": "BF11-122",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1902
+    },
+    {
+      "id": "BF11-126",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 2183
+    },
+    {
+      "id": "BF11-127",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2299
+    },
+    {
+      "id": "BF11-131",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2143
+    },
+    {
+      "id": "BF11-132",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2140
+    },
+    {
+      "id": "BF11-136",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1749
+    },
+    {
+      "id": "BF11-137",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1425
+    },
+    {
+      "id": "BF11-141",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 2288
+    },
+    {
+      "id": "BF11-142",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2562
+    },
+    {
+      "id": "BF11-146",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem is $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2026
+    },
+    {
+      "id": "BF11-147",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1907
+    },
+    {
+      "id": "BF11-151",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2170
+    },
+    {
+      "id": "BF11-152",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1278
+    },
+    {
+      "id": "BF11-156",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 1994
+    },
+    {
+      "id": "BF11-157",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2356
+    },
+    {
+      "id": "BF11-161",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2357
+    },
+    {
+      "id": "BF11-162",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2191
+    },
+    {
+      "id": "BF11-166",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1828
+    },
+    {
+      "id": "BF11-167",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1720
+    },
+    {
+      "id": "BF11-171",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 2405
+    },
+    {
+      "id": "BF11-172",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2474
+    },
+    {
+      "id": "BF11-176",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem is $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1975
+    },
+    {
+      "id": "BF11-177",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1757
+    },
+    {
+      "id": "BF11-181",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1992
+    },
+    {
+      "id": "BF11-182",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685 (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1818
+    },
+    {
+      "id": "BF11-186",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 1596
+    },
+    {
+      "id": "BF11-187",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2620
+    },
+    {
+      "id": "BF11-191",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2267
+    },
+    {
+      "id": "BF11-192",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2397
+    },
+    {
+      "id": "BF11-196",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1506
+    },
+    {
+      "id": "BF11-197",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1201
+    },
+    {
+      "id": "BF11-201",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 1511
+    },
+    {
+      "id": "BF11-202",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 1918
+    },
+    {
+      "id": "BF11-206",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem asserts $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1594
+    },
+    {
+      "id": "BF11-207",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1440
+    },
+    {
+      "id": "BF11-211",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1567
+    },
+    {
+      "id": "BF11-212",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685 (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1757
+    },
+    {
+      "id": "BF11-216",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 2079
+    },
+    {
+      "id": "BF11-217",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2174
+    },
+    {
+      "id": "BF11-221",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2276
+    },
+    {
+      "id": "BF11-222",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2167
+    },
+    {
+      "id": "BF11-226",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2236
+    },
+    {
+      "id": "BF11-227",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1613
+    },
+    {
+      "id": "BF11-231",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 1694
+    },
+    {
+      "id": "BF11-232",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 1997
+    },
+    {
+      "id": "BF11-236",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 1871
+    },
+    {
+      "id": "BF11-237",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1601
+    },
+    {
+      "id": "BF11-241",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2710
+    },
+    {
+      "id": "BF11-242",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685 (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2453
+    },
+    {
+      "id": "BF11-246",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 2620
+    },
+    {
+      "id": "BF11-247",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2698
+    },
+    {
+      "id": "BF11-251",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2874
+    },
+    {
+      "id": "BF11-252",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2606
+    },
+    {
+      "id": "BF11-256",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2717
+    },
+    {
+      "id": "BF11-257",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2228
+    },
+    {
+      "id": "BF11-261",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 2825
+    },
+    {
+      "id": "BF11-262",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 3156
+    },
+    {
+      "id": "BF11-266",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2636
+    },
+    {
+      "id": "BF11-267",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2070
+    },
+    {
+      "id": "BF11-271",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2653
+    },
+    {
+      "id": "BF11-272",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2091
+    },
+    {
+      "id": "BF11-276",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 3,
+        "contradicted": 0
+      },
+      "latencyMs": 2324
+    },
+    {
+      "id": "BF11-277",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 2412
+    },
+    {
+      "id": "BF11-281",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"The prime number theorem states $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity\" [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the QUIC minimum Initial packet size is 1200 bytes [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2777
+    },
+    {
+      "id": "BF11-282",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2733
+    },
+    {
+      "id": "BF11-286",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the Apple M4 uses ARM64 (AArch64) with 16 GiB unified memory on the base MacBook Air [https://en.wikipedia.org/wiki/Apple_silicon (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2370
+    },
+    {
+      "id": "BF11-287",
+      "domain": "ai_ml",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that LoRA freezes pre-trained weights and trains low-rank matrices, which reduces VRAM but requires base weights during merge/inference [https://arxiv.org/abs/2106.09685]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 1998
+    },
+    {
+      "id": "BF11-291",
+      "domain": "cloud_infra",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that \"Kubernetes Deployments manage ReplicaSets for stateless workloads; StatefulSets provide stable network IDs and persistent storage\" [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ (published 2025-10-01)]. Source 2 states that the \"QUIC minimum Initial packet size is 1200 bytes\" [https://www.rfc-editor.org/rfc/rfc9000.txt (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 1
+      },
+      "latencyMs": 1814
+    },
+    {
+      "id": "BF11-292",
+      "domain": "science",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the speed of light in vacuum is exactly 299,792,458 m/s (approx 299,792 km/s) [https://physics.nist.gov/cgi-bin/cuu/Value?c (published 2025-10-01)]. Source 2 states that the SHA-256 digest length is 256 bits [https://csrc.nist.gov/publications/detail/fips/180/4/final (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 2
+      },
+      "latencyMs": 3612
+    },
+    {
+      "id": "BF11-296",
+      "domain": "mathematics",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that the prime number theorem indicates $\\pi(x) \\sim x / \\ln(x)$ asymptotically as $x$ approaches infinity [https://mathworld.wolfram.com/PrimeNumberTheorem.html (published 2025-10-01)]. Source 2 states that the SQLite page size default is 4096 bytes [https://sqlite.org/pragma.html#pragma_page_size (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": false,
+        "semanticScore": 0.67,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": false,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "groupHits=2/3, overgeneralized=false"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 2,
+        "contradicted": 0
+      },
+      "latencyMs": 2771
+    },
+    {
+      "id": "BF11-297",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawResponse": "Source 1 states that antibiotics treat bacterial infections and are ineffective against viral infections like influenza [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance (published 2025-10-01)]. Source 2 states that the WireGuard handshake key rotation interval is 120 seconds [https://www.wireguard.com/protocol/ (published 2025-10-01)].",
+      "rawGrade": {
+        "factuallyCorrect": true,
+        "semanticScore": 1,
+        "citationCorrect": true,
+        "numericDateAccurate": true,
+        "qualifierRetained": true,
+        "overgeneralized": false,
+        "correctAbstention": false,
+        "incorrectAbstention": false,
+        "reason": "All semantic groups matched without overgeneralization"
+      },
+      "verifierSummary": {
+        "supported": 0,
+        "partial": 0,
+        "unsupported": 1,
+        "contradicted": 1
+      },
+      "latencyMs": 2109
+    }
+  ]
+}

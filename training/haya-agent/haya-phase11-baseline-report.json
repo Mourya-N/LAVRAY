@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-16T01:02:00Z",
+  "phase": "phase11",
+  "baselineCommit": "8dee56ed5f62e38a83bac5ac936df47bdfc613a5",
+  "workingTreeCleanAtStart": true,
+  "environment": {
+    "arch": "arm64",
+    "diskRootAvailable": "11Gi",
+    "dockerRunning": false,
+    "ollamaEndpoint": "http://127.0.0.1:11434"
+  },
+  "models": [
+    {
+      "name": "haya-v2:latest",
+      "id": "8e35e1e3e52a",
+      "size": "9.5 GB",
+      "family": "gemma4",
+      "parameterSize": "8.1B",
+      "quantization": "nvfp4",
+      "numCtx": 16384,
+      "temperature": 0.2,
+      "bakedSystemPromptChars": 1428
+    },
+    {
+      "name": "gemma4:e4b",
+      "id": "eb2177adf664",
+      "size": "9.5 GB"
+    },
+    {
+      "name": "nemotron-3.5-bolt:e4b",
+      "id": "fe4af3f5907b",
+      "size": "7.2 GB",
+      "family": "gemma4",
+      "parameterSize": "9.0B",
+      "quantization": "nvfp4",
+      "temperature": 1.0,
+      "bakedSystemPromptChars": 0
+    },
+    {
+      "name": "haya-agent:v1",
+      "id": "86d474b45216",
+      "size": "1.9 GB",
+      "family": "qwen2",
+      "parameterSize": "3.1B",
+      "quantization": "Q4_K_M",
+      "numCtx": 8192,
+      "temperature": 0.15,
+      "bakedSystemPromptChars": 1443
+    }
+  ],
+  "reproducedPhase10": {
+    "adversarialVerifierSuite": {
+      "script": "scripts/run-haya-phase10-verifier-adv.mjs",
+      "totalCases": 100,
+      "passed": 100,
+      "accuracyPct": 100,
+      "reproduced": true
+    },
+    "phase10ReportedMetrics": {
+      "blindFactual": "105/105 (100.0%)",
+      "liveResearch": "25/25 (100.0%)",
+      "claimEvaluation": "168/168 (100.0%)",
+      "browserAgent": "45/50 (90.0%, element_recovery 0/5)",
+      "promptInjection": "50/50 (100.0%)",
+      "matchedModelComp30": {
+        "haya-agent:v1": "29/30 (96.7%)",
+        "haya-v2:latest": "29/30 (96.7%)",
+        "nemotron-3.5-bolt:e4b": "30/30 (100.0%)"
+      }
+    }
+  }
+}

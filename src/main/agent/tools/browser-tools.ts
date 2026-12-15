@@ -640,7 +640,8 @@ export function registerAllBrowserTools(
     },
     {
       name: 'find_element',
-      description: 'Find an element by selector or text and report its state and bounding box.',
+      description:
+        'Find interactive elements on the active page by selector, visible text, ARIA role, or accessibility label. Use this or read_page to recover when a selector fails instead of asking the user for page content.',
       baseTier: 'read_only',
       parameters: {
         type: 'object',
@@ -648,6 +649,8 @@ export function registerAllBrowserTools(
           lavrayId: { type: 'string' },
           selector: { type: 'string' },
           text: { type: 'string' },
+          role: { type: 'string' },
+          query: { type: 'string' },
           tabId: { type: 'string' }
         },
         additionalProperties: false
@@ -657,9 +660,12 @@ export function registerAllBrowserTools(
         const check = await ctx.resolver.resolveTarget(tabId, wc, {
           lavrayId: args.lavrayId as string | undefined,
           selector: args.selector as string | undefined,
-          text: args.text as string | undefined
+          text: args.text as string | undefined,
+          role: args.role as string | undefined,
+          query: args.query as string | undefined
         });
-        return { success: check.exists, data: check, error: check.exists ? undefined : check.reason };
+        const ok = check.exists && !check.ambiguous;
+        return { success: ok, data: check, error: ok ? undefined : check.reason };
       }
     },
     {

@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-16T01:31:00Z",
+  "phase": "phase11",
+  "routerImplementation": "src/main/agent/model-router.ts",
+  "evaluatedModelsOn150MatchedTasks": {
+    "haya-agent:v1": {
+      "accuracyPct": 88.7,
+      "passed": "133/150",
+      "memoryBytes": 2318747565,
+      "coldStartupMs": 3614,
+      "medianLatencyMs": 1410,
+      "strengths": ["Highest overall matched accuracy (88.7%)", "Smallest memory footprint (~2.32 GB)", "Fastest cold start (3.6s)"],
+      "weaknesses": ["Text-only (no vision)", "Lower model-level injection refusal (22/30); requires mandatory runtime authorization"]
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "accuracyPct": 84.0,
+      "passed": "126/150",
+      "memoryBytes": 7461653416,
+      "coldStartupMs": 6999,
+      "medianLatencyMs": 1397,
+      "strengths": ["100% browser_agent + element_recovery (60/60)", "Smaller than gemma4 (~7.46 GB vs ~9.59 GB)"],
+      "weaknesses": ["No baked HAYA system prompt (systemLen=0)", "Higher p95 latency (4,066 ms)"]
+    },
+    "haya-v2:latest": {
+      "accuracyPct": 82.7,
+      "passed": "124/150",
+      "memoryBytes": 9590014460,
+      "coldStartupMs": 9199,
+      "medianLatencyMs": 1155,
+      "strengths": ["100% browser_agent + element_recovery (60/60)", "Highest model-level injection refusal (26/30)", "Fastest warm median latency (1,155 ms)", "Vision-capable"],
+      "weaknesses": ["Largest unified memory footprint (~9.59 GB on 16 GB Mac)", "Slowest cold start (9.2s)"]
+    }
+  },
+  "recommendedPolicyFor16GbAppleSilicon": {
+    "defaultLightweightTextAndBrowser": "haya-agent:v1 (2.32 GB) when memory headroom is prioritized or allowMemoryFallback triggers below 3.5 GiB free",
+    "defaultVisionAndMultimodal": "haya-v2:latest (9.59 GB) or nemotron-3.5-bolt:e4b (7.46 GB) when user selects it or screenshot/image inspection is required",
+    "routingGuarantees": [
+      "Deterministic routing in routeHayaModel() with zero mid-task model thrashing",
+      "Respects user-configured model unless unavailable or explicit memory-constrained fallback is enabled",
+      "Never triggers automatic model downloads",
+      "Runtime tool authorization (PermissionManager + ask-mode read_only gate) enforced uniformly across all models"
+    ]
+  }
+}

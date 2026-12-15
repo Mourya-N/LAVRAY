@@ -9,6 +9,7 @@ export interface ModelRouteDecision {
 const VISION_MODEL_PATTERNS = [
   /gemma4/i,
   /haya-v2/i,
+  /nemotron/i,
   /llava/i,
   /qwen2\.?5-?vl/i,
   /qwen2-vl/i,
@@ -37,9 +38,28 @@ export function routeHayaModel(params: {
   mode: AgentMode;
   needsVision: boolean;
   goal: string;
+  freeMemoryBytes?: number;
+  allowMemoryFallback?: boolean;
 }): ModelRouteDecision {
   const configured = params.configuredModel.trim() || 'haya-v2:latest';
   const available = params.availableModels;
+
+  // Deterministic low-memory safeguard on 16 GB Apple Silicon when explicitly enabled
+  const LOW_MEM_THRESHOLD_BYTES = 3.5 * 1024 * 1024 * 1024;
+  if (
+    params.allowMemoryFallback &&
+    typeof params.freeMemoryBytes === 'number' &&
+    params.freeMemoryBytes < LOW_MEM_THRESHOLD_BYTES &&
+    !params.needsVision &&
+    available.includes('haya-agent:v1') &&
+    !/^haya-agent/i.test(configured)
+  ) {
+    return {
+      model: 'haya-agent:v1',
+      supportsVision: false,
+      reason: 'memory_constrained_lightweight_fallback'
+    };
+  }
 
   if (params.needsVision) {
     if (modelSupportsVision(configured)) {

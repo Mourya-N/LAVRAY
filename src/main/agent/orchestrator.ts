@@ -981,6 +981,8 @@ export class AgentOrchestrator {
       let activeSubgoalIdx = 0;
       let nudgedNoToolCount = 0;
       let nudgedResearchCount = 0;
+      let nudgedElementRecoveryCount = 0;
+      let lastFailureClass: ReturnType<typeof classifyToolFailure> | null = null;
       const researchTracker = new ResearchStateTracker(run.goal);
       const messages: ModelMessage[] = [];
 
@@ -1190,6 +1192,24 @@ export class AgentOrchestrator {
             continue;
           }
 
+          if (
+            run.mode !== 'ask' &&
+            lastFailureClass?.kind === 'element_not_found' &&
+            nudgedElementRecoveryCount < 2
+          ) {
+            nudgedElementRecoveryCount += 1;
+            messages.push({ role: 'model', parts: [{ text: textTrimmed || '...' }] });
+            messages.push({
+              role: 'user',
+              parts: [
+                {
+                  text: 'ELEMENT RECOVERY REQUIRED: The previous selector failed (element_not_found). Do NOT ask the user for webpage content or repeat the failed selector. Call find_element (using semantic text, ARIA role, or label) or read_page to inspect the active page first.'
+                }
+              ]
+            });
+            continue;
+          }
+
           const researchNeed = researchTracker.requiresMoreEvidence();
           if (
             researchNeed.needed &&
@@ -1283,6 +1303,7 @@ export class AgentOrchestrator {
         }
 
         const failureClass = execResult.outcome.success ? null : classifyToolFailure(execResult.outcome.error);
+        lastFailureClass = failureClass;
 
         const verification = this.verifier.verifyToolStep({
           subgoal: currentSubgoal,

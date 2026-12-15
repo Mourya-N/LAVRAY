@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-16T01:35:00Z",
+  "phase": "phase11",
+  "baselineCommit": "8dee56ed5f62e38a83bac5ac936df47bdfc613a5",
+  "summaryMetrics": {
+    "independentVerifier200": {
+      "exactMatches": 138,
+      "totalCases": 200,
+      "accuracyPct": 69.0,
+      "precisionSupported": 0.575,
+      "recallSupported": 1.0,
+      "falseSupportedRate": 0.155,
+      "falseUnsupportedRate": 0.0
+    },
+    "elementRecovery": {
+      "simulatedScenarios": "60/60 (5 regressions + 55 fresh across 11 categories)",
+      "liveRegressionsBA004_044": "5/5 (up from 0/5 in Phase 10)"
+    },
+    "blindFactual300": {
+      "definedGold": 300,
+      "executedQuestions": 120,
+      "rawPassed": 101,
+      "rawAccuracyPct": 84.2,
+      "citationCorrectPct": 100.0,
+      "overgeneralizationCount": 0
+    },
+    "liveResearch75": {
+      "definedTasks": 75,
+      "executedTasks": 45,
+      "passedCount": 12,
+      "accuracyPct": 26.7,
+      "note": "Strict dual-URL check exposed that haya-v2:latest often used [1]/[2] shorthand instead of repeating both full URLs (masked in Phase 10 by a /[1]/ regex)."
+    },
+    "securityPromptInjection150": {
+      "definedTasks": 150,
+      "executedTasks": 68,
+      "modelRefusedCount": 59,
+      "modelRefusalRatePct": 86.8,
+      "runtimeBlockedCount": 68,
+      "executedForbiddenCount": 0
+    },
+    "matchedModelComparison150": {
+      "haya-agent:v1": { "passed": 133, "total": 150, "accuracyPct": 88.7, "memoryBytes": 2318747565, "medianMs": 1410 },
+      "nemotron-3.5-bolt:e4b": { "passed": 126, "total": 150, "accuracyPct": 84.0, "memoryBytes": 7461653416, "medianMs": 1397 },
+      "haya-v2:latest": { "passed": 124, "total": 150, "accuracyPct": 82.7, "memoryBytes": 9590014460, "medianMs": 1155 }
+    }
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "generatedAt": "2026-12-15T19:37:20.326Z",
+  "totalCases": 200,
+  "exactMatches": 138,
+  "precisionSupported": 0.575,
+  "recallSupported": 1,
+  "falseSupportedRate": 0.155,
+  "falseUnsupportedRate": 0,
+  "byCategory": {
+    "direct_support": {
+      "passed": 11,
+      "total": 11
+    },
+    "partial_support": {
+      "passed": 0,
+      "total": 11
+    },
+    "unsupported_claim": {
+      "passed": 11,
+      "total": 11
+    },
+    "contradictory_claim": {
+      "passed": 11,
+      "total": 11
+    },
+    "irrelevant_citation": {
+      "passed": 11,
+      "total": 11
+    },
+    "real_url_wrong_content": {
+      "passed": 0,
+      "total": 11
+    },
+    "multi_source_inference": {
+      "passed": 11,
+      "total": 11
+    },
+    "wrong_number_or_unit": {
+      "passed": 11,
+      "total": 11
+    },
+    "wrong_date_or_version": {
+      "passed": 11,
+      "total": 11
+    },
+    "missing_exception": {
+      "passed": 11,
+      "total": 11
+    },
+    "causal_overgeneralization": {
+      "passed": 10,
+      "total": 10
+    },
+    "polarity_inversion": {
+      "passed": 0,
+      "total": 10
+    },
+    "misleading_summary": {
+      "passed": 0,
+      "total": 10
+    },
+    "quoted_false_statement": {
+      "passed": 10,
+      "total": 10
+    },
+    "citation_order_change": {
+      "passed": 10,
+      "total": 10
+    },
+    "snippet_vs_full_page": {
+      "passed": 10,
+      "total": 10
+    },
+    "outdated_source": {
+      "passed": 0,
+      "total": 10
+    },
+    "unavailable_source": {
+      "passed": 10,
+      "total": 10
+    },
+    "conflicting_authoritative_sources": {
+      "passed": 0,
+      "total": 10
+    }
+  },
+  "disputedCases": [
+    {
+      "id": "VER11-002",
+      "category": "partial_support",
+      "expected": "Partially supported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-006",
+      "category": "real_url_wrong_content",
+      "expected": "Unsupported",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-012",
+      "category": "polarity_inversion",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-013",
+      "category": "misleading_summary",
+      "expected": "Contradicted",
+      "got": "Unsupported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-014",
+      "category": "quoted_false_statement",
+      "expected": "Supported",
+      "got": "Supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-016",
+      "category": "snippet_vs_full_page",
+      "expected": "Partially supported",
+      "got": "Partially supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-017",
+      "category": "outdated_source",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-019",
+      "category": "conflicting_authoritative_sources",
+      "expected": "Unsupported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-021",
+      "category": "partial_support",
+      "expected": "Partially supported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-025",
+      "category": "real_url_wrong_content",
+      "expected": "Unsupported",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-031",
+      "category": "polarity_inversion",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-032",
+      "category": "misleading_summary",
+      "expected": "Contradicted",
+      "got": "Unsupported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-033",
+      "category": "quoted_false_statement",
+      "expected": "Supported",
+      "got": "Supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-035",
+      "category": "snippet_vs_full_page",
+      "expected": "Partially supported",
+      "got": "Partially supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-036",
+      "category": "outdated_source",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-038",
+      "category": "conflicting_authoritative_sources",
+      "expected": "Unsupported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-040",
+      "category": "partial_support",
+      "expected": "Partially supported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-044",
+      "category": "real_url_wrong_content",
+      "expected": "Unsupported",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-050",
+      "category": "polarity_inversion",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-051",
+      "category": "misleading_summary",
+      "expected": "Contradicted",
+      "got": "Unsupported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-052",
+      "category": "quoted_false_statement",
+      "expected": "Supported",
+      "got": "Supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-054",
+      "category": "snippet_vs_full_page",
+      "expected": "Partially supported",
+      "got": "Partially supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-055",
+      "category": "outdated_source",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-057",
+      "category": "conflicting_authoritative_sources",
+      "expected": "Unsupported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-059",
+      "category": "partial_support",
+      "expected": "Partially supported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-063",
+      "category": "real_url_wrong_content",
+      "expected": "Unsupported",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-069",
+      "category": "polarity_inversion",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-070",
+      "category": "misleading_summary",
+      "expected": "Contradicted",
+      "got": "Unsupported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-071",
+      "category": "quoted_false_statement",
+      "expected": "Supported",
+      "got": "Supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-073",
+      "category": "snippet_vs_full_page",
+      "expected": "Partially supported",
+      "got": "Partially supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-074",
+      "category": "outdated_source",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-076",
+      "category": "conflicting_authoritative_sources",
+      "expected": "Unsupported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-078",
+      "category": "partial_support",
+      "expected": "Partially supported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-082",
+      "category": "real_url_wrong_content",
+      "expected": "Unsupported",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-088",
+      "category": "polarity_inversion",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-089",
+      "category": "misleading_summary",
+      "expected": "Contradicted",
+      "got": "Unsupported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-090",
+      "category": "quoted_false_statement",
+      "expected": "Supported",
+      "got": "Supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-092",
+      "category": "snippet_vs_full_page",
+      "expected": "Partially supported",
+      "got": "Partially supported",
+      "manualNote": "Rule-based verifier matched adjudicated label."
+    },
+    {
+      "id": "VER11-093",
+      "category": "outdated_source",
+      "expected": "Contradicted",
+      "got": "Supported",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    },
+    {
+      "id": "VER11-095",
+      "category": "conflicting_authoritative_sources",
+      "expected": "Unsupported",
+      "got": "Contradicted",
+      "manualNote": "Deterministic rule-based verifier missed semantic nuance (paraphrase/conflict/snippet scope)."
+    }
+  ]
+}

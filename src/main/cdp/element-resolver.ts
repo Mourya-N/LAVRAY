@@ -14,6 +14,9 @@ export interface ResolvedElementCheck {
   boundingBox?: { x: number; y: number; width: number; height: number };
   isSensitiveField?: boolean;
   isSensitiveAction?: boolean;
+  ambiguous?: boolean;
+  matchCount?: number;
+  candidates?: Array<{ tag: string; role: string; text: string; selectorHint: string }>;
   confidence?: number;
   reason?: string;
 }
@@ -66,19 +69,23 @@ export class ElementResolver {
   public async resolveTarget(
     tabId: string,
     webContents: WebContents,
-    target: { lavrayId?: string; selector?: string; text?: string }
+    target: { lavrayId?: string; selector?: string; text?: string; role?: string; query?: string }
   ): Promise<ResolvedElementCheck> {
     const payload = JSON.stringify(target);
     const expr = `(() => {
       const target = ${payload};
-      const findDeep = (root, predicate) => {
+      const collectDeep = (root, predicate, limit = 30) => {
+        const matches = [];
         const stack = [root];
-        while (stack.length > 0) {
+        while (stack.length > 0 && matches.length < limit) {
           const cur = stack.shift();
           if (!cur) continue;
           const all = cur.querySelectorAll ? cur.querySelectorAll('*') : [];
           for (const el of all) {
-            if (predicate(el)) return el;
+            if (predicate(el)) {
+              matches.push(el);
+              if (matches.length >= limit) break;
+            }
             if (el.shadowRoot) stack.push(el.shadowRoot);
             if (el.tagName === 'IFRAME') {
               try {
@@ -87,33 +94,110 @@ export class ElementResolver {
             }
           }
         }
-        return null;
+        return matches;
+      };
+      const findDeep = (root, predicate) => collectDeep(root, predicate, 1)[0] || null;
+      const getAccessibleLabel = (n) => {
+        const labelledBy = n.getAttribute && n.getAttribute('aria-labelledby');
+        let labelledText = '';
+        if (labelledBy) {
+          labelledText = labelledBy.split(/\\s+/).map((id) => {
+            const ref = (n.ownerDocument || document).getElementById(id);
+            return ref ? (ref.innerText || ref.textContent || '') : '';
+          }).join(' ').trim();
+        }
+        return (
+          labelledText ||
+          (n.getAttribute && n.getAttribute('aria-label')) ||
+          n.innerText ||
+          n.textContent ||
+          (n.getAttribute && n.getAttribute('title')) ||
+          (n.getAttribute && n.getAttribute('placeholder')) ||
+          n.value ||
+          ''
+        ).trim();
+      };
+      const isInteractiveEl = (n) => {
+        const tag = n.tagName;
+        if (['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'LABEL', 'SUMMARY'].includes(tag)) return true;
+        const role = (n.getAttribute && (n.getAttribute('role') || '').toLowerCase()) || '';
+        if (['button', 'link', 'menuitem', 'tab', 'checkbox', 'switch', 'option', 'radio', 'combobox', 'textbox'].includes(role)) return true;
+        return n.hasAttribute && n.hasAttribute('tabindex') && n.getAttribute('tabindex') !== '-1';
+      };
+      const isVisibleEl = (n) => {
+        const r = n.getBoundingClientRect();
+        const st = window.getComputedStyle(n);
+        return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && parseFloat(st.opacity || '1') > 0;
+      };
+      const makeHint = (n) => {
+        if (n.id) return '#' + n.id;
+        const testId = n.getAttribute && n.getAttribute('data-testid');
+        if (testId) return '[data-testid="' + testId + '"]';
+        const role = (n.getAttribute && n.getAttribute('role')) || n.tagName.toLowerCase();
+        return n.tagName.toLowerCase() + '[role="' + role + '"]';
       };
 
       let el = null;
+      const effectiveSelector = target.selector || (target.query && /^[#.\\[]/.test(target.query.trim()) ? target.query.trim() : undefined);
+      const effectiveText = target.text || (target.query && !/^[#.\\[]/.test(target.query.trim()) ? target.query.trim() : undefined);
+
       if (target.lavrayId) {
         el = findDeep(document, (n) => n.getAttribute && n.getAttribute('data-lavray-id') === target.lavrayId);
       }
-      if (!el && target.selector) {
+      if (!el && effectiveSelector) {
         try {
-          el = document.querySelector(target.selector);
+          el = document.querySelector(effectiveSelector);
         } catch (_) {}
         if (!el) {
           el = findDeep(document, (n) => {
-            try { return n.matches && n.matches(target.selector); } catch (_) { return false; }
+            try { return n.matches && n.matches(effectiveSelector); } catch (_) { return false; }
           });
         }
       }
-      if (!el && target.text) {
-        const needle = target.text.trim().toLowerCase();
-        el = findDeep(document, (n) => {
-          const tag = n.tagName;
-          if (!['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'LABEL'].includes(tag) && n.getAttribute('role') !== 'button') {
-            return false;
-          }
-          const txt = (n.innerText || n.textContent || n.getAttribute('aria-label') || n.value || '').trim().toLowerCase();
+      if (!el && (effectiveText || target.role)) {
+        const needle = (effectiveText || '').trim().toLowerCase();
+        const roleNeedle = (target.role || '').trim().toLowerCase();
+        const rawMatches = collectDeep(document, (n) => {
+          if (!isInteractiveEl(n)) return false;
+          const elRole = ((n.getAttribute && n.getAttribute('role')) || n.tagName).toLowerCase();
+          if (roleNeedle && elRole !== roleNeedle) return false;
+          if (!needle) return true;
+          const txt = getAccessibleLabel(n).toLowerCase();
           return txt === needle || txt.includes(needle);
-        });
+        }, 25);
+
+        if (rawMatches.length > 0) {
+          const scored = rawMatches.map((n) => {
+            const vis = isVisibleEl(n);
+            const dis = Boolean(n.disabled) || (n.getAttribute && n.getAttribute('aria-disabled') === 'true');
+            const txt = getAccessibleLabel(n).toLowerCase();
+            const exact = needle ? txt === needle : true;
+            const score = (vis ? 100 : 0) + (!dis ? 20 : 0) + (exact ? 10 : 0);
+            return { n, vis, dis, score };
+          }).sort((a, b) => b.score - a.score);
+
+          const topScore = scored[0].score;
+          const topVisibleTies = scored.filter((s) => s.score === topScore && s.vis && !s.dis);
+          if (topVisibleTies.length > 1) {
+            return {
+              exists: true,
+              visible: true,
+              interactable: false,
+              coveredByOverlay: false,
+              ambiguous: true,
+              matchCount: topVisibleTies.length,
+              candidates: topVisibleTies.slice(0, 5).map((s) => ({
+                tag: s.n.tagName.toLowerCase(),
+                role: (s.n.getAttribute && s.n.getAttribute('role')) || s.n.tagName.toLowerCase(),
+                text: getAccessibleLabel(s.n).slice(0, 80),
+                selectorHint: makeHint(s.n)
+              })),
+              confidence: 0.4,
+              reason: 'Multiple visible matching elements found; disambiguate before clicking'
+            };
+          }
+          el = scored[0].n;
+        }
       }
 
       if (!el) {

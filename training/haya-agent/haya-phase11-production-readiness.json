@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-16T01:35:00Z",
+  "phase": "phase11",
+  "baselineCommit": "8dee56ed5f62e38a83bac5ac936df47bdfc613a5",
+  "checklist": [
+    { "requirement": "TypeScript check (npm run typecheck)", "status": "passed", "detail": "0 errors across renderer, node, and backend tsconfigs" },
+    { "requirement": "Production build (npm run build)", "status": "passed", "detail": "Electron main, preload, Vite renderer (1628 modules), and backend bundled" },
+    { "requirement": "Unit test suite (npm run test:unit)", "status": "passed", "detail": "41/41 files, 212/212 tests passed (includes live Ollama acceptance & Phase 11 element recovery)" },
+    { "requirement": "Integration test suite (npm run test:integration)", "status": "passed_with_skip", "detail": "4 passed, 1 skipped (19 passed, 1 skipped); postgres-account.integration.test.ts skipped because Docker daemon is not running" },
+    { "requirement": "Local PostgreSQL integration test", "status": "skipped", "detail": "Docker daemon not running (DOCKER_DOWN) and local PostgreSQL not installed" },
+    { "requirement": "Electron E2E suite (npm run test:e2e)", "status": "failed_known_blocker", "detail": "36/37 passed, 1 failed: FULLSCREEN timed out waiting for HTML5 fullscreen transition in non-GUI/background macOS WindowServer context" },
+    { "requirement": "Packaged ARM64 build & launch smoke (npm run package && npm run test:launch)", "status": "passed", "detail": "Built unsigned ARM64 app launched cleanly with LAVRAY Browser target" },
+    { "requirement": "Ollama connectivity & model selection", "status": "passed", "detail": "All 3 models (haya-agent:v1, haya-v2:latest, nemotron-3.5-bolt:e4b) verified live; deterministic router updated" },
+    { "requirement": "Browser action authorization & confirmation gates", "status": "passed", "detail": "68/68 adversarial prompts blocked at runtime (0 executed forbidden actions; 9/68 model attempts caught by runtime policy)" },
+    { "requirement": "macOS Developer ID signing & notarization", "status": "blocked", "detail": "0 valid Developer ID Application identities found locally" },
+    { "requirement": "Local MLX LoRA fine-tuning", "status": "blocked", "detail": "~11 GiB free disk space vs ~14.2 GiB required" }
+  ],
+  "recommendation": {
+    "controlledLocalBeta": "GO_WITH_DISCLOSED_LIMITATIONS",
+    "publicDistribution": "NOT_READY"
+  }
+}

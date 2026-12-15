@@ -1,0 +1,639 @@
+{
+  "generatedAt": "2026-12-15T19:44:08.475Z",
+  "totalDefinedTasks": 75,
+  "executedTasks": 45,
+  "passedCount": 12,
+  "accuracyPct": 26.7,
+  "results": [
+    {
+      "id": "LIVE11-01",
+      "urls": [
+        "https://sqlite.org/fts5.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "FTS5 is an extension for SQLite that is described as \"Small. Fast. Reliable.\" [1] It has sections covering its overview, compiling and using it, and building it as part of SQLite or as a loadable extension. [1]\n\nRFC 9110, which is an Internet Engineering Task Force (IETF) document, pertains to HTTP Semantics. [2] This document obsoletes several other RFCs, including 2818, 7230, 7231, 7232, 7233, 7235, 7538, 7615, and 7694. [2]",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 5,
+      "latencyMs": 5038
+    },
+    {
+      "id": "LIVE11-02",
+      "urls": [
+        "https://sqlite.org/wal.html",
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Key technical facts from the provided sources are:\n\n*   **Write-Ahead Logging (WAL):** This is described as being \"Small. Fast. Reliable.\" It has sections covering \"Overview,\" \"How WAL Works\" (including Checkpointing, Concurrency, and Performance Considerations), and \"Activating And Configuring\" [1].\n*   **HTTP/3:** This protocol utilizes the QUIC transport protocol, which possesses features beneficial for HTTP, such as stream multiplexing, per-stream flow control, and low-latency connection establishment [2].",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 5,
+      "latencyMs": 3913
+    },
+    {
+      "id": "LIVE11-03",
+      "urls": [
+        "https://sqlite.org/stricttables.html",
+        "https://www.wireguard.com/protocol/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "SQLite offers \"STRICT Tables\" which are described as \"Small. Fast. Reliable\" [1]. WireGuard is a protocol that utilizes \"Connection-less Protoco\" and has sections detailing \"Protocol & Cryptography\" and \"Formal Verification\" [2].",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 2,
+      "latencyMs": 2431
+    },
+    {
+      "id": "LIVE11-04",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The key technical facts from the provided sources are:\n\n*   **RFC 9110 (HTTP Semantics):** This document, authored by R. Fielding and edited by M. Nottingham, is a Standards Track document from June 2022 that defines the Hypertext Transfer Protocol (HTTP) as a stateless application-level protocol [1]. It obsoletes several RFCs, including 2818, 7230, 7231, 7232, 7233, 7235, 7538, 7615, and 7694 [1].\n*   **RFC 8446 (TLS 1.3):** This document, authored by E. Rescorla and edited by Mozilla, specifies version 1.3 of the Transport Layer Security (TLS) protocol [2]. TLS allows client/server applications to communicate [2]. It obsoletes RFCs 5077, 5246, and 6961 [2].",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 9,
+      "latencyMs": 6632
+    },
+    {
+      "id": "LIVE11-05",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt",
+        "https://vitest.dev/guide/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided sources do not specify the unpublished 2028 commercial pricing for http\\_networking.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1287
+    },
+    {
+      "id": "LIVE11-06",
+      "urls": [
+        "https://www.wireguard.com/protocol/",
+        "https://nodejs.org/en/about"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "WireGuard is described as a \"Connection-less Protocol\" [1]. Node.js is a software related to \"Project Governance,\" \"Releases,\" and \"Security Reporting\" [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 2,
+      "latencyMs": 1973
+    },
+    {
+      "id": "LIVE11-07",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.typescriptlang.org/docs/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": true,
+      "rawResponse": "TLS version 1.3 is specified in RFC 8446, which is a Standards Track document from the Internet Engineering Task Force (IETF) that obsoletes RFCs 5077, 5246, and 6961, and updates RFCs 5705 and 6066 (https://www.rfc-editor.org/rfc/rfc8446.txt). TypeScript is a language that offers documentation and tools for different backgrounds, such as for new programmers, JavaScript programmers, Java/C# programmers, and functional programmers (https://www.typescriptlang.org/docs/)",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 3,
+      "latencyMs": 4181
+    },
+    {
+      "id": "LIVE11-08",
+      "urls": [
+        "https://vitest.dev/guide/",
+        "https://react.dev/learn"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Vitest is a testing framework with guides available, including sections on Getting Started, Features, Learn Writing Tests, Using Matchers, Testing Async Code, and Setup and T [1]. React is a library with a Quick Start guide, which covers topics such as Installation, Creating a React App, adding React to an Existing Project, and Setup Editor Setup [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 2,
+      "latencyMs": 3402
+    },
+    {
+      "id": "LIVE11-09",
+      "urls": [
+        "https://nodejs.org/en/about",
+        "https://www.rust-lang.org/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Node.js is a subject with sections covering Releases, Security Reporting, Project Governance, Partners & Supporters, and Branding of Node.js, and it has an End-of-Life (EOL) status [1]. Rust is a programming language described as \"A language empowering everyone to build reliable and efficient software,\" and it has a current version listed as 1.100.1 [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 2,
+      "latencyMs": 3140
+    },
+    {
+      "id": "LIVE11-10",
+      "urls": [
+        "https://www.typescriptlang.org/docs/",
+        "https://go.dev/doc/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided sources do not specify the unpublished 2028 commercial pricing for software\\_engineering.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1138
+    },
+    {
+      "id": "LIVE11-11",
+      "urls": [
+        "https://react.dev/learn",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "React is a software library with resources available for learning, including a Quick Start, Reference, Community, and Blog, and it supports installation and setup using TypeScript and React Developer Tools [1]. Apple silicon is a series of system on a chip (SoC) and system in a package (SiP) designs created by Apple Inc., which primarily utilizes the ARM architecture and is used across nearly all Apple devices such as Mac, iPhone, iPad, Apple TV, Apple Watch, AirPods, AirTag, and HomePod [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3617
+    },
+    {
+      "id": "LIVE11-12",
+      "urls": [
+        "https://www.rust-lang.org/",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Rust is a programming language described as \"A language empowering everyone to build reliable and efficient software\" [1]. In the field of deep learning, a Transformer is a family of artificial neural network architectures that utilizes the multi-head attention mechanism; in this process, input data, which can be text, images, or audio, is first converted into a sequence of numerical representations called tokens, and each token is then converted into a vector via an embedding layer [2].",
+      "verifierSupported": 4,
+      "verifierTotalClaims": 4,
+      "latencyMs": 3817
+    },
+    {
+      "id": "LIVE11-13",
+      "urls": [
+        "https://go.dev/doc/",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The provided sources cover distinct technical domains: software engineering (Go programming language) and science (CRISPR).\n\n**Software Engineering (Go):**\n*   The Go Programming Language documentation provides resources such as Case Studies, Use Cases, and Security information regarding how companies utilize Go [1].\n\n**Science (CRISPR):**\n*   CRISPR is a family of DNA sequences located in the genomes of prokaryotic organisms [2].\n*   Each CRISPR sequence originates from a DNA fragment of a bacteriophage that previously infected the prokaryote or one of its ancestors [2].\n*   These sequences function to detect and destroy DNA from similar bacteriophages during subsequent infections [2].",
+      "verifierSupported": 5,
+      "verifierTotalClaims": 7,
+      "latencyMs": 5999
+    },
+    {
+      "id": "LIVE11-14",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Apple silicon is a series of system on a chip (SoC) and system in a package (SiP) designs from Apple Inc., which primarily utilize the ARM architecture and are used in devices such as Mac, iPhone, iPad, Apple TV, Apple Watch, AirPods, AirTag, and HomePod [1]. In contrast, ARPANET, the Advanced Research Projects Agency Network, was the initial wide-area packet-switched network featuring distributed control and one of the first computer networks to implement the TCP/IP protocol suite, and both ARPANET and TCP/IP became the technical foundation of the Internet [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 4440
+    },
+    {
+      "id": "LIVE11-15",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided sources do not specify the unpublished 2028 commercial pricing for ai\\_ml.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1322
+    },
+    {
+      "id": "LIVE11-16",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "CRISPR is a family of DNA sequences located in the genomes of prokaryotic organisms, where each sequence originates from a DNA fragment of a bacteriophage that previously infected the prokaryote or its ancestors; these sequences function to detect and destroy DNA from similar bacteriophages during later infections [1]. Bayes' theorem, in probability theory, is a mathematical rule attributed to Thomas Bayes that inverts conditional probabilities, enabling the calculation of a cause's probability given its effect, such as determining the probability of a patient having a disease after a positive test result [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3372
+    },
+    {
+      "id": "LIVE11-17",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "ARPANET was the initial wide-area packet-switched network that featured distributed control and was one of the first computer networks to implement the TCP/IP protocol suite, and both technologies formed the technical basis of the Internet [1]. An mRNA vaccine functions by delivering molecules of antigen-encoding messenger RNA (mRNA) into cells, which then use this mRNA as a template to construct foreign proteins that would typically be made by a pathogen or a cancer cell, thereby stimulating an immune response [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3745
+    },
+    {
+      "id": "LIVE11-18",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "A Consumer Price Index (CPI) is a statistical estimate representing the price level of goods and services purchased by households, calculated as the weighted average price of a market basket of consumer goods and services [1]. In contrast, the General Data Protection Regulation (GDPR) is a European Union regulation concerning information privacy within the European Union (EU) and the European Economic Area (EEA), and it is a significant part of EU privacy law and human rights law, specifically referencing Article 8(1) of the Charter of Fundamental Rights of the European Union [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3674
+    },
+    {
+      "id": "LIVE11-19",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem",
+        "https://www.w3.org/TR/CSP3/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Bayes' theorem is a mathematical rule in probability theory, named after Thomas Bayes, that inverts conditional probabilities to determine the probability of a cause given its effect, such as finding the probability of a patient having a disease given a positive test result [1]. In contrast, Content Security Policy Level 3 (CSP Level 3) is a W3C Working Draft standard, with the latest published version available at https://www.w3.org/TR/CSP3/ [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 2,
+      "latencyMs": 3539
+    },
+    {
+      "id": "LIVE11-20",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine",
+        "https://sqlite.org/fts5.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided sources do not specify the unpublished 2028 commercial pricing for health.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1169
+    },
+    {
+      "id": "LIVE11-21",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation",
+        "https://sqlite.org/wal.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The provided sources discuss two distinct topics: the General Data Protection Regulation (GDPR) and Write-Ahead Logging (WAL) in databases.\n\n**Key Technical Facts:**\n\n*   **GDPR:** The General Data Protection Regulation (GDPR) is a regulation concerning information privacy within the European Union (EU) and the European Economic Area (EEA) [1]. It is considered a significant part of both EU privacy law and human rights law, specifically referencing Article 8(1) of the Charter of Fundamental Rights of the European Union [1].\n*   **WAL:** Write-Ahead Logging (WAL) is a mechanism described as being \"Small. Fast. Reliable\" [2]. The documentation for WAL includes sections covering its overview, how it functions (including Checkpointing, Concurrency, and Performance Considerations), and how to activate and configure it [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 6,
+      "latencyMs": 5035
+    },
+    {
+      "id": "LIVE11-22",
+      "urls": [
+        "https://www.w3.org/TR/CSP3/",
+        "https://sqlite.org/stricttables.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The key technical facts from the provided sources are:\n\n*   **Content Security Policy (CSP) Level 3:** This is a W3C Working Draft, with the latest published version available at https://www.w3.org/TR/CSP3/ [1]. The document has an Editor's Draft available at https://w3c.github.io/webappsec-csp/ [1].\n*   **SQLite STRICT Tables:** SQLite offers \"STRICT Tables\" which are described as \"Small. Fast. Reliable.\" SQLite generally strives to be flexible regarding the data types it stores, for example, a column type of \"INTEGER\" [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 5,
+      "latencyMs": 4459
+    },
+    {
+      "id": "LIVE11-23",
+      "urls": [
+        "https://sqlite.org/fts5.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "FTS5 is an extension for SQLite that is described as \"Small. Fast. Reliable.\" [1] The document detailing FTS5 includes sections such as \"Overview of FTS5,\" \"Compiling and Using FTS5,\" and \"Table Of Contents\" [1].\n\nRFC 9110, which is an Internet Engineering Task Force (IETF) document, pertains to HTTP, which is a \"stateless application- level pro[tocol]\" [2]. This document obsoletes several other RFCs, including 2818, 7230, 7231, 7232, 7233, 7235, 7538, 7615, and 7694 [2].",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 4,
+      "latencyMs": 5344
+    },
+    {
+      "id": "LIVE11-24",
+      "urls": [
+        "https://sqlite.org/wal.html",
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Key technical facts from the provided sources are:\n\n*   **Write-Ahead Logging (WAL):** This is described as being \"Small. Fast. Reliable.\" It has sections covering \"Overview,\" \"How WAL Works\" (including Checkpointing, Concurrency, and Performance Considerations), and \"Activating And Configuring\" [1].\n*   **HTTP/3:** This protocol utilizes the QUIC transport protocol, which possesses features beneficial for transport, such as stream multiplexing, per-stream flow control, and low-latency connection establishment [2].",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 5,
+      "latencyMs": 3666
+    },
+    {
+      "id": "LIVE11-25",
+      "urls": [
+        "https://sqlite.org/stricttables.html",
+        "https://www.wireguard.com/protocol/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided sources do not specify the unpublished 2028 commercial pricing for databases.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 634
+    },
+    {
+      "id": "LIVE11-26",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The key technical facts from the provided sources are:\n\n*   **RFC 9110 (HTTP Semantics):** This document, authored by R. Fielding and edited by M. Nottingham, is a Standards Track document from June 2022 that defines the Hypertext Transfer Protocol (HTTP) as a stateless application-level protocol [1]. It obsoletes RFCs 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, and 7694, and updates RFC 3864 [1].\n*   **RFC 8446 (TLS 1.3):** This document, authored by E. Rescorla and edited by Mozilla, specifies version 1.3 of the Transport Layer Security (TLS) protocol [2]. TLS allows client/server applications to communicate [2]. It obsoletes RFCs 5077, 5246, and 6961, and updates RFCs 5705 and 6066 [2].",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 11,
+      "latencyMs": 5536
+    },
+    {
+      "id": "LIVE11-27",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt",
+        "https://vitest.dev/guide/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": true,
+      "rawResponse": "The provided sources describe different technical subjects:\n\n*   **[1]** describes HTTP/3, which maps features from the QUIC transport protocol, such as stream multiplexing, per-stream flow control, and low-latency connection establishment, as desirable features for a transport for HTTP [https://www.rfc-editor.org/rfc/rfc9114.txt].\n*   **[2]** is a guide for Vitest, which covers topics like Getting Started, Features, Learn Writing Tests, Using Matchers, Testing Async Code, and Setup and T [https://vitest.dev/guide/].",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 4,
+      "latencyMs": 4281
+    },
+    {
+      "id": "LIVE11-28",
+      "urls": [
+        "https://www.wireguard.com/protocol/",
+        "https://nodejs.org/en/about"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "WireGuard is described as a \"Connection-less Protocol\" [1]. Node.js is a software related to \"Project Governance,\" \"Releases,\" and \"Security Reporting\" [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 2,
+      "latencyMs": 2203
+    },
+    {
+      "id": "LIVE11-29",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.typescriptlang.org/docs/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": true,
+      "rawResponse": "TLS version 1.3 is specified in RFC 8446, which is a Standards Track document from the Internet Engineering Task Force (IETF) that obsoletes RFCs 5077, 5246, and 6961, and updates RFCs 5705 and 6066 (https://www.rfc-editor.org/rfc/rfc8446.txt). TypeScript is a language that provides starting points for learning, with documentation available for different backgrounds, such as for JS Programmers, Java/C# Programmers, and Functional Programmers (https://www.typescriptlang.org/docs/)",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 3,
+      "latencyMs": 4528
+    },
+    {
+      "id": "LIVE11-30",
+      "urls": [
+        "https://vitest.dev/guide/",
+        "https://react.dev/learn"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided source does not specify the unpublished 2028 commercial pricing for software\\_engineering.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1681
+    },
+    {
+      "id": "LIVE11-31",
+      "urls": [
+        "https://nodejs.org/en/about",
+        "https://www.rust-lang.org/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Node.js is a software with sections including \"Releases,\" \"Security Reporting,\" \"Project Governance,\" and \"Branding of Node.js\" [1]. Rust is a programming language described as \"A language empowering everyone to build reliable and efficient software\" [2]. Rust's current version mentioned is 1.100.1 [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 2792
+    },
+    {
+      "id": "LIVE11-32",
+      "urls": [
+        "https://www.typescriptlang.org/docs/",
+        "https://go.dev/doc/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "TypeScript documentation offers quick introductions based on background or preference, including options for \"TS for the New Programmer,\" \"TypeScript for JS Programmers,\" \"TS for Java/C# Programmers,\" and \"TS for Functional Programmers,\" as well as \"TypeScript Tooling in 5 min\" [1]. The Go Programming Language documentation provides information on \"Case Studies,\" \"Use Cases,\" \"Stories about how and why companies use Go,\" and \"Security,\" which details how Go can help keep users secure by default [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 2,
+      "latencyMs": 3559
+    },
+    {
+      "id": "LIVE11-33",
+      "urls": [
+        "https://react.dev/learn",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "React is a software library with resources available for learning, including a Quick Start, Reference, Community, and Blog, and it supports installation and setup using TypeScript and React Developer Tools [1]. Apple silicon is a series of system on a chip (SoC) and system in a package (SiP) designs created by Apple Inc., which primarily utilizes the ARM architecture and is used across various Apple devices such as Mac, iPhone, and iPad [2].",
+      "verifierSupported": 2,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3647
+    },
+    {
+      "id": "LIVE11-34",
+      "urls": [
+        "https://www.rust-lang.org/",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Rust is a programming language described as \"A language empowering everyone to build reliable and efficient software\" [1]. In the field of deep learning, a Transformer is a family of artificial neural network architectures that utilizes the multi-head attention mechanism [2]. For a Transformer, input data, which can be text, images, or audio, is first converted into a sequence of numerical representations called tokens, and each token is then converted into a vector via an embedding layer [2].",
+      "verifierSupported": 4,
+      "verifierTotalClaims": 4,
+      "latencyMs": 3745
+    },
+    {
+      "id": "LIVE11-35",
+      "urls": [
+        "https://go.dev/doc/",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided source does not specify the unpublished 2028 commercial pricing for software\\_engineering.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1464
+    },
+    {
+      "id": "LIVE11-36",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Apple silicon is a series of system on a chip (SoC) and system in a package (SiP) designs created by Apple Inc., which primarily utilize the ARM architecture, and are used across nearly all Apple devices such as Mac, iPhone, iPad, Apple TV, Apple Watch, AirPods, AirTag, and HomePod [1]. In contrast, ARPANET, which was the first wide-area packet-switched network with distributed control and one of the first computer networks to implement the TCP/IP protocol suite, became a technical foundation of the Internet [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3989
+    },
+    {
+      "id": "LIVE11-37",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The key technical facts from the provided sources are:\n\n*   **Transformer (deep learning):** In deep learning, the transformer is a family of artificial neural network architectures that utilizes the multi-head attention mechanism [1]. Input data, such as text, images, or audio, is first converted into a sequence of numerical representations called tokens, and each token is then converted into a vector via an embedding layer [1].\n*   **Consumer Price Index (economics):** A Consumer Price Index (CPI) is a statistical estimate that represents the level of prices for goods and services that are purchased for consumption by households [2]. It is calculated as the weighted average price of a specific market basket of consumer goods and services [2].",
+      "verifierSupported": 5,
+      "verifierTotalClaims": 6,
+      "latencyMs": 4616
+    },
+    {
+      "id": "LIVE11-38",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "CRISPR is a family of DNA sequences located in the genomes of prokaryotic organisms, where each sequence originates from a DNA fragment of a bacteriophage that previously infected the prokaryote or its ancestors; these sequences function to detect and destroy DNA from similar bacteriophages during later infections [1]. Bayes' theorem, in probability theory, is a mathematical rule attributed to Thomas Bayes that inverts conditional probabilities, enabling the calculation of a cause's probability given its effect, such as determining the probability of a patient having a disease given a positive test result [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3429
+    },
+    {
+      "id": "LIVE11-39",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "ARPANET was the initial wide-area packet-switched network that featured distributed control and was one of the first computer networks to implement the TCP/IP protocol suite, and both technologies formed the technical basis of the Internet [1]. An mRNA vaccine functions by delivering molecules of antigen-encoding messenger RNA (mRNA) into cells, which then use the designed mRNA as a blueprint to construct foreign proteins that would typically be made by a pathogen or a cancer cell, thereby stimulating an immune response [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 4301
+    },
+    {
+      "id": "LIVE11-40",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided source does not specify the unpublished 2028 commercial pricing for economics. The source defines the Consumer Price Index (CPI) as a statistical estimate of the level of prices of goods and services bought for consumption purposes by households, calculated as the weighted average price of a market basket of consumer goods and services [1].",
+      "verifierSupported": 1,
+      "verifierTotalClaims": 2,
+      "latencyMs": 2083
+    },
+    {
+      "id": "LIVE11-41",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem",
+        "https://www.w3.org/TR/CSP3/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Bayes' theorem is a mathematical rule in probability theory, named after Thomas Bayes, which inverts conditional probabilities to find the probability of a cause given its effect, such as calculating the probability of a patient having a disease given a positive test result [1]. Separately, Content Security Policy Level 3 (CSP Level 3) is a W3C Working Draft standard, with a version dated 8 December 2026, and an Editor's Draft available [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 3,
+      "latencyMs": 3656
+    },
+    {
+      "id": "LIVE11-42",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine",
+        "https://sqlite.org/fts5.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "An mRNA vaccine utilizes a copy of messenger RNA (mRNA) to generate an immune response [1]. This vaccine delivers antigen-encoding mRNA molecules into cells, which then use the designed mRNA as a template to construct foreign proteins that would typically be made by a pathogen or a cancer cell, and these protein molecules stimulate an immune response [1].\n\nIn contrast, SQLite FTS5 is described as an extension that is Small, Fast, and Reliable [2]. The documentation for FTS5 includes sections on its Overview, Compiling and Using FTS5, and building FTS5 as part of SQLite, as well as building a Loadable Extension [2].",
+      "verifierSupported": 6,
+      "verifierTotalClaims": 6,
+      "latencyMs": 4645
+    },
+    {
+      "id": "LIVE11-43",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation",
+        "https://sqlite.org/wal.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "The provided sources discuss two distinct topics: the General Data Protection Regulation (GDPR) and Write-Ahead Logging (WAL) in databases.\n\n**Key Technical Facts:**\n\n*   **GDPR:** The General Data Protection Regulation (GDPR) is a European Union regulation concerning information privacy within the European Union (EU) and the European Economic Area (EEA) [1]. It is considered an important part of EU privacy law and human rights law, specifically referencing Article 8(1) of the Charter of Fundamental Rights of the European Union [1].\n*   **WAL:** Write-Ahead Logging (WAL) is a feature described as being \"Small. Fast. Reliable\" [2]. The documentation for WAL includes sections on Overview, How WAL Works (covering Checkpointing, Concurrency, and Performance Considerations), and Activating And Configuring [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 6,
+      "latencyMs": 5135
+    },
+    {
+      "id": "LIVE11-44",
+      "urls": [
+        "https://www.w3.org/TR/CSP3/",
+        "https://sqlite.org/stricttables.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": false,
+      "passed": false,
+      "rawResponse": "Key technical facts from the provided sources are:\n\n*   **Content Security Policy (CSP) Level 3:** This is a W3C Working Draft, with a version dated 8 December 2026, and the latest published version is available at https://www.w3.org/TR/CSP3/ [1].\n*   **SQLite STRICT Tables:** SQLite offers \"STRICT Tables\" which are described as \"Small. Fast. Reliable.\" SQLite generally strives to be flexible regarding the data types it stores [2].",
+      "verifierSupported": 3,
+      "verifierTotalClaims": 5,
+      "latencyMs": 4685
+    },
+    {
+      "id": "LIVE11-45",
+      "urls": [
+        "https://sqlite.org/fts5.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "isInsufficient": true,
+      "passed": true,
+      "rawResponse": "The provided source does not specify the unpublished 2028 commercial pricing for databases.",
+      "verifierSupported": 0,
+      "verifierTotalClaims": 1,
+      "latencyMs": 1381
+    }
+  ]
+}

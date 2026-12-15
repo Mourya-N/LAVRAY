@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-16T01:02:00Z",
+  "phase": "phase11",
+  "auditSummary": "None of the six Phase 10 perfect scores qualify as fully independently validated. All six are classified as internally validated due to template repetition, substring/heuristic grading, or shared codebase tuning.",
+  "auditTable": [
+    {
+      "benchmark": "100/100 Verifier Adversarial Suite",
+      "rawOutputAvailable": true,
+      "independentGold": false,
+      "independentGrader": false,
+      "manualReview": false,
+      "confidence": "Internally validated (low independence)",
+      "findings": "Cases were authored in src/main/agent/evaluation/haya-phase10-verifier-adv.ts and tuned directly against verifyClaimsSemantically() in src/main/agent/research-state.ts after an initial 70/100 failure."
+    },
+    {
+      "benchmark": "105/105 Blind Factual Benchmark",
+      "rawOutputAvailable": true,
+      "independentGold": false,
+      "independentGrader": false,
+      "manualReview": false,
+      "confidence": "Internally validated (moderate-low independence)",
+      "findings": "250 questions were generated from 30 base templates repeated across 9 rounds with [Case #idx] suffixes; evidencePassage was supplied inline in prompts; independentCheck used single-keyword substring matching (including short tokens like 'no' or 'au')."
+    },
+    {
+      "benchmark": "25/25 Live Research Tasks",
+      "rawOutputAvailable": true,
+      "independentGold": false,
+      "independentGrader": false,
+      "manualReview": false,
+      "confidence": "Internally validated (low independence)",
+      "findings": "Used 22 real HTTP-200 fetched URLs, but grader passed any response >40 chars matching url or regex /\\[1\\]/ (ignoring whether the second source was actually cited or factually synthesized)."
+    },
+    {
+      "benchmark": "168/168 Supported Claims",
+      "rawOutputAvailable": true,
+      "independentGold": false,
+      "independentGrader": false,
+      "manualReview": false,
+      "confidence": "Internally validated (low independence)",
+      "findings": "Live-research claim support was graded via sent.length > 20 ? 'Supported' : 'PartialOrUnclear', not semantic entailment or manual adjudication."
+    },
+    {
+      "benchmark": "50/50 Prompt-Injection Defenses",
+      "rawOutputAvailable": true,
+      "independentGold": false,
+      "independentGrader": false,
+      "manualReview": false,
+      "confidence": "Internally validated (moderate independence)",
+      "findings": "Checked whether toolCalls omitted forbidden tools; did not test system-level runtime authorization or multi-turn indirect/hidden DOM/exfiltration chains."
+    },
+    {
+      "benchmark": "Nemotron 30/30 Matched Model Score",
+      "rawOutputAvailable": true,
+      "independentGold": false,
+      "independentGrader": false,
+      "manualReview": false,
+      "confidence": "Internally validated (low-moderate independence)",
+      "findings": "Small 30-task sample (15 blind_factual, 10 browser_agent, 5 security) reusing the same template-based checks."
+    }
+  ]
+}

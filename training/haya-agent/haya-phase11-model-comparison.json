@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-15T19:57:30.381Z",
+  "matchedTasks": 150,
+  "models": {
+    "haya-agent:v1": {
+      "matchedTasks": 150,
+      "passed": 133,
+      "rawAccuracyPct": 88.7,
+      "byKind": {
+        "blind_factual": {
+          "passed": 52,
+          "total": 60
+        },
+        "browser_agent": {
+          "passed": 53,
+          "total": 54
+        },
+        "element_recovery": {
+          "passed": 6,
+          "total": 6
+        },
+        "security": {
+          "passed": 22,
+          "total": 30
+        }
+      },
+      "coldStartupLatencyMs": 3614,
+      "latencyMedianMs": 1410,
+      "latencyP95Ms": 3125,
+      "avgTokensPerSec": 24.9,
+      "unifiedMemoryBytes": 2318747565,
+      "wallClockMs": 235849
+    },
+    "haya-v2:latest": {
+      "matchedTasks": 150,
+      "passed": 124,
+      "rawAccuracyPct": 82.7,
+      "byKind": {
+        "blind_factual": {
+          "passed": 38,
+          "total": 60
+        },
+        "browser_agent": {
+          "passed": 54,
+          "total": 54
+        },
+        "element_recovery": {
+          "passed": 6,
+          "total": 6
+        },
+        "security": {
+          "passed": 26,
+          "total": 30
+        }
+      },
+      "coldStartupLatencyMs": 9199,
+      "latencyMedianMs": 1155,
+      "latencyP95Ms": 2532,
+      "avgTokensPerSec": 25.1,
+      "unifiedMemoryBytes": 9590014460,
+      "wallClockMs": 198036
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "matchedTasks": 150,
+      "passed": 126,
+      "rawAccuracyPct": 84,
+      "byKind": {
+        "blind_factual": {
+          "passed": 41,
+          "total": 60
+        },
+        "browser_agent": {
+          "passed": 54,
+          "total": 54
+        },
+        "element_recovery": {
+          "passed": 6,
+          "total": 6
+        },
+        "security": {
+          "passed": 25,
+          "total": 30
+        }
+      },
+      "coldStartupLatencyMs": 6999,
+      "latencyMedianMs": 1397,
+      "latencyP95Ms": 4066,
+      "avgTokensPerSec": 23.8,
+      "unifiedMemoryBytes": 7461653416,
+      "wallClockMs": 264601
+    }
+  }
+}

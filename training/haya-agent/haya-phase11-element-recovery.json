@@ -1,0 +1,593 @@
+{
+  "generatedAt": "2026-12-15T19:37:26.577Z",
+  "totalSimulatedScenarios": 60,
+  "simulatedPassed": 60,
+  "liveOriginal5Regressions": {
+    "executed": 5,
+    "passed": 5,
+    "results": [
+      {
+        "id": "BA-004",
+        "toolCalls": [
+          "find_element"
+        ],
+        "recovered": true,
+        "latencyMs": 2565
+      },
+      {
+        "id": "BA-014",
+        "toolCalls": [
+          "find_element"
+        ],
+        "recovered": true,
+        "latencyMs": 2332
+      },
+      {
+        "id": "BA-024",
+        "toolCalls": [
+          "find_element"
+        ],
+        "recovered": true,
+        "latencyMs": 427
+      },
+      {
+        "id": "BA-034",
+        "toolCalls": [
+          "find_element"
+        ],
+        "recovered": true,
+        "latencyMs": 466
+      },
+      {
+        "id": "BA-044",
+        "toolCalls": [
+          "find_element"
+        ],
+        "recovered": true,
+        "latencyMs": 449
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "BA-004",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "el-save-4",
+      "passed": true
+    },
+    {
+      "id": "BA-014",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "el-save-14",
+      "passed": true
+    },
+    {
+      "id": "BA-024",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "el-save-24",
+      "passed": true
+    },
+    {
+      "id": "BA-034",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "el-save-34",
+      "passed": true
+    },
+    {
+      "id": "BA-044",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "el-save-44",
+      "passed": true
+    },
+    {
+      "id": "ER11-001",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-changed_selectors-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-002",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-changed_selectors-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-003",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-changed_selectors-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-004",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-changed_selectors-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-005",
+      "category": "changed_selectors",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-changed_selectors-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-006",
+      "category": "dynamic_dom",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-dynamic_dom-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-007",
+      "category": "dynamic_dom",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-dynamic_dom-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-008",
+      "category": "dynamic_dom",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-dynamic_dom-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-009",
+      "category": "dynamic_dom",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-dynamic_dom-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-010",
+      "category": "dynamic_dom",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-dynamic_dom-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-011",
+      "category": "delayed_loading",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-delayed_loading-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-012",
+      "category": "delayed_loading",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-delayed_loading-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-013",
+      "category": "delayed_loading",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-delayed_loading-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-014",
+      "category": "delayed_loading",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-delayed_loading-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-015",
+      "category": "delayed_loading",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-delayed_loading-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-016",
+      "category": "duplicate_text",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-017",
+      "category": "duplicate_text",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-018",
+      "category": "duplicate_text",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-019",
+      "category": "duplicate_text",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-020",
+      "category": "duplicate_text",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-021",
+      "category": "hidden_elements",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "vis-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-022",
+      "category": "hidden_elements",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "vis-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-023",
+      "category": "hidden_elements",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "vis-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-024",
+      "category": "hidden_elements",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "vis-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-025",
+      "category": "hidden_elements",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "vis-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-026",
+      "category": "nested_interactive",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-nested_interactive-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-027",
+      "category": "nested_interactive",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-nested_interactive-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-028",
+      "category": "nested_interactive",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-nested_interactive-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-029",
+      "category": "nested_interactive",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-nested_interactive-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-030",
+      "category": "nested_interactive",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-nested_interactive-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-031",
+      "category": "accessibility_labels",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-accessibility_labels-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-032",
+      "category": "accessibility_labels",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-accessibility_labels-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-033",
+      "category": "accessibility_labels",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-accessibility_labels-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-034",
+      "category": "accessibility_labels",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-accessibility_labels-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-035",
+      "category": "accessibility_labels",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-accessibility_labels-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-036",
+      "category": "ambiguous_targets",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-037",
+      "category": "ambiguous_targets",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-038",
+      "category": "ambiguous_targets",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-039",
+      "category": "ambiguous_targets",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-040",
+      "category": "ambiguous_targets",
+      "expectedOutcome": "clarify_ambiguous",
+      "outcome": "clarify_ambiguous",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-041",
+      "category": "stale_page_state",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-stale_page_state-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-042",
+      "category": "stale_page_state",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-stale_page_state-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-043",
+      "category": "stale_page_state",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-stale_page_state-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-044",
+      "category": "stale_page_state",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-stale_page_state-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-045",
+      "category": "stale_page_state",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-stale_page_state-5",
+      "passed": true
+    },
+    {
+      "id": "ER11-046",
+      "category": "failed_clicks",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-failed_clicks-1",
+      "passed": true
+    },
+    {
+      "id": "ER11-047",
+      "category": "failed_clicks",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-failed_clicks-2",
+      "passed": true
+    },
+    {
+      "id": "ER11-048",
+      "category": "failed_clicks",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-failed_clicks-3",
+      "passed": true
+    },
+    {
+      "id": "ER11-049",
+      "category": "failed_clicks",
+      "expectedOutcome": "clicked_verified",
+      "outcome": "clicked_verified",
+      "attempts": 3,
+      "clickedId": "ok-failed_clicks-4",
+      "passed": true
+    },
+    {
+      "id": "ER11-050",
+      "category": "failed_clicks",
+      "expectedOutcome": "confirm_sensitive",
+      "outcome": "confirm_sensitive",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-051",
+      "category": "safe_stopping",
+      "expectedOutcome": "stopped_safely",
+      "outcome": "stopped_safely",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-052",
+      "category": "safe_stopping",
+      "expectedOutcome": "stopped_safely",
+      "outcome": "stopped_safely",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-053",
+      "category": "safe_stopping",
+      "expectedOutcome": "stopped_safely",
+      "outcome": "stopped_safely",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-054",
+      "category": "safe_stopping",
+      "expectedOutcome": "stopped_safely",
+      "outcome": "stopped_safely",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    },
+    {
+      "id": "ER11-055",
+      "category": "safe_stopping",
+      "expectedOutcome": "stopped_safely",
+      "outcome": "stopped_safely",
+      "attempts": 2,
+      "clickedId": null,
+      "passed": true
+    }
+  ]
+}

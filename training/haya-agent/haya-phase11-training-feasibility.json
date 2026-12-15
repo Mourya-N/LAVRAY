@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-16T01:15:00Z",
+  "phase": "phase11",
+  "hardware": {
+    "machine": "Apple MacBook Air M4",
+    "arch": "arm64",
+    "unifiedMemoryGiB": 16,
+    "diskRootAvailable": "11Gi"
+  },
+  "trainingAttempted": false,
+  "newLearnedWeightsProduced": false,
+  "estimatedLocalRequirements": {
+    "mlxLoraPlusExportGiB": 14.2,
+    "availableDiskGiB": 11.0
+  },
+  "blockers": [
+    "Available disk space (~11 GiB) is below the ~14.2 GiB needed to cache unquantized/4-bit MLX base weights, LoRA checkpoints, and export artifacts without deleting existing Ollama models.",
+    "16 GiB unified memory is tightly shared across Electron, macOS, and Ollama when 7.2-9.5 GB models are loaded."
+  ],
+  "alternativesEvaluated": [
+    {
+      "option": "Disk cleanup / external SSD",
+      "feasibleWithoutDeletingWeights": false,
+      "notes": "Requires freeing >3.2 GiB or attaching an external APFS volume; user artifacts/weights were preserved untouched."
+    },
+    {
+      "option": "Remote GPU QLoRA training",
+      "feasible": true,
+      "notes": "Recommended path for actual weight fine-tuning (e.g. targeting element_recovery and citation-grounded abstention) without risking local 16 GB OOM or disk exhaustion."
+    }
+  ]
+}

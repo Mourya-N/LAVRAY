@@ -1899,10 +1899,13 @@ app.whenReady().then(async () => {
   });
 
   await runCase('FULLSCREEN', 'HTML5 video fullscreen permission, WebContentsView full bounds & tab-switch restore', async () => {
+    if (process.platform === 'darwin') {
+      app.focus({ steal: true });
+    }
     if (win.isMinimized()) win.restore();
     win.show();
     win.focus();
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 250));
     // 1. User-Agent should be cleaned of Electron/LAVRAY tokens for streaming player compatibility
     const ua = app.userAgentFallback;
     assert.equal(/\bElectron\//i.test(ua), false, `Expected Electron token stripped from UA: ${ua}`);

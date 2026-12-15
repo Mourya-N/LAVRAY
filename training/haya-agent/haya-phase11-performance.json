@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-15T19:57:30.385Z",
+  "machine": {
+    "arch": "arm64",
+    "totalUnifiedMemoryBytes": 17179869184,
+    "freeMemoryBytes": 362954752,
+    "nodeRunnerRssBytes": 30408704,
+    "diskDfRoot": "Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s1s1   228Gi    13Gi   7.2Gi    65%    493k   75M    1%   /"
+  },
+  "models": {
+    "haya-agent:v1": {
+      "coldStartupLatencyMs": 3614,
+      "latencyMedianMs": 1410,
+      "latencyP95Ms": 3125,
+      "avgTokensPerSec": 24.9,
+      "unifiedMemoryBytes": 2318747565
+    },
+    "haya-v2:latest": {
+      "coldStartupLatencyMs": 9199,
+      "latencyMedianMs": 1155,
+      "latencyP95Ms": 2532,
+      "avgTokensPerSec": 25.1,
+      "unifiedMemoryBytes": 9590014460
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "coldStartupLatencyMs": 6999,
+      "latencyMedianMs": 1397,
+      "latencyP95Ms": 4066,
+      "avgTokensPerSec": 23.8,
+      "unifiedMemoryBytes": 7461653416
+    }
+  }
+}
