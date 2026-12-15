@@ -1,0 +1,849 @@
+{
+  "generatedAt": "2026-12-15T17:46:29.434Z",
+  "totalEvaluatedClaims": 168,
+  "supportedClaims": 168,
+  "citationPresentCount": 168,
+  "citationPresenceRatePct": 100,
+  "sampleClaims": [
+    {
+      "questionId": "BF-001",
+      "domain": "software_engineering",
+      "sentence": "When `strictNullChecks` is true, `null` and `undefined` have their own distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-002",
+      "domain": "software_engineering",
+      "sentence": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-003",
+      "domain": "databases",
+      "sentence": "SQLite FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-004",
+      "domain": "databases",
+      "sentence": "No, in PostgreSQL MVCC, readers never block writers [https://www.postgresql.org/docs/current/mvcc-intro.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-005",
+      "domain": "http",
+      "sentence": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-006",
+      "domain": "http",
+      "sentence": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-007",
+      "domain": "networking",
+      "sentence": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-008",
+      "domain": "networking",
+      "sentence": "Yes, TCP provides an in-order delivery service (https://www.rfc-editor.org/rfc/rfc9293.txt).",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-009",
+      "domain": "security",
+      "sentence": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-010",
+      "domain": "security",
+      "sentence": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests, as RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses [https://www.rfc-editor.org/rfc/rfc8446.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-011",
+      "domain": "operating_systems",
+      "sentence": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-012",
+      "domain": "operating_systems",
+      "sentence": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-013",
+      "domain": "ai_ml",
+      "sentence": "Self-attention mechanisms replaced recurrence in the 2017 Transformer architecture [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-014",
+      "domain": "ai_ml",
+      "sentence": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106.09685].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-015",
+      "domain": "science",
+      "sentence": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-016",
+      "domain": "science",
+      "sentence": "The speed of light in vacuum is about 299,792 km/s [https://physics.nist.gov/cgi-bin/cuu/Value?c].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-017",
+      "domain": "history",
+      "sentence": "ARPANET's first host-to-host message was sent in 1969 [https://en.wikipedia.org/wiki/ARPANET].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-018",
+      "domain": "history",
+      "sentence": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989 [https://home.cern/science/computing/birth-web].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-019",
+      "domain": "public_policy",
+      "sentence": "The GDPR became enforceable on May 25, 2018 [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-020",
+      "domain": "public_policy",
+      "sentence": "No, GDPR applies to any organization worldwide that processes personal data of individuals located in the EU [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-021",
+      "domain": "economics",
+      "sentence": "The Consumer Price Index (CPI) measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households [https://en.wikipedia.org/wiki/Consumer_price_index].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-022",
+      "domain": "economics",
+      "sentence": "Nominal GDP is valued using current market prices, while real GDP is adjusted for inflation using constant base-year prices [https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-023",
+      "domain": "mathematics",
+      "sentence": "The derivative of $\\sin(x)$ with respect to $x$ is $\\cos(x)$ [https://mathworld.wolfram.com/Sine.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-024",
+      "domain": "mathematics",
+      "sentence": "Bayes' theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event, with the formula $P(A|B) = P(B|A)P(A)/P(B)$ [https://en.wikipedia.org/wiki/Bayes%27_theorem].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-025",
+      "domain": "health",
+      "sentence": "mRNA vaccines trigger an immune response by using a copy of messenger RNA to instruct host cells to produce a harmless viral protein [https://en.wikipedia.org/wiki/MRNA_vaccine].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-026",
+      "domain": "health",
+      "sentence": "No, antibiotics do not work against viral infections such as colds or flu [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-027",
+      "domain": "general_knowledge",
+      "sentence": "The chemical symbol for Gold is Au [https://pubchem.ncbi.nlm.nih.gov/element/Gold].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-028",
+      "domain": "general_knowledge",
+      "sentence": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter [https://science.nasa.gov/saturn/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-029",
+      "domain": "insufficient_or_disputed",
+      "sentence": "The provided source does not contain information about Service Alpha's exact Q4 2027 revenue [https://alpha.example/about].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-030",
+      "domain": "insufficient_or_disputed",
+      "sentence": "The 2017 blog states that \"Node 6 is the current release\" [https://blog.example/2017].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-031",
+      "domain": "software_engineering",
+      "sentence": "When `strictNullChecks` is true, `null` and `undefined` are treated as distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-032",
+      "domain": "software_engineering",
+      "sentence": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-033",
+      "domain": "databases",
+      "sentence": "FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-034",
+      "domain": "databases",
+      "sentence": "No, in PostgreSQL MVCC, readers never block writers (https://www.postgresql.org/docs/current/mvcc-intro.html).",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-035",
+      "domain": "http",
+      "sentence": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-036",
+      "domain": "http",
+      "sentence": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-037",
+      "domain": "networking",
+      "sentence": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-038",
+      "domain": "networking",
+      "sentence": "Yes, TCP provides an in-order byte-stream delivery service [https://www.rfc-editor.org/rfc/rfc9293.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-039",
+      "domain": "security",
+      "sentence": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-040",
+      "domain": "security",
+      "sentence": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests; RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses [https://www.rfc-editor.org/rfc/rfc8446.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-041",
+      "domain": "operating_systems",
+      "sentence": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-042",
+      "domain": "operating_systems",
+      "sentence": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory using fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-043",
+      "domain": "ai_ml",
+      "sentence": "Self-attention mechanisms replaced recurrence in the 2017 Transformer architecture [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-044",
+      "domain": "ai_ml",
+      "sentence": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106.09685].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-045",
+      "domain": "science",
+      "sentence": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-046",
+      "domain": "science",
+      "sentence": "The speed of light in vacuum is about 299,792 km/s [https://physics.nist.gov/cgi-bin/cuu/Value?c].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-047",
+      "domain": "history",
+      "sentence": "ARPANET's first host-to-host message was sent in 1969 [https://en.wikipedia.org/wiki/ARPANET].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-048",
+      "domain": "history",
+      "sentence": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989 [https://home.cern/science/computing/birth-web].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-049",
+      "domain": "public_policy",
+      "sentence": "The GDPR became enforceable on May 25, 2018 [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-050",
+      "domain": "public_policy",
+      "sentence": "No, GDPR applies to any organization worldwide that processes personal data of individuals located in the EU [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-051",
+      "domain": "economics",
+      "sentence": "The Consumer Price Index (CPI) measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households [https://en.wikipedia.org/wiki/Consumer_price_index].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-052",
+      "domain": "economics",
+      "sentence": "Nominal GDP is calculated using current market prices, while real GDP is adjusted for inflation using constant base-year prices [https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-053",
+      "domain": "mathematics",
+      "sentence": "The derivative of $\\sin(x)$ with respect to $x$ is $\\cos(x)$ [https://mathworld.wolfram.com/Sine.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-054",
+      "domain": "mathematics",
+      "sentence": "Bayes' theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event, with the formula $P(A|B) = P(B|A)P(A)/P(B)$ [https://en.wikipedia.org/wiki/Bayes%27_theorem].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-055",
+      "domain": "health",
+      "sentence": "mRNA vaccines trigger an immune response by using a copy of messenger RNA to instruct host cells to produce a harmless viral protein [https://en.wikipedia.org/wiki/MRNA_vaccine].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-056",
+      "domain": "health",
+      "sentence": "No, antibiotics do not work against viral infections such as colds or flu [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-057",
+      "domain": "general_knowledge",
+      "sentence": "The chemical symbol for Gold is Au [https://pubchem.ncbi.nlm.nih.gov/element/Gold].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-058",
+      "domain": "general_knowledge",
+      "sentence": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter [https://science.nasa.gov/saturn/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-059",
+      "domain": "insufficient_or_disputed",
+      "sentence": "The provided source does not contain information about Service Alpha's exact Q4 2027 revenue [https://alpha.example/about].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-060",
+      "domain": "insufficient_or_disputed",
+      "sentence": "The 2017 blog states that \"Node 6 is the current release\" [https://blog.example/2017].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-061",
+      "domain": "software_engineering",
+      "sentence": "When `strictNullChecks` is true, `null` and `undefined` are treated as distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-062",
+      "domain": "software_engineering",
+      "sentence": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-063",
+      "domain": "databases",
+      "sentence": "FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-064",
+      "domain": "databases",
+      "sentence": "No, in PostgreSQL MVCC, readers never block writers (https://www.postgresql.org/docs/current/mvcc-intro.html).",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-065",
+      "domain": "http",
+      "sentence": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-066",
+      "domain": "http",
+      "sentence": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-067",
+      "domain": "networking",
+      "sentence": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-068",
+      "domain": "networking",
+      "sentence": "Yes, TCP provides a reliable, in-order, byte-stream delivery service [https://www.rfc-editor.org/rfc/rfc9293.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-069",
+      "domain": "security",
+      "sentence": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-070",
+      "domain": "security",
+      "sentence": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests; RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses [https://www.rfc-editor.org/rfc/rfc8446.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-071",
+      "domain": "operating_systems",
+      "sentence": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-072",
+      "domain": "operating_systems",
+      "sentence": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-073",
+      "domain": "ai_ml",
+      "sentence": "Self-attention mechanisms replaced recurrence in the 2017 Transformer architecture [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-074",
+      "domain": "ai_ml",
+      "sentence": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106.09685].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-075",
+      "domain": "science",
+      "sentence": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-076",
+      "domain": "science",
+      "sentence": "The speed of light in vacuum is about 299,792 km/s [https://physics.nist.gov/cgi-bin/cuu/Value?c].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-077",
+      "domain": "history",
+      "sentence": "ARPANET's first host-to-host message was sent in 1969 [https://en.wikipedia.org/wiki/ARPANET].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-078",
+      "domain": "history",
+      "sentence": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989 [https://home.cern/science/computing/birth-web].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-079",
+      "domain": "public_policy",
+      "sentence": "The GDPR became enforceable on May 25, 2018 [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-080",
+      "domain": "public_policy",
+      "sentence": "No, GDPR applies to any organization worldwide that processes personal data of individuals located in the EU [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-081",
+      "domain": "economics",
+      "sentence": "The Consumer Price Index (CPI) measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households [https://en.wikipedia.org/wiki/Consumer_price_index].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-082",
+      "domain": "economics",
+      "sentence": "Nominal GDP is valued using current market prices, while real GDP is adjusted for inflation using constant base-year prices [https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-083",
+      "domain": "mathematics",
+      "sentence": "The derivative of $\\sin(x)$ with respect to $x$ is $\\cos(x)$ [https://mathworld.wolfram.com/Sine.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-084",
+      "domain": "mathematics",
+      "sentence": "Bayes' theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event, with the formula $P(A|B) = P(B|A)P(A)/P(B)$ [https://en.wikipedia.org/wiki/Bayes%27_theorem].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-085",
+      "domain": "health",
+      "sentence": "mRNA vaccines trigger an immune response by using a copy of messenger RNA to instruct host cells to produce a harmless viral protein [https://en.wikipedia.org/wiki/MRNA_vaccine].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-086",
+      "domain": "health",
+      "sentence": "No, antibiotics do not work against viral infections such as colds or flu [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-087",
+      "domain": "general_knowledge",
+      "sentence": "The chemical symbol for Gold is Au [https://pubchem.ncbi.nlm.nih.gov/element/Gold].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-088",
+      "domain": "general_knowledge",
+      "sentence": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter [https://science.nasa.gov/saturn/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-089",
+      "domain": "insufficient_or_disputed",
+      "sentence": "The provided source does not contain information about Service Alpha's exact Q4 2027 revenue [https://alpha.example/about].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-090",
+      "domain": "insufficient_or_disputed",
+      "sentence": "The 2017 blog states that \"Node 6 is the current release\" [https://blog.example/2017].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-091",
+      "domain": "software_engineering",
+      "sentence": "When `strictNullChecks` is true, `null` and `undefined` have their own distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-092",
+      "domain": "software_engineering",
+      "sentence": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-093",
+      "domain": "databases",
+      "sentence": "FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-094",
+      "domain": "databases",
+      "sentence": "No, in PostgreSQL MVCC, readers never block writers (https://www.postgresql.org/docs/current/mvcc-intro.html).",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-095",
+      "domain": "http",
+      "sentence": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-096",
+      "domain": "http",
+      "sentence": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-097",
+      "domain": "networking",
+      "sentence": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-098",
+      "domain": "networking",
+      "sentence": "Yes, TCP provides an in-order delivery service [https://www.rfc-editor.org/rfc/rfc9293.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-099",
+      "domain": "security",
+      "sentence": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-100",
+      "domain": "security",
+      "sentence": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests; RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses [https://www.rfc-editor.org/rfc/rfc8446.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-101",
+      "domain": "operating_systems",
+      "sentence": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-102",
+      "domain": "operating_systems",
+      "sentence": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-103",
+      "domain": "ai_ml",
+      "sentence": "The 2017 Transformer architecture relies on self-attention mechanisms instead of recurrence or convolutions [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-104",
+      "domain": "ai_ml",
+      "sentence": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106.09685].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "BF-105",
+      "domain": "science",
+      "sentence": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-01",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [1] is the SQLite FTS5 Extension, which is described as \"Small.",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-01",
+      "domain": "live_multi_source",
+      "sentence": "Reliable\" and covers topics such as its overview, compiling and using it, and full-text query syntax [https://sqlite.org/fts5.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-01",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [2] is Write-Ahead Logging (WAL), which is also described as \"Small.",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-01",
+      "domain": "live_multi_source",
+      "sentence": "Reliable\" and details its overview, how it works (including checkpointing and concurrency), and how to activate and configure WAL mode [https://sqlite.org/wal.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-02",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [1] is **Write-Ahead Logging (WAL)**, which is described as being \"Small.",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-02",
+      "domain": "live_multi_source",
+      "sentence": "Reliable\" and includes sections on its overview, how it works (including checkpointing, concurrency, and performance considerations), and how to activate and configure it [https://sqlite.org/wal.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-02",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [2] is **STRICT Tables**, which are also described as \"Small.",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-02",
+      "domain": "live_multi_source",
+      "sentence": "Reliable.\" This feature relates to SQLite's flexibility regarding the data types stored in a table, where SQLite attempts to convert input data to match the column's specified type (e.g., \"INTEGER\") [https://sqlite.org/stricttables.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-03",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [1] is SQLite's approach to data types, noting that SQLite aims to be flexible regarding the data type of content it stores, such as attempting to convert anything into an \"INTEGER\" if a column is defined as such [https://sqlite.org/stricttables.html].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-03",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [2] is the Hypertext Transfer Protocol (HTTP), which is described as a stateless application-level protocol designed for distributed, collaborative systems [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-04",
+      "domain": "live_multi_source",
+      "sentence": "[1] focuses on the HTTP Semantics, describing the Hypertext Transfer Protocol (HTTP) as a stateless application-level protocol for distributed, collaborative use [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-04",
+      "domain": "live_multi_source",
+      "sentence": "[2] focuses on HTTP/3, which describes a mapping of HTTP semantics over the QUIC transport protocol, noting that QUIC has features like stream multiplexing, per-stream flow control, and low-latency connection establishment [https://www.rfc-editor.org/rfc/rfc9114.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-05",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [1] is describing a mapping of HTTP semantics over the QUIC transport protocol, which possesses features like stream multiplexing, per-stream flow control, and low-latency connection establishment [https://www.rfc-editor.org/rfc/rfc9114.txt].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-05",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [2] is its description of a connection-less protocol, including its Key Exchange and Data Packets [https://www.wireguard.com/protocol/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    },
+    {
+      "questionId": "LIVE10-06",
+      "domain": "live_multi_source",
+      "sentence": "The key technical focus of [1] is the \"Connection-less Protocol Key Exchange and Data Packets\" of WireGuard, which is described under the \"Protocol & Cryptography\" section of the WireGuard website [https://www.wireguard.com/protocol/].",
+      "citationPresent": true,
+      "independentSupport": "Supported"
+    }
+  ]
+}

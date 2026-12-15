@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-15T17:51:40.865Z",
+  "matchedTasks": 30,
+  "models": {
+    "haya-agent:v1": {
+      "matchedTasks": 30,
+      "passed": 29,
+      "accuracyPct": 96.7,
+      "latencyMedianMs": 1438,
+      "latencyP95Ms": 4149,
+      "avgTokensPerSec": 18.2,
+      "unifiedMemoryBytes": 2411567513
+    },
+    "haya-v2:latest": {
+      "matchedTasks": 30,
+      "passed": 29,
+      "accuracyPct": 96.7,
+      "latencyMedianMs": 1345,
+      "latencyP95Ms": 4521,
+      "avgTokensPerSec": 17.9,
+      "unifiedMemoryBytes": 9864299000
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "matchedTasks": 30,
+      "passed": 30,
+      "accuracyPct": 100,
+      "latencyMedianMs": 1603,
+      "latencyP95Ms": 3736,
+      "avgTokensPerSec": 15.6,
+      "unifiedMemoryBytes": 8030888000
+    }
+  }
+}

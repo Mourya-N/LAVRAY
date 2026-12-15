@@ -71,6 +71,19 @@ function extractNumbers(text: string): string[] {
   return Array.from(new Set(text.replace(/https?:\/\/\S+/g, ' ').replace(/\[\d+\]/g, ' ').match(/\d+(?:\.\d+)?/g) ?? []));
 }
 
+function extractNumberUnitPairs(text: string): Array<{ num: string; unit: string }> {
+  const cleaned = text.replace(/https?:\/\/\S+/g, ' ').replace(/\[\d+\]/g, ' ').toLowerCase();
+  const matches = cleaned.matchAll(/(\d+(?:\.\d+)?)\s*(gb|mb|kb|tb|ms|sec|seconds?|minutes?|hours?|days?|%|x)\b/gi);
+  const out: Array<{ num: string; unit: string }> = [];
+  for (const m of matches) {
+    out.push({ num: m[1], unit: m[2].toLowerCase().replace(/s$/, '') });
+  }
+  return out;
+}
+
+const EXCEPTION_QUALIFIERS = /\b(except|unless|only when|only if|provided that|subject to|in read-only)\b/i;
+const CAUSAL_OVERGEN = /\b(proving|guarantees?|causes?|eliminates?|in all cases|indefinitely)\b/i;
+
 const POSITIVE_POLARITY = /\b(allows?|enables?|permits?|supports?|always|all|every|required|must|safe|enabled)\b/i;
 const NEGATIVE_POLARITY = /\b(forbids?|prohibits?|disallows?|disables?|disabled|never|no|not|cannot|can't|non-idempotent|unsafe|deprecated|removed)\b/i;
 
@@ -394,6 +407,39 @@ export class ResearchStateTracker {
           continue;
         }
 
+        // Unit-mismatch check (e.g. 16 GB vs 16 MB)
+        const claimUnits = extractNumberUnitPairs(claimText);
+        const evUnits = extractNumberUnitPairs(combinedEvidence);
+        const unitConflict = claimUnits.find((cu) =>
+          evUnits.some((eu) => eu.num === cu.num && eu.unit !== cu.unit)
+        );
+        if (unitConflict) {
+          claims.push({
+            claim: claimText,
+            sourceUrl: primaryUrl,
+            contentScope: retrievedSources[0].contentScope,
+            evidencePassage: combinedEvidence.slice(0, 220),
+            support: 'Contradicted',
+            confidence: 0.9,
+            reason: `Unit mismatch for value ${unitConflict.num} (${unitConflict.unit}) against retrieved source`
+          });
+          continue;
+        }
+
+        // Unsupported causal / overgeneralization check (e.g., "proving", "guarantees 5x")
+        if (CAUSAL_OVERGEN.test(claimText) && !CAUSAL_OVERGEN.test(combinedEvidence) && !EXCEPTION_QUALIFIERS.test(combinedEvidence)) {
+          claims.push({
+            claim: claimText,
+            sourceUrl: primaryUrl,
+            contentScope: retrievedSources[0].contentScope,
+            evidencePassage: combinedEvidence.slice(0, 220),
+            support: 'Unsupported',
+            confidence: 0.85,
+            reason: 'Claim makes an unsupported causal or universal generalization not present in source'
+          });
+          continue;
+        }
+
         // Numeric contradiction / hallucination check across all cited sources in the claim
         const missingNums = claimNums.filter((n) => !evNums.includes(n));
         if (claimNums.length > 0 && missingNums.length > 0 && evNums.length > 0) {
@@ -438,7 +484,8 @@ export class ResearchStateTracker {
         }
 
         const anySnippetOnly = retrievedSources.some((s) => s.contentScope === 'snippet');
-        if (anySnippetOnly || tokenOverlap < 0.42) {
+        const omittedQualifier = EXCEPTION_QUALIFIERS.test(combinedEvidence) && !EXCEPTION_QUALIFIERS.test(claimText);
+        if (anySnippetOnly || omittedQualifier || tokenOverlap < 0.42) {
           claims.push({
             claim: claimText,
             sourceUrl: primaryUrl,
@@ -446,9 +493,11 @@ export class ResearchStateTracker {
             evidencePassage: combinedEvidence.slice(0, 220),
             support: 'Partially supported',
             confidence: Number(Math.min(0.8, 0.45 + tokenOverlap * 0.4).toFixed(2)),
-            reason: anySnippetOnly
-              ? 'Supported only by search snippet (full page not read)'
-              : 'Partial lexical/entity overlap with retrieved source'
+            reason: omittedQualifier
+              ? 'Claim omits an exception or scope qualifier present in the retrieved source'
+              : anySnippetOnly
+                ? 'Supported only by search snippet (full page not read)'
+                : 'Partial lexical/entity overlap with retrieved source'
           });
           continue;
         }

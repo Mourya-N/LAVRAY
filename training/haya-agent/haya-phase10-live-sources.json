@@ -1,0 +1,205 @@
+{
+  "retrievedAt": "2026-12-15T17:36:59.040Z",
+  "total": 22,
+  "succeeded": 22,
+  "sources": [
+    {
+      "id": "SRC-01",
+      "domain": "databases",
+      "url": "https://sqlite.org/fts5.html",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Mon, 14 Dec 2026 18:32:40 GMT",
+      "excerpt": "SQLite FTS5 Extension Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog SQLite FTS5 Extension Table Of Contents 1. Overview of FTS5 2. Compiling and Using FTS5 2.1. Building FTS5 as part of SQLite 2.2. Building a Loadable Extension 3. Full-text Query Syntax 3.1. FTS5 Strings 3.2. FTS5 Phrases 3.3. FTS5 Prefix Queries 3.4. FTS5 Initial Token Queries 3.5. FTS5 NEAR Queries 3.6. FTS5 Column Filters 3.7. FTS5 Boolean Operators 4. FTS5 Table Creation and Initialization 4.1. The UNINDEXED column option 4.2. Prefix Indexes 4.3. Tokenizers 4.3.1. Unicode61 Tokenizer 4.3.2. Ascii Tokenizer 4.3.3. Porter Tokenizer 4.3.4. The Trigram Tokenizer 4.3.5. Maximum Token Length 4.4. External Content and Contentless Tables 4.4.1. Contentless Tables 4.4.2. Contentless-Delete Tables 4.4.3. External Content Tables 4.4.4. External Content Table Pitfalls 4.4.4.1. Updates and Deletes on Contentless Tables 4.5. The Columnsize Option 4.6. The Detail Option 4.7. The Tokendata Option 4.8. The Locale Option 4.9. The Contentless-Unindexed Option 5. Auxiliary Functions 5.1. Built-in Auxiliary Functions 5.1.1. The bm25() function 5.1.2. The highlight() function 5.1.3. The snippet() function 5.1.4. The fts5_get_locale() function 5.1.5. The fts5_insttoken() function 5.2. Sorting by Auxiliary Function Results 6. Special INSERT Commands 6.1. The 'automerge' Configuration Option 6.2. The 'crisismerge' Configuration Option 6.3. The 'delete' Command 6.4. The 'delete-all"
+    },
+    {
+      "id": "SRC-02",
+      "domain": "databases",
+      "url": "https://sqlite.org/wal.html",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Mon, 14 Dec 2026 18:32:40 GMT",
+      "excerpt": "Write-Ahead Logging Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog Write-Ahead Logging Table Of Contents 1. Overview 2. How WAL Works 2.1. Checkpointing 2.2. Concurrency 2.3. Performance Considerations 3. Activating And Configuring WAL Mode 3.1. Automatic Checkpoint 3.2. Application-Initiated Checkpoints 3.3. Persistence of WAL mode 4. The WAL File 5. Read-Only Databases 6. Avoiding Excessively Large WAL Files 7. Implementation Of Shared-Memory For The WAL-Index 8. Use of WAL Without Shared-Memory 9. Sometimes Queries Return SQLITE_BUSY In WAL Mode 10. Backwards Compatibility 11. The WAL-Reset Bug 11.1. Bug Details 11.2. Low Probability Of Occurrence 1. Overview The default method by which SQLite implements atomic commit and rollback is a rollback journal . Beginning with version 3.7.0 (2010-07-21), a new \"Write-Ahead Log\" option (hereafter referred to as \"WAL\") is available. There are advantages and disadvantages to using WAL instead of a rollback journal. Advantages include: WAL is significantly faster in most scenarios. WAL provides more concurrency as readers do not block writers and a writer does not block readers. Reading and writing can proceed concurrently. Disk I/O operations tends to be more sequential using WAL. WAL uses many fewer fsync() operations and is thus less vulnerable to problems on systems where the fsync() system call is broken. But there are also disadvantages: All processes using a database must be on t"
+    },
+    {
+      "id": "SRC-03",
+      "domain": "databases",
+      "url": "https://sqlite.org/stricttables.html",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Mon, 14 Dec 2026 18:32:40 GMT",
+      "excerpt": "STRICT Tables Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog STRICT Tables 1. Introduction SQLite strives to be flexible regarding the datatype of the content that it stores. For example, if a table column has a type of \"INTEGER\", then SQLite tries to convert anything inserted into that column into an integer. So an attempt to insert the string '123' results in an integer 123 being inserted. But if the content cannot be losslessly converted into an integer, for example if the input is 'xyz', then the original string is inserted instead. See the Datatypes In SQLite document for additional information. Some developers appreciate the freedom that SQLite's flexible typing rules provide and use that freedom to advantage. But other developers are aghast at SQLite's flagrant rule-breaking and prefer the traditional rigid type system found in all other SQL database engines and in the SQL standard. For this latter group, SQLite supports a strict typing mode, as of version 3.37.0 (2021-11-27), that is enabled separately for each table. 2. STRICT Tables In a CREATE TABLE statement, if the \"STRICT\" table-option keyword is added to the end, after the closing \")\", then strict typing rules apply to that table. The STRICT keyword causes the following differences: Every column definition must specify a datatype for that column. The freedom to specify a column without a datatype is removed. The datatype must be one of the following: INT INTEGER "
+    },
+    {
+      "id": "SRC-04",
+      "domain": "http_networking",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Internet Engineering Task Force (IETF) R. Fielding, Ed. Request for Comments: 9110 Adobe STD: 97 M. Nottingham, Ed. Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, 7694 J. Reschke, Ed. Updates: 3864 greenbytes Category: Standards Track June 2022 ISSN: 2070-1721 HTTP Semantics Abstract The Hypertext Transfer Protocol (HTTP) is a stateless application- level protocol for distributed, collaborative, hypertext information systems. This document describes the overall architecture of HTTP, establishes common terminology, and defines aspects of the protocol that are shared by all versions. In this definition are core protocol elements, extensibility mechanisms, and the \"http\" and \"https\" Uniform Resource Identifier (URI) schemes. This document updates RFC 3864 and obsoletes RFCs 2818, 7231, 7232, 7233, 7235, 7538, 7615, 7694, and portions of 7230. Status of This Memo This is an Internet Standards Track document. This document is a product of the Internet Engineering Task Force (IETF). It represents the consensus of the IETF community. It has received public review and has been approved for publication by the Internet Engineering Steering Group (IESG). Further information on Internet Standards is available in Section 2 of RFC 7841. Information about the current status of this document, any errata, and how to provide feedback on it may be obtained at https://www.rfc-editor.org/info/rfc9110. Copyright Notice Copyright (c) 2022 IETF Trust and the persons identified as the document authors. All rights reserved. This document is subject to BCP 78 and the IETF Trust's L"
+    },
+    {
+      "id": "SRC-05",
+      "domain": "http_networking",
+      "url": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Internet Engineering Task Force (IETF) M. Bishop, Ed. Request for Comments: 9114 Akamai Category: Standards Track June 2022 ISSN: 2070-1721 HTTP/3 Abstract The QUIC transport protocol has several features that are desirable in a transport for HTTP, such as stream multiplexing, per-stream flow control, and low-latency connection establishment. This document describes a mapping of HTTP semantics over QUIC. This document also identifies HTTP/2 features that are subsumed by QUIC and describes how HTTP/2 extensions can be ported to HTTP/3. Status of This Memo This is an Internet Standards Track document. This document is a product of the Internet Engineering Task Force (IETF). It represents the consensus of the IETF community. It has received public review and has been approved for publication by the Internet Engineering Steering Group (IESG). Further information on Internet Standards is available in Section 2 of RFC 7841. Information about the current status of this document, any errata, and how to provide feedback on it may be obtained at https://www.rfc-editor.org/info/rfc9114. Copyright Notice Copyright (c) 2022 IETF Trust and the persons identified as the document authors. All rights reserved. This document is subject to BCP 78 and the IETF Trust's Legal Provisions Relating to IETF Documents (https://trustee.ietf.org/license-info) in effect on the date of publication of this document. Please review these documents carefully, as they describe your rights and restrictions with respect to this document. Code Components extracted from this document must include Revised BSD Lice"
+    },
+    {
+      "id": "SRC-06",
+      "domain": "security",
+      "url": "https://www.wireguard.com/protocol/",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Sat, 11 Apr 2026 23:56:56 GMT",
+      "excerpt": "Protocol & Cryptography - WireGuard Toggle navigation WireGuard Installation Quick Start Interworkings Compilation from Source Code Protocol & Cryptography Formal Verification Cross-platform Interface Routing & Network Namespaces Embedding into Applications Build Status Known Limitations Performance Project Todo Presentations Whitepaper Donate Primitives Connection-less Protocol Key Exchange and Data Packets First Message: Initiator to Responder Second Message: Responder to Initiator Data Keys Derivation Subsequent Messages: Exchange of Data Packets DoS Mitigation Nonce Reuse &amp; Replay Attacks DiffServ Considerations Much more information may be found in the technical whitepaper . For just a quick &amp; dirty overview, read onward here. Primitives The following protocols and primitives are used: ChaCha20 for symmetric encryption, authenticated with Poly1305 , using RFC7539's AEAD construction Curve25519 for ECDH BLAKE2s for hashing and keyed hashing, described in RFC7693 SipHash24 for hashtable keys HKDF for key derivation, as described in RFC5869 Connection-less Protocol Any secure protocol requires some state to be kept, so there is an initial very simple handshake that establishes symmetric keys to be used for data transfer. This handshake occurs every few minutes, in order to provide rotating keys for perfect forward secrecy. It is done based on time, and not based on the contents of prior packets, because it is designed to deal gracefully with packet loss. There is a clever pulse mechanism to ensure that the latest keys and handshakes are up to date, renegotiating w"
+    },
+    {
+      "id": "SRC-07",
+      "domain": "security",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Internet Engineering Task Force (IETF) E. Rescorla Request for Comments: 8446 Mozilla Obsoletes: 5077, 5246, 6961 August 2018 Updates: 5705, 6066 Category: Standards Track ISSN: 2070-1721 The Transport Layer Security (TLS) Protocol Version 1.3 Abstract This document specifies version 1.3 of the Transport Layer Security (TLS) protocol. TLS allows client/server applications to communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery. This document updates RFCs 5705 and 6066, and obsoletes RFCs 5077, 5246, and 6961. This document also specifies new requirements for TLS 1.2 implementations. Status of This Memo This is an Internet Standards Track document. This document is a product of the Internet Engineering Task Force (IETF). It represents the consensus of the IETF community. It has received public review and has been approved for publication by the Internet Engineering Steering Group (IESG). Further information on Internet Standards is available in Section 2 of RFC 7841. Information about the current status of this document, any errata, and how to provide feedback on it may be obtained at https://www.rfc-editor.org/info/rfc8446. Rescorla Standards Track [Page 1] RFC 8446 TLS August 2018 Copyright Notice Copyright (c) 2018 IETF Trust and the persons identified as the document authors. All rights reserved. This document is subject to BCP 78 and the IETF Trust's Legal Provisions Relating to IETF Documents (https://trustee.ietf.org/license-info) in effect on the date of publication of this document. Please review these docu"
+    },
+    {
+      "id": "SRC-08",
+      "domain": "software_engineering",
+      "url": "https://vitest.dev/guide/",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Getting Started | Guide | Vitest Skip to content Main Navigation Guides API Config Blog v5.1.2 v5.1.2 Releases Notes Contributing Team Releases unreleased v4.x v3.x v2.x v1.x Search ⌘ Ctrl K English 简体中文 Appearance English 简体中文 Menu Return to top Sidebar Navigation Introduction Why Vitest Getting Started Features Learn Writing Tests Using Matchers Testing Async Code Setup and Teardown Mock Functions Snapshot Testing Testing in Practice Debugging Tests Writing Tests with AI Browser Mode Why Browser Mode Getting Started Multiple Setups Component Testing Visual Regression Testing Trace View Playwright Traces ARIA Snapshots Authoring Test Context Test Run Lifecycle Snapshot Mocking Dates Functions Globals Modules File System Requests Timers Classes Test Tags Test Annotations Extending Matchers Testing Types Benchmarking In-Source Testing Workflow CLI Test Filtering Test Projects Test Environment Parallelism Reporters Vitest UI IDE Integration Quality & Debugging Coverage Debugging Common Errors Performance Profiling Test Performance Improving Performance OpenTelemetry Recipes Database Transaction per Test Cancelling Long-Running Operations Gracefully Waiting for Async Conditions Type Narrowing in Tests Custom Assertion Helpers Watching Non-Imported Files Extending Browser Locators Schema-Driven Assertions Auto-Cleanup with `using` Conditional Mocking with `vi.when` Per-File Isolation Settings Parallel and Sequential Test Files Running Only Affected Tests Advanced Getting Started Running Tests via API Extending Reporters Custom Pool Benchmark Provider Migration Migrating to Vite"
+    },
+    {
+      "id": "SRC-09",
+      "domain": "software_engineering",
+      "url": "https://nodejs.org/en/about",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Node.js — About Node.js® Skip to content Learn About Download Blog Docs Beta Docs Contribute Start typing... ⌘ K Change page About Node.js® Change page About Node.js® About Node.js About Node.js® Node.js Releases Security Reporting Project Governance Partners &amp; Supporters Branding of Node.js End-of-Life (EOL) Get Involved Get Involved Collaboration Summit Upcoming Events Contribute to Node.js Code of Conduct About Node.js About Node.js® Node.js Releases Security Reporting Project Governance Partners &amp; Supporters Branding of Node.js End-of-Life (EOL) Get Involved Get Involved Collaboration Summit Upcoming Events Contribute to Node.js Code of Conduct About Node.js® As an asynchronous event-driven JavaScript runtime, Node.js is designed to build scalable network applications. In the following &quot;hello world&quot; example, many connections can be handled concurrently. Upon each connection, the callback is fired, but if there is no work to be done, Node.js will sleep. CJS ESM const { createServer } = require ( &#x27; node:http &#x27; ) ; const hostname = &#x27; 127.0.0.1 &#x27; ; const port = 3000 ; const server = createServer ( ( req , res ) =&gt; { res . statusCode = 200 ; res . setHeader ( &#x27; Content-Type &#x27; , &#x27; text/plain &#x27; ) ; res . end ( &#x27; Hello World &#x27; ) ; } ) ; server . listen ( port , hostname , () =&gt; { console . log ( ` Server running at http:// ${ hostname } : ${ port } / ` ) ; } ) ; JavaScript Copy to clipboard import { createServer } from &#x27; node:http &#x27; ; const hostname = &#x27; 127.0.0.1 &#x27; ; const port = 3000 "
+    },
+    {
+      "id": "SRC-10",
+      "domain": "software_engineering",
+      "url": "https://www.typescriptlang.org/docs/",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Mon, 14 Dec 2026 23:24:44 GMT",
+      "excerpt": "TypeScript: The starting point for learning TypeScript Skip to main content TypeScript Download Docs Handbook Community Playground Tools in En TypeScript Documentation Get Started Quick introductions based on your background or preference. TS for the New Programmer TypeScript for JS Programmers TS for Java/C# Programmers TS for Functional Programmers TypeScript Tooling in 5 minutes Handbook A great first read for your daily TS work. The TypeScript Handbook The Basics Everyday Types Narrowing More on Functions Object Types Type Manipulation Creating Types from Types Generics Keyof Type Operator Typeof Type Operator Indexed Access Types Conditional Types Mapped Types Template Literal Types Classes Modules Reference Deep dive reference materials. Utility Types Cheat Sheets Decorators Declaration Merging Enums Iterators and Generators JSX Mixins Namespaces Namespaces and Modules Symbols Triple-Slash Directives Type Compatibility Type Inference Variable Declaration Modules Reference How TypeScript models JavaScript modules. Introduction Theory Guides Choosing Compiler Options Reference Appendices ESM/CJS Interoperability Content mappers How TypeScript supports specialized file types by mapping them to TypeScript code. Introduction Implementation Tutorials Using TypeScript in several environments. ASP.NET Core Gulp DOM Manipulation Migrating from JavaScript Using Babel with TypeScript Declaration Files Learn how to write declaration files to describe existing JavaScript. Important for DefinitelyTyped contributions. Introduction Declaration Reference Library Structures .d.ts Templ"
+    },
+    {
+      "id": "SRC-11",
+      "domain": "software_engineering",
+      "url": "https://react.dev/learn",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Quick Start – React React v 19.3 Search ⌘ Ctrl K Learn Reference Community Blog GET STARTED Quick Start Tutorial: Tic-Tac-Toe Thinking in React Installation Creating a React App Build a React App from Scratch Add React to an Existing Project Setup Editor Setup Using TypeScript React Developer Tools React Compiler Introduction Installation Incremental Adoption Debugging and Troubleshooting LEARN REACT Describing the UI Your First Component Importing and Exporting Components Writing Markup with JSX JavaScript in JSX with Curly Braces Passing Props to a Component Conditional Rendering Rendering Lists Keeping Components Pure Your UI as a Tree Adding Interactivity Responding to Events State: A Component&#x27;s Memory Render and Commit State as a Snapshot Queueing a Series of State Updates Updating Objects in State Updating Arrays in State Managing State Reacting to Input with State Choosing the State Structure Sharing State Between Components Preserving and Resetting State Extracting State Logic into a Reducer Passing Data Deeply with Context Scaling Up with Reducer and Context Escape Hatches Referencing Values with Refs Manipulating the DOM with Refs Synchronizing with Effects You Might Not Need an Effect Lifecycle of Reactive Effects Separating Events from Effects Removing Effect Dependencies Reusing Logic with Custom Hooks Learn React Copy page Copy Quick Start Welcome to the React documentation! This page will give you an introduction to 80% of the React concepts that you will use on a daily basis. You will learn How to create and nest components How to add markup and styles"
+    },
+    {
+      "id": "SRC-12",
+      "domain": "software_engineering",
+      "url": "https://www.rust-lang.org/",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Tue, 15 Dec 2026 01:08:10 GMT",
+      "excerpt": "Rust Programming Language Install Learn Playground Tools Governance Funding Community Blog Language English (en-US) Español (es) Français (fr) Italiano (it) 日本語 (ja) Português (pt-BR) Русский (ru) Türkçe (tr) 简体中文 (zh-CN) 正體中文 (zh-TW) Rust A language empowering everyone to build reliable and efficient software. Get Started Version 1.100.1 Why Rust? Performance Rust is blazingly fast and memory-efficient: with no runtime or garbage collector, it can power performance-critical services, run on embedded devices, and easily integrate with other languages. Reliability Rust’s rich type system and ownership model guarantee memory-safety and thread-safety &mdash; enabling you to eliminate many classes of bugs at compile-time. Productivity Rust has great documentation, a friendly compiler with useful error messages, and top-notch tooling &mdash; an integrated package manager and build tool, smart multi-editor support with auto-completion and type inspections, an auto-formatter, and more. Build it in Rust In 2018, the Rust community decided to improve the programming experience for a few distinct domains (see the 2018 roadmap ). For these, you can find many high-quality crates and some awesome guides on how to get started. Command Line Whip up a CLI tool quickly with Rust’s robust ecosystem. Rust helps you maintain your app with confidence and distribute it with ease. Building Tools WebAssembly Use Rust to supercharge your JavaScript, one module at a time. Publish to npm, bundle with webpack, and you’re off to the races. Writing Web Apps Networking Predictable performance. Tiny resou"
+    },
+    {
+      "id": "SRC-13",
+      "domain": "software_engineering",
+      "url": "https://go.dev/doc/",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Documentation - The Go Programming Language Skip to Main Content Why Go arrow_drop_down Press Enter to activate/deactivate dropdown Case Studies Common problems companies solve with Go Use Cases Stories about how and why companies use Go Security How Go can help keep you secure by default Learn Press Enter to activate/deactivate dropdown Docs arrow_drop_down Press Enter to activate/deactivate dropdown Go Spec The official Go language specification Go User Manual A complete introduction to building software with Go Standard library Reference documentation for Go&#39;s standard library Release Notes Learn what&#39;s new in each Go release Effective Go Tips for writing clear, performant, and idiomatic Go code Packages Press Enter to activate/deactivate dropdown Community arrow_drop_down Press Enter to activate/deactivate dropdown Recorded Talks Videos from prior events Meetups open_in_new Meet other local Go developers Conferences open_in_new Learn and network with Go developers from around the world Go blog The Go project&#39;s official blog. Go project Get help and stay informed from Go Get connected Why Go navigate_next navigate_before Why Go Case Studies Use Cases Security Learn Docs navigate_next navigate_before Docs Go Spec Go User Manual Standard library Release Notes Effective Go Packages Community navigate_next navigate_before Community Recorded Talks Meetups open_in_new Conferences open_in_new Go blog Go project Get connected Documentation The Go programming language is an open source project to make programmers more productive. Go is expressive, concise, clean, and "
+    },
+    {
+      "id": "SRC-14",
+      "domain": "operating_systems",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Apple silicon: Apple silicon is a series of system on a chip (SoC) and system in a package (SiP) designs by Apple Inc., primarily using the ARM architecture, along with a range of more specialized chips for other devices and wireless connectivity functions. They are used across nearly all Apple devices, including Mac, iPhone, iPad, Apple TV, Apple Watch, AirPods, AirTag, HomePod, and Apple Vision Pro."
+    },
+    {
+      "id": "SRC-15",
+      "domain": "ai_ml",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Transformer (deep learning): In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tokens, and each token is converted into a vector through an embedding layer. At each layer, each token is then contextualized within the scope of the context window with other (unmasked) tokens via a parallel multi-head attention mechanism, allowing the signal for key tokens to be amplified and less important tokens to be diminished. Because self-attention is permutation-equivariant, transformers typically add static or learned positional encodings to capture token order. Causal masking also provides an implicit positional signal."
+    },
+    {
+      "id": "SRC-16",
+      "domain": "science",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "CRISPR: CRISPR is a family of DNA sequences found in the genomes of prokaryotic organisms. Each sequence within an individual prokaryotic CRISPR is derived from a DNA fragment of a bacteriophage that had previously infected the prokaryote or one of its ancestors. These sequences are used to detect and destroy DNA from similar bacteriophages during subsequent infections. Hence these sequences play a key role in the antiviral defense system of prokaryotes and provide a form of heritable, acquired immunity. CRISPR is found in approximately 50% of sequenced bacterial genomes and nearly 90% of sequenced archaea."
+    },
+    {
+      "id": "SRC-17",
+      "domain": "history",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "ARPANET: The Advanced Research Projects Agency Network (ARPANET) was the first wide-area packet-switched network with distributed control and one of the first computer networks to implement the TCP/IP protocol suite. Both technologies became the technical foundation of the Internet. The ARPANET was established by the Advanced Research Projects Agency of the United States Department of Defense."
+    },
+    {
+      "id": "SRC-18",
+      "domain": "economics",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Consumer price index: A consumer price index (CPI) is a statistical estimate of the level of prices of goods and services bought for consumption purposes by households. It is calculated as the weighted average price of a market basket of consumer goods and services."
+    },
+    {
+      "id": "SRC-19",
+      "domain": "mathematics",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "Bayes' theorem: In probability theory, Bayes' theorem, named after Thomas Bayes, gives a mathematical rule for inverting conditional probabilities, allowing the probability of a cause to be found given its effect. For example, with Bayes' theorem, the probability that a patient has a disease given that they tested positive for that disease can be found using the probability that the test yields a positive result when the disease is present. The theorem was developed in the 18th century by Bayes and independently by Pierre-Simon Laplace."
+    },
+    {
+      "id": "SRC-20",
+      "domain": "health",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "MRNA vaccine: An mRNA vaccine is a type of vaccine that uses a copy of a molecule called messenger RNA (mRNA) to produce an immune response. The vaccine delivers molecules of antigen-encoding mRNA into cells, which use the designed mRNA as a blueprint to build foreign protein that would normally be produced by a pathogen or by a cancer cell. These protein molecules stimulate an adaptive immune response that teaches the body to identify and destroy the corresponding pathogen or cancer cells. The mRNA is delivered by a co-formulation of the RNA encapsulated in lipid nanoparticles that protect the RNA strands and help their absorption into the cells."
+    },
+    {
+      "id": "SRC-21",
+      "domain": "public_policy",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": null,
+      "excerpt": "General Data Protection Regulation: The General Data Protection Regulation, abbreviated GDPR, is a European Union regulation on information privacy in the European Union (EU) and the European Economic Area (EEA). The GDPR is an important component of EU privacy law and human rights law, in particular Article 8(1) of the Charter of Fundamental Rights of the European Union. It also governs the transfer of personal data outside the EU and EEA. The GDPR's goals are to enhance individuals' control and rights over their personal information and to simplify the regulations for international business. It supersedes the Data Protection Directive 95/46/EC and, among other things, simplifies the terminology."
+    },
+    {
+      "id": "SRC-22",
+      "domain": "web_standards",
+      "url": "https://www.w3.org/TR/CSP3/",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "lastModified": "Tue, 08 Dec 2026 13:19:55 GMT",
+      "excerpt": "Content Security Policy Level 3 Content Security Policy Level 3 W3C Working Draft , 8 December 2026 More details about this document This version: https://www.w3.org/TR/2026/WD-CSP3-20261208/ Latest published version: https://www.w3.org/TR/CSP3/ Editor's Draft: https://w3c.github.io/webappsec-csp/ Previous Versions: https://www.w3.org/TR/2026/WD-CSP3-20261027/ History: https://www.w3.org/standards/history/CSP3/ Feedback: public-webappsec@w3.org with subject line “ [CSP3] … message topic … ” ( archives ) Github Editors: Mike West ( Google Inc. ) Antonio Sartori ( Google Inc. ) Participate: File an issue ( open issues ) Tests: web-platform-tests content-security-policy/ ( ongoing work ) Copyright © 2026 World Wide Web Consortium . W3C ® liability , trademark and permissive document license rules apply. Abstract This document defines a mechanism by which web developers can control the resources which a particular page can fetch or execute, as well as a number of security-relevant policy decisions. Status of this document This section describes the status of this document at the time of its publication. A list of current W3C publications and the latest revision of this technical report can be found in the W3C technical reports index. This document was published by the Web Application Security Working Group as a Working Draft using the Recommendation track . This document is intended to become a W3C Recommendation. The ( archived ) public mailing list public-webappsec@w3.org (see instructions ) is preferred for discussion of this specification. When sending e-mail, please put th"
+    }
+  ]
+}

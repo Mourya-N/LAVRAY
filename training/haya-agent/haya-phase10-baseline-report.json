@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-15T17:36:27.552Z",
+  "commitHash": "dea870982994583e97d08cf7a77bf1ba4c2caa53",
+  "ollamaList": "NAME                     ID              SIZE      MODIFIED     \nhaya-v2:latest           8e35e1e3e52a    9.5 GB    24 hours ago    \ngemma4:e4b               eb2177adf764    9.5 GB    2 weeks ago     \nnemotron-3.5-bolt:e4b    fe4af3f5907b    7.2 GB    2 weeks ago     \nhaya-agent:v1            86d474b45216    1.9 GB    2 weeks ago",
+  "phase9Reported": {
+    "phase": "phase9",
+    "generatedAt": "2026-12-15T17:24:00Z",
+    "unitTests": {
+      "filesPassed": 39,
+      "filesTotal": 39,
+      "testsPassed": 207,
+      "testsFailed": 0
+    },
+    "integrationTests": {
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "testsPassed": 19,
+      "testsSkipped": 1
+    },
+    "matchedEvaluation": {
+      "phase8StrictUrlGraderPct": 80,
+      "phase8MatchedAdjudicatedPct": 100
+    },
+    "verifierStressTest": {
+      "totalCases": 10,
+      "passed": 10,
+      "accuracyPct": 100
+    },
+    "phase9Research150": {
+      "haya-agent:v1": {
+        "accuracyPct": 86.7,
+        "rawToolSelectionPct": 36.7,
+        "interventionRatePct": 12.7,
+        "realWorldLiveDocsPassed": "0/6"
+      },
+      "haya-v2:latest": {
+        "accuracyPct": 100,
+        "rawToolSelectionPct": 100,
+        "interventionRatePct": 0,
+        "realWorldLiveDocsPassed": "6/6"
+      }
+    },
+    "training": {
+      "status": "blocked",
+      "learnedWeightsCreated": false
+    },
+    "blockers": [
+      "Fresh MLX LoRA training blocked by ~9.9 GiB free disk vs ~14.2 GiB required",
+      "PostgreSQL integration test skipped locally (Docker daemon not running; CI workflow in .github/workflows/ci.yml)",
+      "macOS Developer ID signing and notarization unavailable (0 codesigning identities)",
+      "FULLSCREEN E2E case timed out on macOS non-foreground fullscreen window transition"
+    ]
+  }
+}

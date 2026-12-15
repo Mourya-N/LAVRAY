@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-15T17:58:00Z",
+  "phase": "phase10",
+  "commitHash": "dea870982994583e97d08cf7a77bf1ba4c2caa53",
+  "hardware": {
+    "machine": "Apple MacBook Air M4",
+    "arch": "arm64",
+    "unifiedMemoryBytes": 17179869184,
+    "unifiedMemoryGiB": 16,
+    "diskRootAvailable": "7.6Gi"
+  },
+  "buildAndTests": {
+    "typecheck": "passed",
+    "build": "passed",
+    "unitTests": {
+      "filesPassed": 40,
+      "filesTotal": 40,
+      "testsPassed": 209,
+      "testsFailed": 0,
+      "includesLiveOllamaAcceptance": true
+    },
+    "integrationTests": {
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "filesTotal": 5,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "skippedReason": "tests/integration/postgres-account.integration.test.ts skipped locally because Docker daemon is not running and local Postgres is not installed; CI workflow runs it in .github/workflows/ci.yml"
+    },
+    "packagedApp": {
+      "command": "npm run package && npm run test:launch",
+      "status": "passed_unsigned",
+      "launchSmokeTargets": [
+        "LAVRAY Browser -> file:///Users/mouuuryan/LAVRAY/dist/renderer/index.html",
+        "about:blank -> about:blank"
+      ]
+    }
+  },
+  "blockers": [
+    {
+      "id": "macos-signing",
+      "severity": "release_blocker",
+      "detail": "macOS Developer ID Application certificate and notarization unavailable locally (0 valid codesigning identities found)."
+    },
+    {
+      "id": "local-postgres",
+      "severity": "environment_blocker",
+      "detail": "Docker daemon is not running and local PostgreSQL is not installed; Postgres integration test skipped locally (covered in .github/workflows/ci.yml)."
+    },
+    {
+      "id": "disk-space-training",
+      "severity": "training_blocker",
+      "detail": "Only ~7.6 GiB free disk space on root volume; fresh MLX LoRA training/export requires ~14.2 GiB."
+    },
+    {
+      "id": "element-recovery-tool-call",
+      "severity": "agent_gap",
+      "detail": "haya-v2:latest scored 0/5 on element_recovery in the 50-task browser-agent slice (returned toolCalls: [] instead of calling find_element on missing selector)."
+    },
+    {
+      "id": "fullscreen-e2e",
+      "severity": "known_flaky",
+      "detail": "Fullscreen E2E test remains flaky/unresolved on macOS non-foreground fullscreen window transitions (carried over from Phase 9)."
+    }
+  ],
+  "recommendation": {
+    "publicRelease": "NOT_READY",
+    "controlledLocalBeta": "CONDITIONAL_GO",
+    "conditionsForPublicRelease": [
+      "Obtain Apple Developer ID Application certificate and complete macOS notarization",
+      "Run full PostgreSQL integration suite against a live Postgres instance in CI/staging",
+      "Address element_recovery tool-call gap (0/5) in browser-agent loop",
+      "Resolve macOS fullscreen E2E test flakiness"
+    ]
+  }
+}

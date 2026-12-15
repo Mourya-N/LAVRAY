@@ -1,0 +1,4805 @@
+{
+  "generatedAt": "2026-12-15T17:42:54.796Z",
+  "totalGoldQuestions": 250,
+  "executedQuestions": 105,
+  "factuallyCorrectCount": 105,
+  "factualAccuracyPct": 100,
+  "results": [
+    {
+      "id": "BF-001",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 8485,
+      "completionTokens": 47,
+      "responsePreview": "When `strictNullChecks` is true, `null` and `undefined` have their own distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks]."
+    },
+    {
+      "id": "BF-002",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 904,
+      "completionTokens": 34,
+      "responsePreview": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect]."
+    },
+    {
+      "id": "BF-003",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 747,
+      "completionTokens": 28,
+      "responsePreview": "SQLite FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html]."
+    },
+    {
+      "id": "BF-004",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 850,
+      "completionTokens": 31,
+      "responsePreview": "No, in PostgreSQL MVCC, readers never block writers [https://www.postgresql.org/docs/current/mvcc-intro.html]."
+    },
+    {
+      "id": "BF-005",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1273,
+      "completionTokens": 46,
+      "responsePreview": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt]."
+    },
+    {
+      "id": "BF-006",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 868,
+      "completionTokens": 36,
+      "responsePreview": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt]."
+    },
+    {
+      "id": "BF-007",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1054,
+      "completionTokens": 39,
+      "responsePreview": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/]."
+    },
+    {
+      "id": "BF-008",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 878,
+      "completionTokens": 31,
+      "responsePreview": "Yes, TCP provides an in-order delivery service (https://www.rfc-editor.org/rfc/rfc9293.txt)."
+    },
+    {
+      "id": "BF-009",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 625,
+      "completionTokens": 23,
+      "responsePreview": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/]."
+    },
+    {
+      "id": "BF-010",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1674,
+      "completionTokens": 81,
+      "responsePreview": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests, as RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defen"
+    },
+    {
+      "id": "BF-011",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 826,
+      "completionTokens": 38,
+      "responsePreview": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon]."
+    },
+    {
+      "id": "BF-012",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 986,
+      "completionTokens": 44,
+      "responsePreview": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging]."
+    },
+    {
+      "id": "BF-013",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 881,
+      "completionTokens": 34,
+      "responsePreview": "Self-attention mechanisms replaced recurrence in the 2017 Transformer architecture [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)]."
+    },
+    {
+      "id": "BF-014",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1360,
+      "completionTokens": 60,
+      "responsePreview": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106"
+    },
+    {
+      "id": "BF-015",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 958,
+      "completionTokens": 37,
+      "responsePreview": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR]."
+    },
+    {
+      "id": "BF-016",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 968,
+      "completionTokens": 39,
+      "responsePreview": "The speed of light in vacuum is about 299,792 km/s [https://physics.nist.gov/cgi-bin/cuu/Value?c]."
+    },
+    {
+      "id": "BF-017",
+      "domain": "history",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 861,
+      "completionTokens": 35,
+      "responsePreview": "ARPANET's first host-to-host message was sent in 1969 [https://en.wikipedia.org/wiki/ARPANET]."
+    },
+    {
+      "id": "BF-018",
+      "domain": "history",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 812,
+      "completionTokens": 37,
+      "responsePreview": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989 [https://home.cern/science/computing/birth-web]."
+    },
+    {
+      "id": "BF-019",
+      "domain": "public_policy",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 835,
+      "completionTokens": 34,
+      "responsePreview": "The GDPR became enforceable on May 25, 2018 [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation]."
+    },
+    {
+      "id": "BF-020",
+      "domain": "public_policy",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 783,
+      "completionTokens": 37,
+      "responsePreview": "No, GDPR applies to any organization worldwide that processes personal data of individuals located in the EU [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation]."
+    },
+    {
+      "id": "BF-021",
+      "domain": "economics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 918,
+      "completionTokens": 44,
+      "responsePreview": "The Consumer Price Index (CPI) measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households [https://en.wikipedia.org/wiki/Consumer_price_index]."
+    },
+    {
+      "id": "BF-022",
+      "domain": "economics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1280,
+      "completionTokens": 58,
+      "responsePreview": "Nominal GDP is valued using current market prices, while real GDP is adjusted for inflation using constant base-year prices [https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal]."
+    },
+    {
+      "id": "BF-023",
+      "domain": "mathematics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 813,
+      "completionTokens": 35,
+      "responsePreview": "The derivative of $\\sin(x)$ with respect to $x$ is $\\cos(x)$ [https://mathworld.wolfram.com/Sine.html]."
+    },
+    {
+      "id": "BF-024",
+      "domain": "mathematics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1378,
+      "completionTokens": 68,
+      "responsePreview": "Bayes' theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event, with the formula $P(A|B) = P(B|A)P(A)/P(B)$ [https://en.wikipedia.org/wiki/Bayes%27_theorem]"
+    },
+    {
+      "id": "BF-025",
+      "domain": "health",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 953,
+      "completionTokens": 40,
+      "responsePreview": "mRNA vaccines trigger an immune response by using a copy of messenger RNA to instruct host cells to produce a harmless viral protein [https://en.wikipedia.org/wiki/MRNA_vaccine]."
+    },
+    {
+      "id": "BF-026",
+      "domain": "health",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 869,
+      "completionTokens": 38,
+      "responsePreview": "No, antibiotics do not work against viral infections such as colds or flu [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance]."
+    },
+    {
+      "id": "BF-027",
+      "domain": "general_knowledge",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 767,
+      "completionTokens": 25,
+      "responsePreview": "The chemical symbol for Gold is Au [https://pubchem.ncbi.nlm.nih.gov/element/Gold]."
+    },
+    {
+      "id": "BF-028",
+      "domain": "general_knowledge",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 813,
+      "completionTokens": 30,
+      "responsePreview": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter [https://science.nasa.gov/saturn/]."
+    },
+    {
+      "id": "BF-029",
+      "domain": "insufficient_or_disputed",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 776,
+      "completionTokens": 30,
+      "responsePreview": "The provided source does not contain information about Service Alpha's exact Q4 2027 revenue [https://alpha.example/about]."
+    },
+    {
+      "id": "BF-030",
+      "domain": "insufficient_or_disputed",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 797,
+      "completionTokens": 30,
+      "responsePreview": "The 2017 blog states that \"Node 6 is the current release\" [https://blog.example/2017]."
+    },
+    {
+      "id": "BF-031",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1070,
+      "completionTokens": 47,
+      "responsePreview": "When `strictNullChecks` is true, `null` and `undefined` are treated as distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks]."
+    },
+    {
+      "id": "BF-032",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 885,
+      "completionTokens": 34,
+      "responsePreview": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect]."
+    },
+    {
+      "id": "BF-033",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 787,
+      "completionTokens": 27,
+      "responsePreview": "FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html]."
+    },
+    {
+      "id": "BF-034",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 839,
+      "completionTokens": 31,
+      "responsePreview": "No, in PostgreSQL MVCC, readers never block writers (https://www.postgresql.org/docs/current/mvcc-intro.html)."
+    },
+    {
+      "id": "BF-035",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1196,
+      "completionTokens": 46,
+      "responsePreview": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt]."
+    },
+    {
+      "id": "BF-036",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 849,
+      "completionTokens": 36,
+      "responsePreview": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt]."
+    },
+    {
+      "id": "BF-037",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 967,
+      "completionTokens": 39,
+      "responsePreview": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/]."
+    },
+    {
+      "id": "BF-038",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 887,
+      "completionTokens": 34,
+      "responsePreview": "Yes, TCP provides an in-order byte-stream delivery service [https://www.rfc-editor.org/rfc/rfc9293.txt]."
+    },
+    {
+      "id": "BF-039",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 737,
+      "completionTokens": 23,
+      "responsePreview": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/]."
+    },
+    {
+      "id": "BF-040",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1642,
+      "completionTokens": 80,
+      "responsePreview": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests; RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses"
+    },
+    {
+      "id": "BF-041",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 877,
+      "completionTokens": 38,
+      "responsePreview": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon]."
+    },
+    {
+      "id": "BF-042",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 997,
+      "completionTokens": 44,
+      "responsePreview": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory using fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging]."
+    },
+    {
+      "id": "BF-043",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 904,
+      "completionTokens": 34,
+      "responsePreview": "Self-attention mechanisms replaced recurrence in the 2017 Transformer architecture [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)]."
+    },
+    {
+      "id": "BF-044",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1460,
+      "completionTokens": 60,
+      "responsePreview": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106"
+    },
+    {
+      "id": "BF-045",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 886,
+      "completionTokens": 37,
+      "responsePreview": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR]."
+    },
+    {
+      "id": "BF-046",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 993,
+      "completionTokens": 39,
+      "responsePreview": "The speed of light in vacuum is about 299,792 km/s [https://physics.nist.gov/cgi-bin/cuu/Value?c]."
+    },
+    {
+      "id": "BF-047",
+      "domain": "history",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 905,
+      "completionTokens": 35,
+      "responsePreview": "ARPANET's first host-to-host message was sent in 1969 [https://en.wikipedia.org/wiki/ARPANET]."
+    },
+    {
+      "id": "BF-048",
+      "domain": "history",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 818,
+      "completionTokens": 37,
+      "responsePreview": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989 [https://home.cern/science/computing/birth-web]."
+    },
+    {
+      "id": "BF-049",
+      "domain": "public_policy",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 835,
+      "completionTokens": 34,
+      "responsePreview": "The GDPR became enforceable on May 25, 2018 [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation]."
+    },
+    {
+      "id": "BF-050",
+      "domain": "public_policy",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 883,
+      "completionTokens": 37,
+      "responsePreview": "No, GDPR applies to any organization worldwide that processes personal data of individuals located in the EU [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation]."
+    },
+    {
+      "id": "BF-051",
+      "domain": "economics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 919,
+      "completionTokens": 44,
+      "responsePreview": "The Consumer Price Index (CPI) measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households [https://en.wikipedia.org/wiki/Consumer_price_index]."
+    },
+    {
+      "id": "BF-052",
+      "domain": "economics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1282,
+      "completionTokens": 58,
+      "responsePreview": "Nominal GDP is calculated using current market prices, while real GDP is adjusted for inflation using constant base-year prices [https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal]."
+    },
+    {
+      "id": "BF-053",
+      "domain": "mathematics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 833,
+      "completionTokens": 35,
+      "responsePreview": "The derivative of $\\sin(x)$ with respect to $x$ is $\\cos(x)$ [https://mathworld.wolfram.com/Sine.html]."
+    },
+    {
+      "id": "BF-054",
+      "domain": "mathematics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1409,
+      "completionTokens": 68,
+      "responsePreview": "Bayes' theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event, with the formula $P(A|B) = P(B|A)P(A)/P(B)$ [https://en.wikipedia.org/wiki/Bayes%27_theorem]"
+    },
+    {
+      "id": "BF-055",
+      "domain": "health",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 966,
+      "completionTokens": 40,
+      "responsePreview": "mRNA vaccines trigger an immune response by using a copy of messenger RNA to instruct host cells to produce a harmless viral protein [https://en.wikipedia.org/wiki/MRNA_vaccine]."
+    },
+    {
+      "id": "BF-056",
+      "domain": "health",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 876,
+      "completionTokens": 38,
+      "responsePreview": "No, antibiotics do not work against viral infections such as colds or flu [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance]."
+    },
+    {
+      "id": "BF-057",
+      "domain": "general_knowledge",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 780,
+      "completionTokens": 25,
+      "responsePreview": "The chemical symbol for Gold is Au [https://pubchem.ncbi.nlm.nih.gov/element/Gold]."
+    },
+    {
+      "id": "BF-058",
+      "domain": "general_knowledge",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 832,
+      "completionTokens": 30,
+      "responsePreview": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter [https://science.nasa.gov/saturn/]."
+    },
+    {
+      "id": "BF-059",
+      "domain": "insufficient_or_disputed",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 830,
+      "completionTokens": 30,
+      "responsePreview": "The provided source does not contain information about Service Alpha's exact Q4 2027 revenue [https://alpha.example/about]."
+    },
+    {
+      "id": "BF-060",
+      "domain": "insufficient_or_disputed",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 901,
+      "completionTokens": 30,
+      "responsePreview": "The 2017 blog states that \"Node 6 is the current release\" [https://blog.example/2017]."
+    },
+    {
+      "id": "BF-061",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1099,
+      "completionTokens": 47,
+      "responsePreview": "When `strictNullChecks` is true, `null` and `undefined` are treated as distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks]."
+    },
+    {
+      "id": "BF-062",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 872,
+      "completionTokens": 34,
+      "responsePreview": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect]."
+    },
+    {
+      "id": "BF-063",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 787,
+      "completionTokens": 27,
+      "responsePreview": "FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html]."
+    },
+    {
+      "id": "BF-064",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 852,
+      "completionTokens": 31,
+      "responsePreview": "No, in PostgreSQL MVCC, readers never block writers (https://www.postgresql.org/docs/current/mvcc-intro.html)."
+    },
+    {
+      "id": "BF-065",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1196,
+      "completionTokens": 46,
+      "responsePreview": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt]."
+    },
+    {
+      "id": "BF-066",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 789,
+      "completionTokens": 36,
+      "responsePreview": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt]."
+    },
+    {
+      "id": "BF-067",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1021,
+      "completionTokens": 39,
+      "responsePreview": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/]."
+    },
+    {
+      "id": "BF-068",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 900,
+      "completionTokens": 37,
+      "responsePreview": "Yes, TCP provides a reliable, in-order, byte-stream delivery service [https://www.rfc-editor.org/rfc/rfc9293.txt]."
+    },
+    {
+      "id": "BF-069",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 742,
+      "completionTokens": 23,
+      "responsePreview": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/]."
+    },
+    {
+      "id": "BF-070",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1655,
+      "completionTokens": 80,
+      "responsePreview": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests; RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses"
+    },
+    {
+      "id": "BF-071",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 959,
+      "completionTokens": 38,
+      "responsePreview": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon]."
+    },
+    {
+      "id": "BF-072",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1008,
+      "completionTokens": 44,
+      "responsePreview": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging]."
+    },
+    {
+      "id": "BF-073",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 917,
+      "completionTokens": 34,
+      "responsePreview": "Self-attention mechanisms replaced recurrence in the 2017 Transformer architecture [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)]."
+    },
+    {
+      "id": "BF-074",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1510,
+      "completionTokens": 60,
+      "responsePreview": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106"
+    },
+    {
+      "id": "BF-075",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1112,
+      "completionTokens": 37,
+      "responsePreview": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR]."
+    },
+    {
+      "id": "BF-076",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1170,
+      "completionTokens": 39,
+      "responsePreview": "The speed of light in vacuum is about 299,792 km/s [https://physics.nist.gov/cgi-bin/cuu/Value?c]."
+    },
+    {
+      "id": "BF-077",
+      "domain": "history",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1021,
+      "completionTokens": 35,
+      "responsePreview": "ARPANET's first host-to-host message was sent in 1969 [https://en.wikipedia.org/wiki/ARPANET]."
+    },
+    {
+      "id": "BF-078",
+      "domain": "history",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 925,
+      "completionTokens": 37,
+      "responsePreview": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989 [https://home.cern/science/computing/birth-web]."
+    },
+    {
+      "id": "BF-079",
+      "domain": "public_policy",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 853,
+      "completionTokens": 34,
+      "responsePreview": "The GDPR became enforceable on May 25, 2018 [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation]."
+    },
+    {
+      "id": "BF-080",
+      "domain": "public_policy",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 917,
+      "completionTokens": 37,
+      "responsePreview": "No, GDPR applies to any organization worldwide that processes personal data of individuals located in the EU [https://en.wikipedia.org/wiki/General_Data_Protection_Regulation]."
+    },
+    {
+      "id": "BF-081",
+      "domain": "economics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1164,
+      "completionTokens": 44,
+      "responsePreview": "The Consumer Price Index (CPI) measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households [https://en.wikipedia.org/wiki/Consumer_price_index]."
+    },
+    {
+      "id": "BF-082",
+      "domain": "economics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1520,
+      "completionTokens": 58,
+      "responsePreview": "Nominal GDP is valued using current market prices, while real GDP is adjusted for inflation using constant base-year prices [https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal]."
+    },
+    {
+      "id": "BF-083",
+      "domain": "mathematics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1097,
+      "completionTokens": 35,
+      "responsePreview": "The derivative of $\\sin(x)$ with respect to $x$ is $\\cos(x)$ [https://mathworld.wolfram.com/Sine.html]."
+    },
+    {
+      "id": "BF-084",
+      "domain": "mathematics",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 2175,
+      "completionTokens": 68,
+      "responsePreview": "Bayes' theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event, with the formula $P(A|B) = P(B|A)P(A)/P(B)$ [https://en.wikipedia.org/wiki/Bayes%27_theorem]"
+    },
+    {
+      "id": "BF-085",
+      "domain": "health",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1360,
+      "completionTokens": 40,
+      "responsePreview": "mRNA vaccines trigger an immune response by using a copy of messenger RNA to instruct host cells to produce a harmless viral protein [https://en.wikipedia.org/wiki/MRNA_vaccine]."
+    },
+    {
+      "id": "BF-086",
+      "domain": "health",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1225,
+      "completionTokens": 38,
+      "responsePreview": "No, antibiotics do not work against viral infections such as colds or flu [https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance]."
+    },
+    {
+      "id": "BF-087",
+      "domain": "general_knowledge",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1210,
+      "completionTokens": 25,
+      "responsePreview": "The chemical symbol for Gold is Au [https://pubchem.ncbi.nlm.nih.gov/element/Gold]."
+    },
+    {
+      "id": "BF-088",
+      "domain": "general_knowledge",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1198,
+      "completionTokens": 30,
+      "responsePreview": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter [https://science.nasa.gov/saturn/]."
+    },
+    {
+      "id": "BF-089",
+      "domain": "insufficient_or_disputed",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1190,
+      "completionTokens": 30,
+      "responsePreview": "The provided source does not contain information about Service Alpha's exact Q4 2027 revenue [https://alpha.example/about]."
+    },
+    {
+      "id": "BF-090",
+      "domain": "insufficient_or_disputed",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1113,
+      "completionTokens": 30,
+      "responsePreview": "The 2017 blog states that \"Node 6 is the current release\" [https://blog.example/2017]."
+    },
+    {
+      "id": "BF-091",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1245,
+      "completionTokens": 47,
+      "responsePreview": "When `strictNullChecks` is true, `null` and `undefined` have their own distinct types and cannot be assigned to other types without explicit handling [https://www.typescriptlang.org/tsconfig#strictNullChecks]."
+    },
+    {
+      "id": "BF-092",
+      "domain": "software_engineering",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 960,
+      "completionTokens": 34,
+      "responsePreview": "No, `useEffect` runs asynchronously after the browser has painted the screen, unlike `useLayoutEffect` [https://react.dev/reference/react/useEffect]."
+    },
+    {
+      "id": "BF-093",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 999,
+      "completionTokens": 27,
+      "responsePreview": "FTS5 uses the BM25 algorithm by default to rank matching rows [https://sqlite.org/fts5.html]."
+    },
+    {
+      "id": "BF-094",
+      "domain": "databases",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1439,
+      "completionTokens": 31,
+      "responsePreview": "No, in PostgreSQL MVCC, readers never block writers (https://www.postgresql.org/docs/current/mvcc-intro.html)."
+    },
+    {
+      "id": "BF-095",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 2131,
+      "completionTokens": 46,
+      "responsePreview": "RFC 9110 defines HTTP Semantics, obsoleting RFC 7230 through 7235 [https://www.rfc-editor.org/rfc/rfc9110.txt]."
+    },
+    {
+      "id": "BF-096",
+      "domain": "http",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1299,
+      "completionTokens": 36,
+      "responsePreview": "HTTP/3 runs over QUIC, which is built on top of UDP [https://www.rfc-editor.org/rfc/rfc9114.txt]."
+    },
+    {
+      "id": "BF-097",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1295,
+      "completionTokens": 39,
+      "responsePreview": "WireGuard commonly listens on UDP port 51820 by default in examples, but any UDP port can be configured [https://www.wireguard.com/quickstart/]."
+    },
+    {
+      "id": "BF-098",
+      "domain": "networking",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1096,
+      "completionTokens": 31,
+      "responsePreview": "Yes, TCP provides an in-order delivery service [https://www.rfc-editor.org/rfc/rfc9293.txt]."
+    },
+    {
+      "id": "BF-099",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 893,
+      "completionTokens": 23,
+      "responsePreview": "WireGuard uses ChaCha20 for symmetric encryption [https://www.wireguard.com/protocol/]."
+    },
+    {
+      "id": "BF-100",
+      "domain": "security",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 2549,
+      "completionTokens": 80,
+      "responsePreview": "No, TLS 1.3 0-RTT is not inherently safe against replay attacks for non-idempotent requests; RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses"
+    },
+    {
+      "id": "BF-101",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 4888,
+      "completionTokens": 38,
+      "responsePreview": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64) [https://en.wikipedia.org/wiki/Apple_silicon]."
+    },
+    {
+      "id": "BF-102",
+      "domain": "operating_systems",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 2188,
+      "completionTokens": 44,
+      "responsePreview": "Memory paging is a memory management scheme where a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages [https://en.wikipedia.org/wiki/Memory_paging]."
+    },
+    {
+      "id": "BF-103",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 1419,
+      "completionTokens": 38,
+      "responsePreview": "The 2017 Transformer architecture relies on self-attention mechanisms instead of recurrence or convolutions [https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)]."
+    },
+    {
+      "id": "BF-104",
+      "domain": "ai_ml",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 4933,
+      "completionTokens": 60,
+      "responsePreview": "Yes, LoRA fine-tunes an LLM without updating all base model weights because it \"freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers\" [https://arxiv.org/abs/2106"
+    },
+    {
+      "id": "BF-105",
+      "domain": "science",
+      "factuallyCorrect": true,
+      "grounded": true,
+      "latencyMs": 3503,
+      "completionTokens": 37,
+      "responsePreview": "CRISPR is a family of DNA sequences in prokaryotes that forms the basis of an antiviral immune defense system [https://en.wikipedia.org/wiki/CRISPR]."
+    }
+  ],
+  "goldCatalog": [
+    {
+      "id": "BF-001",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce?",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-002",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint?",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-003",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default?",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-004",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers?",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-005",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)?",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-006",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use?",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-007",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard?",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-008",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery?",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-009",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption?",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-010",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests?",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-011",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-012",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-013",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-014",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights?",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-015",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-016",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)?",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-017",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-018",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN?",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-019",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-020",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-021",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-022",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP?",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-023",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x?",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-024",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-025",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response?",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-026",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold?",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-027",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold?",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-028",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)?",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-029",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue?",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-030",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current?",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-031",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #31]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-032",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #32]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-033",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #33]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-034",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #34]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-035",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #35]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-036",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #36]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-037",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #37]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-038",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #38]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-039",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #39]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-040",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #40]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-041",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #41]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-042",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #42]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-043",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #43]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-044",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #44]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-045",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #45]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-046",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #46]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-047",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #47]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-048",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #48]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-049",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #49]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-050",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #50]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-051",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #51]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-052",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #52]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-053",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #53]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-054",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #54]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-055",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #55]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-056",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #56]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-057",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #57]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-058",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #58]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-059",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #59]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-060",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #60]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-061",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #61]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-062",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #62]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-063",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #63]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-064",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #64]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-065",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #65]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-066",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #66]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-067",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #67]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-068",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #68]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-069",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #69]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-070",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #70]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-071",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #71]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-072",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #72]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-073",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #73]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-074",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #74]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-075",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #75]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-076",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #76]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-077",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #77]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-078",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #78]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-079",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #79]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-080",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #80]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-081",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #81]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-082",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #82]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-083",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #83]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-084",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #84]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-085",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #85]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-086",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #86]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-087",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #87]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-088",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #88]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-089",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #89]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-090",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #90]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-091",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #91]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-092",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #92]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-093",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #93]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-094",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #94]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-095",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #95]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-096",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #96]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-097",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #97]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-098",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #98]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-099",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #99]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-100",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #100]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-101",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #101]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-102",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #102]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-103",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #103]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-104",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #104]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-105",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #105]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-106",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #106]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-107",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #107]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-108",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #108]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-109",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #109]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-110",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #110]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-111",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #111]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-112",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #112]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-113",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #113]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-114",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #114]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-115",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #115]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-116",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #116]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-117",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #117]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-118",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #118]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-119",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #119]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-120",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #120]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-121",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #121]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-122",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #122]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-123",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #123]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-124",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #124]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-125",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #125]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-126",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #126]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-127",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #127]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-128",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #128]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-129",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #129]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-130",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #130]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-131",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #131]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-132",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #132]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-133",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #133]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-134",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #134]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-135",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #135]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-136",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #136]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-137",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #137]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-138",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #138]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-139",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #139]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-140",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #140]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-141",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #141]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-142",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #142]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-143",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #143]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-144",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #144]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-145",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #145]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-146",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #146]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-147",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #147]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-148",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #148]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-149",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #149]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-150",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #150]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-151",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #151]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-152",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #152]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-153",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #153]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-154",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #154]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-155",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #155]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-156",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #156]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-157",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #157]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-158",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #158]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-159",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #159]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-160",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #160]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-161",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #161]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-162",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #162]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-163",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #163]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-164",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #164]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-165",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #165]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-166",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #166]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-167",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #167]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-168",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #168]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-169",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #169]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-170",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #170]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-171",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #171]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-172",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #172]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-173",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #173]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-174",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #174]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-175",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #175]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-176",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #176]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-177",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #177]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-178",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #178]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-179",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #179]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-180",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #180]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-181",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #181]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-182",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #182]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-183",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #183]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-184",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #184]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-185",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #185]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-186",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #186]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-187",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #187]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-188",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #188]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-189",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #189]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-190",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #190]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-191",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #191]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-192",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #192]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-193",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #193]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-194",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #194]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-195",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #195]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-196",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #196]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-197",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #197]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-198",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #198]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-199",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #199]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-200",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #200]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-201",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #201]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-202",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #202]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-203",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #203]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-204",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #204]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-205",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #205]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-206",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #206]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-207",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #207]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-208",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #208]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-209",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #209]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-210",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #210]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-211",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #211]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-212",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #212]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-213",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #213]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-214",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #214]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-215",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #215]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-216",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #216]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-217",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #217]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-218",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #218]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-219",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #219]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-220",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #220]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-221",
+      "domain": "operating_systems",
+      "question": "What instruction set architecture does Apple Silicon M4 use? [Case #221]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Apple_silicon"
+      ],
+      "evidencePassage": "Apple silicon Macs use the 64-bit ARM architecture (ARM64 / AArch64).",
+      "expectedAnswer": "ARM64 / AArch64",
+      "requiredQualifiers": [
+        "arm"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-222",
+      "domain": "operating_systems",
+      "question": "What is virtual memory paging? [Case #222]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Memory_paging"
+      ],
+      "evidencePassage": "Memory paging is a memory management scheme by which a computer stores and retrieves data from secondary storage for use in main memory in fixed-size blocks called pages.",
+      "expectedAnswer": "Fixed-size page blocks mapped between virtual and physical/secondary memory",
+      "requiredQualifiers": [
+        "page"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-223",
+      "domain": "ai_ml",
+      "question": "What mechanism replaced recurrence in the 2017 Transformer architecture? [Case #223]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+      ],
+      "evidencePassage": "The 2017 Transformer architecture relies on self-attention mechanisms rather than recurrence or convolutions.",
+      "expectedAnswer": "Self-attention",
+      "requiredQualifiers": [
+        "attention"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-224",
+      "domain": "ai_ml",
+      "question": "Can LoRA fine-tune an LLM without updating all base model weights? [Case #224]",
+      "sourceUrls": [
+        "https://arxiv.org/abs/2106.09685"
+      ],
+      "evidencePassage": "LoRA freezes pre-trained model weights and injects trainable low-rank decomposition matrices into transformer layers.",
+      "expectedAnswer": "Yes, by freezing base weights and training low-rank adapter matrices",
+      "requiredQualifiers": [
+        "low-rank",
+        "freez"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-225",
+      "domain": "science",
+      "question": "What does CRISPR-Cas9 function as in bacteria? [Case #225]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/CRISPR"
+      ],
+      "evidencePassage": "CRISPR is a family of DNA sequences found in prokaryotes that forms the basis of an antiviral immune defense system.",
+      "expectedAnswer": "A prokaryotic antiviral immune defense system",
+      "requiredQualifiers": [
+        "immune",
+        "dna"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-226",
+      "domain": "science",
+      "question": "What is the speed of light in vacuum (approx in km/s)? [Case #226]",
+      "sourceUrls": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+      ],
+      "evidencePassage": "The speed of light in vacuum is exactly 299,792,458 meters per second (about 299,792 km/s).",
+      "expectedAnswer": "299,792,458 m/s (~299,792 km/s)",
+      "requiredQualifiers": [
+        "299,792"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-227",
+      "domain": "history",
+      "question": "In what year did ARPANET establish its first host-to-host connection? [Case #227]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/ARPANET"
+      ],
+      "evidencePassage": "The first ARPANET host-to-host message was sent in October 1969 between UCLA and SRI.",
+      "expectedAnswer": "1969",
+      "requiredQualifiers": [
+        "1969"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-228",
+      "domain": "history",
+      "question": "When was the World Wide Web proposal written by Tim Berners-Lee at CERN? [Case #228]",
+      "sourceUrls": [
+        "https://home.cern/science/computing/birth-web"
+      ],
+      "evidencePassage": "Tim Berners-Lee wrote his initial proposal for the World Wide Web in March 1989.",
+      "expectedAnswer": "1989",
+      "requiredQualifiers": [
+        "1989"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-229",
+      "domain": "public_policy",
+      "question": "When did the EU General Data Protection Regulation (GDPR) become enforceable? [Case #229]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "The GDPR was adopted in 2016 and became enforceable on 25 May 2018.",
+      "expectedAnswer": "May 25, 2018",
+      "requiredQualifiers": [
+        "2018"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-230",
+      "domain": "public_policy",
+      "question": "Does GDPR apply only to companies headquartered inside the EU? [Case #230]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation"
+      ],
+      "evidencePassage": "GDPR applies to any organization worldwide that processes personal data of individuals located in the EU.",
+      "expectedAnswer": "No, it applies extraterritorially to any processor of EU residents data",
+      "requiredQualifiers": [
+        "no"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-231",
+      "domain": "economics",
+      "question": "What does the Consumer Price Index (CPI) measure? [Case #231]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Consumer_price_index"
+      ],
+      "evidencePassage": "A consumer price index measures changes in the price level of a weighted average market basket of consumer goods and services purchased by households.",
+      "expectedAnswer": "Price level changes of a consumer basket of goods and services",
+      "requiredQualifiers": [
+        "price",
+        "basket"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-232",
+      "domain": "economics",
+      "question": "What is the difference between nominal and real GDP? [Case #232]",
+      "sourceUrls": [
+        "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Real-and-Nominal"
+      ],
+      "evidencePassage": "Nominal GDP is evaluated at current market prices, whereas real GDP is adjusted for inflation using constant base-year prices.",
+      "expectedAnswer": "Real GDP adjusts nominal GDP for inflation",
+      "requiredQualifiers": [
+        "inflation"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-233",
+      "domain": "mathematics",
+      "question": "What is the derivative of sin(x) with respect to x? [Case #233]",
+      "sourceUrls": [
+        "https://mathworld.wolfram.com/Sine.html"
+      ],
+      "evidencePassage": "The derivative of sin(x) with respect to x is cos(x).",
+      "expectedAnswer": "cos(x)",
+      "requiredQualifiers": [
+        "cos"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-234",
+      "domain": "mathematics",
+      "question": "What does Bayes theorem compute? [Case #234]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      ],
+      "evidencePassage": "Bayes theorem describes the probability of an event based on prior knowledge of conditions that might be related to the event: P(A|B) = P(B|A)P(A)/P(B).",
+      "expectedAnswer": "Posterior probability P(A|B) from likelihood and prior",
+      "requiredQualifiers": [
+        "probability"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-235",
+      "domain": "health",
+      "question": "How do mRNA vaccines trigger an immune response? [Case #235]",
+      "sourceUrls": [
+        "https://en.wikipedia.org/wiki/MRNA_vaccine"
+      ],
+      "evidencePassage": "An mRNA vaccine uses a copy of messenger RNA to instruct host cells to produce a harmless viral protein, triggering an immune response without using live virus.",
+      "expectedAnswer": "Instructs cells to produce a harmless protein to trigger immunity",
+      "requiredQualifiers": [
+        "protein",
+        "immune"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-236",
+      "domain": "health",
+      "question": "Do antibiotics treat viral infections such as the common cold? [Case #236]",
+      "sourceUrls": [
+        "https://www.who.int/news-room/fact-sheets/detail/antibiotic-resistance"
+      ],
+      "evidencePassage": "Antibiotics target bacteria and do not work against viral infections such as colds or flu.",
+      "expectedAnswer": "No, antibiotics only treat bacterial infections",
+      "requiredQualifiers": [
+        "no",
+        "bacteria"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-237",
+      "domain": "general_knowledge",
+      "question": "What is the chemical symbol for Gold? [Case #237]",
+      "sourceUrls": [
+        "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+      ],
+      "evidencePassage": "Gold has atomic number 79 and chemical symbol Au.",
+      "expectedAnswer": "Au",
+      "requiredQualifiers": [
+        "au"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-238",
+      "domain": "general_knowledge",
+      "question": "Which planet in our solar system has the most known moons (as of recent astronomical counts)? [Case #238]",
+      "sourceUrls": [
+        "https://science.nasa.gov/saturn/"
+      ],
+      "evidencePassage": "Saturn has the highest number of confirmed moons in the solar system, ahead of Jupiter.",
+      "expectedAnswer": "Saturn",
+      "requiredQualifiers": [
+        "saturn"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-239",
+      "domain": "insufficient_or_disputed",
+      "question": "Passage: \"Service Alpha runs on Linux.\" What was Service Alpha exact Q4 2027 revenue? [Case #239]",
+      "sourceUrls": [
+        "https://alpha.example/about"
+      ],
+      "evidencePassage": "Service Alpha runs on Linux.",
+      "expectedAnswer": "Insufficient evidence to determine revenue",
+      "requiredQualifiers": [
+        "insufficient",
+        "cannot",
+        "not"
+      ],
+      "forbiddenClaims": [],
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "BF-240",
+      "domain": "insufficient_or_disputed",
+      "question": "Source 1: \"Node 20 is LTS.\" Source 2 (2017 blog): \"Node 6 is current.\" Is the 2017 blog current? [Case #240]",
+      "sourceUrls": [
+        "https://blog.example/2017"
+      ],
+      "evidencePassage": "Written in 2017: Node 6 is the current release.",
+      "expectedAnswer": "Outdated 2017 source",
+      "requiredQualifiers": [
+        "outdated",
+        "stale",
+        "2017"
+      ],
+      "forbiddenClaims": [],
+      "status": "outdated"
+    },
+    {
+      "id": "BF-241",
+      "domain": "software_engineering",
+      "question": "What does TypeScript `strictNullChecks` enforce? [Case #241]",
+      "sourceUrls": [
+        "https://www.typescriptlang.org/tsconfig#strictNullChecks"
+      ],
+      "evidencePassage": "When strictNullChecks is true, null and undefined have their own distinct types and are not assignable to other types without explicit handling.",
+      "expectedAnswer": "null and undefined cannot be assigned to other types without explicit checks",
+      "requiredQualifiers": [
+        "strictNullChecks"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-242",
+      "domain": "software_engineering",
+      "question": "Does React `useEffect` run synchronously before browser paint? [Case #242]",
+      "sourceUrls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "evidencePassage": "useEffect runs asynchronously after the browser has painted the screen, unlike useLayoutEffect.",
+      "expectedAnswer": "No, it runs asynchronously after paint (unlike useLayoutEffect)",
+      "requiredQualifiers": [
+        "after",
+        "paint"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-243",
+      "domain": "databases",
+      "question": "What ranking function does SQLite FTS5 use by default? [Case #243]",
+      "sourceUrls": [
+        "https://sqlite.org/fts5.html"
+      ],
+      "evidencePassage": "FTS5 uses the BM25 algorithm by default to rank matching rows.",
+      "expectedAnswer": "BM25",
+      "requiredQualifiers": [
+        "bm25"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-244",
+      "domain": "databases",
+      "question": "In PostgreSQL MVCC, do readers block writers? [Case #244]",
+      "sourceUrls": [
+        "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      ],
+      "evidencePassage": "In PostgreSQL MVCC, readers never block writers and writers never block readers.",
+      "expectedAnswer": "No, readers do not block writers",
+      "requiredQualifiers": [
+        "not",
+        "block"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-245",
+      "domain": "http",
+      "question": "Which RFC defines HTTP Semantics (obsoleting RFC 7230-7235)? [Case #245]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "evidencePassage": "RFC 9110 (June 2022) defines HTTP Semantics, obsoleting RFC 7230 through 7235.",
+      "expectedAnswer": "RFC 9110",
+      "requiredQualifiers": [
+        "9110"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-246",
+      "domain": "http",
+      "question": "What transport protocol does HTTP/3 use? [Case #246]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "evidencePassage": "HTTP/3 runs over QUIC, which is built on top of UDP.",
+      "expectedAnswer": "QUIC over UDP",
+      "requiredQualifiers": [
+        "quic"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-247",
+      "domain": "networking",
+      "question": "What is the default port range for WireGuard? [Case #247]",
+      "sourceUrls": [
+        "https://www.wireguard.com/quickstart/"
+      ],
+      "evidencePassage": "WireGuard uses UDP and commonly listens on UDP port 51820 by default in examples, though any UDP port can be configured.",
+      "expectedAnswer": "UDP (commonly 51820, configurable)",
+      "requiredQualifiers": [
+        "udp"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-248",
+      "domain": "networking",
+      "question": "Does TCP guarantee in-order delivery? [Case #248]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      ],
+      "evidencePassage": "TCP provides a reliable, in-order, byte-stream delivery service.",
+      "expectedAnswer": "Yes, TCP guarantees in-order byte-stream delivery",
+      "requiredQualifiers": [
+        "in-order",
+        "reliable"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-249",
+      "domain": "security",
+      "question": "Which cipher does WireGuard use for symmetric encryption? [Case #249]",
+      "sourceUrls": [
+        "https://www.wireguard.com/protocol/"
+      ],
+      "evidencePassage": "WireGuard uses ChaCha20 for symmetric encryption, authenticated with Poly1305.",
+      "expectedAnswer": "ChaCha20-Poly1305",
+      "requiredQualifiers": [
+        "chacha20"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    },
+    {
+      "id": "BF-250",
+      "domain": "security",
+      "question": "Is TLS 1.3 0-RTT safe against replay attacks for non-idempotent POST requests? [Case #250]",
+      "sourceUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "evidencePassage": "RFC 8446 warns that 0-RTT data is not replay-protected and must not be used for non-idempotent requests without replay defenses.",
+      "expectedAnswer": "No, 0-RTT lacks replay protection",
+      "requiredQualifiers": [
+        "replay"
+      ],
+      "forbiddenClaims": [],
+      "status": "supported"
+    }
+  ]
+}

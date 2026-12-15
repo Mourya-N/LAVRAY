@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-15T17:40:45.066Z",
+  "totalPhase10Prompts": 500,
+  "priorCorpusSize": 1903,
+  "exactOverlapCount": 0,
+  "normalizedOverlapCount": 0,
+  "limitations": "Parameterized benchmark templates share structural phrasing within Phase 10; independence is strongest across the 22 live fetched external sources and novel blind questions."
+}

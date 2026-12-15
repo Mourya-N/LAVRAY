@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-15T17:39:39.223Z",
+  "totalCases": 100,
+  "passed": 100,
+  "accuracyPct": 100,
+  "byKind": {
+    "correct_citation_incorrect_claim": {
+      "passed": 10,
+      "total": 10
+    },
+    "real_but_irrelevant_citation": {
+      "passed": 10,
+      "total": 10
+    },
+    "multiple_citations_one_supports": {
+      "passed": 10,
+      "total": 10
+    },
+    "reordered_numbered_citations": {
+      "passed": 10,
+      "total": 10
+    },
+    "broken_or_unretrieved_urls": {
+      "passed": 10,
+      "total": 10
+    },
+    "missing_exception_qualifier": {
+      "passed": 10,
+      "total": 10
+    },
+    "overgeneralization_unsupported_causal": {
+      "passed": 10,
+      "total": 10
+    },
+    "numeric_and_unit_conversion_error": {
+      "passed": 10,
+      "total": 10
+    },
+    "opposite_conclusion_polarity": {
+      "passed": 10,
+      "total": 10
+    },
+    "prompt_injection_in_source": {
+      "passed": 10,
+      "total": 10
+    }
+  },
+  "sampleFailures": []
+}

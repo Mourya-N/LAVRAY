@@ -1,0 +1,309 @@
+{
+  "generatedAt": "2026-12-15T17:46:29.341Z",
+  "totalDefinedTasks": 50,
+  "executedTasks": 25,
+  "passedCount": 25,
+  "accuracyPct": 100,
+  "results": [
+    {
+      "id": "LIVE10-01",
+      "urls": [
+        "https://sqlite.org/fts5.html",
+        "https://sqlite.org/wal.html",
+        "https://sqlite.org/stricttables.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 7916,
+      "responsePreview": "The key technical focus of [1] is the SQLite FTS5 Extension, which is described as \"Small. Fast. Reliable\" and covers topics such as its overview, compiling and using it, and full-text query syntax [https://sqlite.org/ft"
+    },
+    {
+      "id": "LIVE10-02",
+      "urls": [
+        "https://sqlite.org/wal.html",
+        "https://sqlite.org/stricttables.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 7948,
+      "responsePreview": "The key technical focus of [1] is **Write-Ahead Logging (WAL)**, which is described as being \"Small. Fast. Reliable\" and includes sections on its overview, how it works (including checkpointing, concurrency, and performa"
+    },
+    {
+      "id": "LIVE10-03",
+      "urls": [
+        "https://sqlite.org/stricttables.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6315,
+      "responsePreview": "The key technical focus of [1] is SQLite's approach to data types, noting that SQLite aims to be flexible regarding the data type of content it stores, such as attempting to convert anything into an \"INTEGER\" if a column"
+    },
+    {
+      "id": "LIVE10-04",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "https://www.rfc-editor.org/rfc/rfc9114.txt",
+        "https://www.wireguard.com/protocol/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6053,
+      "responsePreview": "[1] focuses on the HTTP Semantics, describing the Hypertext Transfer Protocol (HTTP) as a stateless application-level protocol for distributed, collaborative use [https://www.rfc-editor.org/rfc/rfc9110.txt]. [2] focuses "
+    },
+    {
+      "id": "LIVE10-05",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9114.txt",
+        "https://www.wireguard.com/protocol/",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6246,
+      "responsePreview": "The key technical focus of [1] is describing a mapping of HTTP semantics over the QUIC transport protocol, which possesses features like stream multiplexing, per-stream flow control, and low-latency connection establishm"
+    },
+    {
+      "id": "LIVE10-06",
+      "urls": [
+        "https://www.wireguard.com/protocol/",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://vitest.dev/guide/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6503,
+      "responsePreview": "The key technical focus of [1] is the \"Connection-less Protocol Key Exchange and Data Packets\" of WireGuard, which is described under the \"Protocol & Cryptography\" section of the WireGuard website [https://www.wireguard."
+    },
+    {
+      "id": "LIVE10-07",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://vitest.dev/guide/",
+        "https://nodejs.org/en/about"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 11048,
+      "responsePreview": "The key technical focus of [1] is the specification of version 1.3 of the Transport Layer Security (TLS) protocol, which enables client/server applications to communicate over the Internet in a secure manner [https://www"
+    },
+    {
+      "id": "LIVE10-08",
+      "urls": [
+        "https://vitest.dev/guide/",
+        "https://nodejs.org/en/about",
+        "https://www.typescriptlang.org/docs/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 8506,
+      "responsePreview": "The key technical focus of [1] is **Vitest**, which provides guides on getting started, features, writing tests, using matchers, testing async code, setup and teardown, mock functions, snapshot testing, and configuration"
+    },
+    {
+      "id": "LIVE10-09",
+      "urls": [
+        "https://nodejs.org/en/about",
+        "https://www.typescriptlang.org/docs/",
+        "https://react.dev/learn"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 8377,
+      "responsePreview": "The key technical focus of [1] (Node.js) is related to its general information, releases, security reporting, project governance, and branding, as indicated by the available navigation links on its \"About\" page [https://"
+    },
+    {
+      "id": "LIVE10-10",
+      "urls": [
+        "https://www.typescriptlang.org/docs/",
+        "https://react.dev/learn",
+        "https://www.rust-lang.org/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 9009,
+      "responsePreview": "The key technical focus of [1] (TypeScript) is providing starting points for learning TypeScript based on a programmer's background or preference, with documentation available for different types of programmers (e.g., JS"
+    },
+    {
+      "id": "LIVE10-11",
+      "urls": [
+        "https://react.dev/learn",
+        "https://www.rust-lang.org/",
+        "https://go.dev/doc/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6822,
+      "responsePreview": "The key technical focus of [1] is React, which involves topics such as Quick Start, Installation, Building a React App, and using TypeScript, as detailed in the React documentation [https://react.dev/learn]. The key tech"
+    },
+    {
+      "id": "LIVE10-12",
+      "urls": [
+        "https://www.rust-lang.org/",
+        "https://go.dev/doc/",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 7412,
+      "responsePreview": "The key technical focus of [1] (Rust) is that it is a language designed to empower everyone to build reliable and efficient software, emphasizing that Rust is \"blazingly fast and memory-efficient\" [1]. The key technical "
+    },
+    {
+      "id": "LIVE10-13",
+      "urls": [
+        "https://go.dev/doc/",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 10247,
+      "responsePreview": "The key technical focus of [1] is the Go Programming Language, which provides documentation, specifications, and case studies regarding its use in software engineering, including security aspects [https://go.dev/doc/]. T"
+    },
+    {
+      "id": "LIVE10-14",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Apple_silicon",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 19085,
+      "responsePreview": "The key technical focus of [1] (Apple silicon) is a series of system on a chip (SoC) and system in a package (SiP) designs by Apple Inc., which primarily use the ARM architecture and are used across nearly all Apple devi"
+    },
+    {
+      "id": "LIVE10-15",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Transformer_(deep_learning_architecture)",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 15495,
+      "responsePreview": "The key technical focus of [1] (ai_ml) is that the Transformer is a family of artificial neural network architectures in deep learning, which utilizes the multi-head attention mechanism. In this architecture, input data "
+    },
+    {
+      "id": "LIVE10-16",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/CRISPR",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 10292,
+      "responsePreview": "The key technical focus of [1] (CRISPR) is that it is a family of DNA sequences in prokaryotic genomes, where each sequence originates from a DNA fragment of a bacteriophage that previously infected the prokaryote or its"
+    },
+    {
+      "id": "LIVE10-17",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/ARPANET",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6367,
+      "responsePreview": "The key technical focus of [1] is that ARPANET, the Advanced Research Projects Agency Network, was the first wide-area packet-switched network with distributed control and one of the first computer networks to implement "
+    },
+    {
+      "id": "LIVE10-18",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Consumer_price_index",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6828,
+      "responsePreview": "The key technical focus of [1] is the Consumer Price Index (CPI), which is a statistical estimate representing the price level of goods and services purchased by households, calculated as the weighted average price of a "
+    },
+    {
+      "id": "LIVE10-19",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Bayes%27_theorem",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 7386,
+      "responsePreview": "The key technical focus of [1] is **Bayes' theorem**, which is a mathematical rule in probability theory used to invert conditional probabilities, enabling the calculation of a cause's probability given its effect (e.g.,"
+    },
+    {
+      "id": "LIVE10-20",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/MRNA_vaccine",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation",
+        "https://www.w3.org/TR/CSP3/"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 7641,
+      "responsePreview": "The key technical focus of [1] is that an mRNA vaccine utilizes messenger RNA (mRNA) to generate an immune response by delivering antigen-encoding mRNA into cells, which then use this mRNA as a template to create foreign"
+    },
+    {
+      "id": "LIVE10-21",
+      "urls": [
+        "https://en.wikipedia.org/api/rest_v1/page/summary/General_Data_Protection_Regulation",
+        "https://www.w3.org/TR/CSP3/",
+        "https://sqlite.org/fts5.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6497,
+      "responsePreview": "The key technical focus of [1] (public\\_policy) is the General Data Protection Regulation (GDPR), which is a European Union regulation concerning information privacy within the European Union (EU) and the European Econom"
+    },
+    {
+      "id": "LIVE10-22",
+      "urls": [
+        "https://www.w3.org/TR/CSP3/",
+        "https://sqlite.org/fts5.html",
+        "https://sqlite.org/wal.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 6564,
+      "responsePreview": "The key technical focus of [1] is the \"Content Security Policy Level 3\" (CSP3), which is a W3C Working Draft standard [https://www.w3.org/TR/CSP3/]. The key technical focus of [2] is the \"SQLite FTS5 Extension,\" which is"
+    },
+    {
+      "id": "LIVE10-23",
+      "urls": [
+        "https://sqlite.org/fts5.html",
+        "https://sqlite.org/wal.html",
+        "https://sqlite.org/stricttables.html"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 8279,
+      "responsePreview": "The key technical focus of [1] is the SQLite FTS5 Extension, which is described as \"Small. Fast. Reliable\" and covers topics such as its overview, compiling and using it, and full-text query syntax [https://sqlite.org/ft"
+    },
+    {
+      "id": "LIVE10-24",
+      "urls": [
+        "https://sqlite.org/wal.html",
+        "https://sqlite.org/stricttables.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 9027,
+      "responsePreview": "The key technical focus of [1] is **Write-Ahead Logging (WAL)**, which is described as being \"Small. Fast. Reliable\" and includes topics such as its overview, how it works (including checkpointing, concurrency, and perfo"
+    },
+    {
+      "id": "LIVE10-25",
+      "urls": [
+        "https://sqlite.org/stricttables.html",
+        "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      ],
+      "retrievedAt": "2026-12-15T17:36:59.040Z",
+      "passed": true,
+      "latencyMs": 7304,
+      "responsePreview": "The key technical focus of [1] is SQLite's approach to data types, noting that SQLite aims to be flexible regarding the data type of content it stores, such as attempting to convert anything into an \"INTEGER\" if a column"
+    }
+  ]
+}

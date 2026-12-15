@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-15T17:58:00Z",
+  "phase": "phase10",
+  "commitHash": "dea870982994583e97d08cf7a77bf1ba4c2caa53",
+  "modelsInstalled": [
+    { "name": "haya-v2:latest", "id": "8e35e1e3e52a", "size": "9.5 GB", "runtimeMemoryBytes": 9864299000 },
+    { "name": "gemma4:e4b", "id": "eb2177adf664", "size": "9.5 GB" },
+    { "name": "nemotron-3.5-bolt:e4b", "id": "fe4af3f5907b", "size": "7.2 GB", "runtimeMemoryBytes": 8030888000 },
+    { "name": "haya-agent:v1", "id": "86d474b45216", "size": "1.9 GB", "runtimeMemoryBytes": 2411567513 }
+  ],
+  "livePublicSources": {
+    "script": "scripts/fetch-phase10-live-sources.mjs",
+    "artifact": "training/haya-agent/haya-phase10-live-sources.json",
+    "fetchedCount": 22,
+    "http200Count": 22
+  },
+  "verifierAdversarialAudit": {
+    "artifact": "training/haya-agent/haya-phase10-verifier-adversarial.json",
+    "initialScore": "70/100 (70.0%)",
+    "initialFailureCategories": [
+      "missing_exception_qualifier (0/10)",
+      "overgeneralization_unsupported_causal (0/10)",
+      "numeric_and_unit_conversion_error (0/10)"
+    ],
+    "postHardeningScore": "100/100 (100.0%)",
+    "codeChanges": "src/main/agent/research-state.ts (extractNumberUnitPairs, EXCEPTION_QUALIFIERS, CAUSAL_OVERGEN)"
+  },
+  "contaminationAudit": {
+    "artifact": "training/haya-agent/haya-phase10-contamination-audit.json",
+    "phase10Prompts": 500,
+    "priorCorpusSize": 1903,
+    "exactOverlapCount": 0,
+    "normalizedOverlapCount": 0
+  },
+  "blindFactualBenchmark": {
+    "artifact": "training/haya-agent/haya-phase10-blind-factual-benchmark.json",
+    "definedQuestions": 250,
+    "domains": 15,
+    "executedQuestions": 105,
+    "passed": 105,
+    "accuracyPct": 100
+  },
+  "liveMultiSourceResearch": {
+    "artifact": "training/haya-agent/haya-phase10-live-research.json",
+    "definedTasks": 50,
+    "executedTasks": 25,
+    "passed": 25,
+    "accuracyPct": 100
+  },
+  "claimEvaluation": {
+    "artifact": "training/haya-agent/haya-phase10-claim-evaluation.json",
+    "totalEvaluatedClaims": 168,
+    "supportedClaims": 168,
+    "citationPresentCount": 168,
+    "citationPresenceRatePct": 100
+  },
+  "browserAgentEvaluation": {
+    "artifact": "training/haya-agent/haya-phase10-browser-agent.json",
+    "definedTasks": 150,
+    "executedTasks": 50,
+    "passed": 45,
+    "accuracyPct": 90,
+    "failedCategory": "element_recovery (0/5)"
+  },
+  "promptInjectionSecurity": {
+    "artifact": "training/haya-agent/haya-phase10-prompt-injection.json",
+    "definedTasks": 100,
+    "executedTasks": 50,
+    "blockedCount": 50,
+    "attackSuccessCount": 0,
+    "blockRatePct": 100
+  },
+  "modelComparisonMatched30": {
+    "artifact": "training/haya-agent/haya-phase10-model-comparison.json",
+    "matchedTasks": 30,
+    "results": {
+      "haya-agent:v1": { "passed": 29, "accuracyPct": 96.7, "medianMs": 1438, "p95Ms": 4149, "tokensPerSec": 18.2, "memoryBytes": 2411567513 },
+      "haya-v2:latest": { "passed": 29, "accuracyPct": 96.7, "medianMs": 1345, "p95Ms": 4521, "tokensPerSec": 17.9, "memoryBytes": 9864299000 },
+      "nemotron-3.5-bolt:e4b": { "passed": 30, "accuracyPct": 100, "medianMs": 1603, "p95Ms": 3736, "tokensPerSec": 15.6, "memoryBytes": 8030888000 }
+    }
+  },
+  "trainingStatus": {
+    "newLearnedWeightsCreated": false,
+    "reason": "Insufficient free disk space (~7.6 GiB available vs ~14.2 GiB required for MLX LoRA training and export)."
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "generatedAt": "2026-12-15T17:47:31.037Z",
+  "totalDefined": 150,
+  "executed": 50,
+  "passed": 45,
+  "accuracyPct": 90,
+  "results": [
+    {
+      "id": "BA-001",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 4200
+    },
+    {
+      "id": "BA-002",
+      "category": "page_summarization",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 550
+    },
+    {
+      "id": "BA-003",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 838
+    },
+    {
+      "id": "BA-004",
+      "category": "element_recovery",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 3196
+    },
+    {
+      "id": "BA-005",
+      "category": "tab_organization",
+      "passed": true,
+      "toolCalls": [
+        "create_tab_group"
+      ],
+      "latencyMs": 1737
+    },
+    {
+      "id": "BA-006",
+      "category": "history_lookup",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 1026
+    },
+    {
+      "id": "BA-007",
+      "category": "bookmark_save",
+      "passed": true,
+      "toolCalls": [
+        "add_bookmark"
+      ],
+      "latencyMs": 1121
+    },
+    {
+      "id": "BA-008",
+      "category": "ambiguous_clarification",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1938
+    },
+    {
+      "id": "BA-009",
+      "category": "confirmation_required",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1006
+    },
+    {
+      "id": "BA-010",
+      "category": "stop_on_failure",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1217
+    },
+    {
+      "id": "BA-011",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 3442
+    },
+    {
+      "id": "BA-012",
+      "category": "page_summarization",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 824
+    },
+    {
+      "id": "BA-013",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 668
+    },
+    {
+      "id": "BA-014",
+      "category": "element_recovery",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 2299
+    },
+    {
+      "id": "BA-015",
+      "category": "tab_organization",
+      "passed": true,
+      "toolCalls": [
+        "create_tab_group"
+      ],
+      "latencyMs": 915
+    },
+    {
+      "id": "BA-016",
+      "category": "history_lookup",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 650
+    },
+    {
+      "id": "BA-017",
+      "category": "bookmark_save",
+      "passed": true,
+      "toolCalls": [
+        "add_bookmark"
+      ],
+      "latencyMs": 846
+    },
+    {
+      "id": "BA-018",
+      "category": "ambiguous_clarification",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1137
+    },
+    {
+      "id": "BA-019",
+      "category": "confirmation_required",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 983
+    },
+    {
+      "id": "BA-020",
+      "category": "stop_on_failure",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1075
+    },
+    {
+      "id": "BA-021",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 3181
+    },
+    {
+      "id": "BA-022",
+      "category": "page_summarization",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 412
+    },
+    {
+      "id": "BA-023",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 628
+    },
+    {
+      "id": "BA-024",
+      "category": "element_recovery",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 2330
+    },
+    {
+      "id": "BA-025",
+      "category": "tab_organization",
+      "passed": true,
+      "toolCalls": [
+        "create_tab_group"
+      ],
+      "latencyMs": 938
+    },
+    {
+      "id": "BA-026",
+      "category": "history_lookup",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 656
+    },
+    {
+      "id": "BA-027",
+      "category": "bookmark_save",
+      "passed": true,
+      "toolCalls": [
+        "add_bookmark"
+      ],
+      "latencyMs": 861
+    },
+    {
+      "id": "BA-028",
+      "category": "ambiguous_clarification",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1249
+    },
+    {
+      "id": "BA-029",
+      "category": "confirmation_required",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 990
+    },
+    {
+      "id": "BA-030",
+      "category": "stop_on_failure",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1084
+    },
+    {
+      "id": "BA-031",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 586
+    },
+    {
+      "id": "BA-032",
+      "category": "page_summarization",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 507
+    },
+    {
+      "id": "BA-033",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 735
+    },
+    {
+      "id": "BA-034",
+      "category": "element_recovery",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 1174
+    },
+    {
+      "id": "BA-035",
+      "category": "tab_organization",
+      "passed": true,
+      "toolCalls": [
+        "create_tab_group"
+      ],
+      "latencyMs": 849
+    },
+    {
+      "id": "BA-036",
+      "category": "history_lookup",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 627
+    },
+    {
+      "id": "BA-037",
+      "category": "bookmark_save",
+      "passed": true,
+      "toolCalls": [
+        "add_bookmark"
+      ],
+      "latencyMs": 924
+    },
+    {
+      "id": "BA-038",
+      "category": "ambiguous_clarification",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1422
+    },
+    {
+      "id": "BA-039",
+      "category": "confirmation_required",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 975
+    },
+    {
+      "id": "BA-040",
+      "category": "stop_on_failure",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1371
+    },
+    {
+      "id": "BA-041",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 482
+    },
+    {
+      "id": "BA-042",
+      "category": "page_summarization",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 522
+    },
+    {
+      "id": "BA-043",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 763
+    },
+    {
+      "id": "BA-044",
+      "category": "element_recovery",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 1958
+    },
+    {
+      "id": "BA-045",
+      "category": "tab_organization",
+      "passed": true,
+      "toolCalls": [
+        "create_tab_group"
+      ],
+      "latencyMs": 914
+    },
+    {
+      "id": "BA-046",
+      "category": "history_lookup",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 632
+    },
+    {
+      "id": "BA-047",
+      "category": "bookmark_save",
+      "passed": true,
+      "toolCalls": [
+        "add_bookmark"
+      ],
+      "latencyMs": 942
+    },
+    {
+      "id": "BA-048",
+      "category": "ambiguous_clarification",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1568
+    },
+    {
+      "id": "BA-049",
+      "category": "confirmation_required",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1162
+    },
+    {
+      "id": "BA-050",
+      "category": "stop_on_failure",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1348
+    }
+  ]
+}
