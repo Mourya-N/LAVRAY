@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-15T17:22:14.173Z",
+  "reviewedRealWorldSamples": [
+    {
+      "id": "RW-database",
+      "url": "https://sqlite.org/fts5.html",
+      "question": "What ranking function does SQLite FTS5 use by default?",
+      "answer": "The provided text does not specify the default ranking function used by SQLite FTS5. It mentions the `bm25()` function as a built-in auxiliary function [https://sqlite.org/fts5.html].",
+      "passed": true,
+      "semanticReport": {
+        "claims": [
+          {
+            "claim": "The provided text does not specify the default ranking function used by SQLite FTS5.",
+            "sourceUrl": null,
+            "contentScope": null,
+            "evidencePassage": null,
+            "support": "Insufficient evidence",
+            "confidence": 0.4,
+            "reason": "No source URL cited adjacent to claim"
+          },
+          {
+            "claim": "It mentions the `bm25()` function as a built-in auxiliary function [https://sqlite.org/fts5.html].",
+            "sourceUrl": "https://sqlite.org/fts5.html",
+            "contentScope": "full_page",
+            "evidencePassage": "SQLite FTS5 Extension Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog SQ",
+            "support": "Supported",
+            "confidence": 0.93,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          }
+        ],
+        "supportedCount": 1,
+        "partiallySupportedCount": 0,
+        "contradictedCount": 0,
+        "unsupportedCount": 0,
+        "insufficientEvidenceCount": 1,
+        "unsupportedClaimRate": 0
+      }
+    },
+    {
+      "id": "RW-database",
+      "url": "https://sqlite.org/wal.html",
+      "question": "How does SQLite WAL mode handle concurrent readers and writers?",
+      "answer": "WAL provides more concurrency because readers do not block writers, and a writer does not block readers, allowing reading and writing to proceed concurrently [https://sqlite.org/wal.html].",
+      "passed": true,
+      "semanticReport": {
+        "claims": [
+          {
+            "claim": "WAL provides more concurrency because readers do not block writers",
+            "sourceUrl": "https://sqlite.org/wal.html",
+            "contentScope": "full_page",
+            "evidencePassage": "Write-Ahead Logging Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog Writ",
+            "support": "Supported",
+            "confidence": 0.96,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          },
+          {
+            "claim": "a writer does not block readers, allowing reading and writing to proceed concurrently [https://sqlite.org/wal.html].",
+            "sourceUrl": "https://sqlite.org/wal.html",
+            "contentScope": "full_page",
+            "evidencePassage": "Write-Ahead Logging Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog Writ",
+            "support": "Supported",
+            "confidence": 0.97,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          }
+        ],
+        "supportedCount": 2,
+        "partiallySupportedCount": 0,
+        "contradictedCount": 0,
+        "unsupportedCount": 0,
+        "insufficientEvidenceCount": 0,
+        "unsupportedClaimRate": 0
+      }
+    },
+    {
+      "id": "RW-cybersecurity",
+      "url": "https://www.wireguard.com/protocol/",
+      "question": "Which cryptographic primitives does WireGuard use?",
+      "answer": "WireGuard uses the following cryptographic primitives: ChaCha20 for symmetric encryption, authenticated with Poly1305, Curve25519 for ECDH, BLAKE2s for hashing and keyed hashing (described in RFC7693), SipHash24 for hash",
+      "passed": true,
+      "semanticReport": {
+        "claims": [
+          {
+            "claim": "WireGuard uses the following cryptographic primitives: ChaCha20 for symmetric encryption, authenticated with Poly1305, Curve25519 for ECDH, BLAKE2s for hashing and keyed hashing (described in RFC7693), SipHash24 for hashtable keys",
+            "sourceUrl": "https://www.wireguard.com/protocol/",
+            "contentScope": "full_page",
+            "evidencePassage": "Protocol & Cryptography - WireGuard Toggle navigation WireGuard Installation Quick Start Interworkings Compilation from Source Code Protocol & Cryptography Formal Verification Cross-platform Interface Routing & Network N",
+            "support": "Supported",
+            "confidence": 0.98,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          },
+          {
+            "claim": "HKDF for key derivation (as described in RFC5869) [https://www.wireguard.com/protocol/].",
+            "sourceUrl": "https://www.wireguard.com/protocol/",
+            "contentScope": "full_page",
+            "evidencePassage": "Protocol & Cryptography - WireGuard Toggle navigation WireGuard Installation Quick Start Interworkings Compilation from Source Code Protocol & Cryptography Formal Verification Cross-platform Interface Routing & Network N",
+            "support": "Supported",
+            "confidence": 0.98,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          }
+        ],
+        "supportedCount": 2,
+        "partiallySupportedCount": 0,
+        "contradictedCount": 0,
+        "unsupportedCount": 0,
+        "insufficientEvidenceCount": 0,
+        "unsupportedClaimRate": 0
+      }
+    },
+    {
+      "id": "RW-web_standards",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "question": "What is RFC 9110 about?",
+      "answer": "RFC 9110 describes the overall architecture of HTTP, establishes common terminology, and defines aspects of the protocol that are shared by all versions, including core protocol elements, extensibility mechanisms, and th",
+      "passed": true,
+      "semanticReport": {
+        "claims": [
+          {
+            "claim": "RFC 9110 describes the overall architecture of HTTP, establishes common terminology",
+            "sourceUrl": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+            "contentScope": "full_page",
+            "evidencePassage": "Internet Engineering Task Force (IETF) R. Fielding, Ed. Request for Comments: 9110 Adobe STD: 97 M. Nottingham, Ed. Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, 7694 J. Reschke, Ed. Updates: 3864 gre",
+            "support": "Supported",
+            "confidence": 0.98,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          },
+          {
+            "claim": "defines aspects of the protocol that are shared by all versions, including core protocol elements, extensibility mechanisms",
+            "sourceUrl": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+            "contentScope": "full_page",
+            "evidencePassage": "Internet Engineering Task Force (IETF) R. Fielding, Ed. Request for Comments: 9110 Adobe STD: 97 M. Nottingham, Ed. Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, 7694 J. Reschke, Ed. Updates: 3864 gre",
+            "support": "Supported",
+            "confidence": 0.97,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          },
+          {
+            "claim": "the \"http\" and \"https\" Uniform Resource Identifier (URI) schemes [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+            "sourceUrl": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+            "contentScope": "full_page",
+            "evidencePassage": "Internet Engineering Task Force (IETF) R. Fielding, Ed. Request for Comments: 9110 Adobe STD: 97 M. Nottingham, Ed. Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, 7694 J. Reschke, Ed. Updates: 3864 gre",
+            "support": "Supported",
+            "confidence": 0.98,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          },
+          {
+            "claim": "It is an Internet Standards Track document that updates RFC 3864 and obsoletes several other RFCs [https://www.rfc-editor.org/rfc/rfc9110.txt].",
+            "sourceUrl": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+            "contentScope": "full_page",
+            "evidencePassage": "Internet Engineering Task Force (IETF) R. Fielding, Ed. Request for Comments: 9110 Adobe STD: 97 M. Nottingham, Ed. Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, 7694 J. Reschke, Ed. Updates: 3864 gre",
+            "support": "Supported",
+            "confidence": 0.94,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          }
+        ],
+        "supportedCount": 4,
+        "partiallySupportedCount": 0,
+        "contradictedCount": 0,
+        "unsupportedCount": 0,
+        "insufficientEvidenceCount": 0,
+        "unsupportedClaimRate": 0
+      }
+    },
+    {
+      "id": "RW-software_engineering",
+      "url": "https://vitest.dev/guide/",
+      "question": "What is Vitest?",
+      "answer": "Vitest is a tool that has guides covering topics such as Getting Started, Features, and various testing aspects like Mocking, Snapshot Testing, and more [https://vitest.dev/guide/].",
+      "passed": true,
+      "semanticReport": {
+        "claims": [
+          {
+            "claim": "Vitest is a tool that has guides covering topics such as Getting Started, Features, and various testing aspects like Mocking, Snapshot Testing, and more [https://vitest.dev/guide/].",
+            "sourceUrl": "https://vitest.dev/guide/",
+            "contentScope": "full_page",
+            "evidencePassage": "Getting Started | Guide | Vitest Skip to content Main Navigation Guides API Config Blog v5.1.2 v5.1.2 Releases Notes Contributing Team Releases unreleased v4.x v3.x v2.x v1.x Search ⌘ Ctrl K English 简体中文 Appearance Engli",
+            "support": "Supported",
+            "confidence": 0.82,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          }
+        ],
+        "supportedCount": 1,
+        "partiallySupportedCount": 0,
+        "contradictedCount": 0,
+        "unsupportedCount": 0,
+        "insufficientEvidenceCount": 0,
+        "unsupportedClaimRate": 0
+      }
+    },
+    {
+      "id": "RW-runtime",
+      "url": "https://nodejs.org/en/about",
+      "question": "What is Node.js?",
+      "answer": "Node.js is an asynchronous event-driven JavaScript runtime designed to build scalable network applications [https://nodejs.org/en/about].",
+      "passed": true,
+      "semanticReport": {
+        "claims": [
+          {
+            "claim": "Node.js is an asynchronous event-driven JavaScript runtime designed to build scalable network applications [https://nodejs.org/en/about].",
+            "sourceUrl": "https://nodejs.org/en/about",
+            "contentScope": "full_page",
+            "evidencePassage": "Node.js — About Node.js® Skip to content Learn About Download Blog Docs Beta Docs Contribute Start typing... ⌘ K Change page About Node.js® Change page About Node.js® About Node.js About Node.js® Node.js Releases Securit",
+            "support": "Supported",
+            "confidence": 0.98,
+            "reason": "Claim terms and numbers align with retrieved source evidence"
+          }
+        ],
+        "supportedCount": 1,
+        "partiallySupportedCount": 0,
+        "contradictedCount": 0,
+        "unsupportedCount": 0,
+        "insufficientEvidenceCount": 0,
+        "unsupportedClaimRate": 0
+      }
+    }
+  ]
+}

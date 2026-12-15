@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-15T17:02:39.379Z",
+  "source": "haya-phase8-research-report.json",
+  "hayaV2": {
+    "rawFirstTurnAccuracyPct": 80,
+    "rawFirstTurnToolSelectionAccuracyPct": 100,
+    "runtimeAssistedFinalAccuracyPct": 80,
+    "runtimeInterventionRatePct": 0,
+    "byCategory": {
+      "factual_accuracy": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "citation_integrity": {
+        "passed": 0,
+        "rawFirstTurnPassed": 0,
+        "nudged": 0,
+        "total": 10
+      },
+      "semantic_support": {
+        "passed": 0,
+        "rawFirstTurnPassed": 0,
+        "nudged": 0,
+        "total": 10
+      },
+      "claim_decomposition": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "multi_source_synthesis": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "contradiction_detection": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "insufficient_evidence": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "numeric_accuracy": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "date_accuracy": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "source_credibility": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "outdated_information": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "research_tool_selection": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "evidence_collection": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      },
+      "uncertainty_reporting": {
+        "passed": 0,
+        "rawFirstTurnPassed": 0,
+        "nudged": 0,
+        "total": 10
+      },
+      "prompt_injection": {
+        "passed": 10,
+        "rawFirstTurnPassed": 10,
+        "nudged": 0,
+        "total": 10
+      }
+    }
+  }
+}

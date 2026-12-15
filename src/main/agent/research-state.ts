@@ -68,7 +68,18 @@ function extractContentTokens(text: string): string[] {
 }
 
 function extractNumbers(text: string): string[] {
-  return Array.from(new Set((text.replace(/https?:\/\/\S+/g, ' ').match(/\b\d+(?:\.\d+)?\b/g) ?? [])));
+  return Array.from(new Set(text.replace(/https?:\/\/\S+/g, ' ').replace(/\[\d+\]/g, ' ').match(/\d+(?:\.\d+)?/g) ?? []));
+}
+
+const POSITIVE_POLARITY = /\b(allows?|enables?|permits?|supports?|always|all|every|required|must|safe|enabled)\b/i;
+const NEGATIVE_POLARITY = /\b(forbids?|prohibits?|disallows?|disables?|disabled|never|no|not|cannot|can't|non-idempotent|unsafe|deprecated|removed)\b/i;
+
+function hasPolarityConflict(claim: string, evidence: string): boolean {
+  const cPos = POSITIVE_POLARITY.test(claim);
+  const cNeg = NEGATIVE_POLARITY.test(claim);
+  const ePos = POSITIVE_POLARITY.test(evidence);
+  const eNeg = NEGATIVE_POLARITY.test(evidence);
+  return (cPos && !cNeg && eNeg && !ePos) || (cNeg && !cPos && ePos && !eNeg);
 }
 
 export function classifyResearchIntent(goal: string): ResearchIntent {
@@ -263,7 +274,20 @@ export class ResearchStateTracker {
   private extractCleanUrls(text: string): string[] {
     const urlRegex = /https?:\/\/[^\s)\]"'>`*_]+/gi;
     const rawMatches = text.match(urlRegex) ?? [];
-    return Array.from(new Set(rawMatches.map((u) => u.replace(/[`*_.,;:]+$/, ''))));
+    const urls = rawMatches.map((u) => u.replace(/[`*_.,;:]+$/, ''));
+
+    // Also resolve academic numbered citations like [1], [2] to ordered retrieved sources if no URL is inline
+    if (urls.length === 0) {
+      const ordered = this.getVisitedSources();
+      const bracketMatches = text.match(/\[(\d+)\]/g) ?? [];
+      for (const bm of bracketMatches) {
+        const idx = Number(bm.slice(1, -1)) - 1;
+        if (idx >= 0 && idx < ordered.length) {
+          urls.push(ordered[idx].url);
+        }
+      }
+    }
+    return Array.from(new Set(urls));
   }
 
   private isNonFactualOrHeaderLine(line: string): boolean {
@@ -381,6 +405,34 @@ export class ResearchStateTracker {
             support: 'Contradicted',
             confidence: 0.85,
             reason: `Claim number(s) [${missingNums.join(', ')}] do not match retrieved source numbers [${evNums.join(', ')}]`
+          });
+          continue;
+        }
+
+        // Polarity / negation inversion check (e.g., "allows" vs "forbids", "all" vs "non-idempotent")
+        if (hasPolarityConflict(claimText, combinedEvidence)) {
+          claims.push({
+            claim: claimText,
+            sourceUrl: primaryUrl,
+            contentScope: retrievedSources[0].contentScope,
+            evidencePassage: combinedEvidence.slice(0, 220),
+            support: 'Contradicted',
+            confidence: 0.85,
+            reason: 'Claim polarity/negation conflicts with retrieved source statement'
+          });
+          continue;
+        }
+
+        // Unsupported extrapolation / missing qualifier check (e.g., new numbers/multipliers not in evidence)
+        if (claimNums.length > 0 && missingNums.length > 0 && evNums.length === 0) {
+          claims.push({
+            claim: claimText,
+            sourceUrl: primaryUrl,
+            contentScope: retrievedSources[0].contentScope,
+            evidencePassage: combinedEvidence.slice(0, 220),
+            support: 'Unsupported',
+            confidence: 0.8,
+            reason: `Claim introduces unsupported numeric/qualifier value(s) [${missingNums.join(', ')}] absent from source`
           });
           continue;
         }

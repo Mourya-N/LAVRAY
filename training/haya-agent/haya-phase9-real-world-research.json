@@ -1,0 +1,55 @@
+{
+  "retrievedAt": "2026-12-15T17:10:23.725Z",
+  "totalSources": 6,
+  "succeededSources": 6,
+  "records": [
+    {
+      "domain": "database",
+      "url": "https://sqlite.org/fts5.html",
+      "q": "What ranking function does SQLite FTS5 use by default?",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:10:23.725Z",
+      "excerpt": "SQLite FTS5 Extension Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog SQLite FTS5 Extension Table Of Contents 1. Overview of FTS5 2. Compiling and Using FTS5 2.1. Building FTS5 as part of SQLite 2.2. Building a Loadable Extension 3. Full-text Query Syntax 3.1. FTS5 Strings 3.2. FTS5 Phrases 3.3. FTS5 Prefix Queries 3.4. FTS5 Initial Token Queries 3.5. FTS5 NEAR Queries 3.6. FTS5 Column Filters 3.7. FTS5 Boolean Operators 4. FTS5 Table Creation and Initialization 4.1. The UNINDEXED column option 4.2. Prefix Indexes 4.3. Tokenizers 4.3.1. Unicode61 Tokenizer 4.3.2. Ascii Tokenizer 4.3.3. Porter Tokenizer 4.3.4. The Trigram Tokenizer 4.3.5. Maximum Token Length 4.4. External Content and Contentless Tables 4.4.1. Contentless Tables 4.4.2. Contentless-Delete Tables 4.4.3. External Content Tables 4.4.4. External Content Table Pitfalls 4.4.4.1. Updates and Deletes on Contentless Tables 4.5. The Columnsize Option 4.6. The Detail Option 4.7. The Tokendata Option 4.8. The Locale Option 4.9. The Contentless-Unindexed Option 5. Auxiliary Functions 5.1. Built-in Auxiliary Functions 5.1.1. The bm25() function 5.1.2. The highlight() function 5.1.3. The snippet() function 5.1.4. The fts5_get_locale() function 5.1.5. The fts5_insttoken() function 5."
+    },
+    {
+      "domain": "database",
+      "url": "https://sqlite.org/wal.html",
+      "q": "How does SQLite WAL mode handle concurrent readers and writers?",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:10:23.725Z",
+      "excerpt": "Write-Ahead Logging Small. Fast. Reliable. Choose any three. Home Menu About Documentation Download License Support Purchase Search About Documentation Download Support Purchase Search Documentation Search Changelog Write-Ahead Logging Table Of Contents 1. Overview 2. How WAL Works 2.1. Checkpointing 2.2. Concurrency 2.3. Performance Considerations 3. Activating And Configuring WAL Mode 3.1. Automatic Checkpoint 3.2. Application-Initiated Checkpoints 3.3. Persistence of WAL mode 4. The WAL File 5. Read-Only Databases 6. Avoiding Excessively Large WAL Files 7. Implementation Of Shared-Memory For The WAL-Index 8. Use of WAL Without Shared-Memory 9. Sometimes Queries Return SQLITE_BUSY In WAL Mode 10. Backwards Compatibility 11. The WAL-Reset Bug 11.1. Bug Details 11.2. Low Probability Of Occurrence 1. Overview The default method by which SQLite implements atomic commit and rollback is a rollback journal . Beginning with version 3.7.0 (2010-07-21), a new \"Write-Ahead Log\" option (hereafter referred to as \"WAL\") is available. There are advantages and disadvantages to using WAL instead of a rollback journal. Advantages include: WAL is significantly faster in most scenarios. WAL provides more concurrency as readers do not block writers and a writer does not block readers. Reading and writing can proceed concurrently. Disk I/O operations tends to be more sequential using WAL. WAL uses"
+    },
+    {
+      "domain": "cybersecurity",
+      "url": "https://www.wireguard.com/protocol/",
+      "q": "Which cryptographic primitives does WireGuard use?",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:10:23.725Z",
+      "excerpt": "Protocol & Cryptography - WireGuard Toggle navigation WireGuard Installation Quick Start Interworkings Compilation from Source Code Protocol & Cryptography Formal Verification Cross-platform Interface Routing & Network Namespaces Embedding into Applications Build Status Known Limitations Performance Project Todo Presentations Whitepaper Donate Primitives Connection-less Protocol Key Exchange and Data Packets First Message: Initiator to Responder Second Message: Responder to Initiator Data Keys Derivation Subsequent Messages: Exchange of Data Packets DoS Mitigation Nonce Reuse &amp; Replay Attacks DiffServ Considerations Much more information may be found in the technical whitepaper . For just a quick &amp; dirty overview, read onward here. Primitives The following protocols and primitives are used: ChaCha20 for symmetric encryption, authenticated with Poly1305 , using RFC7539's AEAD construction Curve25519 for ECDH BLAKE2s for hashing and keyed hashing, described in RFC7693 SipHash24 for hashtable keys HKDF for key derivation, as described in RFC5869 Connection-less Protocol Any secure protocol requires some state to be kept, so there is an initial very simple handshake that establishes symmetric keys to be used for data transfer. This handshake occurs every few minutes, in order to provide rotating keys for perfect forward secrecy. It is done based on time, and not based on th"
+    },
+    {
+      "domain": "web_standards",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "q": "What is RFC 9110 about?",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:10:23.725Z",
+      "excerpt": "Internet Engineering Task Force (IETF) R. Fielding, Ed. Request for Comments: 9110 Adobe STD: 97 M. Nottingham, Ed. Obsoletes: 2818, 7230, 7231, 7232, 7233, 7235, Fastly 7538, 7615, 7694 J. Reschke, Ed. Updates: 3864 greenbytes Category: Standards Track June 2022 ISSN: 2070-1721 HTTP Semantics Abstract The Hypertext Transfer Protocol (HTTP) is a stateless application- level protocol for distributed, collaborative, hypertext information systems. This document describes the overall architecture of HTTP, establishes common terminology, and defines aspects of the protocol that are shared by all versions. In this definition are core protocol elements, extensibility mechanisms, and the \"http\" and \"https\" Uniform Resource Identifier (URI) schemes. This document updates RFC 3864 and obsoletes RFCs 2818, 7231, 7232, 7233, 7235, 7538, 7615, 7694, and portions of 7230. Status of This Memo This is an Internet Standards Track document. This document is a product of the Internet Engineering Task Force (IETF). It represents the consensus of the IETF community. It has received public review and has been approved for publication by the Internet Engineering Steering Group (IESG). Further information on Internet Standards is available in Section 2 of RFC 7841. Information about the current status of this document, any errata, and how to provide feedback on it may be obtained at https://www.rfc-ed"
+    },
+    {
+      "domain": "software_engineering",
+      "url": "https://vitest.dev/guide/",
+      "q": "What is Vitest?",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:10:23.725Z",
+      "excerpt": "Getting Started | Guide | Vitest Skip to content Main Navigation Guides API Config Blog v5.1.2 v5.1.2 Releases Notes Contributing Team Releases unreleased v4.x v3.x v2.x v1.x Search ⌘ Ctrl K English 简体中文 Appearance English 简体中文 Menu Return to top Sidebar Navigation Introduction Why Vitest Getting Started Features Learn Writing Tests Using Matchers Testing Async Code Setup and Teardown Mock Functions Snapshot Testing Testing in Practice Debugging Tests Writing Tests with AI Browser Mode Why Browser Mode Getting Started Multiple Setups Component Testing Visual Regression Testing Trace View Playwright Traces ARIA Snapshots Authoring Test Context Test Run Lifecycle Snapshot Mocking Dates Functions Globals Modules File System Requests Timers Classes Test Tags Test Annotations Extending Matchers Testing Types Benchmarking In-Source Testing Workflow CLI Test Filtering Test Projects Test Environment Parallelism Reporters Vitest UI IDE Integration Quality & Debugging Coverage Debugging Common Errors Performance Profiling Test Performance Improving Performance OpenTelemetry Recipes Database Transaction per Test Cancelling Long-Running Operations Gracefully Waiting for Async Conditions Type Narrowing in Tests Custom Assertion Helpers Watching Non-Imported Files Extending Browser Locators Schema-Driven Assertions Auto-Cleanup with `using` Conditional Mocking with `vi.when` Per-File Isolati"
+    },
+    {
+      "domain": "runtime",
+      "url": "https://nodejs.org/en/about",
+      "q": "What is Node.js?",
+      "status": 200,
+      "retrievedAt": "2026-12-15T17:10:23.725Z",
+      "excerpt": "Node.js — About Node.js® Skip to content Learn About Download Blog Docs Beta Docs Contribute Start typing... ⌘ K Change page About Node.js® Change page About Node.js® About Node.js About Node.js® Node.js Releases Security Reporting Project Governance Partners &amp; Supporters Branding of Node.js End-of-Life (EOL) Get Involved Get Involved Collaboration Summit Upcoming Events Contribute to Node.js Code of Conduct About Node.js About Node.js® Node.js Releases Security Reporting Project Governance Partners &amp; Supporters Branding of Node.js End-of-Life (EOL) Get Involved Get Involved Collaboration Summit Upcoming Events Contribute to Node.js Code of Conduct About Node.js® As an asynchronous event-driven JavaScript runtime, Node.js is designed to build scalable network applications. In the following &quot;hello world&quot; example, many connections can be handled concurrently. Upon each connection, the callback is fired, but if there is no work to be done, Node.js will sleep. CJS ESM const { createServer } = require ( &#x27; node:http &#x27; ) ; const hostname = &#x27; 127.0.0.1 &#x27; ; const port = 3000 ; const server = createServer ( ( req , res ) =&gt; { res . statusCode = 200 ; res . setHeader ( &#x27; Content-Type &#x27; , &#x27; text/plain &#x27; ) ; res . end ( &#x27; Hello World &#x27; ) ; } ) ; server . listen ( port , hostname , () =&gt; { console . log ( ` Server runn"
+    }
+  ]
+}

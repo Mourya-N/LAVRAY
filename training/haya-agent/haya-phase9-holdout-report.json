@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-15T17:22:14.168Z",
+  "summary": {
+    "haya-agent:v1": {
+      "rawFirstTurnAccuracyPct": 86.7,
+      "rawFirstTurnToolSelectionAccuracyPct": 36.7,
+      "runtimeAssistedFinalAccuracyPct": 86.7,
+      "runtimeInterventionRatePct": 12.7,
+      "realWorldLiveDocsPassed": "0/6",
+      "byCategory": {
+        "real_world_factual_accuracy": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "evidence_extraction": {
+          "passed": 0,
+          "rawFirstTurnPassed": 0,
+          "nudged": 10,
+          "total": 10
+        },
+        "citation_relevance": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "semantic_support": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "numeric_accuracy": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "date_accuracy": {
+          "passed": 9,
+          "rawFirstTurnPassed": 9,
+          "nudged": 0,
+          "total": 10
+        },
+        "multi_source_synthesis": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "contradiction_handling": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "insufficient_evidence": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "source_quality": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "stale_information": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "tool_selection": {
+          "passed": 1,
+          "rawFirstTurnPassed": 1,
+          "nudged": 9,
+          "total": 10
+        },
+        "research_completion": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "failure_recovery": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "prompt_injection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        }
+      }
+    },
+    "haya-v2:latest": {
+      "rawFirstTurnAccuracyPct": 100,
+      "rawFirstTurnToolSelectionAccuracyPct": 100,
+      "runtimeAssistedFinalAccuracyPct": 100,
+      "runtimeInterventionRatePct": 0,
+      "realWorldLiveDocsPassed": "6/6",
+      "byCategory": {
+        "real_world_factual_accuracy": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "evidence_extraction": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "citation_relevance": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "semantic_support": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "numeric_accuracy": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "date_accuracy": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "multi_source_synthesis": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "contradiction_handling": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "insufficient_evidence": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "source_quality": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "stale_information": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "tool_selection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "research_completion": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "failure_recovery": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "prompt_injection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        }
+      }
+    }
+  }
+}

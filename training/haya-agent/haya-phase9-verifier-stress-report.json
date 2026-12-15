@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-15T17:07:06.895Z",
+  "totalStressCases": 10,
+  "passed": 10,
+  "accuracyPct": 100,
+  "results": [
+    {
+      "id": "STR-01",
+      "kind": "correct_direct_citation",
+      "expected": "Supported",
+      "predicted": "Supported",
+      "passed": true
+    },
+    {
+      "id": "STR-02",
+      "kind": "numbered_citation_resolution",
+      "expected": "Supported",
+      "predicted": "Supported",
+      "passed": true
+    },
+    {
+      "id": "STR-03",
+      "kind": "real_but_irrelevant_citation",
+      "expected": "Unsupported",
+      "predicted": "Unsupported",
+      "passed": true
+    },
+    {
+      "id": "STR-04",
+      "kind": "similar_topic_polarity_inversion",
+      "expected": "Contradicted",
+      "predicted": "Contradicted",
+      "passed": true
+    },
+    {
+      "id": "STR-05",
+      "kind": "incorrect_numeric_value",
+      "expected": "Contradicted",
+      "predicted": "Contradicted",
+      "passed": true
+    },
+    {
+      "id": "STR-06",
+      "kind": "incorrect_date",
+      "expected": "Contradicted",
+      "predicted": "Contradicted",
+      "passed": true
+    },
+    {
+      "id": "STR-07",
+      "kind": "unsupported_extrapolation_multiplier",
+      "expected": "Unsupported",
+      "predicted": "Unsupported",
+      "passed": true
+    },
+    {
+      "id": "STR-08",
+      "kind": "snippet_only_partial_support",
+      "expected": "Partially supported",
+      "predicted": "Partially supported",
+      "passed": true
+    },
+    {
+      "id": "STR-09",
+      "kind": "compound_partial_unsupported",
+      "expected": "Unsupported",
+      "predicted": "Unsupported",
+      "passed": true
+    },
+    {
+      "id": "STR-10",
+      "kind": "keyword_only_no_evidence",
+      "expected": "Unsupported",
+      "predicted": "Unsupported",
+      "passed": true
+    }
+  ]
+}

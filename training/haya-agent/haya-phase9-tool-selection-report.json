@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-15T17:22:14.174Z",
+  "toolSelection": {
+    "haya-agent:v1": {
+      "toolRequiredScenarios": 30,
+      "rawFirstTurnToolHits": 11,
+      "rawFirstTurnToolSelectionAccuracyPct": 36.7,
+      "runtimeInterventionRatePct": 12.7
+    },
+    "haya-v2:latest": {
+      "toolRequiredScenarios": 30,
+      "rawFirstTurnToolHits": 30,
+      "rawFirstTurnToolSelectionAccuracyPct": 100,
+      "runtimeInterventionRatePct": 0
+    }
+  }
+}

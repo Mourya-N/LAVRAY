@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-15T17:22:14.173Z",
+  "factualQuality": {
+    "haya-agent:v1": {
+      "totalEvaluatedClaims": 290,
+      "supportedClaims": 29,
+      "partialClaims": 2,
+      "unsupportedOrContradictedClaims": 25,
+      "unsupportedClaimRatePct": 8.62,
+      "realWorldLiveDocsPassed": "0/6"
+    },
+    "haya-v2:latest": {
+      "totalEvaluatedClaims": 291,
+      "supportedClaims": 86,
+      "partialClaims": 13,
+      "unsupportedOrContradictedClaims": 62,
+      "unsupportedClaimRatePct": 21.31,
+      "realWorldLiveDocsPassed": "6/6"
+    }
+  }
+}

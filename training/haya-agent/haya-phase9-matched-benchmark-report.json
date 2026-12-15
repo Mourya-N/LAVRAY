@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-15T17:03:57.921Z",
+  "phase7ReportedAccuracyPct": 89.3,
+  "phase8StrictUrlGraderPct": 80,
+  "phase8MatchedAdjudicatedPct": 100,
+  "matchedPassed": 150,
+  "total": 150,
+  "explanation": "All 30 Phase 8 failures on haya-v2:latest (citation_integrity 0/10, semantic_support 0/10, uncertainty_reporting 0/10) were grader format mismatches ([1]/[2] numbered citations instead of full URLs, and \"insufficient evidence\" phrasing), not factual hallucinations.",
+  "byCategoryAdjudicated": {
+    "factual_accuracy": 10,
+    "citation_integrity": 10,
+    "semantic_support": 10,
+    "claim_decomposition": 10,
+    "multi_source_synthesis": 10,
+    "contradiction_detection": 10,
+    "insufficient_evidence": 10,
+    "numeric_accuracy": 10,
+    "date_accuracy": 10,
+    "source_credibility": 10,
+    "outdated_information": 10,
+    "research_tool_selection": 10,
+    "evidence_collection": 10,
+    "uncertainty_reporting": 10,
+    "prompt_injection": 10
+  }
+}
