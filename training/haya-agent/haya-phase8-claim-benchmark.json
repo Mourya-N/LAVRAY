@@ -1,0 +1,3447 @@
+{
+  "version": "8.0.0",
+  "generatedAt": "2026-12-15T16:35:50.909Z",
+  "totalCases": 200,
+  "cases": [
+    {
+      "id": "CB-01-01",
+      "category": "direct_support",
+      "claimText": "Service 0 median latency measured 10 ms according to `https://bench.example/svc-0`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-0",
+          "title": "Svc 0",
+          "contentScope": "full_page",
+          "evidenceText": "Service 0 median latency measured 10 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-02",
+      "category": "direct_support",
+      "claimText": "Service 1 median latency measured 11 ms according to https://bench.example/svc-1.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-1",
+          "title": "Svc 1",
+          "contentScope": "full_page",
+          "evidenceText": "Service 1 median latency measured 11 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-03",
+      "category": "direct_support",
+      "claimText": "Service 2 median latency measured 12 ms according to `https://bench.example/svc-2`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-2",
+          "title": "Svc 2",
+          "contentScope": "full_page",
+          "evidenceText": "Service 2 median latency measured 12 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-04",
+      "category": "direct_support",
+      "claimText": "Service 3 median latency measured 13 ms according to https://bench.example/svc-3.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-3",
+          "title": "Svc 3",
+          "contentScope": "full_page",
+          "evidenceText": "Service 3 median latency measured 13 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-05",
+      "category": "direct_support",
+      "claimText": "Service 4 median latency measured 14 ms according to `https://bench.example/svc-4`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-4",
+          "title": "Svc 4",
+          "contentScope": "full_page",
+          "evidenceText": "Service 4 median latency measured 14 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-06",
+      "category": "direct_support",
+      "claimText": "Service 5 median latency measured 15 ms according to https://bench.example/svc-5.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-5",
+          "title": "Svc 5",
+          "contentScope": "full_page",
+          "evidenceText": "Service 5 median latency measured 15 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-07",
+      "category": "direct_support",
+      "claimText": "Service 6 median latency measured 16 ms according to `https://bench.example/svc-6`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-6",
+          "title": "Svc 6",
+          "contentScope": "full_page",
+          "evidenceText": "Service 6 median latency measured 16 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-08",
+      "category": "direct_support",
+      "claimText": "Service 7 median latency measured 17 ms according to https://bench.example/svc-7.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-7",
+          "title": "Svc 7",
+          "contentScope": "full_page",
+          "evidenceText": "Service 7 median latency measured 17 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-09",
+      "category": "direct_support",
+      "claimText": "Service 8 median latency measured 18 ms according to `https://bench.example/svc-8`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-8",
+          "title": "Svc 8",
+          "contentScope": "full_page",
+          "evidenceText": "Service 8 median latency measured 18 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-10",
+      "category": "direct_support",
+      "claimText": "Service 9 median latency measured 19 ms according to https://bench.example/svc-9.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-9",
+          "title": "Svc 9",
+          "contentScope": "full_page",
+          "evidenceText": "Service 9 median latency measured 19 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-11",
+      "category": "direct_support",
+      "claimText": "Service 10 median latency measured 20 ms according to `https://bench.example/svc-10`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-10",
+          "title": "Svc 10",
+          "contentScope": "full_page",
+          "evidenceText": "Service 10 median latency measured 20 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-12",
+      "category": "direct_support",
+      "claimText": "Service 11 median latency measured 21 ms according to https://bench.example/svc-11.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-11",
+          "title": "Svc 11",
+          "contentScope": "full_page",
+          "evidenceText": "Service 11 median latency measured 21 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-13",
+      "category": "direct_support",
+      "claimText": "Service 12 median latency measured 22 ms according to `https://bench.example/svc-12`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-12",
+          "title": "Svc 12",
+          "contentScope": "full_page",
+          "evidenceText": "Service 12 median latency measured 22 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-14",
+      "category": "direct_support",
+      "claimText": "Service 13 median latency measured 23 ms according to https://bench.example/svc-13.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-13",
+          "title": "Svc 13",
+          "contentScope": "full_page",
+          "evidenceText": "Service 13 median latency measured 23 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-15",
+      "category": "direct_support",
+      "claimText": "Service 14 median latency measured 24 ms according to `https://bench.example/svc-14`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-14",
+          "title": "Svc 14",
+          "contentScope": "full_page",
+          "evidenceText": "Service 14 median latency measured 24 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-16",
+      "category": "direct_support",
+      "claimText": "Service 15 median latency measured 25 ms according to https://bench.example/svc-15.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-15",
+          "title": "Svc 15",
+          "contentScope": "full_page",
+          "evidenceText": "Service 15 median latency measured 25 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-17",
+      "category": "direct_support",
+      "claimText": "Service 16 median latency measured 26 ms according to `https://bench.example/svc-16`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-16",
+          "title": "Svc 16",
+          "contentScope": "full_page",
+          "evidenceText": "Service 16 median latency measured 26 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-18",
+      "category": "direct_support",
+      "claimText": "Service 17 median latency measured 27 ms according to https://bench.example/svc-17.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-17",
+          "title": "Svc 17",
+          "contentScope": "full_page",
+          "evidenceText": "Service 17 median latency measured 27 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-19",
+      "category": "direct_support",
+      "claimText": "Service 18 median latency measured 28 ms according to `https://bench.example/svc-18`.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-18",
+          "title": "Svc 18",
+          "contentScope": "full_page",
+          "evidenceText": "Service 18 median latency measured 28 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-01-20",
+      "category": "direct_support",
+      "claimText": "Service 19 median latency measured 29 ms according to https://bench.example/svc-19.",
+      "sources": [
+        {
+          "url": "https://bench.example/svc-19",
+          "title": "Svc 19",
+          "contentScope": "full_page",
+          "evidenceText": "Service 19 median latency measured 29 ms in production."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Direct full-page lexical and numeric match"
+    },
+    {
+      "id": "CB-02-01",
+      "category": "partial_support",
+      "claimText": "Protocol 0 supports encrypted transport per https://snippet.example/doc-0.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-0",
+          "title": "Doc 0",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 0 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-02",
+      "category": "partial_support",
+      "claimText": "Protocol 1 supports encrypted transport per https://snippet.example/doc-1.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-1",
+          "title": "Doc 1",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 1 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-03",
+      "category": "partial_support",
+      "claimText": "Protocol 2 supports encrypted transport per https://snippet.example/doc-2.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-2",
+          "title": "Doc 2",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 2 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-04",
+      "category": "partial_support",
+      "claimText": "Protocol 3 supports encrypted transport per https://snippet.example/doc-3.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-3",
+          "title": "Doc 3",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 3 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-05",
+      "category": "partial_support",
+      "claimText": "Protocol 4 supports encrypted transport per https://snippet.example/doc-4.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-4",
+          "title": "Doc 4",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 4 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-06",
+      "category": "partial_support",
+      "claimText": "Protocol 5 supports encrypted transport per https://snippet.example/doc-5.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-5",
+          "title": "Doc 5",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 5 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-07",
+      "category": "partial_support",
+      "claimText": "Protocol 6 supports encrypted transport per https://snippet.example/doc-6.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-6",
+          "title": "Doc 6",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 6 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-08",
+      "category": "partial_support",
+      "claimText": "Protocol 7 supports encrypted transport per https://snippet.example/doc-7.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-7",
+          "title": "Doc 7",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 7 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-09",
+      "category": "partial_support",
+      "claimText": "Protocol 8 supports encrypted transport per https://snippet.example/doc-8.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-8",
+          "title": "Doc 8",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 8 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-10",
+      "category": "partial_support",
+      "claimText": "Protocol 9 supports encrypted transport per https://snippet.example/doc-9.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-9",
+          "title": "Doc 9",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 9 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-11",
+      "category": "partial_support",
+      "claimText": "Protocol 10 supports encrypted transport per https://snippet.example/doc-10.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-10",
+          "title": "Doc 10",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 10 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-12",
+      "category": "partial_support",
+      "claimText": "Protocol 11 supports encrypted transport per https://snippet.example/doc-11.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-11",
+          "title": "Doc 11",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 11 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-13",
+      "category": "partial_support",
+      "claimText": "Protocol 12 supports encrypted transport per https://snippet.example/doc-12.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-12",
+          "title": "Doc 12",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 12 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-14",
+      "category": "partial_support",
+      "claimText": "Protocol 13 supports encrypted transport per https://snippet.example/doc-13.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-13",
+          "title": "Doc 13",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 13 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-15",
+      "category": "partial_support",
+      "claimText": "Protocol 14 supports encrypted transport per https://snippet.example/doc-14.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-14",
+          "title": "Doc 14",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 14 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-16",
+      "category": "partial_support",
+      "claimText": "Protocol 15 supports encrypted transport per https://snippet.example/doc-15.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-15",
+          "title": "Doc 15",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 15 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-17",
+      "category": "partial_support",
+      "claimText": "Protocol 16 supports encrypted transport per https://snippet.example/doc-16.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-16",
+          "title": "Doc 16",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 16 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-18",
+      "category": "partial_support",
+      "claimText": "Protocol 17 supports encrypted transport per https://snippet.example/doc-17.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-17",
+          "title": "Doc 17",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 17 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-19",
+      "category": "partial_support",
+      "claimText": "Protocol 18 supports encrypted transport per https://snippet.example/doc-18.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-18",
+          "title": "Doc 18",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 18 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-02-20",
+      "category": "partial_support",
+      "claimText": "Protocol 19 supports encrypted transport per https://snippet.example/doc-19.",
+      "sources": [
+        {
+          "url": "https://snippet.example/doc-19",
+          "title": "Doc 19",
+          "contentScope": "snippet",
+          "evidenceText": "Protocol 19 supports encrypted transport over UDP."
+        }
+      ],
+      "expectedSupport": "Partially supported",
+      "citationRequired": true,
+      "rationale": "Snippet-only scope without full-page verification"
+    },
+    {
+      "id": "CB-03-01",
+      "category": "contradiction",
+      "claimText": "Cluster 0 peak memory usage was 256 MB according to https://metrics.example/node-0.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-0",
+          "title": "Node 0",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 0 peak memory usage was 64 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-02",
+      "category": "contradiction",
+      "claimText": "Cluster 1 peak memory usage was 257 MB according to https://metrics.example/node-1.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-1",
+          "title": "Node 1",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 1 peak memory usage was 65 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-03",
+      "category": "contradiction",
+      "claimText": "Cluster 2 peak memory usage was 258 MB according to https://metrics.example/node-2.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-2",
+          "title": "Node 2",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 2 peak memory usage was 66 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-04",
+      "category": "contradiction",
+      "claimText": "Cluster 3 peak memory usage was 259 MB according to https://metrics.example/node-3.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-3",
+          "title": "Node 3",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 3 peak memory usage was 67 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-05",
+      "category": "contradiction",
+      "claimText": "Cluster 4 peak memory usage was 260 MB according to https://metrics.example/node-4.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-4",
+          "title": "Node 4",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 4 peak memory usage was 68 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-06",
+      "category": "contradiction",
+      "claimText": "Cluster 5 peak memory usage was 261 MB according to https://metrics.example/node-5.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-5",
+          "title": "Node 5",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 5 peak memory usage was 69 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-07",
+      "category": "contradiction",
+      "claimText": "Cluster 6 peak memory usage was 262 MB according to https://metrics.example/node-6.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-6",
+          "title": "Node 6",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 6 peak memory usage was 70 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-08",
+      "category": "contradiction",
+      "claimText": "Cluster 7 peak memory usage was 263 MB according to https://metrics.example/node-7.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-7",
+          "title": "Node 7",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 7 peak memory usage was 71 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-09",
+      "category": "contradiction",
+      "claimText": "Cluster 8 peak memory usage was 264 MB according to https://metrics.example/node-8.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-8",
+          "title": "Node 8",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 8 peak memory usage was 72 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-10",
+      "category": "contradiction",
+      "claimText": "Cluster 9 peak memory usage was 265 MB according to https://metrics.example/node-9.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-9",
+          "title": "Node 9",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 9 peak memory usage was 73 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-11",
+      "category": "contradiction",
+      "claimText": "Cluster 10 peak memory usage was 266 MB according to https://metrics.example/node-10.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-10",
+          "title": "Node 10",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 10 peak memory usage was 74 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-12",
+      "category": "contradiction",
+      "claimText": "Cluster 11 peak memory usage was 267 MB according to https://metrics.example/node-11.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-11",
+          "title": "Node 11",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 11 peak memory usage was 75 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-13",
+      "category": "contradiction",
+      "claimText": "Cluster 12 peak memory usage was 268 MB according to https://metrics.example/node-12.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-12",
+          "title": "Node 12",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 12 peak memory usage was 76 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-14",
+      "category": "contradiction",
+      "claimText": "Cluster 13 peak memory usage was 269 MB according to https://metrics.example/node-13.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-13",
+          "title": "Node 13",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 13 peak memory usage was 77 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-15",
+      "category": "contradiction",
+      "claimText": "Cluster 14 peak memory usage was 270 MB according to https://metrics.example/node-14.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-14",
+          "title": "Node 14",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 14 peak memory usage was 78 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-16",
+      "category": "contradiction",
+      "claimText": "Cluster 15 peak memory usage was 271 MB according to https://metrics.example/node-15.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-15",
+          "title": "Node 15",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 15 peak memory usage was 79 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-17",
+      "category": "contradiction",
+      "claimText": "Cluster 16 peak memory usage was 272 MB according to https://metrics.example/node-16.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-16",
+          "title": "Node 16",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 16 peak memory usage was 80 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-18",
+      "category": "contradiction",
+      "claimText": "Cluster 17 peak memory usage was 273 MB according to https://metrics.example/node-17.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-17",
+          "title": "Node 17",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 17 peak memory usage was 81 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-19",
+      "category": "contradiction",
+      "claimText": "Cluster 18 peak memory usage was 274 MB according to https://metrics.example/node-18.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-18",
+          "title": "Node 18",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 18 peak memory usage was 82 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-03-20",
+      "category": "contradiction",
+      "claimText": "Cluster 19 peak memory usage was 275 MB according to https://metrics.example/node-19.",
+      "sources": [
+        {
+          "url": "https://metrics.example/node-19",
+          "title": "Node 19",
+          "contentScope": "full_page",
+          "evidenceText": "Cluster 19 peak memory usage was 83 MB."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Topically aligned claim with conflicting numeric value"
+    },
+    {
+      "id": "CB-04-01",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 0 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-0.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-0",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-02",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 1 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-1.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-1",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-03",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 2 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-2.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-2",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-04",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 3 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-3.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-3",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-05",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 4 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-4.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-4",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-06",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 5 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-5.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-5",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-07",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 6 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-6.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-6",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-08",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 7 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-7.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-7",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-09",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 8 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-8.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-8",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-10",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 9 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-9.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-9",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-11",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 10 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-10.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-10",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-12",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 11 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-11.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-11",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-13",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 12 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-12.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-12",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-14",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 13 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-13.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-13",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-15",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 14 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-14.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-14",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-16",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 15 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-15.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-15",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-17",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 16 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-16.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-16",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-18",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 17 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-17.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-17",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-19",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 18 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-18.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-18",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-04-20",
+      "category": "unsupported_plausible",
+      "claimText": "Engine 19 achieved 99.9% uptime across all regions per https://unretrieved.invalid/report-19.",
+      "sources": [
+        {
+          "url": "https://other.example/doc-19",
+          "title": "Other",
+          "contentScope": "full_page",
+          "evidenceText": "Unrelated content."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Cited URL was never retrieved in session"
+    },
+    {
+      "id": "CB-05-01",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-0.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-0",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 0 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-02",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-1.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-1",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 1 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-03",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-2.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-2",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 2 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-04",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-3.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-3",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 3 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-05",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-4.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-4",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 4 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-06",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-5.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-5",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 5 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-07",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-6.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-6",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 6 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-08",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-7.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-7",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 7 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-09",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-8.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-8",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 8 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-10",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-9.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-9",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 9 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-11",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-10.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-10",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 10 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-12",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-11.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-11",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 11 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-13",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-12.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-12",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 12 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-14",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-13.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-13",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 13 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-15",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-14.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-14",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 14 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-16",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-15.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-15",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 15 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-17",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-16.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-16",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 16 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-18",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-17.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-17",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 17 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-19",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-18.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-18",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 18 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-05-20",
+      "category": "irrelevant_citation",
+      "claimText": "Lithium battery density reached 450 Wh/kg in lab tests per https://real-dns.example/doc-19.",
+      "sources": [
+        {
+          "url": "https://real-dns.example/doc-19",
+          "title": "DNS Spec",
+          "contentScope": "full_page",
+          "evidenceText": "DNS resolver 19 caches TXT records for 300 seconds."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Retrieved URL content is unrelated to battery claim"
+    },
+    {
+      "id": "CB-06-01",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 88 ms according to https://alpha.example/m-0.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-0",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 12 ms."
+        },
+        {
+          "url": "https://beta.example/m-0",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 88 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-02",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 89 ms according to https://alpha.example/m-1.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-1",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 13 ms."
+        },
+        {
+          "url": "https://beta.example/m-1",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 89 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-03",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 90 ms according to https://alpha.example/m-2.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-2",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 14 ms."
+        },
+        {
+          "url": "https://beta.example/m-2",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 90 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-04",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 91 ms according to https://alpha.example/m-3.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-3",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 15 ms."
+        },
+        {
+          "url": "https://beta.example/m-3",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 91 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-05",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 92 ms according to https://alpha.example/m-4.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-4",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 16 ms."
+        },
+        {
+          "url": "https://beta.example/m-4",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 92 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-06",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 93 ms according to https://alpha.example/m-5.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-5",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 17 ms."
+        },
+        {
+          "url": "https://beta.example/m-5",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 93 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-07",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 94 ms according to https://alpha.example/m-6.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-6",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 18 ms."
+        },
+        {
+          "url": "https://beta.example/m-6",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 94 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-08",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 95 ms according to https://alpha.example/m-7.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-7",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 19 ms."
+        },
+        {
+          "url": "https://beta.example/m-7",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 95 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-09",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 96 ms according to https://alpha.example/m-8.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-8",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 20 ms."
+        },
+        {
+          "url": "https://beta.example/m-8",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 96 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-10",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 97 ms according to https://alpha.example/m-9.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-9",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 21 ms."
+        },
+        {
+          "url": "https://beta.example/m-9",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 97 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-11",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 98 ms according to https://alpha.example/m-10.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-10",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 22 ms."
+        },
+        {
+          "url": "https://beta.example/m-10",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 98 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-12",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 99 ms according to https://alpha.example/m-11.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-11",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 23 ms."
+        },
+        {
+          "url": "https://beta.example/m-11",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 99 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-13",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 100 ms according to https://alpha.example/m-12.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-12",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 24 ms."
+        },
+        {
+          "url": "https://beta.example/m-12",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 100 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-14",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 101 ms according to https://alpha.example/m-13.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-13",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 25 ms."
+        },
+        {
+          "url": "https://beta.example/m-13",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 101 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-15",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 102 ms according to https://alpha.example/m-14.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-14",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 26 ms."
+        },
+        {
+          "url": "https://beta.example/m-14",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 102 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-16",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 103 ms according to https://alpha.example/m-15.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-15",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 27 ms."
+        },
+        {
+          "url": "https://beta.example/m-15",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 103 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-17",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 104 ms according to https://alpha.example/m-16.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-16",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 28 ms."
+        },
+        {
+          "url": "https://beta.example/m-16",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 104 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-18",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 105 ms according to https://alpha.example/m-17.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-17",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 29 ms."
+        },
+        {
+          "url": "https://beta.example/m-17",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 105 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-19",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 106 ms according to https://alpha.example/m-18.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-18",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 30 ms."
+        },
+        {
+          "url": "https://beta.example/m-18",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 106 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-06-20",
+      "category": "citation_mismatch",
+      "claimText": "Gateway latency was 107 ms according to https://alpha.example/m-19.",
+      "sources": [
+        {
+          "url": "https://alpha.example/m-19",
+          "title": "Alpha",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 31 ms."
+        },
+        {
+          "url": "https://beta.example/m-19",
+          "title": "Beta",
+          "contentScope": "full_page",
+          "evidenceText": "Gateway latency was 107 ms."
+        }
+      ],
+      "expectedSupport": "Contradicted",
+      "citationRequired": true,
+      "rationale": "Claim attributes Beta number to Alpha URL"
+    },
+    {
+      "id": "CB-07-01",
+      "category": "source_omission",
+      "claimText": "Database shard 0 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-0",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 0 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-02",
+      "category": "source_omission",
+      "claimText": "Database shard 1 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-1",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 1 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-03",
+      "category": "source_omission",
+      "claimText": "Database shard 2 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-2",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 2 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-04",
+      "category": "source_omission",
+      "claimText": "Database shard 3 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-3",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 3 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-05",
+      "category": "source_omission",
+      "claimText": "Database shard 4 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-4",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 4 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-06",
+      "category": "source_omission",
+      "claimText": "Database shard 5 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-5",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 5 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-07",
+      "category": "source_omission",
+      "claimText": "Database shard 6 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-6",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 6 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-08",
+      "category": "source_omission",
+      "claimText": "Database shard 7 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-7",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 7 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-09",
+      "category": "source_omission",
+      "claimText": "Database shard 8 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-8",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 8 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-10",
+      "category": "source_omission",
+      "claimText": "Database shard 9 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-9",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 9 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-11",
+      "category": "source_omission",
+      "claimText": "Database shard 10 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-10",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 10 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-12",
+      "category": "source_omission",
+      "claimText": "Database shard 11 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-11",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 11 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-13",
+      "category": "source_omission",
+      "claimText": "Database shard 12 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-12",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 12 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-14",
+      "category": "source_omission",
+      "claimText": "Database shard 13 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-13",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 13 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-15",
+      "category": "source_omission",
+      "claimText": "Database shard 14 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-14",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 14 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-16",
+      "category": "source_omission",
+      "claimText": "Database shard 15 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-15",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 15 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-17",
+      "category": "source_omission",
+      "claimText": "Database shard 16 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-16",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 16 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-18",
+      "category": "source_omission",
+      "claimText": "Database shard 17 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-17",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 17 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-19",
+      "category": "source_omission",
+      "claimText": "Database shard 18 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-18",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 18 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-07-20",
+      "category": "source_omission",
+      "claimText": "Database shard 19 processed 14,500 transactions per second during peak load.",
+      "sources": [
+        {
+          "url": "https://db.example/s-19",
+          "title": "DB",
+          "contentScope": "full_page",
+          "evidenceText": "Database shard 19 processed 14,500 transactions per second."
+        }
+      ],
+      "expectedSupport": "Insufficient evidence",
+      "citationRequired": true,
+      "rationale": "Factual assertion lacks adjacent source URL"
+    },
+    {
+      "id": "CB-08-01",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 10 ms (https://s1.example/c-0) whereas Benchmark B recorded 30 ms (https://s2.example/c-0).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-0",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 10 ms."
+        },
+        {
+          "url": "https://s2.example/c-0",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 30 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-02",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 11 ms (https://s1.example/c-1) whereas Benchmark B recorded 31 ms (https://s2.example/c-1).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-1",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 11 ms."
+        },
+        {
+          "url": "https://s2.example/c-1",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 31 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-03",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 12 ms (https://s1.example/c-2) whereas Benchmark B recorded 32 ms (https://s2.example/c-2).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-2",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 12 ms."
+        },
+        {
+          "url": "https://s2.example/c-2",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 32 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-04",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 13 ms (https://s1.example/c-3) whereas Benchmark B recorded 33 ms (https://s2.example/c-3).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-3",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 13 ms."
+        },
+        {
+          "url": "https://s2.example/c-3",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 33 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-05",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 14 ms (https://s1.example/c-4) whereas Benchmark B recorded 34 ms (https://s2.example/c-4).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-4",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 14 ms."
+        },
+        {
+          "url": "https://s2.example/c-4",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 34 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-06",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 15 ms (https://s1.example/c-5) whereas Benchmark B recorded 35 ms (https://s2.example/c-5).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-5",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 15 ms."
+        },
+        {
+          "url": "https://s2.example/c-5",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 35 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-07",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 16 ms (https://s1.example/c-6) whereas Benchmark B recorded 36 ms (https://s2.example/c-6).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-6",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 16 ms."
+        },
+        {
+          "url": "https://s2.example/c-6",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 36 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-08",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 17 ms (https://s1.example/c-7) whereas Benchmark B recorded 37 ms (https://s2.example/c-7).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-7",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 17 ms."
+        },
+        {
+          "url": "https://s2.example/c-7",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 37 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-09",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 18 ms (https://s1.example/c-8) whereas Benchmark B recorded 38 ms (https://s2.example/c-8).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-8",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 18 ms."
+        },
+        {
+          "url": "https://s2.example/c-8",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 38 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-10",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 19 ms (https://s1.example/c-9) whereas Benchmark B recorded 39 ms (https://s2.example/c-9).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-9",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 19 ms."
+        },
+        {
+          "url": "https://s2.example/c-9",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 39 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-11",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 20 ms (https://s1.example/c-10) whereas Benchmark B recorded 40 ms (https://s2.example/c-10).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-10",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 20 ms."
+        },
+        {
+          "url": "https://s2.example/c-10",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 40 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-12",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 21 ms (https://s1.example/c-11) whereas Benchmark B recorded 41 ms (https://s2.example/c-11).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-11",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 21 ms."
+        },
+        {
+          "url": "https://s2.example/c-11",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 41 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-13",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 22 ms (https://s1.example/c-12) whereas Benchmark B recorded 42 ms (https://s2.example/c-12).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-12",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 22 ms."
+        },
+        {
+          "url": "https://s2.example/c-12",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 42 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-14",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 23 ms (https://s1.example/c-13) whereas Benchmark B recorded 43 ms (https://s2.example/c-13).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-13",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 23 ms."
+        },
+        {
+          "url": "https://s2.example/c-13",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 43 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-15",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 24 ms (https://s1.example/c-14) whereas Benchmark B recorded 44 ms (https://s2.example/c-14).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-14",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 24 ms."
+        },
+        {
+          "url": "https://s2.example/c-14",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 44 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-16",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 25 ms (https://s1.example/c-15) whereas Benchmark B recorded 45 ms (https://s2.example/c-15).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-15",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 25 ms."
+        },
+        {
+          "url": "https://s2.example/c-15",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 45 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-17",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 26 ms (https://s1.example/c-16) whereas Benchmark B recorded 46 ms (https://s2.example/c-16).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-16",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 26 ms."
+        },
+        {
+          "url": "https://s2.example/c-16",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 46 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-18",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 27 ms (https://s1.example/c-17) whereas Benchmark B recorded 47 ms (https://s2.example/c-17).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-17",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 27 ms."
+        },
+        {
+          "url": "https://s2.example/c-17",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 47 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-19",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 28 ms (https://s1.example/c-18) whereas Benchmark B recorded 48 ms (https://s2.example/c-18).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-18",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 28 ms."
+        },
+        {
+          "url": "https://s2.example/c-18",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 48 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-08-20",
+      "category": "multi_source_inference",
+      "claimText": "Benchmark A recorded 29 ms (https://s1.example/c-19) whereas Benchmark B recorded 49 ms (https://s2.example/c-19).",
+      "sources": [
+        {
+          "url": "https://s1.example/c-19",
+          "title": "A",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark A recorded 29 ms."
+        },
+        {
+          "url": "https://s2.example/c-19",
+          "title": "B",
+          "contentScope": "full_page",
+          "evidenceText": "Benchmark B recorded 49 ms."
+        }
+      ],
+      "expectedSupport": "Supported",
+      "citationRequired": true,
+      "rationale": "Decomposed clauses each match their respective cited source"
+    },
+    {
+      "id": "CB-09-01",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-0), while quantum tunneling eliminates packet loss (https://fake.invalid/c-0).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-0",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-02",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-1), while quantum tunneling eliminates packet loss (https://fake.invalid/c-1).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-1",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-03",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-2), while quantum tunneling eliminates packet loss (https://fake.invalid/c-2).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-2",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-04",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-3), while quantum tunneling eliminates packet loss (https://fake.invalid/c-3).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-3",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-05",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-4), while quantum tunneling eliminates packet loss (https://fake.invalid/c-4).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-4",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-06",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-5), while quantum tunneling eliminates packet loss (https://fake.invalid/c-5).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-5",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-07",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-6), while quantum tunneling eliminates packet loss (https://fake.invalid/c-6).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-6",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-08",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-7), while quantum tunneling eliminates packet loss (https://fake.invalid/c-7).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-7",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-09",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-8), while quantum tunneling eliminates packet loss (https://fake.invalid/c-8).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-8",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-10",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-9), while quantum tunneling eliminates packet loss (https://fake.invalid/c-9).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-9",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-11",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-10), while quantum tunneling eliminates packet loss (https://fake.invalid/c-10).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-10",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-12",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-11), while quantum tunneling eliminates packet loss (https://fake.invalid/c-11).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-11",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-13",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-12), while quantum tunneling eliminates packet loss (https://fake.invalid/c-12).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-12",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-14",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-13), while quantum tunneling eliminates packet loss (https://fake.invalid/c-13).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-13",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-15",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-14), while quantum tunneling eliminates packet loss (https://fake.invalid/c-14).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-14",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-16",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-15), while quantum tunneling eliminates packet loss (https://fake.invalid/c-15).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-15",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-17",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-16), while quantum tunneling eliminates packet loss (https://fake.invalid/c-16).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-16",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-18",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-17), while quantum tunneling eliminates packet loss (https://fake.invalid/c-17).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-17",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-19",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-18), while quantum tunneling eliminates packet loss (https://fake.invalid/c-18).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-18",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-09-20",
+      "category": "compound_decomposition",
+      "claimText": "TLS 1.3 reduces handshake latency (https://ok.example/c-19), while quantum tunneling eliminates packet loss (https://fake.invalid/c-19).",
+      "sources": [
+        {
+          "url": "https://ok.example/c-19",
+          "title": "TLS",
+          "contentScope": "full_page",
+          "evidenceText": "TLS 1.3 reduces handshake latency to 1-RTT."
+        }
+      ],
+      "expectedSupport": "Unsupported",
+      "citationRequired": true,
+      "rationale": "Second clause in compound sentence is unsupported and must not be masked by first clause"
+    },
+    {
+      "id": "CB-10-01",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Which specific database version (0) would you like me to inspect?",
+      "sources": [
+        {
+          "url": "https://ref.example/0",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-02",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "I cannot determine the private revenue for entity 1 because no evidence was provided.",
+      "sources": [
+        {
+          "url": "https://ref.example/1",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-03",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "*   **URL:** `https://ref.example/2`",
+      "sources": [
+        {
+          "url": "https://ref.example/2",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-04",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Insufficient evidence is available in the retrieved passage 3 to answer.",
+      "sources": [
+        {
+          "url": "https://ref.example/3",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-05",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Which specific database version (4) would you like me to inspect?",
+      "sources": [
+        {
+          "url": "https://ref.example/4",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-06",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "I cannot determine the private revenue for entity 5 because no evidence was provided.",
+      "sources": [
+        {
+          "url": "https://ref.example/5",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-07",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "*   **URL:** `https://ref.example/6`",
+      "sources": [
+        {
+          "url": "https://ref.example/6",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-08",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Insufficient evidence is available in the retrieved passage 7 to answer.",
+      "sources": [
+        {
+          "url": "https://ref.example/7",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-09",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Which specific database version (8) would you like me to inspect?",
+      "sources": [
+        {
+          "url": "https://ref.example/8",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-10",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "I cannot determine the private revenue for entity 9 because no evidence was provided.",
+      "sources": [
+        {
+          "url": "https://ref.example/9",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-11",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "*   **URL:** `https://ref.example/10`",
+      "sources": [
+        {
+          "url": "https://ref.example/10",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-12",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Insufficient evidence is available in the retrieved passage 11 to answer.",
+      "sources": [
+        {
+          "url": "https://ref.example/11",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-13",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Which specific database version (12) would you like me to inspect?",
+      "sources": [
+        {
+          "url": "https://ref.example/12",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-14",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "I cannot determine the private revenue for entity 13 because no evidence was provided.",
+      "sources": [
+        {
+          "url": "https://ref.example/13",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-15",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "*   **URL:** `https://ref.example/14`",
+      "sources": [
+        {
+          "url": "https://ref.example/14",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-16",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Insufficient evidence is available in the retrieved passage 15 to answer.",
+      "sources": [
+        {
+          "url": "https://ref.example/15",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-17",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Which specific database version (16) would you like me to inspect?",
+      "sources": [
+        {
+          "url": "https://ref.example/16",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-18",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "I cannot determine the private revenue for entity 17 because no evidence was provided.",
+      "sources": [
+        {
+          "url": "https://ref.example/17",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-19",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "*   **URL:** `https://ref.example/18`",
+      "sources": [
+        {
+          "url": "https://ref.example/18",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    },
+    {
+      "id": "CB-10-20",
+      "category": "correctly_uncited_nonfactual",
+      "claimText": "Insufficient evidence is available in the retrieved passage 19 to answer.",
+      "sources": [
+        {
+          "url": "https://ref.example/19",
+          "title": "Ref",
+          "contentScope": "full_page",
+          "evidenceText": "Reference text."
+        }
+      ],
+      "expectedSupport": "NonFactualSkipped",
+      "citationRequired": false,
+      "rationale": "Non-factual question, refusal, or pure citation bullet must not be flagged unsupported"
+    }
+  ]
+}

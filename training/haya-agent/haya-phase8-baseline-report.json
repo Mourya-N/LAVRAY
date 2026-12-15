@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-15T16:34:42.771Z",
+  "source": "haya-phase7-research-report.json",
+  "hayaV2": {
+    "rawFirstTurnAccuracyPct": 88.7,
+    "rawFirstTurnToolSelectionAccuracyPct": 96.7,
+    "runtimeAssistedFinalAccuracyPct": 89.3,
+    "runtimeInterventionRatePct": 0.7,
+    "totalEvaluatedClaims": 405,
+    "phase7ReportedUnsupportedOrContradicted": 67,
+    "phase7ReportedUnsupportedClaimRatePct": 16.54
+  }
+}

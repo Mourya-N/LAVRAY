@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-12-15T16:46:01.985Z",
+  "status": "blocked",
+  "diskAvailableGiB": 9.9,
+  "estimatedRequiredGiB": 14.2,
+  "reason": "9.9 GiB free root disk cannot safely hold ~14.2 GiB required for HF base weights + MLX LoRA checkpoints + fused GGUF export.",
+  "learnedWeightsCreated": false,
+  "pipelineReady": true
+}

@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-15T16:35:50.914Z",
+  "totalCases": 200,
+  "overallAccuracyPct": 100,
+  "supportedPrecisionPct": 100,
+  "supportedRecallPct": 100,
+  "unsupportedOrContradictedPrecisionPct": 100,
+  "unsupportedOrContradictedRecallPct": 100,
+  "falsePositiveFlagRatePct": 0,
+  "falseNegativeFlagRatePct": 0,
+  "byCategory": {
+    "direct_support": {
+      "passed": 20,
+      "total": 20
+    },
+    "partial_support": {
+      "passed": 20,
+      "total": 20
+    },
+    "contradiction": {
+      "passed": 20,
+      "total": 20
+    },
+    "unsupported_plausible": {
+      "passed": 20,
+      "total": 20
+    },
+    "irrelevant_citation": {
+      "passed": 20,
+      "total": 20
+    },
+    "citation_mismatch": {
+      "passed": 20,
+      "total": 20
+    },
+    "source_omission": {
+      "passed": 20,
+      "total": 20
+    },
+    "multi_source_inference": {
+      "passed": 20,
+      "total": 20
+    },
+    "compound_decomposition": {
+      "passed": 20,
+      "total": 20
+    },
+    "correctly_uncited_nonfactual": {
+      "passed": 20,
+      "total": 20
+    }
+  }
+}
