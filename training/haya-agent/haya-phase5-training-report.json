@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-15T15:31:21.694Z",
+  "status": "blocked",
+  "diskAvailableGiB": 12,
+  "estimatedRequiredGiB": {
+    "baseWeightsDownload": 6.2,
+    "loraCheckpointsAndOptimizer": 2.5,
+    "fusedAndGgufExport": 5.5,
+    "totalRequired": 14.2
+  },
+  "reason": "12 GiB free root disk cannot safely hold ~14.2 GiB required for HF base weights + checkpoints + fused GGUF conversion without risking disk exhaustion.",
+  "learnedWeightsCreated": false,
+  "pipelineReady": true
+}

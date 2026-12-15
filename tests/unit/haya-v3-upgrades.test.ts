@@ -79,8 +79,13 @@ describe('HAYA v3 Profile-Scoped Bookmark & Tab Group Browser Tools', () => {
     registerAllBrowserTools(registry);
 
     const addBookmark = vi.fn().mockReturnValue({ id: 'bm-1', url: 'https://example.com', title: 'Example' });
-    const listGroups = vi.fn().mockReturnValue([{ id: 'grp-1', title: 'Research', color: '#6366f1' }]);
-    const createGroup = vi.fn().mockReturnValue({ id: 'grp-2', title: 'Work', color: '#10b981' });
+    const groups = [{ id: 'grp-1', title: 'Research', color: '#6366f1' }];
+    const listGroups = vi.fn(() => groups);
+    const createGroup = vi.fn((title: string, color: string) => {
+      const g = { id: 'grp-2', title, color };
+      groups.push(g);
+      return g;
+    });
     const assignTabToGroup = vi.fn().mockReturnValue(true);
 
     const ctx = {

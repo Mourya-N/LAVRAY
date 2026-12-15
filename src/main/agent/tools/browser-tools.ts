@@ -944,27 +944,51 @@ export function registerAllBrowserTools(
     },
     {
       name: 'create_tab_group',
-      description: 'Create a new tab group with a title and optional hex color, and optionally assign tabs to it.',
+      description: 'Create (or reuse an existing) Chrome-like tab group with a title and optional hex color, and optionally assign tabs to it.',
       baseTier: 'interact',
       parameters: {
         type: 'object',
         properties: {
           title: { type: 'string', minLength: 1 },
           color: { type: 'string' },
-          tabIds: { type: 'array', items: { type: 'string' } }
+          tabIds: { type: 'array', items: { type: 'string' } },
+          allowDuplicate: { type: 'boolean' }
         },
         required: ['title'],
         additionalProperties: false
       },
       execute: async (args, ctx) => {
+        const title = String(args.title).trim();
+        if (!title) {
+          return { success: false, error: 'Tab group title cannot be empty' };
+        }
         const tab = ctx.tabManager.getTab(ctx.tabId);
         const color = typeof args.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(args.color) ? args.color : '#6366f1';
-        const group = ctx.tabManager.createGroup(String(args.title), color, tab?.info.windowId);
+        const existingGroups = ctx.tabManager.listGroups();
+        const existing = !args.allowDuplicate
+          ? existingGroups.find((g) => g.title.trim().toLowerCase() === title.toLowerCase())
+          : undefined;
+        const group = existing ?? ctx.tabManager.createGroup(title, color, tab?.info.windowId);
         const tabIds = Array.isArray(args.tabIds) ? args.tabIds.map(String) : [];
+        const assignedTabIds: string[] = [];
         for (const tid of tabIds) {
-          ctx.tabManager.assignTabToGroup(tid, group.id);
+          if (ctx.tabManager.assignTabToGroup(tid, group.id)) {
+            assignedTabIds.push(tid);
+          }
         }
-        return { success: true, data: { group, assignedTabIds: tabIds } };
+        const verified = ctx.tabManager.listGroups().some((g) => g.id === group.id);
+        if (!verified) {
+          return { success: false, error: `Failed to verify tab group "${title}" in browser state` };
+        }
+        return {
+          success: true,
+          data: {
+            group,
+            reusedExisting: Boolean(existing),
+            assignedTabIds,
+            verified: true
+          }
+        };
       }
     },
     {

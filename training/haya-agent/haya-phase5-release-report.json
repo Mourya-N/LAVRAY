@@ -1,0 +1,21 @@
+{
+  "phase": "phase5",
+  "generatedAt": "2026-12-15T15:35:00Z",
+  "unitTests": { "filesPassed": 35, "filesTotal": 35, "testsPassed": 193, "testsFailed": 0 },
+  "integrationTests": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1 },
+  "autonomy100": {
+    "haya-agent:v1": "70/100 (70.0%)",
+    "haya-v2:latest": "95/100 (95.0%)"
+  },
+  "training": {
+    "status": "blocked",
+    "reason": "12 GiB free root disk vs ~14.2 GiB required for HF base weights + MLX LoRA checkpoints + fused GGUF export",
+    "learnedWeightsCreated": false
+  },
+  "blockers": [
+    "Fresh MLX LoRA training blocked by 12 GiB free disk and uncached HF base weights",
+    "PostgreSQL integration test skipped without external PostgreSQL instance",
+    "macOS Developer ID signing and notarization unavailable",
+    "FULLSCREEN E2E case timed out on macOS non-foreground fullscreen window transition"
+  ]
+}

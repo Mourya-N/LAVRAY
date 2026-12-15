@@ -1,0 +1,14 @@
+{
+  "phase": "phase5",
+  "generatedAt": "2026-12-15T15:35:00Z",
+  "comparison": {
+    "phase4_holdout100": {
+      "haya-agent:v1": { "passed": 75, "executed": 95, "skipped": 5, "accuracyPct": 78.9 },
+      "haya-v2:latest": { "passed": 93, "executed": 100, "skipped": 0, "accuracyPct": 93.0, "advancedAutonomy": "5/10" }
+    },
+    "phase5_autonomy100": {
+      "haya-agent:v1": { "passed": 70, "total": 100, "accuracyPct": 70.0, "latencyMedianMs": 861, "latencyP95Ms": 3426, "avgTokensPerSec": 36.8, "unifiedMemoryBytes": 2411567513 },
+      "haya-v2:latest": { "passed": 95, "total": 100, "accuracyPct": 95.0, "latencyMedianMs": 631, "latencyP95Ms": 3673, "avgTokensPerSec": 28.5, "unifiedMemoryBytes": 9877570044 }
+    }
+  }
+}
