@@ -1210,10 +1210,16 @@ export class AgentOrchestrator {
           }
 
           const citationCheck = researchTracker.verifyCitations(textTrimmed);
-          const finalAnswer =
+          const semanticCheck = researchTracker.intent.requiresResearch
+            ? researchTracker.verifyClaimsSemantically(textTrimmed)
+            : null;
+          let finalAnswer =
             textTrimmed && !citationCheck.allGrounded && researchTracker.intent.requiresResearch
               ? `${textTrimmed}\n\n> Note: Unretrieved URL(s) omitted from verified citations: ${citationCheck.unverifiedUrls.join(', ')}`
               : textTrimmed || 'Task completed.';
+          if (semanticCheck && (semanticCheck.unsupportedCount > 0 || semanticCheck.contradictedCount > 0)) {
+            finalAnswer += `\n\n> Citation Audit: ${semanticCheck.supportedCount} supported, ${semanticCheck.partiallySupportedCount} partial, ${semanticCheck.unsupportedCount} unsupported, ${semanticCheck.contradictedCount} contradicted.`;
+          }
           run.finalAnswer = finalAnswer;
           run.status = 'completed';
           run.endedAt = Date.now();

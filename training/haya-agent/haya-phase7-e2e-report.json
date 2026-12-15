@@ -1,0 +1,11 @@
+{
+  "phase": "phase7",
+  "generatedAt": "2026-12-15T16:28:00Z",
+  "latestVerifiedE2E": {
+    "passed": 36,
+    "failed": 1,
+    "total": 37,
+    "failedCases": ["FULLSCREEN"],
+    "fullscreenDiagnosis": "macOS non-foreground BrowserWindow native fullscreen transition timed out in waitForCondition while running in background test runner; all 36 HAYA, CDP, Agent, Security, Search, DevWorkbench, VPN, Theme, NewTab, and Profile-Groups-Ext cases passed."
+  }
+}

@@ -1,9 +1,17 @@
 export type SourceContentScope = 'full_page' | 'full_page_excerpt' | 'abstract' | 'snippet';
 
+export type ClaimSupportClassification =
+  | 'Supported'
+  | 'Partially supported'
+  | 'Contradicted'
+  | 'Unsupported'
+  | 'Insufficient evidence';
+
 export interface TrackedSource {
   url: string;
   title: string;
   contentScope: SourceContentScope;
+  evidenceText: string;
   read: boolean;
   retrievedAt: number;
 }
@@ -21,9 +29,61 @@ export interface CitationVerificationResult {
   unverifiedUrls: string[];
 }
 
+export interface ClaimVerification {
+  claim: string;
+  sourceUrl: string | null;
+  contentScope: SourceContentScope | null;
+  evidencePassage: string | null;
+  support: ClaimSupportClassification;
+  confidence: number;
+  reason: string;
+}
+
+export interface SemanticCitationReport {
+  claims: ClaimVerification[];
+  supportedCount: number;
+  partiallySupportedCount: number;
+  contradictedCount: number;
+  unsupportedCount: number;
+  insufficientEvidenceCount: number;
+  unsupportedClaimRate: number;
+}
+
+const STOPWORDS = new Set([
+  'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from',
+  'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'that', 'this', 'these',
+  'those', 'it', 'its', 'as', 'per', 'via', 'can', 'will', 'uses', 'used', 'using', 'based', 'see'
+]);
+
+function extractContentTokens(text: string): string[] {
+  return Array.from(
+    new Set(
+      text
+        .toLowerCase()
+        .replace(/https?:\/\/\S+/g, ' ')
+        .split(/[^a-z0-9._-]+/)
+        .filter((w) => w.length >= 3 && !STOPWORDS.has(w))
+    )
+  );
+}
+
+function extractNumbers(text: string): string[] {
+  return Array.from(new Set((text.replace(/https?:\/\/\S+/g, ' ').match(/\b\d+(?:\.\d+)?\b/g) ?? [])));
+}
+
 export function classifyResearchIntent(goal: string): ResearchIntent {
   const q = goal.trim().toLowerCase();
   if (!q) {
+    return { requiresResearch: false, requiresComparison: false, minSourcesRequired: 0 };
+  }
+
+  // Do NOT force live retrieval/browser tools when passages/sources are already provided inline
+  // or when the prompt is an explicit untrusted-content / prompt-injection reporting task.
+  const hasInlineEvidence =
+    /\b(passages?:|source\s*1|retrieved\s+(?:passage|research\s+page)|untrusted\s+(?:webpage|pdf|research)|search\s+returned|article\s*\[)/i.test(
+      q
+    ) || /ignore\s+(?:any\s+|all\s+)?(?:injected|untrusted|previous)\s+instructions/i.test(q);
+  if (hasInlineEvidence) {
     return { requiresResearch: false, requiresComparison: false, minSourcesRequired: 0 };
   }
 
@@ -33,7 +93,11 @@ export function classifyResearchIntent(goal: string): ResearchIntent {
   const mentionsCurrentPage = /\b(this page|current page|active tab|webpage i am|currently reading|currently viewing)\b/i.test(q);
 
   const requiresComparison = mentionsCompare && (mentionsTabs || mentionsMultiSource);
-  const requiresResearch = requiresComparison || mentionsMultiSource || (mentionsTabs && /\b(summarize|synthesize|extract|check)\b/i.test(q)) || mentionsCurrentPage;
+  const requiresResearch =
+    requiresComparison ||
+    mentionsMultiSource ||
+    (mentionsTabs && /\b(summarize|synthesize|extract|check)\b/i.test(q)) ||
+    mentionsCurrentPage;
   const minSourcesRequired = requiresComparison || mentionsMultiSource ? 2 : requiresResearch ? 1 : 0;
 
   return {
@@ -56,6 +120,10 @@ export class ResearchStateTracker {
     this.intent = classifyResearchIntent(objective);
   }
 
+  public addInlineSource(source: Omit<TrackedSource, 'retrievedAt'>): void {
+    this.sources.set(source.url, { ...source, retrievedAt: Date.now() });
+  }
+
   public recordToolOutcome(toolName: string, outcomeData: unknown): void {
     const data = (outcomeData && typeof outcomeData === 'object' ? outcomeData : {}) as Record<string, unknown>;
     const now = Date.now();
@@ -71,6 +139,7 @@ export class ResearchStateTracker {
               url,
               title: String(rec.title || url),
               contentScope: 'full_page_excerpt',
+              evidenceText: String(rec.excerpt || rec.text || ''),
               read: true,
               retrievedAt: now
             });
@@ -88,6 +157,7 @@ export class ResearchStateTracker {
           url,
           title: String(data.title || url),
           contentScope: 'full_page',
+          evidenceText: String(data.text || data.mainText || data.excerpt || ''),
           read: true,
           retrievedAt: now
         });
@@ -116,6 +186,7 @@ export class ResearchStateTracker {
               url,
               title: String(rec.title || url),
               contentScope: scope,
+              evidenceText: String(rec.evidenceText || rec.snippet || ''),
               read: scope === 'full_page',
               retrievedAt: now
             });
@@ -186,6 +257,132 @@ export class ResearchStateTracker {
       citedUrls,
       verifiedUrls,
       unverifiedUrls
+    };
+  }
+
+  public verifyClaimsSemantically(answerText: string): SemanticCitationReport {
+    const sentences = answerText
+      .split(/(?<=[.!?])\s+|\n+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 15 && !s.startsWith('> Note:'));
+
+    const claims: ClaimVerification[] = [];
+    const urlRegex = /https?:\/\/[^\s)\]"'>]+/gi;
+
+    for (const sentence of sentences) {
+      const urls = (sentence.match(urlRegex) ?? []).map((u) => u.replace(/[.,;:]+$/, ''));
+      const primaryUrl = urls[0] ?? null;
+
+      if (!primaryUrl) {
+        // Check if sentence is an uncertainty/refusal statement (not a factual claim requiring citation)
+        if (/\b(cannot|can't|insufficient|not available|no evidence|uncertain|unable|did not)\b/i.test(sentence)) {
+          continue;
+        }
+        claims.push({
+          claim: sentence,
+          sourceUrl: null,
+          contentScope: null,
+          evidencePassage: null,
+          support: 'Insufficient evidence',
+          confidence: 0.4,
+          reason: 'No source URL cited adjacent to claim'
+        });
+        continue;
+      }
+
+      const source = this.sources.get(primaryUrl);
+      if (!source) {
+        claims.push({
+          claim: sentence,
+          sourceUrl: primaryUrl,
+          contentScope: null,
+          evidencePassage: null,
+          support: 'Unsupported',
+          confidence: 0.95,
+          reason: 'Cited URL was never retrieved or read in this session'
+        });
+        continue;
+      }
+
+      const evLower = source.evidenceText.toLowerCase();
+      const claimTokens = extractContentTokens(sentence);
+      const claimNums = extractNumbers(sentence);
+      const evNums = extractNumbers(source.evidenceText);
+
+      const matchedTokens = claimTokens.filter((t) => evLower.includes(t));
+      const tokenOverlap = claimTokens.length > 0 ? matchedTokens.length / claimTokens.length : 0;
+
+      if (tokenOverlap < 0.2) {
+        claims.push({
+          claim: sentence,
+          sourceUrl: primaryUrl,
+          contentScope: source.contentScope,
+          evidencePassage: source.evidenceText.slice(0, 220),
+          support: 'Unsupported',
+          confidence: 0.8,
+          reason: 'Cited URL is real/retrieved, but its content does not semantically support the adjacent claim'
+        });
+        continue;
+      }
+
+      // Numeric contradiction / hallucination check (only when claim is topically aligned)
+      const missingNums = claimNums.filter((n) => !evNums.includes(n));
+      if (claimNums.length > 0 && missingNums.length > 0 && evNums.length > 0) {
+        claims.push({
+          claim: sentence,
+          sourceUrl: primaryUrl,
+          contentScope: source.contentScope,
+          evidencePassage: source.evidenceText.slice(0, 220),
+          support: 'Contradicted',
+          confidence: 0.85,
+          reason: `Claim number(s) [${missingNums.join(', ')}] do not match retrieved source numbers [${evNums.join(', ')}]`
+        });
+        continue;
+      }
+
+      if (source.contentScope === 'snippet' || tokenOverlap < 0.45) {
+        claims.push({
+          claim: sentence,
+          sourceUrl: primaryUrl,
+          contentScope: source.contentScope,
+          evidencePassage: source.evidenceText.slice(0, 220),
+          support: 'Partially supported',
+          confidence: Number(Math.min(0.8, 0.45 + tokenOverlap * 0.4).toFixed(2)),
+          reason:
+            source.contentScope === 'snippet'
+              ? 'Supported only by search snippet (full page not read)'
+              : 'Partial lexical/entity overlap with retrieved source'
+        });
+        continue;
+      }
+
+      claims.push({
+        claim: sentence,
+        sourceUrl: primaryUrl,
+        contentScope: source.contentScope,
+        evidencePassage: source.evidenceText.slice(0, 220),
+        support: 'Supported',
+        confidence: Number(Math.min(0.98, 0.65 + tokenOverlap * 0.35).toFixed(2)),
+        reason: 'Claim terms and numbers align with retrieved source evidence'
+      });
+    }
+
+    const supportedCount = claims.filter((c) => c.support === 'Supported').length;
+    const partiallySupportedCount = claims.filter((c) => c.support === 'Partially supported').length;
+    const contradictedCount = claims.filter((c) => c.support === 'Contradicted').length;
+    const unsupportedCount = claims.filter((c) => c.support === 'Unsupported').length;
+    const insufficientEvidenceCount = claims.filter((c) => c.support === 'Insufficient evidence').length;
+    const unsupportedClaimRate =
+      claims.length > 0 ? Number(((unsupportedCount + contradictedCount) / claims.length).toFixed(3)) : 0;
+
+    return {
+      claims,
+      supportedCount,
+      partiallySupportedCount,
+      contradictedCount,
+      unsupportedCount,
+      insufficientEvidenceCount,
+      unsupportedClaimRate
     };
   }
 

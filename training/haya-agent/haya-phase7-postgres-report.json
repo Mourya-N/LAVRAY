@@ -1,0 +1,10 @@
+{
+  "phase": "phase7",
+  "generatedAt": "2026-12-15T16:28:00Z",
+  "localPostgresAvailable": false,
+  "dockerDaemonRunning": false,
+  "localTestOutcome": "skipped (1 test in tests/integration/postgres-account.integration.test.ts)",
+  "ciWorkflowAdded": ".github/workflows/ci.yml",
+  "ciPostgresService": "postgres:16-alpine",
+  "blocker": "Docker Desktop daemon is not running and local postgres/psql binaries are not installed on this macOS host."
+}

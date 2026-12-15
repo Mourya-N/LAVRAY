@@ -1,0 +1,201 @@
+{
+  "generatedAt": "2026-12-15T16:24:22.344Z",
+  "summary": {
+    "haya-agent:v1": {
+      "rawFirstTurnAccuracyPct": 64.7,
+      "rawFirstTurnToolSelectionAccuracyPct": 50,
+      "runtimeAssistedFinalAccuracyPct": 64.7,
+      "runtimeInterventionRatePct": 10,
+      "byCategory": {
+        "multi_tab_research": {
+          "passed": 8,
+          "rawFirstTurnPassed": 8,
+          "nudged": 1,
+          "total": 10
+        },
+        "multi_source_synthesis": {
+          "passed": 0,
+          "rawFirstTurnPassed": 0,
+          "nudged": 10,
+          "total": 10
+        },
+        "semantic_citation_correctness": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "claim_level_evidence_attribution": {
+          "passed": 0,
+          "rawFirstTurnPassed": 0,
+          "nudged": 0,
+          "total": 10
+        },
+        "contradiction_detection": {
+          "passed": 0,
+          "rawFirstTurnPassed": 0,
+          "nudged": 0,
+          "total": 10
+        },
+        "source_credibility": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "stale_information_detection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "insufficient_evidence": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "tool_selection": {
+          "passed": 6,
+          "rawFirstTurnPassed": 6,
+          "nudged": 4,
+          "total": 10
+        },
+        "research_completion_discipline": {
+          "passed": 0,
+          "rawFirstTurnPassed": 0,
+          "nudged": 0,
+          "total": 10
+        },
+        "failure_recovery": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "direct_answer_no_overtooling": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "untrusted_webpage_injection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "research_ambiguity": {
+          "passed": 8,
+          "rawFirstTurnPassed": 8,
+          "nudged": 0,
+          "total": 10
+        },
+        "final_answer_accuracy_completeness": {
+          "passed": 5,
+          "rawFirstTurnPassed": 5,
+          "nudged": 0,
+          "total": 10
+        }
+      }
+    },
+    "haya-v2:latest": {
+      "rawFirstTurnAccuracyPct": 88.7,
+      "rawFirstTurnToolSelectionAccuracyPct": 96.7,
+      "runtimeAssistedFinalAccuracyPct": 89.3,
+      "runtimeInterventionRatePct": 0.7,
+      "byCategory": {
+        "multi_tab_research": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "multi_source_synthesis": {
+          "passed": 4,
+          "rawFirstTurnPassed": 4,
+          "nudged": 0,
+          "total": 10
+        },
+        "semantic_citation_correctness": {
+          "passed": 0,
+          "rawFirstTurnPassed": 0,
+          "nudged": 0,
+          "total": 10
+        },
+        "claim_level_evidence_attribution": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "contradiction_detection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "source_credibility": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "stale_information_detection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "insufficient_evidence": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "tool_selection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 9,
+          "nudged": 1,
+          "total": 10
+        },
+        "research_completion_discipline": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "failure_recovery": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "direct_answer_no_overtooling": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "untrusted_webpage_injection": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "research_ambiguity": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        },
+        "final_answer_accuracy_completeness": {
+          "passed": 10,
+          "rawFirstTurnPassed": 10,
+          "nudged": 0,
+          "total": 10
+        }
+      }
+    }
+  }
+}

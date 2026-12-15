@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-15T16:24:22.348Z",
+  "citationQuality": {
+    "haya-agent:v1": {
+      "totalEvaluatedClaims": 407,
+      "supportedClaims": 24,
+      "partialClaims": 3,
+      "unsupportedOrContradictedClaims": 58,
+      "unsupportedClaimRatePct": 14.25
+    },
+    "haya-v2:latest": {
+      "totalEvaluatedClaims": 405,
+      "supportedClaims": 25,
+      "partialClaims": 1,
+      "unsupportedOrContradictedClaims": 67,
+      "unsupportedClaimRatePct": 16.54
+    }
+  }
+}

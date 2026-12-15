@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-15T16:24:22.348Z",
+  "machine": {
+    "arch": "arm64",
+    "totalUnifiedMemoryBytes": 17179869184,
+    "freeMemoryBytes": 87326720,
+    "diskDfRoot": "Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s1s1   228Gi    13Gi   9.3Gi    59%    493k   98M    1%   /"
+  },
+  "models": {
+    "haya-agent:v1": {
+      "latencyMedianMs": 1232,
+      "latencyP95Ms": 7723,
+      "avgLatencyMs": 2320,
+      "avgTokensPerSec": 33.4,
+      "unifiedMemoryBytes": 2411567513
+    },
+    "haya-v2:latest": {
+      "latencyMedianMs": 1315,
+      "latencyP95Ms": 11522,
+      "avgLatencyMs": 2513,
+      "avgTokensPerSec": 26.8,
+      "unifiedMemoryBytes": 9692660216
+    }
+  }
+}

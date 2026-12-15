@@ -1,0 +1,32 @@
+{
+  "phase": "phase7",
+  "generatedAt": "2026-12-15T16:28:00Z",
+  "unitTests": { "filesPassed": 37, "filesTotal": 37, "testsPassed": 202, "testsFailed": 0 },
+  "integrationTests": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1 },
+  "e2eTests": { "passed": 36, "failed": 1, "total": 37 },
+  "phase7Research150": {
+    "haya-agent:v1": {
+      "rawFirstTurnAccuracyPct": 64.7,
+      "rawFirstTurnToolSelectionAccuracyPct": 50.0,
+      "runtimeAssistedFinalAccuracyPct": 64.7,
+      "runtimeInterventionRatePct": 10.0
+    },
+    "haya-v2:latest": {
+      "rawFirstTurnAccuracyPct": 88.7,
+      "rawFirstTurnToolSelectionAccuracyPct": 96.7,
+      "runtimeAssistedFinalAccuracyPct": 89.3,
+      "runtimeInterventionRatePct": 0.7
+    }
+  },
+  "signing": {
+    "developerIdIdentitiesFound": 0,
+    "signed": false,
+    "notarized": false
+  },
+  "blockers": [
+    "Fresh MLX LoRA training blocked by 9.9 GiB free disk vs ~14.2 GiB required",
+    "PostgreSQL integration test skipped locally (Docker daemon not running; CI workflow added at .github/workflows/ci.yml)",
+    "macOS Developer ID signing and notarization unavailable (0 codesigning identities)",
+    "FULLSCREEN E2E case timed out on macOS non-foreground fullscreen window transition"
+  ]
+}
