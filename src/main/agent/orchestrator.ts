@@ -34,6 +34,7 @@ import { CostTracker } from './cost-tracker';
 import { isTimeSensitiveQuery, modelSupportsVision as isVisionCapableModel } from './model-router';
 import { AgentPlanner } from './planner';
 import { classifyToolFailure, RecoveryMonitor } from './recovery';
+import { ResearchStateTracker } from './research-state';
 import type { ToolExecutionContext, ToolRegistry } from './tool-registry';
 import { ActionVerifier } from './verifier';
 
@@ -979,6 +980,8 @@ export class AgentOrchestrator {
 
       let activeSubgoalIdx = 0;
       let nudgedNoToolCount = 0;
+      let nudgedResearchCount = 0;
+      const researchTracker = new ResearchStateTracker(run.goal);
       const messages: ModelMessage[] = [];
 
       while (!abortController.signal.aborted) {
@@ -1187,7 +1190,30 @@ export class AgentOrchestrator {
             continue;
           }
 
-          const finalAnswer = textTrimmed || 'Task completed.';
+          const researchNeed = researchTracker.requiresMoreEvidence();
+          if (
+            researchNeed.needed &&
+            nudgedResearchCount < 1 &&
+            run.mode !== 'ask'
+          ) {
+            nudgedResearchCount += 1;
+            messages.push({ role: 'model', parts: [{ text: textTrimmed || '...' }] });
+            messages.push({
+              role: 'user',
+              parts: [
+                {
+                  text: `Research verification required before answering: ${researchNeed.reason} Call ${researchNeed.suggestedTools.join(' or ')} (for example compare_tabs with {}) to inspect the actual browser/search sources first, or clearly explain why those sources are unavailable.`
+                }
+              ]
+            });
+            continue;
+          }
+
+          const citationCheck = researchTracker.verifyCitations(textTrimmed);
+          const finalAnswer =
+            textTrimmed && !citationCheck.allGrounded && researchTracker.intent.requiresResearch
+              ? `${textTrimmed}\n\n> Note: Unretrieved URL(s) omitted from verified citations: ${citationCheck.unverifiedUrls.join(', ')}`
+              : textTrimmed || 'Task completed.';
           run.finalAnswer = finalAnswer;
           run.status = 'completed';
           run.endedAt = Date.now();
@@ -1265,6 +1291,7 @@ export class AgentOrchestrator {
 
         if (execResult.outcome.success) {
           budgetState.consecutiveFailures = 0;
+          researchTracker.recordToolOutcome(fnCall.name, execResult.outcome.data);
         } else {
           budgetState.consecutiveFailures += 1;
         }

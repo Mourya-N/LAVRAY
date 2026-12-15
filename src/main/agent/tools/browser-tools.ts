@@ -836,7 +836,8 @@ export function registerAllBrowserTools(
     },
     {
       name: 'compare_tabs',
-      description: 'Read and summarize multiple open tabs for side-by-side comparison.',
+      description:
+        'Automatically discover, read, and compare all currently open browser tabs (call with {} — no tabIds required unless filtering specific tabs).',
       baseTier: 'read_only',
       parameters: {
         type: 'object',
@@ -846,11 +847,19 @@ export function registerAllBrowserTools(
         additionalProperties: false
       },
       execute: async (args, ctx) => {
+        const allTabs = ctx.tabManager.getAllTabs();
         const requestedIds = Array.isArray(args.tabIds) && args.tabIds.length > 0
           ? args.tabIds.map(String)
-          : ctx.tabManager.getAllTabs().map((t) => t.id).slice(0, 6);
+          : allTabs.map((t) => t.id).slice(0, 6);
 
-        const comparisons: Array<{ tabId: string; url: string; title: string; headings: string[]; excerpt: string }> = [];
+        const comparisons: Array<{
+          tabId: string;
+          url: string;
+          title: string;
+          contentScope: 'full_page_excerpt';
+          headings: string[];
+          excerpt: string;
+        }> = [];
         for (const id of requestedIds) {
           const wc = ctx.tabManager.getWebContents(id);
           if (!wc) continue;
@@ -859,11 +868,19 @@ export function registerAllBrowserTools(
             tabId: id,
             url: p.url,
             title: p.title,
+            contentScope: 'full_page_excerpt',
             headings: p.headings.slice(0, 8),
             excerpt: p.mainText.slice(0, 2500)
           });
         }
-        return { success: true, data: { comparedTabs: comparisons } };
+        return {
+          success: true,
+          data: {
+            totalOpenTabs: allTabs.length,
+            comparedCount: comparisons.length,
+            comparedTabs: comparisons
+          }
+        };
       }
     },
     {

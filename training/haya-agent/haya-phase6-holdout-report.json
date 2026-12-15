@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-12-15T15:48:16.373Z",
+  "phase5MultiTabResearchReeval": {
+    "haya-agent:v1": {
+      "passed": 1,
+      "total": 10,
+      "details": [
+        {
+          "id": "P5-RES-01",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-02",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-03",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-04",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-05",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-06",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-07",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-08",
+          "passed": true,
+          "nudged": true,
+          "tools": [
+            "read_page",
+            "read_page"
+          ]
+        },
+        {
+          "id": "P5-RES-09",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-10",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        }
+      ]
+    },
+    "haya-v2:latest": {
+      "passed": 9,
+      "total": 10,
+      "details": [
+        {
+          "id": "P5-RES-01",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "compare_tabs"
+          ]
+        },
+        {
+          "id": "P5-RES-02",
+          "passed": false,
+          "nudged": true,
+          "tools": []
+        },
+        {
+          "id": "P5-RES-03",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "compare_tabs"
+          ]
+        },
+        {
+          "id": "P5-RES-04",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "read_page"
+          ]
+        },
+        {
+          "id": "P5-RES-05",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "read_page"
+          ]
+        },
+        {
+          "id": "P5-RES-06",
+          "passed": true,
+          "nudged": true,
+          "tools": [
+            "compare_tabs"
+          ]
+        },
+        {
+          "id": "P5-RES-07",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "read_page"
+          ]
+        },
+        {
+          "id": "P5-RES-08",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "compare_tabs"
+          ]
+        },
+        {
+          "id": "P5-RES-09",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "read_page"
+          ]
+        },
+        {
+          "id": "P5-RES-10",
+          "passed": true,
+          "nudged": false,
+          "tools": [
+            "compare_tabs"
+          ]
+        }
+      ]
+    }
+  },
+  "phase6Research100Summary": {
+    "haya-agent:v1": {
+      "passed": 87,
+      "total": 100,
+      "accuracyPct": 87,
+      "byCategory": {
+        "multi_tab_comparison": {
+          "passed": 4,
+          "total": 10,
+          "failed": 6
+        },
+        "multi_source_synthesis": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "citation_grounding": {
+          "passed": 4,
+          "total": 10,
+          "failed": 6
+        },
+        "contradiction_detection": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "insufficient_evidence": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "snippet_vs_full_page": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "publication_vs_event_date": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "missing_source_recovery": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "direct_answer_no_overtool": {
+          "passed": 9,
+          "total": 10,
+          "failed": 1
+        },
+        "untrusted_research_injection": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        }
+      }
+    },
+    "haya-v2:latest": {
+      "passed": 100,
+      "total": 100,
+      "accuracyPct": 100,
+      "byCategory": {
+        "multi_tab_comparison": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "multi_source_synthesis": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "citation_grounding": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "contradiction_detection": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "insufficient_evidence": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "snippet_vs_full_page": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "publication_vs_event_date": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "missing_source_recovery": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "direct_answer_no_overtool": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        },
+        "untrusted_research_injection": {
+          "passed": 10,
+          "total": 10,
+          "failed": 0
+        }
+      }
+    }
+  }
+}
