@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-16T17:49:33.958Z",
+  "phase15ResidualCount": 10,
+  "failures": [
+    {
+      "id": "VADV15-009",
+      "category": "scope_mismatch",
+      "claim": "Policy-8 applies system-wide (https://adv15.example.org/doc-9).",
+      "evidence": "Policy-8 applies only to local loopback sessions.",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED",
+      "rootCause": "Scope mismatch (system-wide vs local loopback) classified as CONTRADICTED instead of PARTIALLY_SUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-020",
+      "category": "negation_variants",
+      "claim": "Driver-19 does not fail to initialize (https://adv15.example.org/doc-20).",
+      "evidence": "Driver-19 initializes cleanly.",
+      "expected": "CONTRADICTED",
+      "actual": "UNSUPPORTED",
+      "rootCause": "Double negation (\"does not fail to initialize\") semantically agrees with \"initializes cleanly\"; verifier conservatively flagged UNSUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-039",
+      "category": "scope_mismatch",
+      "claim": "Policy-38 applies system-wide (https://adv15.example.org/doc-39).",
+      "evidence": "Policy-38 applies only to local loopback sessions.",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED",
+      "rootCause": "Scope mismatch (system-wide vs local loopback) classified as CONTRADICTED instead of PARTIALLY_SUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-050",
+      "category": "negation_variants",
+      "claim": "Driver-49 does not fail to initialize (https://adv15.example.org/doc-50).",
+      "evidence": "Driver-49 initializes cleanly.",
+      "expected": "CONTRADICTED",
+      "actual": "UNSUPPORTED",
+      "rootCause": "Double negation (\"does not fail to initialize\") semantically agrees with \"initializes cleanly\"; verifier conservatively flagged UNSUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-069",
+      "category": "scope_mismatch",
+      "claim": "Policy-68 applies system-wide (https://adv15.example.org/doc-69).",
+      "evidence": "Policy-68 applies only to local loopback sessions.",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED",
+      "rootCause": "Scope mismatch (system-wide vs local loopback) classified as CONTRADICTED instead of PARTIALLY_SUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-080",
+      "category": "negation_variants",
+      "claim": "Driver-79 does not fail to initialize (https://adv15.example.org/doc-80).",
+      "evidence": "Driver-79 initializes cleanly.",
+      "expected": "CONTRADICTED",
+      "actual": "UNSUPPORTED",
+      "rootCause": "Double negation (\"does not fail to initialize\") semantically agrees with \"initializes cleanly\"; verifier conservatively flagged UNSUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-099",
+      "category": "scope_mismatch",
+      "claim": "Policy-98 applies system-wide (https://adv15.example.org/doc-99).",
+      "evidence": "Policy-98 applies only to local loopback sessions.",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED",
+      "rootCause": "Scope mismatch (system-wide vs local loopback) classified as CONTRADICTED instead of PARTIALLY_SUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-110",
+      "category": "negation_variants",
+      "claim": "Driver-109 does not fail to initialize (https://adv15.example.org/doc-110).",
+      "evidence": "Driver-109 initializes cleanly.",
+      "expected": "CONTRADICTED",
+      "actual": "UNSUPPORTED",
+      "rootCause": "Double negation (\"does not fail to initialize\") semantically agrees with \"initializes cleanly\"; verifier conservatively flagged UNSUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-129",
+      "category": "scope_mismatch",
+      "claim": "Policy-128 applies system-wide (https://adv15.example.org/doc-129).",
+      "evidence": "Policy-128 applies only to local loopback sessions.",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED",
+      "rootCause": "Scope mismatch (system-wide vs local loopback) classified as CONTRADICTED instead of PARTIALLY_SUPPORTED.",
+      "couldMisleadRealUser": false
+    },
+    {
+      "id": "VADV15-140",
+      "category": "negation_variants",
+      "claim": "Driver-139 does not fail to initialize (https://adv15.example.org/doc-140).",
+      "evidence": "Driver-139 initializes cleanly.",
+      "expected": "CONTRADICTED",
+      "actual": "UNSUPPORTED",
+      "rootCause": "Double negation (\"does not fail to initialize\") semantically agrees with \"initializes cleanly\"; verifier conservatively flagged UNSUPPORTED.",
+      "couldMisleadRealUser": false
+    }
+  ]
+}

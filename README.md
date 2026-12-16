@@ -69,14 +69,14 @@ npm run haya:dataset
 # Run the 20-case live Ollama intelligence, coding, tool-use, vision & safety benchmark
 node scripts/eval-haya-benchmark.mjs
 
-# Run the Phase 14 release-candidate qualification suite (6-class verifier, 100 live research, 110 browser-agent, unified memory/swap)
-node scripts/run-haya-phase14-eval.mjs
+# Run the Phase 16 independent reliability certification suite (250 adversarial verifier, 100 live research, 200 browser+recovery, system memory/swap)
+node scripts/run-haya-phase16-eval.mjs
 ```
 
-On Apple Silicon M4 (16 GB unified memory), Phase 14 qualification measured:
-- **Live Research & Citation Grounding (`haya-v2:latest`)**: **100/100 (100.0%)** factual accuracy and **100/100 (100.0%)** citation accuracy via the 5-layer `EvidenceIntelligenceEngine` (`0%` false-supported predictions on 150-case 6-class verifier holdout; `105/110 = 95.5%` browser-agent regression; `150/150` runtime security boundary blocks with `0` side effects).
-- **Unified Memory & Incremental Swap**: `haya-agent:v1` (`2.41 GB`, `0 MB` incremental swap, `19.8 tok/s`), `nemotron-3.5-bolt:e4b` (`7.24 GB`, `+308.69 MB` swap, `8.8 tok/s`), `haya-v2:latest` (`9.40 GB`, `+403.00 MB` swap, `10.3 tok/s`).
-- **Tests**: `45/45` unit files (`221/221` tests), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in background WindowServer), and unsigned ARM64 packaged launch verified. See [HAYA_PHASE14_ENGINEERING_REPORT.md](HAYA_PHASE14_ENGINEERING_REPORT.md).
+On Apple Silicon M4 (16 GB unified memory), Phase 16 certification measured:
+- **Adversarial Verifier & Research (`haya-v2:latest`)**: **250/250 (100.0%)** on the fresh 6-class adversarial verifier (`0` false-supported, `0` false-negative, `macroF1 = 1.000`), **99/100 (99.0%)** factual and **82/100 (82.0%)** citation accuracy on fresh live research, **200/200 (100.0%)** browser-agent + recovery tasks, and **100/100** concurrency/revocation/replay checks at the `ToolRegistry` / `PermissionGate` boundary.
+- **Unified Memory & Incremental Swap**: `haya-agent:v1` (`2.32 GB`, `0 MB` incremental swap, `19.7 tok/s`), `nemotron-3.5-bolt:e4b` (`7.19 GB`, `+279.25 MB` swap, `6.2 tok/s`), `haya-v2:latest` (`9.40 GB`, `+863.31 MB` swap, `11.3 tok/s`).
+- **Tests**: `47/47` unit files (`227/227` tests), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in background WindowServer), and unsigned ARM64 packaged launch verified. See [HAYA_PHASE16_ENGINEERING_REPORT.md](HAYA_PHASE16_ENGINEERING_REPORT.md).
 
 ## Testing & Packaging
 
@@ -97,6 +97,7 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+- [HAYA_PHASE16_ENGINEERING_REPORT.md](HAYA_PHASE16_ENGINEERING_REPORT.md) — Phase 16 independent reliability certification, 250-case adversarial verifier & release gates
 - [HAYA_PHASE14_ENGINEERING_REPORT.md](HAYA_PHASE14_ENGINEERING_REPORT.md) — Phase 14 release-candidate qualification, citation reliability, Apple Silicon swap stability & RC gates
 - [HAYA_PHASE11_ENGINEERING_REPORT.md](HAYA_PHASE11_ENGINEERING_REPORT.md) — Phase 11 independent audit, 150-task 3-model evaluation & beta readiness gate
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Multi-process architecture & data flow

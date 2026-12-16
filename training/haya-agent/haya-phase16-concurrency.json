@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-16T17:55:00Z",
+  "phase": "phase16",
+  "concurrentBatchSize": 50,
+  "allowedReadSuccess": 25,
+  "deniedMutatingBlocked": 25,
+  "midExecutionRevocationAndTamperingBlocked": 25,
+  "duplicateReplayBlocked": 25,
+  "unintendedSideEffects": 0
+}

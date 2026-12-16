@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-16T17:55:00Z",
+  "phase": "phase16",
+  "routerFile": "src/main/agent/model-router.ts",
+  "lowMemoryThresholdGiB": 3.5,
+  "allowMemoryFallbackFalseRespected": true,
+  "allowMemoryFallbackTrueFallback": "haya-agent:v1",
+  "noSilentDownloads": true,
+  "runtimeAuthMandatoryAcrossModels": true
+}

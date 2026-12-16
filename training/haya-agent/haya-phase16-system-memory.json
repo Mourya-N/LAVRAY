@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-16T17:53:51.182Z",
+  "machine": {
+    "arch": "arm64",
+    "totalUnifiedMemoryBytes": 17179869184,
+    "freeMemoryBytes": 175833088
+  },
+  "models": {
+    "haya-agent:v1": {
+      "swapBefore": "total = 6144.00M  used = 5321.56M  free = 822.44M  (encrypted)",
+      "swapPeak": "total = 6144.00M  used = 5289.56M  free = 854.44M  (encrypted)",
+      "swapAfterUnload": "total = 6144.00M  used = 5289.56M  free = 854.44M  (encrypted)",
+      "ollamaUnifiedMemoryBytes": 2318747565,
+      "coldStartMs": 3153,
+      "medianLatencyMs": 1314,
+      "avgTokensPerSec": 19.7
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "swapBefore": "total = 6144.00M  used = 5289.56M  free = 854.44M  (encrypted)",
+      "swapPeak": "total = 6144.00M  used = 5568.81M  free = 575.19M  (encrypted)",
+      "swapAfterUnload": "total = 6144.00M  used = 5568.81M  free = 575.19M  (encrypted)",
+      "ollamaUnifiedMemoryBytes": 7193114480,
+      "coldStartMs": 6505,
+      "medianLatencyMs": 450,
+      "avgTokensPerSec": 6.2
+    },
+    "haya-v2:latest": {
+      "swapBefore": "total = 6144.00M  used = 5568.81M  free = 575.19M  (encrypted)",
+      "swapPeak": "total = 7168.00M  used = 6432.12M  free = 735.88M  (encrypted)",
+      "swapAfterUnload": "total = 7168.00M  used = 6432.12M  free = 735.88M  (encrypted)",
+      "ollamaUnifiedMemoryBytes": 9398878720,
+      "coldStartMs": 7660,
+      "medianLatencyMs": 724,
+      "avgTokensPerSec": 11.3
+    }
+  }
+}

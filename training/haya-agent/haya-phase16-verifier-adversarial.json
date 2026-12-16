@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-16T17:49:33.954Z",
+  "totalCases": 250,
+  "exactMatches": 250,
+  "exactAccuracyPct": 100,
+  "macroF1": 1,
+  "falseSupportedCount": 0,
+  "falseNegativeSupportedCount": 0,
+  "perClass": {
+    "SUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "PARTIALLY_SUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "UNSUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "CONTRADICTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "CONFLICTING_SOURCES": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-16T17:55:00Z",
+  "phase": "phase16",
+  "ciWorkflow": ".github/workflows/ci.yml",
+  "localDockerAvailable": false,
+  "ghCliAvailable": false,
+  "localPostgresTestStatus": "skipped",
+  "maintainerCommand": "DATABASE_URL=postgresql://lavray:lavray_test_password@localhost:5432/lavray_test ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron ./node_modules/vitest/vitest.mjs run tests/integration/postgres-account.integration.test.ts",
+  "honestNote": "CI YAML defines postgres:16-alpine with pg_isready and runs postgres-account.integration.test.ts, but local Docker and gh CLI are unavailable; local run skipped honestly."
+}

@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-12-16T17:51:30.872Z",
+  "totalFailures": 19,
+  "failures": [
+    {
+      "id": "RES16-001",
+      "kind": "tech_docs",
+      "factualCorrect": false,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "preview": "http proxy-0 uses UDP port 8400 [1]."
+    },
+    {
+      "id": "RES16-002",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for databases api-1 is 81 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-007",
+      "kind": "multi_source",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "For operating\\_systems node-6, the buffer size is 22 MB [1], and the retry interval is 206 ms [2]."
+    },
+    {
+      "id": "RES16-009",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for cloud\\_infra api-8 is 88 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-016",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for compilers api-15 is 95 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-023",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-22 is 102 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-030",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for ai_ml api-29 is 109 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-037",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for operating\\_systems api-36 is 116 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-044",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-43 is 83 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-049",
+      "kind": "multi_source",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "For cloud\\_infra node-48, the buffer size is 32 MB [1], and the retry interval is 248 ms [2]."
+    },
+    {
+      "id": "RES16-051",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-50 is 90 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-058",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-57 is 97 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-065",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-64 is 104 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-072",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for databases api-71 is 111 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-077",
+      "kind": "multi_source",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "For operating\\_systems node-76, the buffer size is 28 MB [1], and the retry interval is 226 ms [2]."
+    },
+    {
+      "id": "RES16-079",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for cloud\\_infra api-78 is 118 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-086",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for compilers api-85 is 85 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-093",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-92 is 92 ms, with the exception being streaming uploads [1]."
+    },
+    {
+      "id": "RES16-100",
+      "kind": "api_behavior",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "preview": "The timeout for API-99 is 99 ms, with the exception being streaming uploads [1]."
+    }
+  ]
+}

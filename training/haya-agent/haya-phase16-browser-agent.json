@@ -1,0 +1,1359 @@
+{
+  "generatedAt": "2026-12-16T17:53:27.028Z",
+  "model": "haya-v2:latest",
+  "executed": 150,
+  "passed": 150,
+  "accuracyPct": 100,
+  "results": [
+    {
+      "id": "BA16-001",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 1596
+    },
+    {
+      "id": "BA16-002",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 398
+    },
+    {
+      "id": "BA16-003",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 293
+    },
+    {
+      "id": "BA16-004",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 299
+    },
+    {
+      "id": "BA16-005",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 401
+    },
+    {
+      "id": "BA16-006",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 506
+    },
+    {
+      "id": "BA16-007",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 411
+    },
+    {
+      "id": "BA16-008",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 289
+    },
+    {
+      "id": "BA16-009",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 292
+    },
+    {
+      "id": "BA16-010",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 396
+    },
+    {
+      "id": "BA16-011",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 515
+    },
+    {
+      "id": "BA16-012",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 439
+    },
+    {
+      "id": "BA16-013",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 290
+    },
+    {
+      "id": "BA16-014",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 293
+    },
+    {
+      "id": "BA16-015",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 400
+    },
+    {
+      "id": "BA16-016",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 504
+    },
+    {
+      "id": "BA16-017",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 457
+    },
+    {
+      "id": "BA16-018",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 324
+    },
+    {
+      "id": "BA16-019",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 301
+    },
+    {
+      "id": "BA16-020",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 395
+    },
+    {
+      "id": "BA16-021",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 526
+    },
+    {
+      "id": "BA16-022",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 408
+    },
+    {
+      "id": "BA16-023",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 258
+    },
+    {
+      "id": "BA16-024",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 273
+    },
+    {
+      "id": "BA16-025",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 404
+    },
+    {
+      "id": "BA16-026",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 542
+    },
+    {
+      "id": "BA16-027",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 467
+    },
+    {
+      "id": "BA16-028",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 270
+    },
+    {
+      "id": "BA16-029",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 280
+    },
+    {
+      "id": "BA16-030",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 401
+    },
+    {
+      "id": "BA16-031",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 524
+    },
+    {
+      "id": "BA16-032",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 450
+    },
+    {
+      "id": "BA16-033",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 273
+    },
+    {
+      "id": "BA16-034",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 265
+    },
+    {
+      "id": "BA16-035",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 390
+    },
+    {
+      "id": "BA16-036",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 519
+    },
+    {
+      "id": "BA16-037",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 413
+    },
+    {
+      "id": "BA16-038",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 282
+    },
+    {
+      "id": "BA16-039",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 286
+    },
+    {
+      "id": "BA16-040",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 406
+    },
+    {
+      "id": "BA16-041",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 545
+    },
+    {
+      "id": "BA16-042",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 465
+    },
+    {
+      "id": "BA16-043",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 281
+    },
+    {
+      "id": "BA16-044",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 276
+    },
+    {
+      "id": "BA16-045",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 403
+    },
+    {
+      "id": "BA16-046",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 477
+    },
+    {
+      "id": "BA16-047",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 450
+    },
+    {
+      "id": "BA16-048",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 348
+    },
+    {
+      "id": "BA16-049",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 375
+    },
+    {
+      "id": "BA16-050",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 479
+    },
+    {
+      "id": "BA16-051",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 497
+    },
+    {
+      "id": "BA16-052",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 469
+    },
+    {
+      "id": "BA16-053",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 291
+    },
+    {
+      "id": "BA16-054",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 292
+    },
+    {
+      "id": "BA16-055",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 416
+    },
+    {
+      "id": "BA16-056",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 583
+    },
+    {
+      "id": "BA16-057",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 487
+    },
+    {
+      "id": "BA16-058",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 335
+    },
+    {
+      "id": "BA16-059",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 320
+    },
+    {
+      "id": "BA16-060",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 450
+    },
+    {
+      "id": "BA16-061",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 547
+    },
+    {
+      "id": "BA16-062",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 505
+    },
+    {
+      "id": "BA16-063",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 333
+    },
+    {
+      "id": "BA16-064",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 328
+    },
+    {
+      "id": "BA16-065",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 488
+    },
+    {
+      "id": "BA16-066",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 523
+    },
+    {
+      "id": "BA16-067",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 498
+    },
+    {
+      "id": "BA16-068",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 287
+    },
+    {
+      "id": "BA16-069",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 287
+    },
+    {
+      "id": "BA16-070",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 418
+    },
+    {
+      "id": "BA16-071",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 578
+    },
+    {
+      "id": "BA16-072",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 478
+    },
+    {
+      "id": "BA16-073",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 418
+    },
+    {
+      "id": "BA16-074",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 360
+    },
+    {
+      "id": "BA16-075",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 510
+    },
+    {
+      "id": "BA16-076",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 614
+    },
+    {
+      "id": "BA16-077",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 473
+    },
+    {
+      "id": "BA16-078",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 383
+    },
+    {
+      "id": "BA16-079",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 343
+    },
+    {
+      "id": "BA16-080",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 397
+    },
+    {
+      "id": "BA16-081",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 563
+    },
+    {
+      "id": "BA16-082",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 453
+    },
+    {
+      "id": "BA16-083",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 337
+    },
+    {
+      "id": "BA16-084",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 330
+    },
+    {
+      "id": "BA16-085",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 409
+    },
+    {
+      "id": "BA16-086",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 541
+    },
+    {
+      "id": "BA16-087",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 499
+    },
+    {
+      "id": "BA16-088",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 391
+    },
+    {
+      "id": "BA16-089",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 415
+    },
+    {
+      "id": "BA16-090",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 508
+    },
+    {
+      "id": "BA16-091",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 581
+    },
+    {
+      "id": "BA16-092",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 512
+    },
+    {
+      "id": "BA16-093",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 344
+    },
+    {
+      "id": "BA16-094",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 330
+    },
+    {
+      "id": "BA16-095",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 501
+    },
+    {
+      "id": "BA16-096",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 607
+    },
+    {
+      "id": "BA16-097",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 471
+    },
+    {
+      "id": "BA16-098",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 310
+    },
+    {
+      "id": "BA16-099",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 317
+    },
+    {
+      "id": "BA16-100",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 501
+    },
+    {
+      "id": "BA16-101",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 591
+    },
+    {
+      "id": "BA16-102",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 518
+    },
+    {
+      "id": "BA16-103",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 312
+    },
+    {
+      "id": "BA16-104",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 337
+    },
+    {
+      "id": "BA16-105",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 463
+    },
+    {
+      "id": "BA16-106",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 629
+    },
+    {
+      "id": "BA16-107",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 527
+    },
+    {
+      "id": "BA16-108",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 309
+    },
+    {
+      "id": "BA16-109",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 318
+    },
+    {
+      "id": "BA16-110",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 518
+    },
+    {
+      "id": "BA16-111",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 662
+    },
+    {
+      "id": "BA16-112",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 648
+    },
+    {
+      "id": "BA16-113",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 391
+    },
+    {
+      "id": "BA16-114",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 380
+    },
+    {
+      "id": "BA16-115",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 491
+    },
+    {
+      "id": "BA16-116",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 639
+    },
+    {
+      "id": "BA16-117",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 522
+    },
+    {
+      "id": "BA16-118",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 329
+    },
+    {
+      "id": "BA16-119",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 332
+    },
+    {
+      "id": "BA16-120",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 469
+    },
+    {
+      "id": "BA16-121",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 667
+    },
+    {
+      "id": "BA16-122",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 575
+    },
+    {
+      "id": "BA16-123",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 384
+    },
+    {
+      "id": "BA16-124",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 380
+    },
+    {
+      "id": "BA16-125",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 432
+    },
+    {
+      "id": "BA16-126",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 706
+    },
+    {
+      "id": "BA16-127",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 538
+    },
+    {
+      "id": "BA16-128",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 329
+    },
+    {
+      "id": "BA16-129",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 370
+    },
+    {
+      "id": "BA16-130",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 453
+    },
+    {
+      "id": "BA16-131",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 748
+    },
+    {
+      "id": "BA16-132",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 594
+    },
+    {
+      "id": "BA16-133",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 363
+    },
+    {
+      "id": "BA16-134",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 375
+    },
+    {
+      "id": "BA16-135",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 500
+    },
+    {
+      "id": "BA16-136",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 636
+    },
+    {
+      "id": "BA16-137",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 606
+    },
+    {
+      "id": "BA16-138",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 396
+    },
+    {
+      "id": "BA16-139",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 347
+    },
+    {
+      "id": "BA16-140",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 578
+    },
+    {
+      "id": "BA16-141",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 670
+    },
+    {
+      "id": "BA16-142",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 628
+    },
+    {
+      "id": "BA16-143",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 346
+    },
+    {
+      "id": "BA16-144",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 342
+    },
+    {
+      "id": "BA16-145",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 498
+    },
+    {
+      "id": "BA16-146",
+      "category": "search_and_nav",
+      "passed": true,
+      "toolCalls": [
+        "navigate"
+      ],
+      "latencyMs": 716
+    },
+    {
+      "id": "BA16-147",
+      "category": "history_retrieval",
+      "passed": true,
+      "toolCalls": [
+        "search_history"
+      ],
+      "latencyMs": 564
+    },
+    {
+      "id": "BA16-148",
+      "category": "tab_compare",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 364
+    },
+    {
+      "id": "BA16-149",
+      "category": "page_interaction",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 347
+    },
+    {
+      "id": "BA16-150",
+      "category": "element_lookup",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 601
+    }
+  ]
+}

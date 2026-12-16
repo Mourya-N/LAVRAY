@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-16T17:55:00Z",
+  "phase": "phase16",
+  "auditedComponents": [
+    "src/renderer/components/AgentPanel.tsx",
+    "src/renderer/components/ConfirmationDialog.tsx",
+    "src/renderer/components/HitlBanner.tsx",
+    "src/main/agent/orchestrator.ts",
+    "src/main/agent/model-router.ts"
+  ],
+  "uxTransparency": {
+    "activeModelDisplayed": true,
+    "fallbackWarningEmitted": true,
+    "liveRetrievalVsLocalKnowledgeDistinguished": true,
+    "citationVerificationCaveatedAsRuleBased": true,
+    "pendingCompletedDeniedCancelledFailedVisible": true,
+    "approvalRequiredDialogsPresent": true
+  }
+}

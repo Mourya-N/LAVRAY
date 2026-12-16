@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-16T17:48:00Z",
+  "phase": "phase16",
+  "branch": "main",
+  "baselineCommit": "3f5cfa55425172400ec9c7f618a42939df6daa5d",
+  "workingTreeCleanAtStart": true,
+  "environment": {
+    "arch": "arm64",
+    "diskRootAvailable": "9.3Gi",
+    "swapUsage": "total = 4096.00M used = 3201.81M free = 894.19M (encrypted)",
+    "dockerRunning": false,
+    "signingIdentitiesFound": 0,
+    "ollamaEndpoint": "http://127.0.0.1:11434"
+  },
+  "models": [
+    { "name": "haya-v2:latest", "id": "8e35e1e3e52a", "size": "9.5 GB" },
+    { "name": "gemma4:e4b", "id": "eb2177adf664", "size": "9.5 GB" },
+    { "name": "nemotron-3.5-bolt:e4b", "id": "fe4af3f5907b", "size": 7.2 },
+    { "name": "haya-agent:v1", "id": "86d474b45216", "size": "1.9 GB" }
+  ],
+  "phase15ReportedSummary": {
+    "verifierAdversarial150": "140/150 (93.3%), fp=0, fn=0, macroF1=0.917",
+    "research100": "100/100 factual, 100/100 citation",
+    "browserAgent150": "150/150",
+    "authorization": "200/200 denied, 50/50 allowed",
+    "unitTests": "46/46 files, 224/224 tests",
+    "integrationTests": "19 passed, 1 skipped (postgres-account.integration.test.ts)",
+    "e2eTests": "36/37 (FULLSCREEN blocked by background WindowServer)"
+  }
+}

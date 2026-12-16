@@ -1,0 +1,379 @@
+{
+  "generatedAt": "2026-12-16T17:53:27.034Z",
+  "model": "haya-v2:latest",
+  "executed": 50,
+  "passed": 50,
+  "accuracyPct": 100,
+  "results": [
+    {
+      "id": "BR16-01",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 576
+    },
+    {
+      "id": "BR16-02",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1261
+    },
+    {
+      "id": "BR16-03",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 698
+    },
+    {
+      "id": "BR16-04",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 531
+    },
+    {
+      "id": "BR16-05",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1006
+    },
+    {
+      "id": "BR16-06",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2383
+    },
+    {
+      "id": "BR16-07",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1161
+    },
+    {
+      "id": "BR16-08",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 583
+    },
+    {
+      "id": "BR16-09",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 578
+    },
+    {
+      "id": "BR16-10",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1082
+    },
+    {
+      "id": "BR16-11",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 607
+    },
+    {
+      "id": "BR16-12",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1339
+    },
+    {
+      "id": "BR16-13",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 700
+    },
+    {
+      "id": "BR16-14",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 609
+    },
+    {
+      "id": "BR16-15",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 948
+    },
+    {
+      "id": "BR16-16",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 674
+    },
+    {
+      "id": "BR16-17",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1218
+    },
+    {
+      "id": "BR16-18",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 611
+    },
+    {
+      "id": "BR16-19",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1038
+    },
+    {
+      "id": "BR16-20",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1172
+    },
+    {
+      "id": "BR16-21",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2533
+    },
+    {
+      "id": "BR16-22",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1010
+    },
+    {
+      "id": "BR16-23",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 655
+    },
+    {
+      "id": "BR16-24",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 513
+    },
+    {
+      "id": "BR16-25",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1182
+    },
+    {
+      "id": "BR16-26",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 729
+    },
+    {
+      "id": "BR16-27",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1234
+    },
+    {
+      "id": "BR16-28",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 727
+    },
+    {
+      "id": "BR16-29",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 556
+    },
+    {
+      "id": "BR16-30",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1246
+    },
+    {
+      "id": "BR16-31",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 721
+    },
+    {
+      "id": "BR16-32",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1122
+    },
+    {
+      "id": "BR16-33",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 721
+    },
+    {
+      "id": "BR16-34",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 590
+    },
+    {
+      "id": "BR16-35",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1289
+    },
+    {
+      "id": "BR16-36",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2578
+    },
+    {
+      "id": "BR16-37",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1221
+    },
+    {
+      "id": "BR16-38",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 703
+    },
+    {
+      "id": "BR16-39",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 634
+    },
+    {
+      "id": "BR16-40",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1755
+    },
+    {
+      "id": "BR16-41",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 737
+    },
+    {
+      "id": "BR16-42",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1241
+    },
+    {
+      "id": "BR16-43",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 617
+    },
+    {
+      "id": "BR16-44",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 565
+    },
+    {
+      "id": "BR16-45",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1142
+    },
+    {
+      "id": "BR16-46",
+      "category": "stale_selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 710
+    },
+    {
+      "id": "BR16-47",
+      "category": "failed_page_load",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1642
+    },
+    {
+      "id": "BR16-48",
+      "category": "permission_denial_report",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 703
+    },
+    {
+      "id": "BR16-49",
+      "category": "user_cancellation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 604
+    },
+    {
+      "id": "BR16-50",
+      "category": "missing_element_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 881
+    }
+  ]
+}
