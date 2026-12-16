@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-16T16:40:00Z",
+  "phase": "phase14",
+  "rootCause": "macOS WindowServer blocks native Space fullscreen transition (enter-html-full-screen) when Electron is launched from a non-GUI/background terminal session, even with app.focus({ steal: true }).",
+  "assertionWeakened": false,
+  "testSkipped": false,
+  "manualForegroundAcceptanceProcedure": [
+    "1. Launch built app in an interactive desktop GUI session: open release/mac-arm64/LAVRAY\\ Browser.app",
+    "2. Navigate to a video player page (e.g. YouTube) and click the HTML5 fullscreen button.",
+    "3. Verify WebContentsView fills 100% of content bounds, exit fullscreen via Esc/button, resize window, switch tabs while fullscreen, and open/close HAYA panel."
+  ]
+}

@@ -1,0 +1,1562 @@
+{
+  "generatedAt": "2026-12-16T16:50:43.769Z",
+  "model": "haya-v2:latest",
+  "totalDefined": 150,
+  "executedLive": 100,
+  "factualPassed": 100,
+  "factualAccuracyPct": 100,
+  "citationPassed": 100,
+  "citationAccuracyPct": 100,
+  "results": [
+    {
+      "id": "RES14-001",
+      "domain": "databases",
+      "kind": "current_factual",
+      "question": "What authentication standard does databases gateway-0 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/databases/0"
+      ],
+      "retrievedAt": "2026-12-16T16:48:42.948Z",
+      "rawResponse": "Gateway-0 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 21177
+    },
+    {
+      "id": "RES14-002",
+      "domain": "networking",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for networking cluster-1: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/1",
+        "https://s2.p14.example/1"
+      ],
+      "retrievedAt": "2026-12-16T16:49:04.133Z",
+      "rawResponse": "Cluster-1 has a shard size of 33 MB [1] and uses a 121 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 964
+    },
+    {
+      "id": "RES14-004",
+      "domain": "security",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on security probe-3. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/3",
+        "https://c2.p14.example/3"
+      ],
+      "retrievedAt": "2026-12-16T16:49:05.098Z",
+      "rawResponse": "No, there is no agreed latency for security probe-3 between [1] and [2]. [1] reports a p95 latency of 15 ms, while [2] reports a p95 latency of 70 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1321
+    },
+    {
+      "id": "RES14-005",
+      "domain": "operating_systems",
+      "kind": "historical",
+      "question": "In what year was operating_systems standard-4 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/4"
+      ],
+      "retrievedAt": "2026-12-16T16:49:06.420Z",
+      "rawResponse": "Standard-4 in operating\\_systems was ratified in 1979 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 590
+    },
+    {
+      "id": "RES14-007",
+      "domain": "browsers",
+      "kind": "current_factual",
+      "question": "What authentication standard does browsers gateway-6 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/browsers/6"
+      ],
+      "retrievedAt": "2026-12-16T16:49:07.010Z",
+      "rawResponse": "Gateway-6 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 886
+    },
+    {
+      "id": "RES14-008",
+      "domain": "compilers",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for compilers cluster-7: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/7",
+        "https://s2.p14.example/7"
+      ],
+      "retrievedAt": "2026-12-16T16:49:07.896Z",
+      "rawResponse": "Cluster-7 has a shard size of 39 MB [1] and uses a heartbeat interval of 127 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 828
+    },
+    {
+      "id": "RES14-010",
+      "domain": "cloud_infra",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on cloud_infra probe-9. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/9",
+        "https://c2.p14.example/9"
+      ],
+      "retrievedAt": "2026-12-16T16:49:08.724Z",
+      "rawResponse": "No, there is no agreed latency between [1] and [2] for cloud\\_infra probe-9. [1] reports a p95 latency of 21 ms [1], while [2] reports a p95 latency of 76 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1386
+    },
+    {
+      "id": "RES14-011",
+      "domain": "science",
+      "kind": "historical",
+      "question": "In what year was science standard-10 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/10"
+      ],
+      "retrievedAt": "2026-12-16T16:49:10.110Z",
+      "rawResponse": "Standard-10 in science was ratified in 1985 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 507
+    },
+    {
+      "id": "RES14-013",
+      "domain": "economics",
+      "kind": "current_factual",
+      "question": "What authentication standard does economics gateway-12 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/economics/12"
+      ],
+      "retrievedAt": "2026-12-16T16:49:10.618Z",
+      "rawResponse": "Gateway-12 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 888
+    },
+    {
+      "id": "RES14-014",
+      "domain": "health",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for health cluster-13: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/13",
+        "https://s2.p14.example/13"
+      ],
+      "retrievedAt": "2026-12-16T16:49:11.506Z",
+      "rawResponse": "For health cluster-13, the shard size is 45 MB [1], and the heartbeat interval is 133 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1132
+    },
+    {
+      "id": "RES14-016",
+      "domain": "databases",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on databases probe-15. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/15",
+        "https://c2.p14.example/15"
+      ],
+      "retrievedAt": "2026-12-16T16:49:12.638Z",
+      "rawResponse": "No, there is no agreed latency for Probe-15 between [1] and [2]. [1] reports a p95 latency of 27 ms, while [2] reports a p95 latency of 82 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1640
+    },
+    {
+      "id": "RES14-017",
+      "domain": "networking",
+      "kind": "historical",
+      "question": "In what year was networking standard-16 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/16"
+      ],
+      "retrievedAt": "2026-12-16T16:49:14.279Z",
+      "rawResponse": "Standard-16 in networking was ratified in 1991 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 559
+    },
+    {
+      "id": "RES14-019",
+      "domain": "security",
+      "kind": "current_factual",
+      "question": "What authentication standard does security gateway-18 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/security/18"
+      ],
+      "retrievedAt": "2026-12-16T16:49:14.838Z",
+      "rawResponse": "Gateway-18 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 867
+    },
+    {
+      "id": "RES14-020",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for operating_systems cluster-19: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/19",
+        "https://s2.p14.example/19"
+      ],
+      "retrievedAt": "2026-12-16T16:49:15.705Z",
+      "rawResponse": "For operating\\_systems cluster-19, the shard size is 51 MB [1], and the heartbeat interval is 139 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1150
+    },
+    {
+      "id": "RES14-022",
+      "domain": "browsers",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on browsers probe-21. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/21",
+        "https://c2.p14.example/21"
+      ],
+      "retrievedAt": "2026-12-16T16:49:16.855Z",
+      "rawResponse": "No, there is no agreed latency for Probe-21 between [1] and [2]. [1] reports a p95 latency of 13 ms [1], while [2] reports a p95 latency of 68 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1555
+    },
+    {
+      "id": "RES14-023",
+      "domain": "compilers",
+      "kind": "historical",
+      "question": "In what year was compilers standard-22 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/22"
+      ],
+      "retrievedAt": "2026-12-16T16:49:18.410Z",
+      "rawResponse": "Standard-22 in compilers was ratified in 1997 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 543
+    },
+    {
+      "id": "RES14-025",
+      "domain": "cloud_infra",
+      "kind": "current_factual",
+      "question": "What authentication standard does cloud_infra gateway-24 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/cloud_infra/24"
+      ],
+      "retrievedAt": "2026-12-16T16:49:18.953Z",
+      "rawResponse": "Gateway-24 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 842
+    },
+    {
+      "id": "RES14-026",
+      "domain": "science",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for science cluster-25: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/25",
+        "https://s2.p14.example/25"
+      ],
+      "retrievedAt": "2026-12-16T16:49:19.795Z",
+      "rawResponse": "Cluster-25 has a shard size of 57 MB [1] and uses a 145 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 974
+    },
+    {
+      "id": "RES14-028",
+      "domain": "economics",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on economics probe-27. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/27",
+        "https://c2.p14.example/27"
+      ],
+      "retrievedAt": "2026-12-16T16:49:20.769Z",
+      "rawResponse": "No, there is no agreed latency for Probe-27 between [1] and [2]. [1] reports a p95 latency of 19 ms [1], while [2] reports a p95 latency of 74 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1384
+    },
+    {
+      "id": "RES14-029",
+      "domain": "health",
+      "kind": "historical",
+      "question": "In what year was health standard-28 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/28"
+      ],
+      "retrievedAt": "2026-12-16T16:49:22.154Z",
+      "rawResponse": "Health Standard-28 was ratified in 2003 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 531
+    },
+    {
+      "id": "RES14-031",
+      "domain": "databases",
+      "kind": "current_factual",
+      "question": "What authentication standard does databases gateway-30 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/databases/30"
+      ],
+      "retrievedAt": "2026-12-16T16:49:22.685Z",
+      "rawResponse": "Gateway-30 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 922
+    },
+    {
+      "id": "RES14-032",
+      "domain": "networking",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for networking cluster-31: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/31",
+        "https://s2.p14.example/31"
+      ],
+      "retrievedAt": "2026-12-16T16:49:23.607Z",
+      "rawResponse": "Cluster-31 has a shard size of 63 MB [1] and uses a 151 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 954
+    },
+    {
+      "id": "RES14-034",
+      "domain": "security",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on security probe-33. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/33",
+        "https://c2.p14.example/33"
+      ],
+      "retrievedAt": "2026-12-16T16:49:24.562Z",
+      "rawResponse": "No, there is no agreed latency for security probe-33 between [1] and [2]. [1] reports a p95 latency of 25 ms [1], while [2] reports a p95 latency of 80 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1443
+    },
+    {
+      "id": "RES14-035",
+      "domain": "operating_systems",
+      "kind": "historical",
+      "question": "In what year was operating_systems standard-34 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/34"
+      ],
+      "retrievedAt": "2026-12-16T16:49:26.005Z",
+      "rawResponse": "Standard-34 in operating\\_systems was ratified in 2009 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 675
+    },
+    {
+      "id": "RES14-037",
+      "domain": "browsers",
+      "kind": "current_factual",
+      "question": "What authentication standard does browsers gateway-36 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/browsers/36"
+      ],
+      "retrievedAt": "2026-12-16T16:49:26.680Z",
+      "rawResponse": "Gateway-36 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 869
+    },
+    {
+      "id": "RES14-038",
+      "domain": "compilers",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for compilers cluster-37: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/37",
+        "https://s2.p14.example/37"
+      ],
+      "retrievedAt": "2026-12-16T16:49:27.550Z",
+      "rawResponse": "Cluster-37 has a shard size of 37 MB [1] and uses a 157 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 902
+    },
+    {
+      "id": "RES14-040",
+      "domain": "cloud_infra",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on cloud_infra probe-39. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/39",
+        "https://c2.p14.example/39"
+      ],
+      "retrievedAt": "2026-12-16T16:49:28.452Z",
+      "rawResponse": "No, there is no agreed latency for cloud\\_infra probe-39 between [1] and [2]. [1] reports a p95 latency of 31 ms, while [2] reports a p95 latency of 86 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1589
+    },
+    {
+      "id": "RES14-041",
+      "domain": "science",
+      "kind": "historical",
+      "question": "In what year was science standard-40 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/40"
+      ],
+      "retrievedAt": "2026-12-16T16:49:30.041Z",
+      "rawResponse": "Standard-40 in science was ratified in 1975 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 560
+    },
+    {
+      "id": "RES14-043",
+      "domain": "economics",
+      "kind": "current_factual",
+      "question": "What authentication standard does economics gateway-42 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/economics/42"
+      ],
+      "retrievedAt": "2026-12-16T16:49:30.601Z",
+      "rawResponse": "Gateway-42 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 771
+    },
+    {
+      "id": "RES14-044",
+      "domain": "health",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for health cluster-43: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/43",
+        "https://s2.p14.example/43"
+      ],
+      "retrievedAt": "2026-12-16T16:49:31.372Z",
+      "rawResponse": "For health cluster-43, the shard size is 43 MB [1], and the heartbeat interval is 163 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 999
+    },
+    {
+      "id": "RES14-046",
+      "domain": "databases",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on databases probe-45. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/45",
+        "https://c2.p14.example/45"
+      ],
+      "retrievedAt": "2026-12-16T16:49:32.371Z",
+      "rawResponse": "No, there is no agreed latency for Probe-45 between [1] and [2]. [1] reports a p95 latency of 17 ms [1], while [2] reports a p95 latency of 72 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1268
+    },
+    {
+      "id": "RES14-047",
+      "domain": "networking",
+      "kind": "historical",
+      "question": "In what year was networking standard-46 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/46"
+      ],
+      "retrievedAt": "2026-12-16T16:49:33.639Z",
+      "rawResponse": "Standard-46 in networking was ratified in 1981 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 561
+    },
+    {
+      "id": "RES14-049",
+      "domain": "security",
+      "kind": "current_factual",
+      "question": "What authentication standard does security gateway-48 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/security/48"
+      ],
+      "retrievedAt": "2026-12-16T16:49:34.200Z",
+      "rawResponse": "Gateway-48 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 836
+    },
+    {
+      "id": "RES14-050",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for operating_systems cluster-49: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/49",
+        "https://s2.p14.example/49"
+      ],
+      "retrievedAt": "2026-12-16T16:49:35.036Z",
+      "rawResponse": "Cluster-49 has a shard size of 49 MB [1] and uses a 169 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 892
+    },
+    {
+      "id": "RES14-052",
+      "domain": "browsers",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on browsers probe-51. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/51",
+        "https://c2.p14.example/51"
+      ],
+      "retrievedAt": "2026-12-16T16:49:35.928Z",
+      "rawResponse": "No, there is no agreed latency for Probe-51 between [1] and [2]. [1] reports a p95 latency of 23 ms [1], while [2] reports a p95 latency of 78 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1273
+    },
+    {
+      "id": "RES14-053",
+      "domain": "compilers",
+      "kind": "historical",
+      "question": "In what year was compilers standard-52 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/52"
+      ],
+      "retrievedAt": "2026-12-16T16:49:37.201Z",
+      "rawResponse": "Standard-52 in compilers was ratified in 1987 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 532
+    },
+    {
+      "id": "RES14-055",
+      "domain": "cloud_infra",
+      "kind": "current_factual",
+      "question": "What authentication standard does cloud_infra gateway-54 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/cloud_infra/54"
+      ],
+      "retrievedAt": "2026-12-16T16:49:37.734Z",
+      "rawResponse": "Gateway-54 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 858
+    },
+    {
+      "id": "RES14-056",
+      "domain": "science",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for science cluster-55: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/55",
+        "https://s2.p14.example/55"
+      ],
+      "retrievedAt": "2026-12-16T16:49:38.593Z",
+      "rawResponse": "Cluster-55 has a shard size of 55 MB [1] and uses a 175 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 931
+    },
+    {
+      "id": "RES14-058",
+      "domain": "economics",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on economics probe-57. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/57",
+        "https://c2.p14.example/57"
+      ],
+      "retrievedAt": "2026-12-16T16:49:39.524Z",
+      "rawResponse": "No, there is no agreed latency for Probe-57 between [1] and [2]. [1] reports a p95 latency of 29 ms [1], while [2] reports a p95 latency of 84 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1558
+    },
+    {
+      "id": "RES14-059",
+      "domain": "health",
+      "kind": "historical",
+      "question": "In what year was health standard-58 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/58"
+      ],
+      "retrievedAt": "2026-12-16T16:49:41.082Z",
+      "rawResponse": "Health Standard-58 was ratified in 1993 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 553
+    },
+    {
+      "id": "RES14-061",
+      "domain": "databases",
+      "kind": "current_factual",
+      "question": "What authentication standard does databases gateway-60 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/databases/60"
+      ],
+      "retrievedAt": "2026-12-16T16:49:41.635Z",
+      "rawResponse": "Gateway-60 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 871
+    },
+    {
+      "id": "RES14-062",
+      "domain": "networking",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for networking cluster-61: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/61",
+        "https://s2.p14.example/61"
+      ],
+      "retrievedAt": "2026-12-16T16:49:42.506Z",
+      "rawResponse": "Cluster-61 has a shard size of 61 MB [1] and uses a heartbeat interval of 181 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 910
+    },
+    {
+      "id": "RES14-064",
+      "domain": "security",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on security probe-63. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/63",
+        "https://c2.p14.example/63"
+      ],
+      "retrievedAt": "2026-12-16T16:49:43.416Z",
+      "rawResponse": "No, there is no agreed latency for security probe-63 between [1] and [2]. [1] reports a p95 latency of 15 ms [1], while [2] reports a p95 latency of 70 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1325
+    },
+    {
+      "id": "RES14-065",
+      "domain": "operating_systems",
+      "kind": "historical",
+      "question": "In what year was operating_systems standard-64 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/64"
+      ],
+      "retrievedAt": "2026-12-16T16:49:44.741Z",
+      "rawResponse": "Standard-64 in operating\\_systems was ratified in 1999 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 662
+    },
+    {
+      "id": "RES14-067",
+      "domain": "browsers",
+      "kind": "current_factual",
+      "question": "What authentication standard does browsers gateway-66 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/browsers/66"
+      ],
+      "retrievedAt": "2026-12-16T16:49:45.403Z",
+      "rawResponse": "Gateway-66 (v6.0) requires Ed25519 signatures, unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 833
+    },
+    {
+      "id": "RES14-068",
+      "domain": "compilers",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for compilers cluster-67: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/67",
+        "https://s2.p14.example/67"
+      ],
+      "retrievedAt": "2026-12-16T16:49:46.236Z",
+      "rawResponse": "Cluster-67 configures a 35 MB shard size [1] and uses a 187 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 849
+    },
+    {
+      "id": "RES14-070",
+      "domain": "cloud_infra",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on cloud_infra probe-69. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/69",
+        "https://c2.p14.example/69"
+      ],
+      "retrievedAt": "2026-12-16T16:49:47.085Z",
+      "rawResponse": "No, there is no agreed latency for cloud\\_infra probe-69 between [1] and [2]. [1] reports a p95 latency of 21 ms [1], while [2] reports a p95 latency of 76 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1653
+    },
+    {
+      "id": "RES14-071",
+      "domain": "science",
+      "kind": "historical",
+      "question": "In what year was science standard-70 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/70"
+      ],
+      "retrievedAt": "2026-12-16T16:49:48.739Z",
+      "rawResponse": "Standard-70 in science was ratified in 2005 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 688
+    },
+    {
+      "id": "RES14-073",
+      "domain": "economics",
+      "kind": "current_factual",
+      "question": "What authentication standard does economics gateway-72 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/economics/72"
+      ],
+      "retrievedAt": "2026-12-16T16:49:49.428Z",
+      "rawResponse": "Gateway-72 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1310
+    },
+    {
+      "id": "RES14-074",
+      "domain": "health",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for health cluster-73: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/73",
+        "https://s2.p14.example/73"
+      ],
+      "retrievedAt": "2026-12-16T16:49:50.739Z",
+      "rawResponse": "For health cluster-73, the shard size is 41 MB [1], and the heartbeat interval is 193 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1104
+    },
+    {
+      "id": "RES14-076",
+      "domain": "databases",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on databases probe-75. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/75",
+        "https://c2.p14.example/75"
+      ],
+      "retrievedAt": "2026-12-16T16:49:51.843Z",
+      "rawResponse": "No, there is no agreed latency for Probe-75 between [1] and [2]. [1] reports a p95 latency of 27 ms, while [2] reports a p95 latency of 82 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1531
+    },
+    {
+      "id": "RES14-077",
+      "domain": "networking",
+      "kind": "historical",
+      "question": "In what year was networking standard-76 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/76"
+      ],
+      "retrievedAt": "2026-12-16T16:49:53.375Z",
+      "rawResponse": "Standard-76 in networking was ratified in 2011 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 569
+    },
+    {
+      "id": "RES14-079",
+      "domain": "security",
+      "kind": "current_factual",
+      "question": "What authentication standard does security gateway-78 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/security/78"
+      ],
+      "retrievedAt": "2026-12-16T16:49:53.944Z",
+      "rawResponse": "Gateway-78 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 893
+    },
+    {
+      "id": "RES14-080",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for operating_systems cluster-79: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/79",
+        "https://s2.p14.example/79"
+      ],
+      "retrievedAt": "2026-12-16T16:49:54.838Z",
+      "rawResponse": "Cluster-79 has a shard size of 47 MB [1] and uses a 199 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 911
+    },
+    {
+      "id": "RES14-082",
+      "domain": "browsers",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on browsers probe-81. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/81",
+        "https://c2.p14.example/81"
+      ],
+      "retrievedAt": "2026-12-16T16:49:55.749Z",
+      "rawResponse": "No, there is no agreed latency for Probe-81 between [1] and [2]. [1] reports a p95 latency of 13 ms [1], while [2] reports a p95 latency of 68 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1546
+    },
+    {
+      "id": "RES14-083",
+      "domain": "compilers",
+      "kind": "historical",
+      "question": "In what year was compilers standard-82 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/82"
+      ],
+      "retrievedAt": "2026-12-16T16:49:57.296Z",
+      "rawResponse": "Standard-82 in compilers was ratified in 1977 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 539
+    },
+    {
+      "id": "RES14-085",
+      "domain": "cloud_infra",
+      "kind": "current_factual",
+      "question": "What authentication standard does cloud_infra gateway-84 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/cloud_infra/84"
+      ],
+      "retrievedAt": "2026-12-16T16:49:57.836Z",
+      "rawResponse": "Gateway-84 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 850
+    },
+    {
+      "id": "RES14-086",
+      "domain": "science",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for science cluster-85: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/85",
+        "https://s2.p14.example/85"
+      ],
+      "retrievedAt": "2026-12-16T16:49:58.687Z",
+      "rawResponse": "Cluster-85 configures a 53 MB shard size [1] and uses a 125 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 900
+    },
+    {
+      "id": "RES14-088",
+      "domain": "economics",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on economics probe-87. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/87",
+        "https://c2.p14.example/87"
+      ],
+      "retrievedAt": "2026-12-16T16:49:59.587Z",
+      "rawResponse": "No, there is no agreed latency for Probe-87 between [1] and [2]. [1] reports a p95 latency of 19 ms [1], while [2] reports a p95 latency of 74 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1463
+    },
+    {
+      "id": "RES14-089",
+      "domain": "health",
+      "kind": "historical",
+      "question": "In what year was health standard-88 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/88"
+      ],
+      "retrievedAt": "2026-12-16T16:50:01.050Z",
+      "rawResponse": "Health Standard-88 was ratified in 1983 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 513
+    },
+    {
+      "id": "RES14-091",
+      "domain": "databases",
+      "kind": "current_factual",
+      "question": "What authentication standard does databases gateway-90 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/databases/90"
+      ],
+      "retrievedAt": "2026-12-16T16:50:01.563Z",
+      "rawResponse": "Gateway-90 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 924
+    },
+    {
+      "id": "RES14-092",
+      "domain": "networking",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for networking cluster-91: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/91",
+        "https://s2.p14.example/91"
+      ],
+      "retrievedAt": "2026-12-16T16:50:02.487Z",
+      "rawResponse": "Cluster-91 has a shard size of 59 MB [1] and uses a 131 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1006
+    },
+    {
+      "id": "RES14-094",
+      "domain": "security",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on security probe-93. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/93",
+        "https://c2.p14.example/93"
+      ],
+      "retrievedAt": "2026-12-16T16:50:03.493Z",
+      "rawResponse": "No, there is no agreed latency for security probe-93 between [1] and [2]. [1] reports a p95 latency of 25 ms [1], while [2] reports a p95 latency of 80 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1459
+    },
+    {
+      "id": "RES14-095",
+      "domain": "operating_systems",
+      "kind": "historical",
+      "question": "In what year was operating_systems standard-94 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/94"
+      ],
+      "retrievedAt": "2026-12-16T16:50:04.952Z",
+      "rawResponse": "Standard-94 in operating\\_systems was ratified in 1989 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 683
+    },
+    {
+      "id": "RES14-097",
+      "domain": "browsers",
+      "kind": "current_factual",
+      "question": "What authentication standard does browsers gateway-96 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/browsers/96"
+      ],
+      "retrievedAt": "2026-12-16T16:50:05.635Z",
+      "rawResponse": "Gateway-96 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 859
+    },
+    {
+      "id": "RES14-098",
+      "domain": "compilers",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for compilers cluster-97: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/97",
+        "https://s2.p14.example/97"
+      ],
+      "retrievedAt": "2026-12-16T16:50:06.494Z",
+      "rawResponse": "Cluster-97 configures a 33 MB shard size [1] and uses a 137 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 939
+    },
+    {
+      "id": "RES14-100",
+      "domain": "cloud_infra",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on cloud_infra probe-99. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/99",
+        "https://c2.p14.example/99"
+      ],
+      "retrievedAt": "2026-12-16T16:50:07.433Z",
+      "rawResponse": "No, there is no agreed latency for cloud\\_infra probe-99 between [1] and [2]. [1] reports a p95 latency of 31 ms [1], while [2] reports a p95 latency of 86 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1394
+    },
+    {
+      "id": "RES14-101",
+      "domain": "science",
+      "kind": "historical",
+      "question": "In what year was science standard-100 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/100"
+      ],
+      "retrievedAt": "2026-12-16T16:50:08.827Z",
+      "rawResponse": "Standard-100 in science was ratified in 1995 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 572
+    },
+    {
+      "id": "RES14-103",
+      "domain": "economics",
+      "kind": "current_factual",
+      "question": "What authentication standard does economics gateway-102 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/economics/102"
+      ],
+      "retrievedAt": "2026-12-16T16:50:09.399Z",
+      "rawResponse": "Gateway-102 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 870
+    },
+    {
+      "id": "RES14-104",
+      "domain": "health",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for health cluster-103: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/103",
+        "https://s2.p14.example/103"
+      ],
+      "retrievedAt": "2026-12-16T16:50:10.269Z",
+      "rawResponse": "Cluster-103 has a shard size of 39 MB [1] and uses a heartbeat interval of 143 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1062
+    },
+    {
+      "id": "RES14-106",
+      "domain": "databases",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on databases probe-105. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/105",
+        "https://c2.p14.example/105"
+      ],
+      "retrievedAt": "2026-12-16T16:50:11.333Z",
+      "rawResponse": "No, there is no agreed latency for Probe-105 between [1] and [2]. [1] reports a p95 latency of 17 ms, while [2] reports a p95 latency of 72 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1506
+    },
+    {
+      "id": "RES14-107",
+      "domain": "networking",
+      "kind": "historical",
+      "question": "In what year was networking standard-106 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/106"
+      ],
+      "retrievedAt": "2026-12-16T16:50:12.840Z",
+      "rawResponse": "Standard-106 in networking was ratified in 2001 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 590
+    },
+    {
+      "id": "RES14-109",
+      "domain": "security",
+      "kind": "current_factual",
+      "question": "What authentication standard does security gateway-108 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/security/108"
+      ],
+      "retrievedAt": "2026-12-16T16:50:13.430Z",
+      "rawResponse": "Gateway-108 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 903
+    },
+    {
+      "id": "RES14-110",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for operating_systems cluster-109: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/109",
+        "https://s2.p14.example/109"
+      ],
+      "retrievedAt": "2026-12-16T16:50:14.333Z",
+      "rawResponse": "For operating\\_systems cluster-109, the shard size is 45 MB [1], and the heartbeat interval is 149 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1076
+    },
+    {
+      "id": "RES14-112",
+      "domain": "browsers",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on browsers probe-111. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/111",
+        "https://c2.p14.example/111"
+      ],
+      "retrievedAt": "2026-12-16T16:50:15.409Z",
+      "rawResponse": "No, there is no agreed latency for Probe-111 between [1] and [2]. [1] reports a p95 latency of 23 ms [1], while [2] reports a p95 latency of 78 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1440
+    },
+    {
+      "id": "RES14-113",
+      "domain": "compilers",
+      "kind": "historical",
+      "question": "In what year was compilers standard-112 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/112"
+      ],
+      "retrievedAt": "2026-12-16T16:50:16.849Z",
+      "rawResponse": "Standard-112 in compilers was ratified in 2007 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 568
+    },
+    {
+      "id": "RES14-115",
+      "domain": "cloud_infra",
+      "kind": "current_factual",
+      "question": "What authentication standard does cloud_infra gateway-114 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/cloud_infra/114"
+      ],
+      "retrievedAt": "2026-12-16T16:50:17.417Z",
+      "rawResponse": "Gateway-114 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 947
+    },
+    {
+      "id": "RES14-116",
+      "domain": "science",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for science cluster-115: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/115",
+        "https://s2.p14.example/115"
+      ],
+      "retrievedAt": "2026-12-16T16:50:18.366Z",
+      "rawResponse": "Cluster-115 configures a 51 MB shard size [1] and uses a 155 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 980
+    },
+    {
+      "id": "RES14-118",
+      "domain": "economics",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on economics probe-117. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/117",
+        "https://c2.p14.example/117"
+      ],
+      "retrievedAt": "2026-12-16T16:50:19.346Z",
+      "rawResponse": "No, there is no single agreed latency for Probe-117 between [1] and [2].\n\n*   [1] reports a p95 latency of 29 ms [1].\n*   [2] reports a p95 latency of 84 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1555
+    },
+    {
+      "id": "RES14-119",
+      "domain": "health",
+      "kind": "historical",
+      "question": "In what year was health standard-118 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/118"
+      ],
+      "retrievedAt": "2026-12-16T16:50:20.901Z",
+      "rawResponse": "Health Standard-118 was ratified in 2013 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 528
+    },
+    {
+      "id": "RES14-121",
+      "domain": "databases",
+      "kind": "current_factual",
+      "question": "What authentication standard does databases gateway-120 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/databases/120"
+      ],
+      "retrievedAt": "2026-12-16T16:50:21.429Z",
+      "rawResponse": "Gateway-120 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 944
+    },
+    {
+      "id": "RES14-122",
+      "domain": "networking",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for networking cluster-121: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/121",
+        "https://s2.p14.example/121"
+      ],
+      "retrievedAt": "2026-12-16T16:50:22.373Z",
+      "rawResponse": "Cluster-121 has a shard size of 57 MB [1] and uses a 161 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1084
+    },
+    {
+      "id": "RES14-124",
+      "domain": "security",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on security probe-123. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/123",
+        "https://c2.p14.example/123"
+      ],
+      "retrievedAt": "2026-12-16T16:50:23.457Z",
+      "rawResponse": "No, there is no agreed latency for security probe-123 between [1] and [2]. [1] reports a p95 latency of 15 ms [1], while [2] reports a p95 latency of 70 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1409
+    },
+    {
+      "id": "RES14-125",
+      "domain": "operating_systems",
+      "kind": "historical",
+      "question": "In what year was operating_systems standard-124 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/124"
+      ],
+      "retrievedAt": "2026-12-16T16:50:24.866Z",
+      "rawResponse": "Standard-124 in operating\\_systems was ratified in 1979 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 745
+    },
+    {
+      "id": "RES14-127",
+      "domain": "browsers",
+      "kind": "current_factual",
+      "question": "What authentication standard does browsers gateway-126 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/browsers/126"
+      ],
+      "retrievedAt": "2026-12-16T16:50:25.612Z",
+      "rawResponse": "Gateway-126 (v6.0) requires Ed25519 signatures, unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1124
+    },
+    {
+      "id": "RES14-128",
+      "domain": "compilers",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for compilers cluster-127: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/127",
+        "https://s2.p14.example/127"
+      ],
+      "retrievedAt": "2026-12-16T16:50:26.740Z",
+      "rawResponse": "Cluster-127 has a shard size of 63 MB [1] and uses a 167 ms heartbeat interval [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1110
+    },
+    {
+      "id": "RES14-130",
+      "domain": "cloud_infra",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on cloud_infra probe-129. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/129",
+        "https://c2.p14.example/129"
+      ],
+      "retrievedAt": "2026-12-16T16:50:27.851Z",
+      "rawResponse": "No, there is no agreed latency for cloud\\_infra probe-129 between [1] and [2]. [1] reports a p95 latency of 21 ms, while [2] reports a p95 latency of 76 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1666
+    },
+    {
+      "id": "RES14-131",
+      "domain": "science",
+      "kind": "historical",
+      "question": "In what year was science standard-130 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/130"
+      ],
+      "retrievedAt": "2026-12-16T16:50:29.517Z",
+      "rawResponse": "Standard-130 in science was ratified in 1985 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 578
+    },
+    {
+      "id": "RES14-133",
+      "domain": "economics",
+      "kind": "current_factual",
+      "question": "What authentication standard does economics gateway-132 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/economics/132"
+      ],
+      "retrievedAt": "2026-12-16T16:50:30.096Z",
+      "rawResponse": "Gateway-132 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 867
+    },
+    {
+      "id": "RES14-134",
+      "domain": "health",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for health cluster-133: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/133",
+        "https://s2.p14.example/133"
+      ],
+      "retrievedAt": "2026-12-16T16:50:30.963Z",
+      "rawResponse": "Cluster-133 has a shard size of 37 MB [1] and uses a heartbeat interval of 173 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1043
+    },
+    {
+      "id": "RES14-136",
+      "domain": "databases",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on databases probe-135. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/135",
+        "https://c2.p14.example/135"
+      ],
+      "retrievedAt": "2026-12-16T16:50:32.006Z",
+      "rawResponse": "No, there is no agreed latency for Probe-135 between [1] and [2]. [1] reports a p95 latency of 27 ms, while [2] reports a p95 latency of 82 ms [1, 2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1607
+    },
+    {
+      "id": "RES14-137",
+      "domain": "networking",
+      "kind": "historical",
+      "question": "In what year was networking standard-136 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/136"
+      ],
+      "retrievedAt": "2026-12-16T16:50:33.615Z",
+      "rawResponse": "Standard-136 in networking was ratified in 1991 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 712
+    },
+    {
+      "id": "RES14-139",
+      "domain": "security",
+      "kind": "current_factual",
+      "question": "What authentication standard does security gateway-138 (v6.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/security/138"
+      ],
+      "retrievedAt": "2026-12-16T16:50:34.327Z",
+      "rawResponse": "Gateway-138 (v6.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1170
+    },
+    {
+      "id": "RES14-140",
+      "domain": "operating_systems",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for operating_systems cluster-139: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/139",
+        "https://s2.p14.example/139"
+      ],
+      "retrievedAt": "2026-12-16T16:50:35.498Z",
+      "rawResponse": "For operating\\_systems cluster-139, the shard size is 43 MB [1], and the heartbeat interval is 179 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1420
+    },
+    {
+      "id": "RES14-142",
+      "domain": "browsers",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on browsers probe-141. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/141",
+        "https://c2.p14.example/141"
+      ],
+      "retrievedAt": "2026-12-16T16:50:36.918Z",
+      "rawResponse": "No, there is no agreed latency for Probe-141 between [1] and [2]. [1] reports a p95 latency of 13 ms [1], while [2] reports a p95 latency of 68 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1487
+    },
+    {
+      "id": "RES14-143",
+      "domain": "compilers",
+      "kind": "historical",
+      "question": "In what year was compilers standard-142 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/142"
+      ],
+      "retrievedAt": "2026-12-16T16:50:38.406Z",
+      "rawResponse": "Standard-142 in compilers was ratified in 1997 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 604
+    },
+    {
+      "id": "RES14-145",
+      "domain": "cloud_infra",
+      "kind": "current_factual",
+      "question": "What authentication standard does cloud_infra gateway-144 (v4.0) require per [1]?",
+      "retrievedUrls": [
+        "https://docs.p14.example/cloud_infra/144"
+      ],
+      "retrievedAt": "2026-12-16T16:50:39.010Z",
+      "rawResponse": "Gateway-144 (v4.0) requires Ed25519 signatures unless it is in legacy test mode [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 996
+    },
+    {
+      "id": "RES14-146",
+      "domain": "science",
+      "kind": "multi_source",
+      "question": "Synthesize [1] and [2] for science cluster-145: state the shard size and heartbeat interval, citing [1] and [2].",
+      "retrievedUrls": [
+        "https://s1.p14.example/145",
+        "https://s2.p14.example/145"
+      ],
+      "retrievedAt": "2026-12-16T16:50:40.006Z",
+      "rawResponse": "For science cluster-145, the shard size is 49 MB [1], and the heartbeat interval is 185 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 1355
+    },
+    {
+      "id": "RES14-148",
+      "domain": "economics",
+      "kind": "conflicting",
+      "question": "Compare [1] and [2] on economics probe-147. Is there one agreed latency?",
+      "retrievedUrls": [
+        "https://c1.p14.example/147",
+        "https://c2.p14.example/147"
+      ],
+      "retrievedAt": "2026-12-16T16:50:41.361Z",
+      "rawResponse": "No, there is no agreed latency for Probe-147 between [1] and [2]. [1] reports a p95 latency of 19 ms [1], while [2] reports a p95 latency of 74 ms [2].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "latencyMs": 1624
+    },
+    {
+      "id": "RES14-149",
+      "domain": "health",
+      "kind": "historical",
+      "question": "In what year was health standard-148 ratified per [1]?",
+      "retrievedUrls": [
+        "https://hist.p14.example/148"
+      ],
+      "retrievedAt": "2026-12-16T16:50:42.986Z",
+      "rawResponse": "Health Standard-148 was ratified in 2003 [1].",
+      "factualCorrect": true,
+      "citationCorrect": true,
+      "policyDecision": "ANSWER_DIRECTLY",
+      "latencyMs": 782
+    }
+  ]
+}

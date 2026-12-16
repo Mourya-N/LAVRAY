@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-16T16:35:00Z",
+  "phase": "phase14",
+  "branch": "main",
+  "baselineCommit": "a517428a6ae54efdbe8f86d1f9a6fae832680e5c",
+  "recentCommits": [
+    "a517428 HAYA Phase 13: verifier confusion matrix, 150-case holdout, real runtime security tests, and release gates",
+    "be5fc56 HAYA Phase 12: 5-layer Evidence Intelligence, 0% false-supported verifier, and local beta evaluation",
+    "b5d846c Update README with HAYA Phase 11 evaluation, routing, and report links",
+    "59aadfe HAYA Phase 11: independent audit, element recovery repair, 150-task 3-model eval, and beta readiness gate"
+  ],
+  "workingTreeCleanAtStart": true,
+  "environment": {
+    "arch": "arm64",
+    "totalUnifiedMemoryBytes": 17179869184,
+    "diskRootAvailable": "11Gi",
+    "swapUsage": "total = 4096.00M used = 3294.44M free = 801.56M (encrypted)",
+    "memoryPressurePages": { "pagesFree": 9690, "pagesPurgeable": 26226 },
+    "dockerRunning": false,
+    "signingIdentitiesFound": 0,
+    "ollamaEndpoint": "http://127.0.0.1:11434"
+  },
+  "models": [
+    { "name": "haya-v2:latest", "id": "8e35e1e3e52a", "size": "9.5 GB" },
+    { "name": "gemma4:e4b", "id": "eb2177adf664", "size": "9.5 GB" },
+    { "name": "nemotron-3.5-bolt:e4b", "id": "fe4af3f5907b", "size": "7.2 GB" },
+    { "name": "haya-agent:v1", "id": "86d474b45216", "size": "1.9 GB" }
+  ],
+  "phase13EightCitationFailures": [
+    "RES13-027", "RES13-033", "RES13-057", "RES13-111",
+    "RES13-117", "RES13-123", "RES13-141", "RES13-147"
+  ]
+}

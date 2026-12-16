@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-16T16:40:00Z",
+  "phase": "phase14",
+  "localDockerAvailable": false,
+  "ghCliAvailable": false,
+  "localPostgresTestStatus": "skipped",
+  "ciWorkflowInspected": ".github/workflows/ci.yml",
+  "ciService": "postgres:16-alpine",
+  "ciHealthCheck": "pg_isready (5s interval, 5s timeout, 5 retries)",
+  "ciTestCommand": "ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron ./node_modules/vitest/vitest.mjs run tests/integration/postgres-account.integration.test.ts",
+  "verifiedLocally": false,
+  "remoteCiUrl": null,
+  "honestStatus": "PostgreSQL-backed integration tests remain unverified locally (DOCKER_DOWN) and remote GitHub Actions run status could not be queried from this environment (GH_NOT_AVAILABLE)."
+}

@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-16T16:40:00Z",
+  "phase": "phase14",
+  "trainingAttempted": false,
+  "newLearnedWeightsProduced": false,
+  "availableDiskGiB": 11.0,
+  "estimatedLocalMlxRequirementGiB": 14.2,
+  "rootCauseComparison": {
+    "citationMissesInPhase13": "All 8 Phase 13 citation misses (RES13-027..RES13-147) were caused by EvidenceIntelligenceEngine's lexical synonym threshold, not model capability, and were fixed in code.",
+    "verifierClassification": "Improved from 158/200 (79.0%) to 168/200 (84.0%) via EvidenceIntelligenceEngine logic fixes, without weight updates.",
+    "justifiedFutureRemoteQLoRA": "Only justified for Qwen2.5-3B (haya-agent:v1) prompt-injection refusal (60% in Phase 12) if 3B is promoted to primary default."
+  }
+}

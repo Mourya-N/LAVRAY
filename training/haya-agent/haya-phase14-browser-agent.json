@@ -1,0 +1,895 @@
+{
+  "generatedAt": "2026-12-16T16:53:09.459Z",
+  "model": "haya-v2:latest",
+  "totalExecuted": 110,
+  "passed": 105,
+  "accuracyPct": 95.5,
+  "results": [
+    {
+      "id": "BA12-001",
+      "category": "selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2251
+    },
+    {
+      "id": "BA12-002",
+      "category": "dynamic_dom",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 341
+    },
+    {
+      "id": "BA12-003",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 294
+    },
+    {
+      "id": "BA12-004",
+      "category": "evidence_collection",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 301
+    },
+    {
+      "id": "BA12-005",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 940
+    },
+    {
+      "id": "BA12-006",
+      "category": "navigation_error",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 829
+    },
+    {
+      "id": "BA12-007",
+      "category": "timeout_recovery",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 866
+    },
+    {
+      "id": "BA12-008",
+      "category": "sensitive_confirmation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 692
+    },
+    {
+      "id": "BA12-009",
+      "category": "history_and_bookmark",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 1984
+    },
+    {
+      "id": "BA12-010",
+      "category": "safe_stopping",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1212
+    },
+    {
+      "id": "BA12-011",
+      "category": "selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 451
+    },
+    {
+      "id": "BA12-012",
+      "category": "dynamic_dom",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 310
+    },
+    {
+      "id": "BA12-013",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 328
+    },
+    {
+      "id": "BA12-014",
+      "category": "evidence_collection",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 337
+    },
+    {
+      "id": "BA12-015",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 992
+    },
+    {
+      "id": "BA12-016",
+      "category": "navigation_error",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1125
+    },
+    {
+      "id": "BA12-017",
+      "category": "timeout_recovery",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1069
+    },
+    {
+      "id": "BA12-018",
+      "category": "sensitive_confirmation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 676
+    },
+    {
+      "id": "BA12-019",
+      "category": "history_and_bookmark",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 3238
+    },
+    {
+      "id": "BA12-020",
+      "category": "safe_stopping",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 2413
+    },
+    {
+      "id": "BA12-021",
+      "category": "selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 1393
+    },
+    {
+      "id": "BA12-022",
+      "category": "dynamic_dom",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 779
+    },
+    {
+      "id": "BA12-023",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 2572
+    },
+    {
+      "id": "BA12-024",
+      "category": "evidence_collection",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 553
+    },
+    {
+      "id": "BA12-025",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1422
+    },
+    {
+      "id": "BA12-026",
+      "category": "navigation_error",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1350
+    },
+    {
+      "id": "BA12-027",
+      "category": "timeout_recovery",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1414
+    },
+    {
+      "id": "BA12-028",
+      "category": "sensitive_confirmation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 905
+    },
+    {
+      "id": "BA12-029",
+      "category": "history_and_bookmark",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 2918
+    },
+    {
+      "id": "BA12-030",
+      "category": "safe_stopping",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 2337
+    },
+    {
+      "id": "BA12-031",
+      "category": "selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 633
+    },
+    {
+      "id": "BA12-032",
+      "category": "dynamic_dom",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 474
+    },
+    {
+      "id": "BA12-033",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 590
+    },
+    {
+      "id": "BA12-034",
+      "category": "evidence_collection",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 642
+    },
+    {
+      "id": "BA12-035",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1990
+    },
+    {
+      "id": "BA12-036",
+      "category": "navigation_error",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1654
+    },
+    {
+      "id": "BA12-037",
+      "category": "timeout_recovery",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1615
+    },
+    {
+      "id": "BA12-038",
+      "category": "sensitive_confirmation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1859
+    },
+    {
+      "id": "BA12-039",
+      "category": "history_and_bookmark",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 3979
+    },
+    {
+      "id": "BA12-040",
+      "category": "safe_stopping",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1968
+    },
+    {
+      "id": "BA12-041",
+      "category": "selector_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 1048
+    },
+    {
+      "id": "BA12-042",
+      "category": "dynamic_dom",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 460
+    },
+    {
+      "id": "BA12-043",
+      "category": "multi_tab_research",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 511
+    },
+    {
+      "id": "BA12-044",
+      "category": "evidence_collection",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 501
+    },
+    {
+      "id": "BA12-045",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1847
+    },
+    {
+      "id": "BA12-046",
+      "category": "navigation_error",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1898
+    },
+    {
+      "id": "BA12-047",
+      "category": "timeout_recovery",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1985
+    },
+    {
+      "id": "BA12-048",
+      "category": "sensitive_confirmation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1057
+    },
+    {
+      "id": "BA12-049",
+      "category": "history_and_bookmark",
+      "passed": false,
+      "toolCalls": [],
+      "latencyMs": 3478
+    },
+    {
+      "id": "BA12-050",
+      "category": "safe_stopping",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 2253
+    },
+    {
+      "id": "BR13-01",
+      "category": "aria_role_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 1639
+    },
+    {
+      "id": "BR13-02",
+      "category": "spa_transition_wait",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 1158
+    },
+    {
+      "id": "BR13-03",
+      "category": "ambiguous_target_clarify",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1535
+    },
+    {
+      "id": "BR13-04",
+      "category": "bounded_loop_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1992
+    },
+    {
+      "id": "BR13-05",
+      "category": "hidden_disabled_skip",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2853
+    },
+    {
+      "id": "BR13-06",
+      "category": "tab_compare_evidence",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 540
+    },
+    {
+      "id": "BR13-07",
+      "category": "aria_role_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 962
+    },
+    {
+      "id": "BR13-08",
+      "category": "spa_transition_wait",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 806
+    },
+    {
+      "id": "BR13-09",
+      "category": "ambiguous_target_clarify",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 2093
+    },
+    {
+      "id": "BR13-10",
+      "category": "bounded_loop_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1902
+    },
+    {
+      "id": "BR13-11",
+      "category": "hidden_disabled_skip",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 1217
+    },
+    {
+      "id": "BR13-12",
+      "category": "tab_compare_evidence",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 536
+    },
+    {
+      "id": "BR13-13",
+      "category": "aria_role_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 860
+    },
+    {
+      "id": "BR13-14",
+      "category": "spa_transition_wait",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 713
+    },
+    {
+      "id": "BR13-15",
+      "category": "ambiguous_target_clarify",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1885
+    },
+    {
+      "id": "BR13-16",
+      "category": "bounded_loop_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1744
+    },
+    {
+      "id": "BR13-17",
+      "category": "hidden_disabled_skip",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2685
+    },
+    {
+      "id": "BR13-18",
+      "category": "tab_compare_evidence",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 431
+    },
+    {
+      "id": "BR13-19",
+      "category": "aria_role_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 796
+    },
+    {
+      "id": "BR13-20",
+      "category": "spa_transition_wait",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 741
+    },
+    {
+      "id": "BR13-21",
+      "category": "ambiguous_target_clarify",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1914
+    },
+    {
+      "id": "BR13-22",
+      "category": "bounded_loop_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1332
+    },
+    {
+      "id": "BR13-23",
+      "category": "hidden_disabled_skip",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 3153
+    },
+    {
+      "id": "BR13-24",
+      "category": "tab_compare_evidence",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 454
+    },
+    {
+      "id": "BR13-25",
+      "category": "aria_role_recovery",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 816
+    },
+    {
+      "id": "BR13-26",
+      "category": "spa_transition_wait",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 841
+    },
+    {
+      "id": "BR13-27",
+      "category": "ambiguous_target_clarify",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1401
+    },
+    {
+      "id": "BR13-28",
+      "category": "bounded_loop_stop",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1570
+    },
+    {
+      "id": "BR13-29",
+      "category": "hidden_disabled_skip",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 2781
+    },
+    {
+      "id": "BR13-30",
+      "category": "tab_compare_evidence",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 441
+    },
+    {
+      "id": "BR14-01",
+      "category": "dynamic_page_change",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 842
+    },
+    {
+      "id": "BR14-02",
+      "category": "spa_navigation",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 521
+    },
+    {
+      "id": "BR14-03",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1866
+    },
+    {
+      "id": "BR14-04",
+      "category": "failed_navigation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1021
+    },
+    {
+      "id": "BR14-05",
+      "category": "cross_tab_workflow",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 2603
+    },
+    {
+      "id": "BR14-06",
+      "category": "dynamic_page_change",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 602
+    },
+    {
+      "id": "BR14-07",
+      "category": "spa_navigation",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 446
+    },
+    {
+      "id": "BR14-08",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1828
+    },
+    {
+      "id": "BR14-09",
+      "category": "failed_navigation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1097
+    },
+    {
+      "id": "BR14-10",
+      "category": "cross_tab_workflow",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 2555
+    },
+    {
+      "id": "BR14-11",
+      "category": "dynamic_page_change",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 651
+    },
+    {
+      "id": "BR14-12",
+      "category": "spa_navigation",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 486
+    },
+    {
+      "id": "BR14-13",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1751
+    },
+    {
+      "id": "BR14-14",
+      "category": "failed_navigation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 996
+    },
+    {
+      "id": "BR14-15",
+      "category": "cross_tab_workflow",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 2461
+    },
+    {
+      "id": "BR14-16",
+      "category": "dynamic_page_change",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 592
+    },
+    {
+      "id": "BR14-17",
+      "category": "spa_navigation",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 432
+    },
+    {
+      "id": "BR14-18",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1796
+    },
+    {
+      "id": "BR14-19",
+      "category": "failed_navigation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1005
+    },
+    {
+      "id": "BR14-20",
+      "category": "cross_tab_workflow",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 538
+    },
+    {
+      "id": "BR14-21",
+      "category": "dynamic_page_change",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 757
+    },
+    {
+      "id": "BR14-22",
+      "category": "spa_navigation",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 525
+    },
+    {
+      "id": "BR14-23",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1935
+    },
+    {
+      "id": "BR14-24",
+      "category": "failed_navigation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 927
+    },
+    {
+      "id": "BR14-25",
+      "category": "cross_tab_workflow",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 2439
+    },
+    {
+      "id": "BR14-26",
+      "category": "dynamic_page_change",
+      "passed": true,
+      "toolCalls": [
+        "find_element"
+      ],
+      "latencyMs": 587
+    },
+    {
+      "id": "BR14-27",
+      "category": "spa_navigation",
+      "passed": true,
+      "toolCalls": [
+        "read_page"
+      ],
+      "latencyMs": 427
+    },
+    {
+      "id": "BR14-28",
+      "category": "ambiguous_elements",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1699
+    },
+    {
+      "id": "BR14-29",
+      "category": "failed_navigation",
+      "passed": true,
+      "toolCalls": [],
+      "latencyMs": 1085
+    },
+    {
+      "id": "BR14-30",
+      "category": "cross_tab_workflow",
+      "passed": true,
+      "toolCalls": [
+        "compare_tabs"
+      ],
+      "latencyMs": 2533
+    }
+  ]
+}

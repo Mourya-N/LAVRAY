@@ -4,6 +4,7 @@ export interface ModelRouteDecision {
   model: string;
   supportsVision: boolean;
   reason: string;
+  warning?: string;
 }
 
 const VISION_MODEL_PATTERNS = [
@@ -57,9 +58,18 @@ export function routeHayaModel(params: {
     return {
       model: 'haya-agent:v1',
       supportsVision: false,
-      reason: 'memory_constrained_lightweight_fallback'
+      reason: 'memory_constrained_lightweight_fallback',
+      warning: `Switched to lightweight local model haya-agent:v1 (~2.32 GB) due to low free memory (${Math.round(params.freeMemoryBytes / (1024 * 1024))} MB free) while preserving runtime tool authorization.`
     };
   }
+
+  const isHeavyModel = /haya-v2|gemma4|nemotron/i.test(configured);
+  const lowMemWarning =
+    typeof params.freeMemoryBytes === 'number' &&
+    params.freeMemoryBytes < LOW_MEM_THRESHOLD_BYTES &&
+    isHeavyModel
+      ? `Low free unified memory (${Math.round(params.freeMemoryBytes / (1024 * 1024))} MB free) for ${configured}; swap pressure may increase.`
+      : undefined;
 
   if (params.needsVision) {
     if (modelSupportsVision(configured)) {
@@ -97,6 +107,7 @@ export function routeHayaModel(params: {
   return {
     model: configured,
     supportsVision: modelSupportsVision(configured),
-    reason: 'configured_model'
+    reason: 'configured_model',
+    ...(lowMemWarning ? { warning: lowMemWarning } : {})
   };
 }

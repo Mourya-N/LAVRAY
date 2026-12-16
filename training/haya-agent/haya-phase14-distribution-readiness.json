@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-16T16:40:00Z",
+  "phase": "phase14",
+  "arm64PackageDir": "release/mac-arm64",
+  "developerIdIdentitiesFound": 0,
+  "signed": false,
+  "notarized": false,
+  "externalRequirement": "Apple Developer Program account + Developer ID Application certificate in macOS Keychain + App Store Connect API key / Apple ID app-specific password for xcrun notarytool",
+  "reproducibleSigningCommands": [
+    "codesign --deep --force --verify --verbose --options runtime --sign \"Developer ID Application: <TEAM_NAME> (<TEAM_ID>)\" release/mac-arm64/LAVRAY\\ Browser.app",
+    "ditto -c -k --keepParent release/mac-arm64/LAVRAY\\ Browser.app release/LAVRAY-Browser-arm64.zip",
+    "xcrun notarytool submit release/LAVRAY-Browser-arm64.zip --keychain-profile \"LAVRAY_NOTARY\" --wait",
+    "xcrun stapler staple release/mac-arm64/LAVRAY\\ Browser.app"
+  ]
+}

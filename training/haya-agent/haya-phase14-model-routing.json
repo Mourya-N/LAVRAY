@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-16T16:40:00Z",
+  "phase": "phase14",
+  "routerFile": "src/main/agent/model-router.ts",
+  "protectionsImplemented": [
+    "Low free unified memory warning (< 3.5 GiB) for heavy models (haya-v2:latest, gemma4, nemotron)",
+    "Deterministic fallback to haya-agent:v1 (~2.32 GB) when allowMemoryFallback=true",
+    "Never downloads models automatically",
+    "Never switches models unpredictably mid-task",
+    "Mandatory runtime authorization (ToolRegistry/PermissionGate) across all models"
+  ],
+  "defaultRecommendation16GbAppleSilicon": {
+    "interactiveDesktop": "haya-v2:latest (~9.54 GB unified memory) when >= 3.5 GiB free headroom exists, or nemotron-3.5-bolt:e4b (~7.70 GB) for lower memory footprint with strong security/agent behavior",
+    "constrainedMemoryFallback": "haya-agent:v1 (~2.32 GB unified memory) with mandatory runtime authorization"
+  }
+}

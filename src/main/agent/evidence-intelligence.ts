@@ -323,8 +323,8 @@ export class EvidenceIntelligenceEngine {
       };
     }
 
-    // Topical mismatch / real URL wrong content (e.g. shared subject/RFC number, zero predicate match)
-    if (overlap < 0.25 || (missingTokens.length >= 3 && overlap <= 0.5)) {
+    // Completely unrelated source
+    if (overlap < 0.25) {
       return {
         claim: claim.claimText,
         status: 'UNSUPPORTED',
@@ -349,17 +349,30 @@ export class EvidenceIntelligenceEngine {
       };
     }
 
-    // Misleading universal absence vs bounded/issue evidence
-    if (UNIVERSAL_ABSENCE.test(claim.claimText) && /\b(only|found\s+(?:one|two|three|\d+)|issues?|csrf|vulnerabilit|optional\s+telemetry)\b/i.test(combinedEv)) {
-      return {
-        claim: claim.claimText,
-        status: 'CONTRADICTED',
-        sourceReferences: sources.map((s) => s.url),
-        relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
-        reasoningSummary: 'Universal absence claim is contradicted by bounded scope or reported issues in source.',
-        confidence: 0.88,
-        missingQualifiers: []
-      };
+    // Universal absence vs conditional/optional exception (PARTIALLY_SUPPORTED) or bounded/issue evidence (CONTRADICTED)
+    if (UNIVERSAL_ABSENCE.test(claim.claimText)) {
+      if (/\b(?:though\s+optional|unless\s+disabled|optional\s+telemetry)\b/i.test(combinedEv)) {
+        return {
+          claim: claim.claimText,
+          status: 'PARTIALLY_SUPPORTED',
+          sourceReferences: sources.map((s) => s.url),
+          relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
+          reasoningSummary: 'Core claim holds conditionally, but source notes optional/exception behavior.',
+          confidence: 0.82,
+          missingQualifiers: ['Conditional/optional exception omitted']
+        };
+      }
+      if (/\b(only|found\s+(?:one|two|three|\d+)|issues?|csrf|vulnerabilit)\b/i.test(combinedEv)) {
+        return {
+          claim: claim.claimText,
+          status: 'CONTRADICTED',
+          sourceReferences: sources.map((s) => s.url),
+          relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
+          reasoningSummary: 'Universal absence claim is contradicted by bounded scope or reported issues in source.',
+          confidence: 0.88,
+          missingQualifiers: []
+        };
+      }
     }
 
     // Unit mismatch
@@ -386,6 +399,21 @@ export class EvidenceIntelligenceEngine {
         relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
         reasoningSummary: 'Claim polarity conflicts with negated predicate in retrieved source.',
         confidence: 0.88,
+        missingQualifiers: []
+      };
+    }
+
+    // Topical mismatch / real URL wrong content (allow synonym-phrased numeric/unit claims whose value+unit match)
+    const allUnitsMatched =
+      claim.units.length > 0 && claim.units.every((cu) => evUnits.some((eu) => eu.num === cu.num && eu.unit === cu.unit));
+    if (missingTokens.length >= 3 && overlap <= 0.5 && !(allUnitsMatched && overlap >= 0.4)) {
+      return {
+        claim: claim.claimText,
+        status: 'UNSUPPORTED',
+        sourceReferences: sources.map((s) => s.url),
+        relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
+        reasoningSummary: `Missing key claim concepts (${missingTokens.slice(0, 4).join(', ')}) in cited source.`,
+        confidence: 0.85,
         missingQualifiers: []
       };
     }

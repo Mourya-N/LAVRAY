@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-16T17:05:00Z",
+  "phase": "phase14",
+  "baselineCommit": "a517428a6ae54efdbe8f86d1f9a6fae832680e5c",
+  "releaseGates": {
+    "controlledLocalBeta": {
+      "decision": "GO (CONDITIONAL)",
+      "evidence": [
+        "100/100 live research factual & citation accuracy after fixing Phase 13 synonym threshold",
+        "150/150 semantic class match on 6-class verifier holdout (0 false-supported)",
+        "150/150 runtime security boundary blocks with 0 side effects",
+        "45/45 unit files (221/221 tests) passed; 105/110 live browser-agent tasks passed"
+      ]
+    },
+    "publicBeta": {
+      "decision": "NO-GO",
+      "blockers": [
+        "Apple Developer ID signing and notarization missing (0 identities)",
+        "PostgreSQL-backed CI execution not locally verified (DOCKER_DOWN, GH_NOT_AVAILABLE)",
+        "Background macOS FULLSCREEN E2E timeout (36/37)"
+      ]
+    },
+    "productionRelease": {
+      "decision": "NO-GO",
+      "blockers": [
+        "Public beta blockers above",
+        "Signed auto-update & rollback verification",
+        "Foreground GUI FULLSCREEN E2E verification"
+      ]
+    }
+  }
+}
