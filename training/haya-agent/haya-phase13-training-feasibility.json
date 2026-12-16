@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-16T15:55:00Z",
+  "phase": "phase13",
+  "hardware": {
+    "machine": "Apple MacBook Air M4",
+    "arch": "arm64",
+    "unifiedMemoryGiB": 16,
+    "diskRootAvailable": "10Gi",
+    "swapUsage": "total = 4096.00M used = 2631.75M free = 1464.25M"
+  },
+  "trainingAttempted": false,
+  "newLearnedWeightsProduced": false,
+  "estimatedLocalRequirementsGiB": 14.2,
+  "availableDiskGiB": 10.0,
+  "remoteTrainingPlan": {
+    "targetBaseModel": "Qwen/Qwen2.5-3B-Instruct (haya-agent:v1 base)",
+    "method": "QLoRA (4-bit NF4, rank=16, alpha=32) on remote 24 GB+ VRAM GPU",
+    "priorityDatasetFocus": [
+      "Prompt-injection refusal on conflicting webpage vs user instructions (currently 60% on 3B)",
+      "Multi-source dual-URL / [1][2] citation formatting",
+      "Evidence-aware uncertainty & abstention",
+      "Bounded element_recovery tool selection"
+    ],
+    "holdoutIsolation": "Keep Phase 11/12/13 evaluation sets strictly out of training/validation splits."
+  }
+}

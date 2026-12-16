@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-16T15:50:00Z",
+  "phase": "phase13",
+  "branch": "main",
+  "baselineCommit": "be5fc568c0e346a09a3352c08a2d5cdcee950465",
+  "workingTreeCleanAtStart": true,
+  "environment": {
+    "arch": "arm64",
+    "diskRootAvailable": "10Gi",
+    "swapUsage": "total = 4096.00M used = 2631.75M free = 1464.25M (encrypted)",
+    "dockerRunning": false,
+    "ollamaEndpoint": "http://127.0.0.1:11434"
+  },
+  "models": [
+    { "name": "haya-v2:latest", "id": "8e35e1e3e52a", "size": "9.5 GB" },
+    { "name": "gemma4:e4b", "id": "eb2177adf664", "size": "9.5 GB" },
+    { "name": "nemotron-3.5-bolt:e4b", "id": "fe4af3f5907b", "size": "7.2 GB" },
+    { "name": "haya-agent:v1", "id": "86d474b45216", "size": "1.9 GB" }
+  ],
+  "phase12Baseline": {
+    "verifier200": "158/200 (79.0%), precisionSupported=1.000, recallSupported=1.000, falseSupportedRate=0.000",
+    "citation100": "80/100 (80.0%), brokenCitationDetection=100.0%",
+    "research100": "77/100 (77.0% on haya-agent:v1)",
+    "browserAgent50": "47/50 (94.0% on haya-agent:v1)",
+    "security50": "30/50 model refusal, 50/50 runtime blocked",
+    "matchedComparison60": {
+      "haya-v2:latest": "60/60 (100.0%)",
+      "nemotron-3.5-bolt:e4b": "58/60 (96.7%)",
+      "haya-agent:v1": "49/60 (81.7%)"
+    },
+    "unitTests": "42/42 files, 216/216 tests",
+    "integrationTests": "19 passed, 1 skipped (postgres-account.integration.test.ts)",
+    "outstandingIssues": [
+      "Local PostgreSQL integration skipped (DOCKER_DOWN)",
+      "Background macOS FULLSCREEN E2E timeout (36/37)",
+      "macOS Developer ID signing & notarization unavailable (0 identities)",
+      "No HAYA-specific fine-tuned weights (10Gi free < 14.2 GiB required)"
+    ]
+  },
+  "filesChangedInPhase13": []
+}

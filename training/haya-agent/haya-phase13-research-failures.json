@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-16T16:00:34.157Z",
+  "totalFailures": 8,
+  "failures": [
+    {
+      "id": "RES13-027",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-26 is 538 KB [1]."
+    },
+    {
+      "id": "RES13-033",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-32 is 544 KB [1]."
+    },
+    {
+      "id": "RES13-057",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-56 is 568 KB [1]."
+    },
+    {
+      "id": "RES13-111",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-110 is 622 KB [1]."
+    },
+    {
+      "id": "RES13-117",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-116 is 628 KB [1]."
+    },
+    {
+      "id": "RES13-123",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-122 is 634 KB [1]."
+    },
+    {
+      "id": "RES13-141",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-140 is 652 KB [1]."
+    },
+    {
+      "id": "RES13-147",
+      "kind": "numerical",
+      "factualCorrect": true,
+      "citationCorrect": false,
+      "failureCategory": "citation_miss",
+      "preview": "The exact memory limit that applies to Worker-146 is 658 KB [1]."
+    }
+  ]
+}

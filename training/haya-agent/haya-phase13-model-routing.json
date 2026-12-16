@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-16T16:08:00Z",
+  "phase": "phase13",
+  "routerFile": "src/main/agent/model-router.ts",
+  "wholeSystemMeasurements": {
+    "haya-agent:v1": { "vramGB": 2.32, "coldStartMs": 3301, "medianMs": 1905, "tokPerSec": 18.5, "swapUsedMB": 5015.75 },
+    "nemotron-3.5-bolt:e4b": { "vramGB": 7.70, "coldStartMs": 7562, "medianMs": 1437, "tokPerSec": 10.8, "swapUsedMB": 5077.12 },
+    "haya-v2:latest": { "vramGB": 9.54, "coldStartMs": 8548, "medianMs": 1786, "tokPerSec": 11.4, "swapUsedMB": 5161.69 }
+  },
+  "routingRecommendation": {
+    "defaultInteractiveDesktop": "haya-v2:latest (when >= 10 GiB headroom) or nemotron-3.5-bolt:e4b (7.70 GB) for full browser-agent & security quality",
+    "lowMemoryFallback": "haya-agent:v1 (2.32 GB) when free memory < 3.5 GiB and allowMemoryFallback is enabled, always paired with mandatory PermissionGate/ToolRegistry runtime authorization",
+    "guarantees": ["No mid-task model thrashing", "No automatic downloads", "User-selected model respected"]
+  }
+}

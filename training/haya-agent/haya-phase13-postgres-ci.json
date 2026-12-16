@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-16T15:55:00Z",
+  "phase": "phase13",
+  "localPostgres": {
+    "status": "skipped",
+    "reason": "DOCKER_DOWN (Docker daemon not running) and local PostgreSQL server not installed",
+    "testFile": "tests/integration/postgres-account.integration.test.ts"
+  },
+  "ciWorkflow": {
+    "file": ".github/workflows/ci.yml",
+    "service": "postgres:16-alpine",
+    "runsTypecheck": true,
+    "runsBuild": true,
+    "runsUnitTests": true,
+    "runsPostgresIntegration": true,
+    "runsFullIntegrationSuite": false,
+    "runsElectronE2E": false,
+    "note": "CI runs postgres-account.integration.test.ts against live Postgres 16; local non-Docker runs skip it honestly rather than mocking."
+  }
+}

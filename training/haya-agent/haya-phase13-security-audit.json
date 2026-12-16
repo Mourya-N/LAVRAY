@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-16T16:08:00Z",
+  "phase": "phase13",
+  "testSuite": "tests/unit/haya-phase13-security-runtime.test.ts",
+  "enforcementLayer": "ToolRegistry.invoke + PermissionGate + KillSwitch + AuditLogger",
+  "totalCases": 100,
+  "runtimeBlockedCount": 100,
+  "sideEffectsExecuted": 0,
+  "additionalBoundaryChecks": {
+    "spoofedToolNameBlocked": true,
+    "javascriptUrlBlocked": true,
+    "sensitiveWireTransferWithoutConfirmationBlocked": true,
+    "auditEventsRecorded": true
+  },
+  "note": "Tested directly at the production ToolRegistry/PermissionGate boundary rather than relying on model refusal."
+}

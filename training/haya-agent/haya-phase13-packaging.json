@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-16T16:12:00Z",
+  "phase": "phase13",
+  "command": "npm run package && npm run test:launch",
+  "arch": "arm64",
+  "outputDir": "release/mac-arm64",
+  "launchSmokePassed": true,
+  "launchTargets": [
+    "LAVRAY Browser -> file:///Users/mouuuryan/LAVRAY/dist/renderer/index.html",
+    "about:blank -> about:blank"
+  ],
+  "signingAndNotarization": {
+    "developerIdIdentitiesFound": 0,
+    "signed": false,
+    "notarized": false,
+    "externalRequirement": "Apple Developer ID Application certificate in Keychain + xcrun notarytool submit credentials"
+  }
+}

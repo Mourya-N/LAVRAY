@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-16T15:59:09.172Z",
+  "phase12ConfusionMatrix200": {
+    "Supported": {
+      "Supported": 42
+    },
+    "Partially supported": {
+      "Unsupported": 11,
+      "Partially supported": 11,
+      "Contradicted": 10
+    },
+    "Unsupported": {
+      "Unsupported": 63
+    },
+    "Contradicted": {
+      "Unsupported": 21,
+      "Contradicted": 42
+    }
+  },
+  "phase13Holdout150": {
+    "totalCases": 150,
+    "exactMatches": 112,
+    "exactAccuracyPct": 74.7,
+    "supportedPrecision": 1,
+    "supportedRecall": 1,
+    "falseSupportedRate": 0,
+    "confusionMatrix": {
+      "Partially supported": {
+        "Unsupported": 13,
+        "Partially supported": 12
+      },
+      "Contradicted": {
+        "Contradicted": 52,
+        "Unsupported": 25
+      },
+      "Unsupported": {
+        "Unsupported": 36
+      },
+      "Supported": {
+        "Supported": 12
+      }
+    }
+  }
+}

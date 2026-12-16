@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-16T16:12:00Z",
+  "phase": "phase13",
+  "command": "npm run test:e2e",
+  "passed": 36,
+  "failed": 1,
+  "total": 37,
+  "failedCase": {
+    "id": "FULLSCREEN",
+    "reason": "Timed out waiting for activeId === 'player-container' && tabManager.isTabInHtmlFullscreen(win.id, fsTab.id) after 5000ms",
+    "rootCause": "macOS WindowServer does not transition a non-GUI/background terminal-launched Electron process into native macOS fullscreen Space even with app.focus({ steal: true }).",
+    "assertionPreserved": true
+  }
+}

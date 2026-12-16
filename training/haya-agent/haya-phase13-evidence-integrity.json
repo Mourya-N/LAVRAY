@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-16T15:59:09.178Z",
+  "citation100": {
+    "totalTasks": 100,
+    "passed": 80,
+    "citationResolutionAccuracyPct": 80,
+    "brokenCitationDetectionPct": 100,
+    "claimSupportPrecision": 1,
+    "unsupportedRate": 0.222
+  },
+  "notes": "Verifies [1]/[2] numbered citations, full URLs, duplicate URLs, broken/unretrieved URLs, and claim-to-passage mapping."
+}

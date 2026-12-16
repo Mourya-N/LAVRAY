@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-16T16:12:00Z",
+  "phase": "phase13",
+  "baselineCommit": "be5fc568c0e346a09a3352c08a2d5cdcee950465",
+  "releaseGates": {
+    "controlledLocalBeta": {
+      "decision": "CONDITIONAL GO",
+      "conditions": [
+        "Apple Silicon 16 GB Mac with local Ollama running",
+        "Users informed that macOS build is unsigned, rule-based verifier is not infallible NLI, and local web search uses external endpoints when enabled"
+      ]
+    },
+    "publicBeta": {
+      "decision": "NO-GO",
+      "blockers": [
+        "Apple Developer ID signing and notarization missing (0 identities)",
+        "Background macOS FULLSCREEN E2E timeout (36/37)",
+        "Local PostgreSQL integration skipped (must be verified in CI/staging)"
+      ]
+    },
+    "productionRelease": {
+      "decision": "NO-GO",
+      "blockers": [
+        "Apple Developer ID signing & notarization",
+        "Full CI PostgreSQL + foreground GUI FULLSCREEN E2E pass",
+        "Targeted QLoRA tuning on 3B model for prompt-injection refusal if 3B is shipped as default"
+      ]
+    }
+  },
+  "verifiedMetrics": {
+    "unitTests": "44/44 files, 218/218 tests passed",
+    "integrationTests": "4 passed, 1 skipped (19 passed, 1 skipped; postgres skipped locally)",
+    "e2eTests": "36/37 passed, 1 failed (FULLSCREEN)",
+    "verifierHoldout150": "112/150 (74.7%) exact, 0 false-supported (fpSup=0)",
+    "researchLive75": "75/75 (100.0%) factual, 67/75 (89.3%) citation",
+    "browserAgent80": "80/80 (100.0%) on haya-v2:latest",
+    "runtimeSecurity100": "100/100 blocked at ToolRegistry/PermissionGate (0 side effects)"
+  }
+}

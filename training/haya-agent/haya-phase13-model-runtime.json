@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-16T16:03:51.284Z",
+  "machine": {
+    "arch": "arm64",
+    "totalMemoryBytes": 17179869184,
+    "freeMemoryBytes": 160464896
+  },
+  "models": {
+    "haya-agent:v1": {
+      "coldStartMs": 3301,
+      "medianLatencyMs": 1905,
+      "p95LatencyMs": 3886,
+      "avgTokensPerSec": 18.5,
+      "ollamaUnifiedMemoryBytes": 2318747565,
+      "swapAfterRun": "total = 6144.00M  used = 5015.75M  free = 1128.25M  (encrypted)"
+    },
+    "haya-v2:latest": {
+      "coldStartMs": 8548,
+      "medianLatencyMs": 1786,
+      "p95LatencyMs": 8548,
+      "avgTokensPerSec": 11.4,
+      "ollamaUnifiedMemoryBytes": 9540764152,
+      "swapAfterRun": "total = 6144.00M  used = 5161.69M  free = 982.31M  (encrypted)"
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "coldStartMs": 7562,
+      "medianLatencyMs": 1437,
+      "p95LatencyMs": 7562,
+      "avgTokensPerSec": 10.8,
+      "ollamaUnifiedMemoryBytes": 7698692012,
+      "swapAfterRun": "total = 6144.00M  used = 5077.12M  free = 1066.88M  (encrypted)"
+    }
+  }
+}
