@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-16T14:39:44.902Z",
+  "model": "haya-agent:v1",
+  "totalClaims": 199,
+  "supportedClaims": 0,
+  "unsupportedOrContradictedClaims": 39,
+  "unsupportedClaimRatePct": 19.6
+}

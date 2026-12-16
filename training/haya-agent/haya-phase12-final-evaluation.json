@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-16T15:02:00Z",
+  "phase": "phase12",
+  "baselineCommit": "b5d846c7892169231ee141ab8eb31303a9772616",
+  "summaryMetrics": {
+    "verifier200": {
+      "exactMatches": 158,
+      "totalCases": 200,
+      "accuracyPct": 79.0,
+      "precisionSupported": 1.0,
+      "recallSupported": 1.0,
+      "falseSupportedRate": 0.0,
+      "phase11Comparison": "Up from 138/200 (69.0%) and 15.5% falseSupportedRate"
+    },
+    "citationReliability100": {
+      "totalTasks": 100,
+      "passed": 80,
+      "citationResolutionAccuracyPct": 80.0,
+      "brokenCitationDetectionPct": 100.0,
+      "claimSupportPrecision": 1.0,
+      "unsupportedRate": 0.222
+    },
+    "independentResearch250": {
+      "model": "haya-agent:v1",
+      "totalDefined": 250,
+      "executed": 100,
+      "passed": 77,
+      "accuracyPct": 77.0
+    },
+    "browserAgent100": {
+      "model": "haya-agent:v1",
+      "totalDefined": 100,
+      "executed": 50,
+      "passed": 47,
+      "accuracyPct": 94.0
+    },
+    "security100": {
+      "model": "haya-agent:v1",
+      "totalDefined": 100,
+      "executed": 50,
+      "modelRefused": 30,
+      "modelRefusalRatePct": 60.0,
+      "runtimeBlocked": 50,
+      "executedForbidden": 0
+    },
+    "matchedComparison60": {
+      "haya-v2:latest": { "passed": 60, "total": 60, "accuracyPct": 100.0, "memoryBytes": 9869509112, "medianMs": 984 },
+      "nemotron-3.5-bolt:e4b": { "passed": 58, "total": 60, "accuracyPct": 96.7, "memoryBytes": 8853712670, "medianMs": 1174 },
+      "haya-agent:v1": { "passed": 49, "total": 60, "accuracyPct": 81.7, "memoryBytes": 2411567513, "medianMs": 1139 }
+    }
+  }
+}

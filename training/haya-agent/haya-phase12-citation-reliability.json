@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-12-16T14:37:31.130Z",
+  "totalTasks": 100,
+  "passed": 80,
+  "citationResolutionAccuracyPct": 80,
+  "brokenCitationDetectionPct": 100,
+  "claimSupportPrecision": 1,
+  "unsupportedRate": 0.222
+}

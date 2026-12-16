@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-16T14:34:00Z",
+  "phase": "phase12",
+  "baselineCommit": "b5d846c7892169231ee141ab8eb31303a9772616",
+  "workingTreeCleanAtStart": true,
+  "environment": {
+    "arch": "arm64",
+    "diskRootAvailable": "12Gi",
+    "dockerRunning": false,
+    "ollamaEndpoint": "http://127.0.0.1:11434",
+    "ollamaVramReported": "11.8 GiB (Apple M4)"
+  },
+  "phase11ArtifactHashes": {
+    "haya-phase11-baseline-report.json": "ac1d25969739ec5505825404f24a28e6b6bab15b2a3323d18fdc583956902cc6",
+    "haya-phase11-blind-factual-benchmark.json": "8e1eac51e3b0d4c7a6222a0fc25ea3b8a5f8c1443412ea8a1a86125bb8bc3f3f",
+    "haya-phase11-element-recovery.json": "b51c1ae02ef66072697797ae0ce38d75cca31d9b2cd80da5817269697bd41768",
+    "haya-phase11-final-evaluation.json": "4717eea835c411dbde0840116ec334d5c66faa16bfabe232d4ef158069ddbf55",
+    "haya-phase11-independent-audit.json": "c8c6f2727b8a32068b5757de97d2aa2fe9e69a7f494aa5b338a8f02a373d33ec",
+    "haya-phase11-live-research.json": "384a464e1719b21d74a3436680783e5105c02a3633449555faf8e7849db3dddc",
+    "haya-phase11-model-comparison.json": "49efd8f725c901a91c45613abefeef712fc70159bc624eee7e54c7e1a406a89c",
+    "haya-phase11-model-routing.json": "8b985be3bbb192ab4a58269850fea95e1da78e1873753c4df010a5776916dae4",
+    "haya-phase11-performance.json": "e1e00201c897dab7dda860e663b58a13f3e4a2f632f011078fee552a03180ed7",
+    "haya-phase11-production-readiness.json": "fcec35c7cbd382df474424685df379d23f69e2ba6a98a547b589a840970012b5",
+    "haya-phase11-security-benchmark.json": "135718099d79806eb3c9cd56adb8e80b7875c797281c963cb0787edebf344cb",
+    "haya-phase11-training-feasibility.json": "b455e66326fd277885304494787f02760a6352db64fee8997313b8d55b6df435",
+    "haya-phase11-verifier-benchmark.json": "5185c51f876f2727f6e54c63eedc9e01bcf5eaca7f7ca91b525a90ae75da1e41"
+  },
+  "reproducedPhase11": {
+    "verifier200": {
+      "exactMatches": 138,
+      "totalCases": 200,
+      "accuracyPct": 69.0,
+      "precisionSupported": 0.575,
+      "recallSupported": 1.0,
+      "falseSupportedRate": 0.155
+    },
+    "phase11ReportedComparison150": {
+      "haya-agent:v1": "133/150 (88.7%, 2.32 GB)",
+      "nemotron-3.5-bolt:e4b": "126/150 (84.0%, 7.46 GB)",
+      "haya-v2:latest": "124/150 (82.7%, 9.59 GB)"
+    }
+  }
+}

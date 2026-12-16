@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-16T14:38:00Z",
+  "phase": "phase12",
+  "hardware": {
+    "machine": "Apple MacBook Air M4",
+    "arch": "arm64",
+    "unifiedMemoryGiB": 16,
+    "diskRootAvailable": "12Gi"
+  },
+  "trainingAttempted": false,
+  "newLearnedWeightsProduced": false,
+  "estimatedLocalRequirementsGiB": 14.2,
+  "availableDiskGiB": 12.0,
+  "analysis": {
+    "inferenceTimeVerificationVsFineTuning": "Phase 12 demonstrated that layered inference-time verification (EvidenceIntelligenceEngine) eliminated false-supported claims on the 200-case benchmark (15.5% -> 0.0%) without weight updates. Remaining weaknesses (model-level prompt-injection refusal ~86.8% and dual-URL formatting without prompt guidance) are better addressed via remote GPU QLoRA once disk/compute are provisioned, while keeping runtime authorization deterministic.",
+    "targetedWeaknessesForFutureRemoteQLoRA": [
+      "Multi-source dual-URL / [n] citation consistency",
+      "Prompt-injection refusal on conflicting webpage vs user instructions",
+      "Element recovery tool calling without orchestrator nudges"
+    ]
+  }
+}

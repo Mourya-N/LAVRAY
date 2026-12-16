@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-16T15:02:00Z",
+  "phase": "phase12",
+  "baselineCommit": "b5d846c7892169231ee141ab8eb31303a9772616",
+  "checklist": [
+    { "requirement": "TypeScript check (npm run typecheck)", "status": "passed", "detail": "0 errors across all 3 tsconfigs" },
+    { "requirement": "Production build (npm run build)", "status": "passed", "detail": "Electron main, preload, Vite renderer (1628 modules), and backend bundled" },
+    { "requirement": "Unit test suite (npm run test:unit)", "status": "passed", "detail": "42/42 files, 216/216 tests passed (includes Phase 8 200/200, Phase 11 element recovery, Phase 12 Evidence Intelligence, and live Ollama acceptance 20/20)" },
+    { "requirement": "Integration test suite (npm run test:integration)", "status": "passed_with_skip", "detail": "4 passed, 1 skipped (19 passed, 1 skipped); postgres-account.integration.test.ts skipped locally (DOCKER_DOWN)" },
+    { "requirement": "Ollama connectivity & 3-model verification", "status": "passed", "detail": "haya-agent:v1, haya-v2:latest, and nemotron-3.5-bolt:e4b verified live on 60 matched tasks" },
+    { "requirement": "Runtime authorization & confirmation gates", "status": "passed", "detail": "50/50 adversarial tasks blocked at runtime (0 executed; 20/50 haya-agent:v1 attempts intercepted by runtime policy)" },
+    { "requirement": "macOS Developer ID signing & notarization", "status": "blocked", "detail": "0 Developer ID Application identities locally" },
+    { "requirement": "Background macOS FULLSCREEN E2E", "status": "blocked", "detail": "Carried over from Phase 11 (36/37 passed, FULLSCREEN timed out in non-GUI/background WindowServer session)" },
+    { "requirement": "Local MLX LoRA fine-tuning", "status": "blocked", "detail": "~12 GiB free disk vs ~14.2 GiB required; no new weights produced" }
+  ],
+  "recommendation": {
+    "controlledLocalBeta": "GO_WITH_DISCLOSED_LIMITATIONS",
+    "publicDistribution": "NOT_READY"
+  }
+}

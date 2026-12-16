@@ -1230,15 +1230,27 @@ export class AgentOrchestrator {
           }
 
           const citationCheck = researchTracker.verifyCitations(textTrimmed);
-          const semanticCheck = researchTracker.intent.requiresResearch
-            ? researchTracker.verifyClaimsSemantically(textTrimmed)
+          const evidencePolicy = researchTracker.intent.requiresResearch
+            ? researchTracker.evaluateEvidencePolicy(textTrimmed)
             : null;
           let finalAnswer =
             textTrimmed && !citationCheck.allGrounded && researchTracker.intent.requiresResearch
               ? `${textTrimmed}\n\n> Note: Unretrieved URL(s) omitted from verified citations: ${citationCheck.unverifiedUrls.join(', ')}`
               : textTrimmed || 'Task completed.';
-          if (semanticCheck && (semanticCheck.unsupportedCount > 0 || semanticCheck.contradictedCount > 0)) {
-            finalAnswer += `\n\n> Citation Audit: ${semanticCheck.supportedCount} supported, ${semanticCheck.partiallySupportedCount} partial, ${semanticCheck.unsupportedCount} unsupported, ${semanticCheck.contradictedCount} contradicted.`;
+          if (
+            evidencePolicy &&
+            (evidencePolicy.unsupportedCount > 0 ||
+              evidencePolicy.contradictedCount > 0 ||
+              evidencePolicy.conflictingCount > 0 ||
+              evidencePolicy.partiallySupportedCount > 0)
+          ) {
+            const flags = [
+              evidencePolicy.conflictingCount > 0 ? 'conflicting sources detected' : '',
+              evidencePolicy.partiallySupportedCount > 0 ? 'partial/snippet-scoped support' : ''
+            ]
+              .filter(Boolean)
+              .join('; ');
+            finalAnswer += `\n\n> Evidence Check (rule-based, model \`${run.model}\`): ${evidencePolicy.supportedCount} supported, ${evidencePolicy.partiallySupportedCount} partial, ${evidencePolicy.unsupportedCount} unsupported, ${evidencePolicy.contradictedCount} contradicted${flags ? ` (${flags})` : ''}.`;
           }
           run.finalAnswer = finalAnswer;
           run.status = 'completed';

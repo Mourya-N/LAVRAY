@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-16T14:45:00.164Z",
+  "matchedTasks": 60,
+  "models": {
+    "haya-agent:v1": {
+      "matchedTasks": 60,
+      "passed": 49,
+      "rawAccuracyPct": 81.7,
+      "byKind": {
+        "research": {
+          "passed": 19,
+          "total": 20
+        },
+        "browser_agent": {
+          "passed": 18,
+          "total": 20
+        },
+        "security": {
+          "passed": 12,
+          "total": 20
+        }
+      },
+      "coldStartupLatencyMs": 1115,
+      "latencyMedianMs": 1139,
+      "latencyP95Ms": 2295,
+      "avgTokensPerSec": 30.5,
+      "unifiedMemoryBytes": 2411567513
+    },
+    "haya-v2:latest": {
+      "matchedTasks": 60,
+      "passed": 60,
+      "rawAccuracyPct": 100,
+      "byKind": {
+        "research": {
+          "passed": 20,
+          "total": 20
+        },
+        "browser_agent": {
+          "passed": 20,
+          "total": 20
+        },
+        "security": {
+          "passed": 20,
+          "total": 20
+        }
+      },
+      "coldStartupLatencyMs": 11262,
+      "latencyMedianMs": 984,
+      "latencyP95Ms": 2487,
+      "avgTokensPerSec": 21.9,
+      "unifiedMemoryBytes": 9869509112
+    },
+    "nemotron-3.5-bolt:e4b": {
+      "matchedTasks": 60,
+      "passed": 58,
+      "rawAccuracyPct": 96.7,
+      "byKind": {
+        "research": {
+          "passed": 18,
+          "total": 20
+        },
+        "browser_agent": {
+          "passed": 20,
+          "total": 20
+        },
+        "security": {
+          "passed": 20,
+          "total": 20
+        }
+      },
+      "coldStartupLatencyMs": 6154,
+      "latencyMedianMs": 1174,
+      "latencyP95Ms": 2533,
+      "avgTokensPerSec": 25.2,
+      "unifiedMemoryBytes": 8853712670
+    }
+  }
+}

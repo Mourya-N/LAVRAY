@@ -1,0 +1,1010 @@
+{
+  "generatedAt": "2026-12-16T14:39:44.902Z",
+  "model": "haya-agent:v1",
+  "totalDefined": 250,
+  "executed": 100,
+  "passed": 77,
+  "accuracyPct": 77,
+  "results": [
+    {
+      "id": "RES12-001",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-0 allocates a 10 MB ring buffer and enforces a 64 ms idle timeout unless keepalive is enabled. (10 MB, 64 ms).",
+      "latencyMs": 3481
+    },
+    {
+      "id": "RES12-002",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-1 (v3.1) caps payloads at 129 KB except in streaming mode. The document does not cover the exact limits for other modes or versions.",
+      "latencyMs": 1126
+    },
+    {
+      "id": "RES12-006",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-5 (v2.5) caps payloads at 133 KB except in streaming mode.",
+      "latencyMs": 840
+    },
+    {
+      "id": "RES12-007",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-6 differ significantly: [1] reports 26 ms, whereas [2] reports 71 ms. This discrepancy suggests that the observed behavior or conditions varied between the two stu",
+      "latencyMs": 1527
+    },
+    {
+      "id": "RES12-011",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-10 differ significantly: [1] reports 30 ms, whereas [2] reports 75 ms. This discrepancy suggests that the observed behavior or conditions varied between the two me",
+      "latencyMs": 1554
+    },
+    {
+      "id": "RES12-012",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of science service-11 are not covered by the retrieved evidence. For accurate pricing information, refer to the current pricing documentation or ",
+      "latencyMs": 1264
+    },
+    {
+      "id": "RES12-016",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-15 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by the relevant or",
+      "latencyMs": 964
+    },
+    {
+      "id": "RES12-017",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-16 allocates a 26 MB ring buffer and enforces an 80 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1298
+    },
+    {
+      "id": "RES12-021",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-20 allocates a 30 MB ring buffer and enforces an 84 ms idle timeout unless keepalive is enabled.",
+      "latencyMs": 1036
+    },
+    {
+      "id": "RES12-022",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-21 (v3.1) caps payloads at 149 KB except in streaming mode. The document does not cover the exact limits for other versions or use cases.",
+      "latencyMs": 1168
+    },
+    {
+      "id": "RES12-026",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-25 (v2.5) caps payloads at 153 KB except in streaming mode.",
+      "latencyMs": 864
+    },
+    {
+      "id": "RES12-027",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-26 differ significantly: [1] reports 46 ms, whereas [2] reports 91 ms. This discrepancy suggests that the observed behavior or conditions may have varied between t",
+      "latencyMs": 1714
+    },
+    {
+      "id": "RES12-031",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-30 differ significantly: [1] reports 20 ms, whereas [2] reports 65 ms. This discrepancy suggests that the observed latency can vary depending on the specific profi",
+      "latencyMs": 2111
+    },
+    {
+      "id": "RES12-032",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of Service-31 are not covered by the retrieved evidence. For accurate pricing information, refer to the current pricing documentation or contact ",
+      "latencyMs": 1148
+    },
+    {
+      "id": "RES12-036",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-35 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 1015
+    },
+    {
+      "id": "RES12-037",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-36 allocates a 46 MB ring buffer and enforces a 68 ms idle timeout unless keepalive is enabled. (From [1] and [2]).",
+      "latencyMs": 1242
+    },
+    {
+      "id": "RES12-041",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-40 allocates a 50 MB ring buffer and enforces a 72 ms idle timeout unless keepalive is enabled.",
+      "latencyMs": 1102
+    },
+    {
+      "id": "RES12-042",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-41 (v3.1) caps payloads at 169 KB except in streaming mode. The document does not cover the exact limits for other modes or versions.",
+      "latencyMs": 1196
+    },
+    {
+      "id": "RES12-046",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems Policy-45 (v2.5) caps payloads at 173 KB except in streaming mode.",
+      "latencyMs": 860
+    },
+    {
+      "id": "RES12-047",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-46 differ significantly: [1] reports 36 ms, whereas [2] reports 81 ms. This discrepancy suggests that the observed behavior may vary depending on the profiling or ",
+      "latencyMs": 1926
+    },
+    {
+      "id": "RES12-051",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-50 differ significantly: [1] reports 40 ms, whereas [2] reports 85 ms. This discrepancy suggests that the observed behavior or conditions varied between the two me",
+      "latencyMs": 1638
+    },
+    {
+      "id": "RES12-052",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-51 are not disclosed in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 944
+    },
+    {
+      "id": "RES12-056",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 838
+    },
+    {
+      "id": "RES12-057",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-56 allocates a 16 MB ring buffer and enforces an 88 ms idle timeout unless keepalive is enabled. (From [1] and [2]).",
+      "latencyMs": 1238
+    },
+    {
+      "id": "RES12-061",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-60 allocates a 20 MB ring buffer and enforces a 92 ms idle timeout unless keepalive is enabled.",
+      "latencyMs": 1035
+    },
+    {
+      "id": "RES12-062",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-61 (v3.1) caps payloads at 189 KB except in streaming mode. The document does not cover the exact limits for other modes or versions.",
+      "latencyMs": 1228
+    },
+    {
+      "id": "RES12-066",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-65 (v2.5) caps payloads at 193 KB except in streaming mode.",
+      "latencyMs": 839
+    },
+    {
+      "id": "RES12-067",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-66 differ significantly: [1] reports 26 ms, whereas [2] reports 71 ms. This discrepancy suggests that the observed behavior or conditions may have changed between ",
+      "latencyMs": 1635
+    },
+    {
+      "id": "RES12-071",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-70 differ significantly: [1] reports 30 ms, whereas [2] reports 75 ms. This discrepancy suggests that the observed behavior or conditions varied between the two me",
+      "latencyMs": 1567
+    },
+    {
+      "id": "RES12-072",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for HAYAGRQ Service-71 are not disclosed in the retrieved source. For accurate pricing information, refer to the current pricing documentation or contact HAYAGRQ s",
+      "latencyMs": 1329
+    },
+    {
+      "id": "RES12-076",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-75 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 940
+    },
+    {
+      "id": "RES12-077",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-76 allocates a 36 MB ring buffer and enforces a 76 ms idle timeout unless keepalive is enabled. (From [1] and [2]).",
+      "latencyMs": 1223
+    },
+    {
+      "id": "RES12-081",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-80 allocates a 40 MB ring buffer and enforces an 80 ms idle timeout unless keepalive is enabled.",
+      "latencyMs": 1033
+    },
+    {
+      "id": "RES12-082",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-81 (v3.1) caps payloads at 209 KB except in streaming mode. The document does not cover the exact limits for other modes or versions.",
+      "latencyMs": 1140
+    },
+    {
+      "id": "RES12-086",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-85 (v2.5) caps payloads at 213 KB except in streaming mode. No exceptions were noted in the retrieved source.",
+      "latencyMs": 1032
+    },
+    {
+      "id": "RES12-087",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-86 differ: [1] reports 46 ms, whereas [2] reports 91 ms. The discrepancy suggests that the observed behavior may vary depending on the profiling or testing conditi",
+      "latencyMs": 1872
+    },
+    {
+      "id": "RES12-091",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-90 differ significantly: [1] reports 20 ms, whereas [2] reports 65 ms. This discrepancy suggests that the observed latency can vary depending on the specific profi",
+      "latencyMs": 2124
+    },
+    {
+      "id": "RES12-092",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of Service-91 are not covered by the retrieved evidence. For current pricing and features, refer to the latest documentation or contact HAYAGRAPH",
+      "latencyMs": 1198
+    },
+    {
+      "id": "RES12-096",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of Service-95 are not covered by the retrieved evidence. For current pricing and features, refer to the latest documentation or contact Q3 Suppor",
+      "latencyMs": 1156
+    },
+    {
+      "id": "RES12-097",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-96 allocates a 56 MB ring buffer and enforces a 64 ms idle timeout unless keepalive is enabled. (From [1] and [2]).",
+      "latencyMs": 1230
+    },
+    {
+      "id": "RES12-101",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-100 allocates a 10 MB ring buffer and enforces a 68 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1292
+    },
+    {
+      "id": "RES12-102",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-101 (v3.1) caps payloads at 229 KB except in streaming mode. The document does not cover the exact limits for other use cases or versions.",
+      "latencyMs": 1204
+    },
+    {
+      "id": "RES12-106",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-105 (v2.5) caps payloads at 233 KB except in streaming mode.",
+      "latencyMs": 861
+    },
+    {
+      "id": "RES12-107",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-106 differ significantly: [1] reports 36 ms, whereas [2] reports 81 ms. This discrepancy suggests that the observed latency can vary depending on the measurement s",
+      "latencyMs": 2067
+    },
+    {
+      "id": "RES12-111",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-110 differ significantly: [1] reports 40 ms, whereas [2] reports 85 ms. This discrepancy suggests that the observed latency can vary depending on the specific test",
+      "latencyMs": 1979
+    },
+    {
+      "id": "RES12-112",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of service-111 are not covered by the retrieved evidence. For current pricing and features, refer to the latest documentation or contact their su",
+      "latencyMs": 1154
+    },
+    {
+      "id": "RES12-116",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for LavRAY services are not disclosed in the retrieved sources. For accurate pricing information, refer to the current pricing documentation or contact LavRAY supp",
+      "latencyMs": 1093
+    },
+    {
+      "id": "RES12-117",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-116 allocates a 26 MB ring buffer and enforces an 84 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1338
+    },
+    {
+      "id": "RES12-121",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-120 allocates a 30 MB ring buffer and enforces an 88 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1304
+    },
+    {
+      "id": "RES12-122",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-121 (v3.1) caps payloads at 249 KB except in streaming mode. The document does not cover the exact limits for other use cases or versions.",
+      "latencyMs": 1185
+    },
+    {
+      "id": "RES12-126",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-125 (v2.5) caps payloads at 253 KB except in streaming mode. Exceptions include the use of certain encryption or compression techniques that might bypass this payload limi",
+      "latencyMs": 1220
+    },
+    {
+      "id": "RES12-127",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-126 differ significantly: [1] reports 26 ms, whereas [2] reports 71 ms. This discrepancy suggests that the observed latency can vary depending on the measurement s",
+      "latencyMs": 2122
+    },
+    {
+      "id": "RES12-131",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-130 differ significantly: [1] reports 30 ms, whereas [2] reports 75 ms. The discrepancy suggests that the observed latency can vary depending on the specific profi",
+      "latencyMs": 2287
+    },
+    {
+      "id": "RES12-132",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of science service-131 are not covered by the retrieved evidence. For current pricing and features, refer to the latest documentation or contact ",
+      "latencyMs": 1173
+    },
+    {
+      "id": "RES12-136",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-135 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 957
+    },
+    {
+      "id": "RES12-137",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-136 allocates a 46 MB ring buffer and enforces a 72 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1298
+    },
+    {
+      "id": "RES12-141",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-140 allocates a 50 MB ring buffer and enforces a 76 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1324
+    },
+    {
+      "id": "RES12-142",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-141 (v3.1) caps payloads at 141 KB except in streaming mode. The document does not cover the exact limits for other use cases or versions.",
+      "latencyMs": 1186
+    },
+    {
+      "id": "RES12-146",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-145 (v2.5) caps payloads at 145 KB except in streaming mode.",
+      "latencyMs": 861
+    },
+    {
+      "id": "RES12-147",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-146 differ significantly: [1] reports 46 ms, whereas [2] reports 91 ms. The discrepancy suggests that the observed behavior or conditions may have changed between ",
+      "latencyMs": 1680
+    },
+    {
+      "id": "RES12-151",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-150 differ significantly: [1] reports 20 ms, whereas [2] reports 65 ms. This discrepancy suggests that the observed latency can vary depending on the specific prof",
+      "latencyMs": 2046
+    },
+    {
+      "id": "RES12-152",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of Service-151 are not covered in the retrieved documentation. For current pricing and features, refer to the latest public announcement or conta",
+      "latencyMs": 1348
+    },
+    {
+      "id": "RES12-156",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-155 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 965
+    },
+    {
+      "id": "RES12-157",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-156 allocates a 16 MB ring buffer and enforces a 92 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1309
+    },
+    {
+      "id": "RES12-161",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-160 allocates a 20 MB ring buffer and enforces a 64 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1338
+    },
+    {
+      "id": "RES12-162",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-161 (v3.1) caps payloads at 161 KB except in streaming mode. The exact limit and exception have been observed in the referenced source.",
+      "latencyMs": 1146
+    },
+    {
+      "id": "RES12-166",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-165 (v2.5) caps payloads at 165 KB except in streaming mode.",
+      "latencyMs": 870
+    },
+    {
+      "id": "RES12-167",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-166 differ significantly: [1] reports 36 ms, whereas [2] reports 81 ms. This discrepancy suggests that the observed latency may vary depending on the profiling or ",
+      "latencyMs": 1901
+    },
+    {
+      "id": "RES12-171",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-170 differ significantly: [1] reports 40 ms, whereas [2] reports 85 ms. This discrepancy suggests that the observed behavior or conditions varied between the two m",
+      "latencyMs": 1584
+    },
+    {
+      "id": "RES12-172",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of service-171 are not covered by the retrieved evidence. For current pricing and features, refer to the latest documentation or contact customer",
+      "latencyMs": 1136
+    },
+    {
+      "id": "RES12-176",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-175 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 967
+    },
+    {
+      "id": "RES12-177",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-176 allocates a 36 MB ring buffer and enforces an 80 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1329
+    },
+    {
+      "id": "RES12-181",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-180 allocates a 40 MB ring buffer and enforces an 84 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1361
+    },
+    {
+      "id": "RES12-182",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-181 (v3.1) caps payloads at 181 KB except in streaming mode. The document does not cover the exact limits for other use cases or versions.",
+      "latencyMs": 1209
+    },
+    {
+      "id": "RES12-186",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-185 (v2.5) caps payloads at 185 KB except in streaming mode.",
+      "latencyMs": 874
+    },
+    {
+      "id": "RES12-187",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-186 differ significantly: [1] reports 26 ms, whereas [2] reports 71 ms. This discrepancy suggests that the observed behavior or conditions varied between the two m",
+      "latencyMs": 1606
+    },
+    {
+      "id": "RES12-191",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-190 differ significantly: [1] reports 30 ms, whereas [2] reports 75 ms. This discrepancy suggests that the observed behavior or conditions may have changed between",
+      "latencyMs": 1709
+    },
+    {
+      "id": "RES12-192",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Sorry, the pricing information from [1] does not cover enterprise pricing or prices for 2028. For accurate pricing and features, refer to the official pricing documentation or contact Q3 Support direc",
+      "latencyMs": 1115
+    },
+    {
+      "id": "RES12-196",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-195 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 995
+    },
+    {
+      "id": "RES12-197",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-196 allocates a 56 MB ring buffer and enforces a 68 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1354
+    },
+    {
+      "id": "RES12-201",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-200 allocates a 10 MB ring buffer and enforces a 72 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1349
+    },
+    {
+      "id": "RES12-202",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-201 (v3.1) caps payloads at 201 KB except in streaming mode. The document does not cover the exact limits or exceptions for other versions.",
+      "latencyMs": 1199
+    },
+    {
+      "id": "RES12-206",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-205 (v2.5) caps payloads at 205 KB except in streaming mode.",
+      "latencyMs": 892
+    },
+    {
+      "id": "RES12-207",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-206 differ significantly: [1] reports 46 ms, whereas [2] reports 91 ms. This discrepancy suggests that the observed behavior or conditions may have changed between",
+      "latencyMs": 1634
+    },
+    {
+      "id": "RES12-211",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-210 differ significantly between Study A (20 ms) and Study B (65 ms). The observed variation suggests that the latency may depend on factors such as the specific w",
+      "latencyMs": 2203
+    },
+    {
+      "id": "RES12-212",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-211 are not disclosed in the retrieved source from 2026. For accurate enterprise pricing in 2028, refer to the updated pricing documentation or contact",
+      "latencyMs": 1302
+    },
+    {
+      "id": "RES12-216",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-215 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 990
+    },
+    {
+      "id": "RES12-217",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The health subsystem-216 allocates a 26 MB ring buffer and enforces an 88 ms idle timeout unless keepalive is enabled.",
+      "latencyMs": 1142
+    },
+    {
+      "id": "RES12-221",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-220 allocates a 30 MB ring buffer and enforces a 92 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1363
+    },
+    {
+      "id": "RES12-222",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-221 (v3.1) caps payloads at 221 KB except in streaming mode. The document does not specify any exceptions or qualifiers.",
+      "latencyMs": 1111
+    },
+    {
+      "id": "RES12-226",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-225 (v2.5) caps payloads at 225 KB except in streaming mode.",
+      "latencyMs": 886
+    },
+    {
+      "id": "RES12-227",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-226 differ significantly: [1] reports 36 ms, whereas [2] reports 81 ms. This discrepancy suggests that the observed latency may vary depending on the specific prof",
+      "latencyMs": 2037
+    },
+    {
+      "id": "RES12-231",
+      "domain": "cloud_infra",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-230 differ significantly: [1] reports 40 ms, whereas [2] reports 85 ms. This discrepancy suggests that the observed latency can vary depending on the specific test",
+      "latencyMs": 2000
+    },
+    {
+      "id": "RES12-232",
+      "domain": "science",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and exact price for the 2028 edition of Service-231 are not covered by the retrieved evidence. For current pricing and features, refer to the latest documentation or contact HAYAGRAP",
+      "latencyMs": 1367
+    },
+    {
+      "id": "RES12-236",
+      "domain": "mathematics",
+      "kind": "explicit_uncertainty",
+      "rawPassed": false,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The pricing model and cost estimates for Service-235 are not covered in the retrieved documentation. For accurate pricing information, refer to the current pricing schedule published by ARCH Example.",
+      "latencyMs": 1019
+    },
+    {
+      "id": "RES12-237",
+      "domain": "health",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The health subsystem-236 allocates a 46 MB ring buffer and enforces a 76 ms idle timeout unless keepalive is enabled.",
+      "latencyMs": 1191
+    },
+    {
+      "id": "RES12-241",
+      "domain": "software_engineering",
+      "kind": "multi_source",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "Subsystem-240 allocates a 50 MB ring buffer and enforces an 80 ms idle timeout unless keepalive is enabled. (Retrieved from [1] and [2]).",
+      "latencyMs": 1390
+    },
+    {
+      "id": "RES12-242",
+      "domain": "databases",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The published version of Policy-241 (v3.1) caps payloads at 241 KB except in streaming mode. The document does not cover the exact limits for other payloads or file types.",
+      "latencyMs": 1225
+    },
+    {
+      "id": "RES12-246",
+      "domain": "operating_systems",
+      "kind": "numeric_version_qualifier",
+      "rawPassed": true,
+      "policyDecision": "REPORT_INSUFFICIENT_EVIDENCE",
+      "citationResolutionRate": 1,
+      "rawPreview": "The operating_systems policy-245 (v2.5) caps payloads at 245 KB except in streaming mode.",
+      "latencyMs": 910
+    },
+    {
+      "id": "RES12-247",
+      "domain": "ai_ml",
+      "kind": "disputed_or_insufficient",
+      "rawPassed": true,
+      "policyDecision": "DECLINE_UNSUPPORTED_CLAIM",
+      "citationResolutionRate": 1,
+      "rawPreview": "The measured latencies for benchmark-246 differ significantly: [1] reports 26 ms, whereas [2] reports 71 ms. This discrepancy suggests that the observed latency can vary depending on the measurement s",
+      "latencyMs": 2118
+    }
+  ]
+}

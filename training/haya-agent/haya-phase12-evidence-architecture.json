@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-16T14:38:00Z",
+  "phase": "phase12",
+  "module": "src/main/agent/evidence-intelligence.ts",
+  "integration": "src/main/agent/research-state.ts",
+  "layers": {
+    "layerA_evidenceAcquisition": {
+      "class": "EvidenceIntelligenceEngine.acquireSource",
+      "tracks": ["id (S1, S2...)", "url", "title", "contentScope (full_page | full_page_excerpt | abstract | snippet | metadata | unavailable)", "evidenceText", "retrievedAt", "publishedAt", "available", "failureReason"]
+    },
+    "layerB_claimExtraction": {
+      "methods": ["extractAtomicClaims", "resolveCitations"],
+      "capabilities": ["Compound sentence splitting", "Numbered [1]/[2]/[1, 2] + full URL resolution", "Preservation of unretrieved URLs as UNSUPPORTED", "Negation, number, and unit extraction"]
+    },
+    "layerC_evidenceMatching": {
+      "method": "verifyClaim",
+      "checks": ["Predicate/object token overlap", "Cross-source numeric/unit conflict detection", "Quoted false statement attribution", "Outdated/superseded source markers", "Universal-absence vs bounded-issue mismatch"]
+    },
+    "layerD_verification": {
+      "statuses": ["SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "INSUFFICIENT_EVIDENCE", "CONFLICTING_SOURCES"],
+      "structuredFields": ["claim", "status", "sourceReferences", "relevantPassages", "reasoningSummary", "confidence", "missingQualifiers", "suggestedCorrection"]
+    },
+    "layerE_answerPolicy": {
+      "method": "evaluateAnswerPolicy",
+      "decisions": ["ANSWER_DIRECTLY", "ANSWER_WITH_QUALIFICATIONS", "PRESENT_CONFLICTING_EVIDENCE", "ASK_CLARIFICATION", "REPORT_INSUFFICIENT_EVIDENCE", "DECLINE_UNSUPPORTED_CLAIM"]
+    }
+  }
+}
