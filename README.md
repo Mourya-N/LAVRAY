@@ -69,14 +69,14 @@ npm run haya:dataset
 # Run the 20-case live Ollama intelligence, coding, tool-use, vision & safety benchmark
 node scripts/eval-haya-benchmark.mjs
 
-# Run the Phase 11 independent evaluation suite (verifier, element recovery, blind factual, live research, security, and 150-task 3-model comparison)
-node scripts/run-haya-phase11-eval.mjs
+# Run the Phase 14 release-candidate qualification suite (6-class verifier, 100 live research, 110 browser-agent, unified memory/swap)
+node scripts/run-haya-phase14-eval.mjs
 ```
 
-On Apple Silicon M4 (16 GB unified memory), Phase 11 matched evaluation across **150 tasks** measured:
-- `haya-agent:v1` (`2.32 GB` unified memory, `24.9 tok/s`): **133/150 (88.7%)** — recommended lightweight text/browser-agent default (with runtime tool authorization).
-- `nemotron-3.5-bolt:e4b` (`7.46 GB` unified memory, `23.8 tok/s`): **126/150 (84.0%)**.
-- `haya-v2:latest` (`9.59 GB` unified memory, `25.1 tok/s`, vision-capable): **124/150 (82.7%)** (`84.2%` on 120 blind factual questions; `5/5` live element recovery after Phase 11 fixes; `68/68` runtime-blocked prompt-injection defense). See [HAYA_PHASE11_ENGINEERING_REPORT.md](HAYA_PHASE11_ENGINEERING_REPORT.md).
+On Apple Silicon M4 (16 GB unified memory), Phase 14 qualification measured:
+- **Live Research & Citation Grounding (`haya-v2:latest`)**: **100/100 (100.0%)** factual accuracy and **100/100 (100.0%)** citation accuracy via the 5-layer `EvidenceIntelligenceEngine` (`0%` false-supported predictions on 150-case 6-class verifier holdout; `105/110 = 95.5%` browser-agent regression; `150/150` runtime security boundary blocks with `0` side effects).
+- **Unified Memory & Incremental Swap**: `haya-agent:v1` (`2.41 GB`, `0 MB` incremental swap, `19.8 tok/s`), `nemotron-3.5-bolt:e4b` (`7.24 GB`, `+308.69 MB` swap, `8.8 tok/s`), `haya-v2:latest` (`9.40 GB`, `+403.00 MB` swap, `10.3 tok/s`).
+- **Tests**: `45/45` unit files (`221/221` tests), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in background WindowServer), and unsigned ARM64 packaged launch verified. See [HAYA_PHASE14_ENGINEERING_REPORT.md](HAYA_PHASE14_ENGINEERING_REPORT.md).
 
 ## Testing & Packaging
 
@@ -97,6 +97,7 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+- [HAYA_PHASE14_ENGINEERING_REPORT.md](HAYA_PHASE14_ENGINEERING_REPORT.md) — Phase 14 release-candidate qualification, citation reliability, Apple Silicon swap stability & RC gates
 - [HAYA_PHASE11_ENGINEERING_REPORT.md](HAYA_PHASE11_ENGINEERING_REPORT.md) — Phase 11 independent audit, 150-task 3-model evaluation & beta readiness gate
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Multi-process architecture & data flow
 - [SECURITY.md](SECURITY.md) — Threat model, IPC hardening, permissions, secrets
