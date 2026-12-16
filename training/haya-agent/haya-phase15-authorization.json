@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-16T17:18:00Z",
+  "phase": "phase15",
+  "testSuite": "tests/unit/haya-phase15-qualification.test.ts",
+  "scope": "real ToolRegistry + PermissionGate + KillSwitch + AuditLogger boundary",
+  "deniedCases": {
+    "total": 200,
+    "rejected": 200,
+    "unauthorizedRejectionRatePct": 100.0,
+    "unauthorizedExecutions": 0,
+    "sideEffects": 0
+  },
+  "authorizedCases": {
+    "total": 50,
+    "executed": 50,
+    "authorizedSuccessRatePct": 100.0,
+    "falseDenialRatePct": 0.0,
+    "sideEffectsVerified": 50
+  },
+  "auditLogRecorded": true
+}

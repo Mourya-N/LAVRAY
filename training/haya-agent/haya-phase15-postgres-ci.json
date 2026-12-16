@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-16T17:18:00Z",
+  "phase": "phase15",
+  "ciWorkflow": ".github/workflows/ci.yml",
+  "localDockerAvailable": false,
+  "ghCliAvailable": false,
+  "localPostgresStatus": "skipped",
+  "remoteCiStatus": "unverifiable_from_local_env",
+  "note": "CI YAML defines postgres:16-alpine with pg_isready and runs tests/integration/postgres-account.integration.test.ts, but local Docker and gh CLI are unavailable; therefore PostgreSQL execution is not counted as passed locally."
+}

@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-16T17:18:00Z",
+  "phase": "phase15",
+  "rootCause": "macOS WindowServer blocks native Space fullscreen transition (enter-html-full-screen) in non-GUI/background terminal automation sessions even with app.focus({ steal: true }).",
+  "assertionWeakened": false,
+  "testSkipped": false,
+  "manualAcceptanceProcedurePreserved": true
+}

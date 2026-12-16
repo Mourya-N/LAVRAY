@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-16T17:18:00Z",
+  "phase": "phase15",
+  "arch": "arm64",
+  "packageDir": "release/mac-arm64",
+  "developerIdIdentitiesFound": 0,
+  "signed": false,
+  "notarized": false,
+  "externalRequirement": "Apple Developer ID Application certificate + xcrun notarytool credentials"
+}

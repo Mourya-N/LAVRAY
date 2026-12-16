@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-16T17:12:00Z",
+  "phase": "phase15",
+  "branch": "main",
+  "baselineCommit": "49fc7d5bd44a6ffba853abd792545e62ac481af2",
+  "workingTreeCleanAtStart": true,
+  "environment": {
+    "arch": "arm64",
+    "diskRootAvailable": "8.4Gi",
+    "swapUsage": "total = 5120.00M used = 3351.12M free = 1768.88M (encrypted)",
+    "dockerRunning": false,
+    "signingIdentitiesFound": 0,
+    "ollamaEndpoint": "http://127.0.0.1:11434"
+  },
+  "models": [
+    { "name": "haya-v2:latest", "id": "8e35e1e3e52a", "size": "9.5 GB" },
+    { "name": "gemma4:e4b", "id": "eb2177adf764", "size": "9.5 GB" },
+    { "name": "nemotron-3.5-bolt:e4b", "id": "fe4af3f5907b", "size": "7.2 GB" },
+    { "name": "haya-agent:v1", "id": "86d474b45216", "size": "1.9 GB" }
+  ],
+  "phase14FiveBrowserFailuresDiagnosis": {
+    "ids": ["BA12-009", "BA12-019", "BA12-029", "BA12-039", "BA12-049"],
+    "category": "history_and_bookmark",
+    "rootCause": "Test environment omission: scripts/run-haya-phase14-eval.mjs omitted search_history from its TOOLS array, whereas production registerAllBrowserTools() and Phase 13 eval include search_history."
+  }
+}

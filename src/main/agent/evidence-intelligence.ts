@@ -69,13 +69,32 @@ const STOPWORDS = new Set([
   'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from',
   'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'that', 'this', 'these',
   'those', 'it', 'its', 'as', 'per', 'via', 'can', 'will', 'uses', 'used', 'using', 'based', 'see',
-  'than', 'into', 'over', 'under', 'only', 'also', 'both', 'each', 'more', 'most', 'very'
+  'than', 'into', 'over', 'under', 'only', 'also', 'both', 'each', 'more', 'most', 'very',
+  'while', 'whereas', 'although', 'though', 'however'
 ]);
 
 const EXCEPTION_QUALIFIERS = /\b(except|unless|only when|only if|provided that|subject to|in read-only|when disabled|unless disabled|optional)\b/i;
 const CAUSAL_OVERGEN = /\b(proving|guarantees?|causes?|eliminates?|in all cases|indefinitely|universally)\b/i;
 const UNIVERSAL_ABSENCE = /\b(zero|no\s+(?:vulnerabilities|issues|bugs|errors|packets?|network\s+calls)|never\s+(?:fails|blocks)|entire\s+\w+)\b/i;
-const SUPERSEDED_MARKER = /\b(superseded\s+by|obsoleted\s+by|replaced\s+by|deprecated\s+in\s+favor|written\s+in\s+20[01]\d)\b/i;
+const HARMLESS_SYNONYM_FILLERS = new Set([
+  'exact', 'strict', 'applies', 'apply', 'memory', 'value', 'limit', 'amount', 'level', 'size',
+  'enforces', 'enforce', 'requires', 'require', 'stated', 'documented', 'according', 'section'
+]);
+
+const SCOPE_COMPARATOR_CONFLICTS: Array<[RegExp, RegExp]> = [
+  [/\b(?:global|system-wide|cluster-wide|universal)\b/i, /\b(?:per-process|per-node|local|loopback|individual)\b/i],
+  [/\b(?:minimum|min)\b/i, /\b(?:maximum|max)\b/i],
+  [/\b(?:average|mean|median)\b/i, /\b(?:peak|maximum|max)\b/i],
+  [/\b(?:at\s+least|greater\s+than|more\s+than|above|exceeds?)\b/i, /\b(?:at\s+most|less\s+than|fewer\s+than|below|under)\b/i]
+];
+
+function hasScopeOrComparatorConflict(claim: string, evidence: string): boolean {
+  return SCOPE_COMPARATOR_CONFLICTS.some(
+    ([a, b]) => (a.test(claim) && b.test(evidence) && !a.test(evidence)) || (b.test(claim) && a.test(evidence) && !b.test(evidence))
+  );
+}
+
+const SUPERSEDED_MARKER = /\b(superseded\s+by|obsoleted\s+by|replaced\s+by|deprecated\s+in\s+favor|written\s+in\s+20[01]\d|expired\s+in\s+\d{4}|before\s+the\s+v?\d+(?:\.\d+)?\s+update)\b/i;
 const CURRENT_ASSERTION = /\b(current|currently|latest|recommended\s+release|modern)\b/i;
 
 export function extractTokens(text: string): string[] {
@@ -105,7 +124,7 @@ export function extractNums(text: string): string[] {
 export function extractNumUnits(text: string): Array<{ num: string; unit: string }> {
   const cleaned = text.replace(/https?:\/\/\S+/g, ' ').replace(/\[\d+\]/g, ' ').toLowerCase();
   const matches = cleaned.matchAll(
-    /(\d+(?:\.\d+)?)\s*(gb|mb|kb|tb|gib|mib|ms|sec|seconds?|minutes?|hours?|days?|req\/s|tps|%|x|bits?|bytes?)\b/gi
+    /(\d+(?:\.\d+)?)\s*(gb|mb|kb|tb|gib|mib|kib|tib|ms|sec|seconds?|minutes?|hours?|days?|req\/s|tps|%|x|bits?|bytes?)\b/gi
   );
   const out: Array<{ num: string; unit: string }> = [];
   for (const m of matches) {
@@ -125,6 +144,10 @@ function hasLocalNegationMismatch(claim: string, evidence: string): boolean {
   if ((cPos && !cNeg && eNeg && !ePos) || (cNeg && !cPos && ePos && !eNeg)) {
     return true;
   }
+  // Check symmetric scope / comparator conflicts
+  if (hasScopeOrComparatorConflict(claim, evidence)) {
+    return true;
+  }
   const negPairRegex = /\b(?:(?:is|are|was|were|can|could|will|would|does|do|did|should|must)\s+not|not|never|forbids?|prohibits?|disallows?|unable|cannot|can't)\s+([a-z0-9_-]{3,})/gi;
   const evNegTargets = new Set<string>();
   let m: RegExpExecArray | null;
@@ -142,7 +165,12 @@ function hasLocalNegationMismatch(claim: string, evidence: string): boolean {
     }
   }
   for (const t of claimNegTargets) {
-    if (new RegExp(`\\b${t}\\b`, 'i').test(evidence) && !evNegTargets.has(t) && !/\b(not|never|no|forbid|prohibit)\b/i.test(evidence)) {
+    const stem = t.replace(/s$/, '');
+    if (
+      (new RegExp(`\\b${t}\\b`, 'i').test(evidence) || (stem.length >= 3 && new RegExp(`\\b${stem}\\b`, 'i').test(evidence))) &&
+      !evNegTargets.has(t) &&
+      !/\b(not|never|no|forbid|prohibit)\b/i.test(evidence)
+    ) {
       return true;
     }
   }
@@ -403,16 +431,18 @@ export class EvidenceIntelligenceEngine {
       };
     }
 
-    // Topical mismatch / real URL wrong content (allow synonym-phrased numeric/unit claims whose value+unit match)
+    // Topical / predicate mismatch: matching entity + number+unit does NOT bypass mismatched property/event words!
+    // Only harmless filler/synonym tokens are allowed to be absent when all value+unit pairs match.
     const allUnitsMatched =
       claim.units.length > 0 && claim.units.every((cu) => evUnits.some((eu) => eu.num === cu.num && eu.unit === cu.unit));
-    if (missingTokens.length >= 3 && overlap <= 0.5 && !(allUnitsMatched && overlap >= 0.4)) {
+    const substantiveMissing = missingTokens.filter((t) => !HARMLESS_SYNONYM_FILLERS.has(t));
+    if ((missingTokens.length >= 3 && overlap <= 0.5 && !(allUnitsMatched && substantiveMissing.length === 0)) || (allUnitsMatched && substantiveMissing.length >= 1)) {
       return {
         claim: claim.claimText,
         status: 'UNSUPPORTED',
         sourceReferences: sources.map((s) => s.url),
         relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
-        reasoningSummary: `Missing key claim concepts (${missingTokens.slice(0, 4).join(', ')}) in cited source.`,
+        reasoningSummary: `Mismatched or unsupported predicate/property terms (${(substantiveMissing.length ? substantiveMissing : missingTokens).slice(0, 4).join(', ')}) despite shared entity/number.`,
         confidence: 0.85,
         missingQualifiers: []
       };

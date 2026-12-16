@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-16T17:18:00Z",
+  "phase": "phase15",
+  "inspectedUI": [
+    "src/renderer/components/AgentPanel.tsx",
+    "src/renderer/components/ConfirmationDialog.tsx",
+    "src/renderer/components/HitlBanner.tsx",
+    "src/main/agent/orchestrator.ts",
+    "src/main/agent/model-router.ts"
+  ],
+  "transparencyVerified": {
+    "activeModelVisible": true,
+    "fallbackWarningVisible": true,
+    "permissionAndDeniedStatesVisible": true,
+    "evidenceAndCitationAuditCaveatsDisclosed": true,
+    "loadingCancelEmptyRecoveryStatesPresent": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-16T17:18:00Z",
+  "phase": "phase15",
+  "routerFile": "src/main/agent/model-router.ts",
+  "thresholdEvaluated": "< 3.5 GiB free unified memory",
+  "justification": "haya-v2:latest (~9.40 GB) and nemotron-3.5-bolt:e4b (~7.24 GB) leave tight headroom on 16 GB Apple Silicon when Electron + macOS + browser tabs are active; < 3.5 GiB free triggers explicit warning or policy-approved fallback to haya-agent:v1 (~2.41 GB, 0 MB incremental swap).",
+  "guarantees": [
+    "Warning emitted before fallback",
+    "Fallback occurs only when allowMemoryFallback=true",
+    "User-selected models respected",
+    "No silent downloads",
+    "Runtime authorization remains mandatory for all models"
+  ]
+}

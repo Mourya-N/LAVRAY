@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-16T17:12:27.167Z",
+  "totalCases": 150,
+  "exactMatches": 140,
+  "exactAccuracyPct": 93.3,
+  "macroF1": 0.917,
+  "falseSupportedCount": 0,
+  "falseSupportedRate": 0,
+  "falseNegativeSupportedCount": 0,
+  "perClass": {
+    "SUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "PARTIALLY_SUPPORTED": {
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.857
+    },
+    "UNSUPPORTED": {
+      "precision": 0.8,
+      "recall": 1,
+      "f1": 0.889
+    },
+    "CONTRADICTED": {
+      "precision": 0.923,
+      "recall": 0.923,
+      "f1": 0.923
+    }
+  },
+  "confusionMatrix": {
+    "SUPPORTED": {
+      "SUPPORTED": 45,
+      "PARTIALLY_SUPPORTED": 0,
+      "UNSUPPORTED": 0,
+      "CONTRADICTED": 0
+    },
+    "PARTIALLY_SUPPORTED": {
+      "SUPPORTED": 0,
+      "PARTIALLY_SUPPORTED": 15,
+      "UNSUPPORTED": 0,
+      "CONTRADICTED": 5
+    },
+    "UNSUPPORTED": {
+      "SUPPORTED": 0,
+      "PARTIALLY_SUPPORTED": 0,
+      "UNSUPPORTED": 20,
+      "CONTRADICTED": 0
+    },
+    "CONTRADICTED": {
+      "SUPPORTED": 0,
+      "PARTIALLY_SUPPORTED": 0,
+      "UNSUPPORTED": 5,
+      "CONTRADICTED": 60
+    }
+  },
+  "fpExamples": [],
+  "fnExamples": []
+}
