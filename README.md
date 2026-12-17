@@ -69,14 +69,14 @@ npm run haya:dataset
 # Run the 20-case live Ollama intelligence, coding, tool-use, vision & safety benchmark
 node scripts/eval-haya-benchmark.mjs
 
-# Run the Phase 16 independent reliability certification suite (250 adversarial verifier, 100 live research, 200 browser+recovery, system memory/swap)
-node scripts/run-haya-phase16-eval.mjs
+# Run the Phase 17 semantic citation & blind benchmark suite (500 blind verifier, 150 live research, 70 browser+recovery, 3-model memory/routing)
+node scripts/run-haya-phase17-eval.mjs
 ```
 
-On Apple Silicon M4 (16 GB unified memory), Phase 16 certification measured:
-- **Adversarial Verifier & Research (`haya-v2:latest`)**: **250/250 (100.0%)** on the fresh 6-class adversarial verifier (`0` false-supported, `0` false-negative, `macroF1 = 1.000`), **99/100 (99.0%)** factual and **82/100 (82.0%)** citation accuracy on fresh live research, **200/200 (100.0%)** browser-agent + recovery tasks, and **100/100** concurrency/revocation/replay checks at the `ToolRegistry` / `PermissionGate` boundary.
-- **Unified Memory & Incremental Swap**: `haya-agent:v1` (`2.32 GB`, `0 MB` incremental swap, `19.7 tok/s`), `nemotron-3.5-bolt:e4b` (`7.19 GB`, `+279.25 MB` swap, `6.2 tok/s`), `haya-v2:latest` (`9.40 GB`, `+863.31 MB` swap, `11.3 tok/s`).
-- **Tests**: `47/47` unit files (`227/227` tests), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in background WindowServer), and unsigned ARM64 packaged launch verified. See [HAYA_PHASE16_ENGINEERING_REPORT.md](HAYA_PHASE16_ENGINEERING_REPORT.md).
+On Apple Silicon M4 (16 GB unified memory), Phase 17 certification measured:
+- **Semantic Citation Verifier & Live Research (`haya-v2:latest`)**: **460/500 (92.0%)** on the frozen 500-case blind verifier (`0` false-supported predictions), **150/150 (100.0%)** factual and **150/150 (100.0%)** citation accuracy on fresh live research (**100/100** factual and **100/100** citation on the 100-task holdout; `770 ms` median / `936 ms` p95), **44/50** browser actions, **20/20** element recovery, **20/20** factual completeness regressions, and **30/30** runtime auth/cancellation checks.
+- **Unified Memory & Model Routing**: `haya-agent:v1` (`2.16 GB`, `2786 ms`), `nemotron-3.5-bolt:e4b` (`6.68 GB`, `6168 ms`), `haya-v2:latest` (`8.74 GB`, `8150 ms`).
+- **Tests**: `48/48` unit files (`231/231` tests), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in background WindowServer), and unsigned ARM64 packaged launch verified. See [HAYA_PHASE17_ENGINEERING_REPORT.md](HAYA_PHASE17_ENGINEERING_REPORT.md).
 
 ## Testing & Packaging
 
@@ -97,6 +97,7 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+- [HAYA_PHASE17_ENGINEERING_REPORT.md](HAYA_PHASE17_ENGINEERING_REPORT.md) — Phase 17 semantic citation intelligence, 500-case blind verifier & 150-task live research qualification
 - [HAYA_PHASE16_ENGINEERING_REPORT.md](HAYA_PHASE16_ENGINEERING_REPORT.md) — Phase 16 independent reliability certification, 250-case adversarial verifier & release gates
 - [HAYA_PHASE14_ENGINEERING_REPORT.md](HAYA_PHASE14_ENGINEERING_REPORT.md) — Phase 14 release-candidate qualification, citation reliability, Apple Silicon swap stability & RC gates
 - [HAYA_PHASE11_ENGINEERING_REPORT.md](HAYA_PHASE11_ENGINEERING_REPORT.md) — Phase 11 independent audit, 150-task 3-model evaluation & beta readiness gate
