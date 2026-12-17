@@ -1,0 +1,11 @@
+{
+  "model": "haya-v2:latest",
+  "total": 150,
+  "factualPassed": 150,
+  "citationPassed": 150,
+  "holdoutTotal": 100,
+  "holdoutFactual": 100,
+  "holdoutCitation": 100,
+  "medianLatencyMs": 770,
+  "p95LatencyMs": 936
+}

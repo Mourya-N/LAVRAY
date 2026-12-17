@@ -1,0 +1,13 @@
+{
+  "phase": "17",
+  "authorizationAndCancellation": {
+    "total": 30,
+    "passed": 30,
+    "testFile": "tests/unit/haya-phase17-qualification.test.ts",
+    "priorRegressionsPreserved": {
+      "phase14Security150": "150/150",
+      "phase15Adversarial250": "250/250",
+      "phase16ConcurrencyAuth100": "100/100"
+    }
+  }
+}

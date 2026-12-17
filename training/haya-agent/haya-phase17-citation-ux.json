@@ -1,0 +1,8 @@
+{
+  "phase": "17",
+  "citationUx": {
+    "inlineCitationFormat": "[n] and resolved URLs",
+    "markdownEscapedIdentifiers": "Normalized via Layer 1 (\\_ -> _) so UI/markdown formatting never triggers false citation rejections",
+    "exceptionQualifiers": "Preserved via Layer 2 equivalence ('with the exception being|of' <-> 'except for') and surfaced in missingQualifiers when omitted"
+  }
+}

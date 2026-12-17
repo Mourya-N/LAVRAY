@@ -1,0 +1,22 @@
+{
+  "phase": "17",
+  "stage": "baseline",
+  "commit": "c86a90c66006136665f8ab382fcbc12180eb674e",
+  "branch": "main",
+  "workingTreeClean": true,
+  "environment": {
+    "diskAvailable": "9.7Gi",
+    "swap": "total = 2048.00M used = 738.69M free = 1309.31M",
+    "dockerAvailable": false,
+    "signingIdentities": "0 valid identities found",
+    "ollamaStatus": "running (127.0.0.1:11434, Apple M4 total=11.8 GiB)"
+  },
+  "phase16Reproduction": {
+    "adversarialVerifier250": "250/250",
+    "liveResearchBaseline": {
+      "factual": "99/100",
+      "citation": "82/100",
+      "totalFailures": 19
+    }
+  }
+}

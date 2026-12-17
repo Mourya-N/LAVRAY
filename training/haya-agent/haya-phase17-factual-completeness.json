@@ -1,0 +1,11 @@
+{
+  "phase": "17",
+  "targetDefect": "RES16-001",
+  "description": "Model output omitted transport protocol 'QUIC' when summarizing 'Proxy-0 listens on UDP port 8400 using QUIC.'",
+  "remediation": "Updated system completeness instruction to explicitly retain all protocols (QUIC, TCP, UDP), port numbers, numeric values, units, and exceptions/conditions.",
+  "regressionSuite": {
+    "total": 20,
+    "passed": 20,
+    "testFile": "tests/unit/haya-phase17-qualification.test.ts"
+  }
+}

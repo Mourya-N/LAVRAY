@@ -1,0 +1,245 @@
+{
+  "totalFailures": 40,
+  "failures": [
+    {
+      "id": "VER17-006",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-021",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-031",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-046",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-056",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-071",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-081",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-096",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-106",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-121",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-131",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-146",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-156",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-171",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-181",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-196",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-206",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-221",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-231",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-246",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-256",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-271",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-281",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-296",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-306",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-321",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-331",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-346",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-356",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-371",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-381",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-396",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-406",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-421",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-431",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-446",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-456",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-471",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    },
+    {
+      "id": "VER17-481",
+      "category": "harmless_synonym_paraphrase",
+      "expected": "SUPPORTED",
+      "actual": "PARTIALLY_SUPPORTED"
+    },
+    {
+      "id": "VER17-496",
+      "category": "partial_compound_metric",
+      "expected": "PARTIALLY_SUPPORTED",
+      "actual": "CONTRADICTED"
+    }
+  ]
+}

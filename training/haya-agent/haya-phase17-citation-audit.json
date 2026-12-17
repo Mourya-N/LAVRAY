@@ -1,0 +1,1356 @@
+{
+  "total": 150,
+  "falseSupportedClaims": 0,
+  "entries": [
+    {
+      "id": "RES17-001",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-002",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-003",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-004",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-005",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-006",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-007",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-008",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-009",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-010",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-011",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-012",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-013",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-014",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-015",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-016",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-017",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-018",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-019",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-020",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-021",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-022",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-023",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-024",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-025",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-026",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-027",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-028",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-029",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-030",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-031",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-032",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-033",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-034",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-035",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-036",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-037",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-038",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-039",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-040",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-041",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-042",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-043",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-044",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-045",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-046",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-047",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-048",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-049",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-050",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-051",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-052",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-053",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-054",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-055",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-056",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-057",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-058",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-059",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-060",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-061",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-062",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-063",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-064",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-065",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-066",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-067",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-068",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-069",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-070",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-071",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-072",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-073",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-074",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-075",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-076",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-077",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-078",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-079",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-080",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-081",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-082",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-083",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-084",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-085",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-086",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-087",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-088",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-089",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-090",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-091",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-092",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-093",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-094",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-095",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-096",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-097",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-098",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-099",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-100",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-101",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-102",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-103",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-104",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-105",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-106",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-107",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-108",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-109",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-110",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-111",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-112",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-113",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-114",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-115",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-116",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-117",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-118",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-119",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-120",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-121",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-122",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-123",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-124",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-125",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-126",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-127",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-128",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-129",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-130",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-131",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-132",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-133",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-134",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-135",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-136",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-137",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-138",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-139",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-140",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-141",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-142",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-143",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-144",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-145",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-146",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-147",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-148",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-149",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 1,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    },
+    {
+      "id": "RES17-150",
+      "factualOk": true,
+      "citationOk": true,
+      "decision": "ANSWER_DIRECTLY",
+      "supportedCount": 2,
+      "unsupportedCount": 0,
+      "contradictedCount": 0
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "phase": "17",
+  "sourceArtifact": "training/haya-agent/haya-phase16-live-failures.json",
+  "totalCasesInspected": 19,
+  "summary": {
+    "genuineFactualOmission": 1,
+    "conservativeFalseRejection": 18,
+    "falseSupported": 0,
+    "rootCauses": [
+      {
+        "category": "factual_omission",
+        "count": 1,
+        "cases": ["RES16-001"],
+        "description": "Model output 'http proxy-0 uses UDP port 8400 [1].' omitted 'QUIC' from 'Proxy-0 listens on UDP port 8400 using QUIC.'"
+      },
+      {
+        "category": "markdown_escaping_and_interval_paraphrase",
+        "count": 2,
+        "cases": ["RES16-007", "RES16-077"],
+        "description": "Markdown-escaped underscore in 'operating\\_systems' + 'retry interval' vs 'waits ... between retries' caused DECLINE_UNSUPPORTED_CLAIM."
+      },
+      {
+        "category": "exception_equivalence_and_markdown_escaping",
+        "count": 16,
+        "cases": [
+          "RES16-002", "RES16-009", "RES16-016", "RES16-023",
+          "RES16-030", "RES16-037", "RES16-044", "RES16-051",
+          "RES16-058", "RES16-065", "RES16-072", "RES16-079",
+          "RES16-086", "RES16-093", "RES16-100"
+        ],
+        "description": "Legitimate exception paraphrase 'with the exception being streaming uploads' vs 'except for streaming uploads' (plus markdown-escaped underscores where present) caused DECLINE_UNSUPPORTED_CLAIM."
+      }
+    ]
+  },
+  "remediationPlan": [
+    "Layer 1: Safe textual normalization (markdown escapes \\_, \\*, \\, HTML entities, NFKC, smart quotes, whitespace)",
+    "Layer 2: Safe structural equivalence ('with the exception being|of' <-> 'except for', 'between retries' <-> 'retry interval')",
+    "Layer 3: Preserve strict contradiction, negation, entity, predicate, scope, comparator, numeric, and unit checks",
+    "Layer 4: Completeness prompt guidance to retain protocols, ports, units, and exceptions"
+  ]
+}

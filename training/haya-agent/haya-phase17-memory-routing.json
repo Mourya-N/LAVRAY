@@ -1,0 +1,28 @@
+{
+  "models": [
+    {
+      "model": "haya-agent:v1",
+      "latencyMs": 2786,
+      "tokens": 16,
+      "memGB": 2.16,
+      "swapAfter": "total = 6144.00M  used = 5281.00M  free = 863.00M  (encrypted)",
+      "accurate": true
+    },
+    {
+      "model": "nemotron-3.5-bolt:e4b",
+      "latencyMs": 6168,
+      "tokens": 13,
+      "memGB": 6.68,
+      "swapAfter": "total = 6144.00M  used = 5656.12M  free = 487.88M  (encrypted)",
+      "accurate": true
+    },
+    {
+      "model": "haya-v2:latest",
+      "latencyMs": 8150,
+      "tokens": 17,
+      "memGB": 8.74,
+      "swapAfter": "total = 7168.00M  used = 6028.12M  free = 1139.88M  (encrypted)",
+      "accurate": true
+    }
+  ]
+}

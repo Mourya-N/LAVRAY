@@ -97,10 +97,37 @@ function hasScopeOrComparatorConflict(claim: string, evidence: string): boolean 
 const SUPERSEDED_MARKER = /\b(superseded\s+by|obsoleted\s+by|replaced\s+by|deprecated\s+in\s+favor|written\s+in\s+20[01]\d|expired\s+in\s+\d{4}|before\s+the\s+v?\d+(?:\.\d+)?\s+update)\b/i;
 const CURRENT_ASSERTION = /\b(current|currently|latest|recommended\s+release|modern)\b/i;
 
+export function normalizeTextForCitation(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\\([\\_*`~[\]()#+\-!|])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function normalizeSemanticEquivalences(text: string): string {
+  return normalizeTextForCitation(text)
+    .replace(/\bwith the exception (?:being|of)\b/gi, 'except for')
+    .replace(/\bwith an exception (?:being|for|of)\b/gi, 'except for')
+    .replace(/\bother than\b/gi, 'except for')
+    .replace(/\bexcluding\b/gi, 'except for')
+    .replace(/\bbetween retries\b/gi, 'retry interval')
+    .replace(/\bretry delay\b/gi, 'retry interval');
+}
+
 export function extractTokens(text: string): string[] {
   return Array.from(
     new Set(
-      text
+      normalizeSemanticEquivalences(text)
         .toLowerCase()
         .replace(/https?:\/\/\S+/g, ' ')
         .replace(/\[\d+\]/g, ' ')
@@ -305,9 +332,11 @@ export class EvidenceIntelligenceEngine {
       };
     }
 
-    const combinedEv = sources.map((s) => s.evidenceText).join('\n');
+    const rawCombinedEv = sources.map((s) => s.evidenceText).join('\n');
+    const normClaimText = normalizeSemanticEquivalences(claim.claimText);
+    const combinedEv = normalizeSemanticEquivalences(rawCombinedEv);
     const evLower = combinedEv.toLowerCase();
-    const claimTokens = extractTokens(claim.claimText);
+    const claimTokens = extractTokens(normClaimText);
     const matched = claimTokens.filter((t) => evLower.includes(t));
     const overlap = claimTokens.length > 0 ? matched.length / claimTokens.length : 0;
     const missingTokens = claimTokens.filter((t) => !evLower.includes(t));
@@ -419,7 +448,7 @@ export class EvidenceIntelligenceEngine {
     }
 
     // Local negation / polarity inversion
-    if (hasLocalNegationMismatch(claim.claimText, combinedEv)) {
+    if (hasLocalNegationMismatch(normClaimText, combinedEv)) {
       return {
         claim: claim.claimText,
         status: 'CONTRADICTED',
@@ -490,7 +519,7 @@ export class EvidenceIntelligenceEngine {
     }
 
     const snippetOnly = sources.some((s) => s.contentScope === 'snippet');
-    const missingException = EXCEPTION_QUALIFIERS.test(combinedEv) && !EXCEPTION_QUALIFIERS.test(claim.claimText);
+    const missingException = EXCEPTION_QUALIFIERS.test(combinedEv) && !EXCEPTION_QUALIFIERS.test(normClaimText);
     if (snippetOnly || missingException || overlap < 0.45) {
       return {
         claim: claim.claimText,

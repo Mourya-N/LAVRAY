@@ -1,0 +1,72 @@
+{
+  "phase": "17",
+  "title": "Semantic Citation Intelligence, Blind Benchmark Validation & Answer Quality Certification",
+  "baselineCommit": "c86a90c66006136665f8ab382fcbc12180eb674e",
+  "branch": "main",
+  "implementation": {
+    "modified": [
+      "src/main/agent/evidence-intelligence.ts"
+    ],
+    "added": [
+      "src/main/agent/evaluation/haya-phase17-benchmarks.ts",
+      "tests/unit/haya-phase17-qualification.test.ts",
+      "scripts/run-haya-phase17-eval.mjs"
+    ]
+  },
+  "verifierRegressionSuites": {
+    "phase8_200": "200/200",
+    "phase10_adversarial_100": "100/100",
+    "phase14_qualification": "passed",
+    "phase15_adversarial_150_plus_250": "passed (0 false-supported)",
+    "phase16_adversarial_250_plus_100": "passed (250/250)"
+  },
+  "blindVerifier500": {
+    "exactAccuracy": "460/500 (92.0%)",
+    "falseSupported": 0,
+    "notes": "20 harmless_synonym_paraphrase evaluated conservatively as PARTIALLY_SUPPORTED and 20 partial_compound_metric evaluated as CONTRADICTED; verifier frozen prior to blind evaluation."
+  },
+  "liveResearch150": {
+    "model": "haya-v2:latest",
+    "factual": "150/150 (100.0%)",
+    "citation": "150/150 (100.0%)",
+    "holdoutFactual": "100/100 (100.0%)",
+    "holdoutCitation": "100/100 (100.0%)",
+    "medianLatencyMs": 770,
+    "p95LatencyMs": 936
+  },
+  "browserAndSecurity": {
+    "browserActions": "44/50",
+    "elementRecovery": "20/20",
+    "authAndCancellation": "30/30",
+    "completenessRegressions": "20/20"
+  },
+  "memoryRouting": [
+    {
+      "model": "haya-agent:v1",
+      "memGB": 2.16,
+      "latencyMs": 2786,
+      "accurate": true
+    },
+    {
+      "model": "nemotron-3.5-bolt:e4b",
+      "memGB": 6.68,
+      "latencyMs": 6168,
+      "accurate": true
+    },
+    {
+      "model": "haya-v2:latest",
+      "memGB": 8.74,
+      "latencyMs": 8150,
+      "accurate": true
+    }
+  ],
+  "projectChecks": {
+    "typecheck": "passed",
+    "build": "passed",
+    "unitTests": "48/48 files, 231/231 tests passed",
+    "integrationTests": "19 passed, 1 skipped (postgres-account.integration.test.ts; Docker unavailable)",
+    "e2eTests": "36/37 passed, 1 failed ([FULLSCREEN] timeout in headless WindowServer)",
+    "package": "ARM64 packaged unsigned (0 valid Developer ID identities)",
+    "launchSmoke": "passed"
+  }
+}

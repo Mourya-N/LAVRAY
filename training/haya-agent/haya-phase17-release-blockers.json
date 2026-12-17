@@ -1,0 +1,23 @@
+{
+  "phase": "17",
+  "releaseBlockers": [
+    {
+      "id": "RB-01",
+      "area": "PostgreSQL Integration",
+      "status": "BLOCKED_ENV",
+      "detail": "Docker daemon unavailable in local test environment (DOCKER_DOWN); pg tests remain skipped without external Postgres."
+    },
+    {
+      "id": "RB-02",
+      "area": "macOS Code Signing & Notarization",
+      "status": "BLOCKED_CERT",
+      "detail": "security find-identity returned 0 valid identities found; ARM64 app packages and launches unsigned."
+    },
+    {
+      "id": "RB-03",
+      "area": "Electron Fullscreen E2E",
+      "status": "KNOWN_FLAKY_HEADLESS",
+      "detail": "Fullscreen transition test times out in background WindowServer execution."
+    }
+  ]
+}
