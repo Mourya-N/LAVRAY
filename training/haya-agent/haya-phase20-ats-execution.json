@@ -1,0 +1,1 @@
+{ "phase": "20", "headCommit": "060071266308868d1d0a80f084acf1f13f2811e8", "realEmployerSubmissions": 0, "controlledMockFormTests": "passed (Greenhouse/Lever/Ashby/Workday detection + semantic field discovery + legal declaration guard)", "testFile": "tests/unit/haya-phase20-career-e2e.test.ts" }

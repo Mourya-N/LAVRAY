@@ -1,0 +1,1 @@
+{ "phase": "20", "headCommit": "060071266308868d1d0a80f084acf1f13f2811e8", "typecheck": "passed", "build": "passed", "unitTests": "51 passed, 1 failed (234 passed | 7 skipped | 1 failed: RT-03 requires uninstalled haya-agent:v1)", "integrationTests": "4 passed, 1 skipped (19 passed | 1 skipped; Docker unavailable)" }

@@ -1,0 +1,17 @@
+{
+  "phase": "20",
+  "stage": "baseline",
+  "timestamp": "2026-12-22T22:47:00+05:30",
+  "branch": "main",
+  "headCommit": "0600712",
+  "previousPhase": "19",
+  "existingCareerModules": [
+    "src/main/agent/career/types.ts",
+    "src/main/agent/career/resume-parser.ts",
+    "src/main/agent/career/job-matcher.ts",
+    "src/main/agent/career/question-engine.ts",
+    "src/main/agent/career/career-agent-service.ts",
+    "src/main/agent/career/index.ts"
+  ],
+  "existingDashboard": "src/renderer/components/views/CareerAgentView.tsx"
+}

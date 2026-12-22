@@ -1,0 +1,1 @@
+{ "phase": "20", "headCommit": "060071266308868d1d0a80f084acf1f13f2811e8", "adapters": { "greenhouse": "LIVE_PUBLIC_API_VERIFIED", "lever": "LIVE_PUBLIC_API_VERIFIED", "ashby": "LIVE_PUBLIC_API_VERIFIED", "workday": "DETECTION_AND_SEMANTIC_EXTRACTION_ONLY", "linkedin_indeed_naukri": "AUTH_GATED_EXCLUDED_NO_BYPASS" } }

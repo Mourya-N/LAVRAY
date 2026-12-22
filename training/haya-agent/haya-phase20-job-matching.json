@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-22T17:18:39.201Z",
+  "totalMatched": 140,
+  "matchLatencyMs": 4,
+  "tiers": {
+    "strong": 36,
+    "potential": 44,
+    "weak": 10,
+    "ineligible": 40,
+    "unknown": 10
+  },
+  "scoreIsHiringProbability": false
+}

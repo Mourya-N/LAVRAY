@@ -1,0 +1,11 @@
+{
+  "phase": "20",
+  "headCommit": "060071266308868d1d0a80f084acf1f13f2811e8",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO",
+  "autonomousCareerAgent": "BETA_LIVE_DISCOVERY_VERIFIED_MOCK_SUBMISSION_ONLY",
+  "notes": {
+    "autonomousCareerAgent": "Live public job discovery verified against 6/6 real ATS boards (2,587 raw listings, 140 matched India/Remote SDE roles). Controlled 100-scenario batch orchestration, semantic ATS field discovery, salary/LPA ambiguity guard, and explicit approval gate verified. Automated submissions were NOT sent to real employers."
+  }
+}

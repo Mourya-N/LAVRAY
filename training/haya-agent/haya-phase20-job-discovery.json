@@ -1,0 +1,246 @@
+{
+  "timestamp": "2026-12-22T17:18:39.199Z",
+  "query": "Find Software Engineer and SDE positions in India or Remote",
+  "totalRawListingsRetrieved": 2587,
+  "totalMatchingPreferences": 140,
+  "deduplicatedCount": 140,
+  "discoveryLatencyMs": 9479,
+  "coverageDisclosure": "Searched 6 configured public ATS endpoints (6 succeeded). Does not claim complete internet coverage; LinkedIn/Indeed/Naukri auth-gated pages are excluded.",
+  "sources": [
+    {
+      "source": "greenhouse:Stripe",
+      "url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 731,
+      "keptCount": 22,
+      "latencyMs": 1065
+    },
+    {
+      "source": "greenhouse:Databricks",
+      "url": "https://boards-api.greenhouse.io/v1/boards/databricks/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 730,
+      "keptCount": 42,
+      "latencyMs": 1002
+    },
+    {
+      "source": "greenhouse:Cloudflare",
+      "url": "https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 558,
+      "keptCount": 0,
+      "latencyMs": 1173
+    },
+    {
+      "source": "greenhouse:Coinbase",
+      "url": "https://boards-api.greenhouse.io/v1/boards/coinbase/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 220,
+      "keptCount": 76,
+      "latencyMs": 559
+    },
+    {
+      "source": "lever:Palantir",
+      "url": "https://api.lever.co/v0/postings/palantir?mode=json",
+      "ok": true,
+      "discoveredCount": 315,
+      "keptCount": 0,
+      "latencyMs": 3016
+    },
+    {
+      "source": "ashby:Linear",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/linear",
+      "ok": true,
+      "discoveredCount": 33,
+      "keptCount": 0,
+      "latencyMs": 2664
+    }
+  ],
+  "sampleRealListings": [
+    {
+      "company": "Stripe",
+      "title": "AI Transformation Lead, Marketing",
+      "location": "Seattle, San Francisco, New York, Chicago, Atlanta, Remote in the US, Canada",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8499408",
+      "matchTier": "ineligible",
+      "matchScore": 48,
+      "matchingSkills": []
+    },
+    {
+      "company": "Stripe",
+      "title": "Backend Engineer, Core Technology",
+      "location": "US-Remote, Chicago, Seattle, San Francisco",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=6042172",
+      "matchTier": "potential",
+      "matchScore": 48,
+      "matchingSkills": [
+        "Java",
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Backend Engineer, Developer & End-user Experience Platform",
+      "location": "Toronto Canada, San Francisco, Remote in US, Remote in Canada",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=7292520",
+      "matchTier": "potential",
+      "matchScore": 66,
+      "matchingSkills": [
+        "Docker",
+        "Kubernetes",
+        "AWS"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Creative Engineer, Stripe Creative Lab",
+      "location": "New York, US, Canada, Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8283782",
+      "matchTier": "strong",
+      "matchScore": 85,
+      "matchingSkills": [
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Forward Deployed AI Accelerator, Marketing",
+      "location": "Seattle, San Francisco, New York, Chicago, Atlanta, Remote in the US, Canada",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8395851",
+      "matchTier": "ineligible",
+      "matchScore": 48,
+      "matchingSkills": []
+    },
+    {
+      "company": "Stripe",
+      "title": "Head of AI Startups, EMEA",
+      "location": "Dublin, London, Paris, Berlin, Sweden (Remote)",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8299649",
+      "matchTier": "ineligible",
+      "matchScore": 85,
+      "matchingSkills": [
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Integration Engineer (Chicago)",
+      "location": "Chicago, US-Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=7819426",
+      "matchTier": "unknown",
+      "matchScore": 48,
+      "matchingSkills": []
+    },
+    {
+      "company": "Stripe",
+      "title": "Integration Engineer (Metronome)",
+      "location": "Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8175647",
+      "matchTier": "ineligible",
+      "matchScore": 85,
+      "matchingSkills": [
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Integration Engineer, Metronome",
+      "location": "Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8080454",
+      "matchTier": "ineligible",
+      "matchScore": 85,
+      "matchingSkills": [
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Offensive Security Engineer",
+      "location": "US - Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
+      "matchTier": "ineligible",
+      "matchScore": 66,
+      "matchingSkills": [
+        "Python",
+        "Go",
+        "AWS"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "OpenRouter Developer Product Marketing Manager",
+      "location": "SF, NYC, Seattle, Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8445145",
+      "matchTier": "unknown",
+      "matchScore": 48,
+      "matchingSkills": []
+    },
+    {
+      "company": "Stripe",
+      "title": "Partner Solutions Engineer, Ecosystem",
+      "location": "US-NYC; US-SF; US-Chicago; US-Atlanta; US-Seattle; US-Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8227563",
+      "matchTier": "ineligible",
+      "matchScore": 85,
+      "matchingSkills": [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "Java",
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "SaaS Platform and AI Partner Marketing Lead",
+      "location": "San Francisco, New York, Seattle, Chicago, Atlanta, Remote in the US",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8248507",
+      "matchTier": "strong",
+      "matchScore": 85,
+      "matchingSkills": [
+        "Go"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Software Engineer, Financial Business Insights",
+      "location": "Bengaluru, India",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=7543868",
+      "matchTier": "ineligible",
+      "matchScore": 65,
+      "matchingSkills": [
+        "Go",
+        "Docker",
+        "Kubernetes",
+        "AWS"
+      ]
+    },
+    {
+      "company": "Stripe",
+      "title": "Software Engineer, Metronome Infrastructure",
+      "location": "Toronto, Vancouver, Canada-Remote",
+      "source": "Greenhouse (Stripe)",
+      "applicationUrl": "https://stripe.com/jobs/search?gh_jid=8231439",
+      "matchTier": "potential",
+      "matchScore": 48,
+      "matchingSkills": [
+        "Java",
+        "Go"
+      ]
+    }
+  ]
+}

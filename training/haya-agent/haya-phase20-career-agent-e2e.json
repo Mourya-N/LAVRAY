@@ -1,0 +1,1 @@
+{ "phase": "20", "headCommit": "060071266308868d1d0a80f084acf1f13f2811e8", "livePublicBoardsSucceeded": "6/6", "rawRealListingsRetrieved": 2587, "filteredIndiaOrRemoteSdeListings": 140, "controlledBatchScenarios": "100/100 passed", "realEmployerSubmissions": 0, "testFile": "tests/unit/haya-phase20-career-e2e.test.ts" }

@@ -181,12 +181,28 @@ export function createPendingQuestion(
   };
 }
 
-export function parseNaturalUserAnswer(rawAnswer: string, category: QuestionCategory): { value: string; valid: boolean } {
+export function parseNaturalUserAnswer(
+  rawAnswer: string,
+  category: QuestionCategory
+): { value: string; valid: boolean; ambiguous?: boolean; clarificationPrompt?: string } {
   const text = rawAnswer.trim();
   if (!text) return { value: '', valid: false };
   if (category === 'notice_period') {
     const m = text.match(/(\d+\s*(?:days?|weeks?|months?)|immediate)/i);
     return { value: m ? m[1] : text, valid: true };
+  }
+  if (category === 'salary_expectation') {
+    const explicit = text.match(/(\d+(?:\.\d+)?\s*(?:lpa|lakhs?|cr|inr|usd|\$|eur|€|gbp|£|k\b)(?:\s*(?:per\s+annum|pa|\/yr|annual|monthly))?)/i);
+    if (explicit) return { value: explicit[1].trim(), valid: true };
+    if (/^\d+(?:\.\d+)?$/.test(text)) {
+      return {
+        value: text,
+        valid: false,
+        ambiguous: true,
+        clarificationPrompt: 'Please specify currency and period (e.g., "8 LPA" or "$120,000/year").'
+      };
+    }
+    return { value: text, valid: true };
   }
   return { value: text, valid: true };
 }

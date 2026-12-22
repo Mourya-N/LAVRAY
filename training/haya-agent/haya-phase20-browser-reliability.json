@@ -1,0 +1,1 @@
+{ "phase": "20", "headCommit": "060071266308868d1d0a80f084acf1f13f2811e8", "phase19E2EBaseline": "36/37 (CDP-4 and CDP-14 fixed and passed; FULLSCREEN blocked in headless WindowServer)", "note": "No changes made to Electron/CDP browser engine in Phase 20." }

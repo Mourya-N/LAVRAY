@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-12-22T17:18:39.201Z",
+  "discoveryLatencyMs": 9479,
+  "matchLatencyMs": 4,
+  "swapAfter": "total = 3072.00M  used = 2103.81M  free = 968.19M  (encrypted)"
+}

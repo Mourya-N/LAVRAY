@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-12-22T17:18:39.201Z",
+  "sourcesAttempted": 6,
+  "sourcesSucceeded": 6,
+  "sourcesFailed": 0,
+  "outcomes": [
+    {
+      "source": "greenhouse:Stripe",
+      "url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 731,
+      "keptCount": 22,
+      "latencyMs": 1065
+    },
+    {
+      "source": "greenhouse:Databricks",
+      "url": "https://boards-api.greenhouse.io/v1/boards/databricks/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 730,
+      "keptCount": 42,
+      "latencyMs": 1002
+    },
+    {
+      "source": "greenhouse:Cloudflare",
+      "url": "https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 558,
+      "keptCount": 0,
+      "latencyMs": 1173
+    },
+    {
+      "source": "greenhouse:Coinbase",
+      "url": "https://boards-api.greenhouse.io/v1/boards/coinbase/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 220,
+      "keptCount": 76,
+      "latencyMs": 559
+    },
+    {
+      "source": "lever:Palantir",
+      "url": "https://api.lever.co/v0/postings/palantir?mode=json",
+      "ok": true,
+      "discoveredCount": 315,
+      "keptCount": 0,
+      "latencyMs": 3016
+    },
+    {
+      "source": "ashby:Linear",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/linear",
+      "ok": true,
+      "discoveredCount": 33,
+      "keptCount": 0,
+      "latencyMs": 2664
+    }
+  ]
+}
