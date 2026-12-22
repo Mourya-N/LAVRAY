@@ -1,0 +1,11 @@
+{
+  "phase": "21",
+  "headCommit": "b8cf4ec04f774fe6bab8f781f164d7306c920c11",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO",
+  "liveJobDiscovery": "VERIFIED_PUBLIC_ATS_APIS (Greenhouse, Lever, Ashby)",
+  "atsInspection": "VERIFIED_REAL_PUBLIC_PAGES (12/12 inspected read-only; 8/12 static HTML fields extracted; JS-hydrated fields require WebContentsView DOM)",
+  "applicationFormPreparation": "FIXTURE_AND_UNIT_TESTED",
+  "humanInTheLoopWorkflow": "IMPLEMENTED_AND_UNIT_TESTED (real employer submission NOT production-ready)"
+}

@@ -1,0 +1,46 @@
+{
+  "timestamp": "2026-12-22T17:48:23.932Z",
+  "sources": [
+    {
+      "source": "greenhouse:Stripe",
+      "url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 731,
+      "keptCount": 162,
+      "latencyMs": 7381
+    },
+    {
+      "source": "greenhouse:Databricks",
+      "url": "https://boards-api.greenhouse.io/v1/boards/databricks/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 730,
+      "keptCount": 250,
+      "latencyMs": 1092
+    },
+    {
+      "source": "greenhouse:Cloudflare",
+      "url": "https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true",
+      "ok": true,
+      "discoveredCount": 558,
+      "keptCount": 258,
+      "latencyMs": 1546
+    },
+    {
+      "source": "lever:Palantir",
+      "url": "https://api.lever.co/v0/postings/palantir?mode=json",
+      "ok": true,
+      "discoveredCount": 315,
+      "keptCount": 196,
+      "latencyMs": 4875
+    },
+    {
+      "source": "ashby:Linear",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/linear",
+      "ok": true,
+      "discoveredCount": 33,
+      "keptCount": 10,
+      "latencyMs": 216
+    }
+  ],
+  "coverageDisclosure": "Searched 5 configured public ATS endpoints (5 succeeded). Does not claim complete internet coverage; LinkedIn/Indeed/Naukri auth-gated pages are excluded."
+}

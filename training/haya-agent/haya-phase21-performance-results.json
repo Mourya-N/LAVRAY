@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-12-22T17:48:23.933Z",
+  "inspectionMedianMs": 919,
+  "inspectionMaxMs": 2551,
+  "swapAfter": "total = 3072.00M  used = 1966.44M  free = 1105.56M  (encrypted)"
+}

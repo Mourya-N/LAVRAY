@@ -6,3 +6,4 @@ export * from './career-agent-service';
 export * from './job-discovery';
 export * from './ats-adapters';
 export * from './batch-orchestrator';
+export * from './readiness-engine';

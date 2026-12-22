@@ -10,7 +10,7 @@ export interface DiscoveredFormField extends FormFieldDescriptor {
 export function detectAtsPlatform(url: string, html = ''): AtsPlatform {
   const u = url.toLowerCase();
   const h = html.toLowerCase();
-  if (/greenhouse\.io|boards\.greenhouse/.test(u) || h.includes('grnhse_app')) return 'greenhouse';
+  if (/greenhouse\.io|boards\.greenhouse|gh_jid=/.test(u) || h.includes('grnhse_app')) return 'greenhouse';
   if (/jobs\.lever\.co|api\.lever\.co/.test(u) || h.includes('lever-application')) return 'lever';
   if (/ashbyhq\.com/.test(u) || h.includes('ashby-application')) return 'ashby';
   if (/myworkdayjobs\.com|workday\.com/.test(u) || h.includes('data-automation-id="apply"')) return 'workday';
@@ -88,4 +88,51 @@ export function extractSemanticFormFields(html: string): DiscoveredFormField[] {
   }
 
   return fields;
+}
+
+export interface ApplicationPageInspection {
+  url: string;
+  atsPlatform: AtsPlatform;
+  fields: DiscoveredFormField[];
+  requiredCount: number;
+  optionalCount: number;
+  fileUploadFields: string[];
+  selectCount: number;
+  radioOrCheckboxCount: number;
+  customDropdownCount: number;
+  conditionalSectionsDetected: boolean;
+  legalDeclarations: string[];
+  consentRequired: boolean;
+  authChallenge: 'captcha' | 'mfa' | 'login_required' | null;
+  submitControlDetected: boolean;
+  inspectedAt: number;
+}
+
+export function inspectApplicationPageHtml(url: string, html: string): ApplicationPageInspection {
+  const atsPlatform = detectAtsPlatform(url, html);
+  const fields = extractSemanticFormFields(html);
+  const textOnly = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/gi, ' ');
+  const authChallenge = detectAuthOrChallenge(textOnly, url);
+  const customDropdownCount = (html.match(/<[a-z0-9-]+[^>]+(?:role=["']combobox["']|aria-haspopup=["']listbox["'])[^>]*>/gi) ?? []).length;
+  const conditionalSectionsDetected = /\b(data-depends-on|data-conditional|if yes,\s*please|show-if)\b/i.test(html);
+  const consentRequired = /\b(privacy policy|i agree|i consent|terms of service)\b/i.test(textOnly);
+  const submitControlDetected = /<(?:button|input)[^>]*(?:type=["']submit["']|submit\s+application|apply\s+now)/i.test(html);
+
+  return {
+    url,
+    atsPlatform,
+    fields,
+    requiredCount: fields.filter((f) => f.required).length,
+    optionalCount: fields.filter((f) => !f.required).length,
+    fileUploadFields: fields.filter((f) => f.inputType === 'file').map((f) => f.label),
+    selectCount: fields.filter((f) => f.inputType === 'select').length,
+    radioOrCheckboxCount: fields.filter((f) => f.inputType === 'radio' || f.inputType === 'checkbox').length,
+    customDropdownCount,
+    conditionalSectionsDetected,
+    legalDeclarations: fields.filter((f) => f.isLegalDeclaration).map((f) => f.label),
+    consentRequired,
+    authChallenge,
+    submitControlDetected,
+    inspectedAt: Date.now()
+  };
 }

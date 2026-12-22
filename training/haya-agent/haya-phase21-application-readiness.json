@@ -1,0 +1,1 @@
+{ "phase": "21", "headCommit": "b8cf4ec04f774fe6bab8f781f164d7306c920c11", "statesCount": 16, "illegalTransitionsBlocked": true, "scoreIsInterviewProbability": false, "testFile": "tests/unit/haya-phase21-qualification.test.ts" }
