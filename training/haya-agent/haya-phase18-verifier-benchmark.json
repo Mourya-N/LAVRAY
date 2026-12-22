@@ -1,0 +1,39 @@
+{
+  "total": 300,
+  "exact": 300,
+  "accuracyPct": 100,
+  "falseSupported": 0,
+  "macroF1": 1,
+  "perClass": {
+    "SUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "PARTIALLY_SUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "UNSUPPORTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "CONTRADICTED": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "CONFLICTING_SOURCES": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    }
+  }
+}

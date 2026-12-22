@@ -1,0 +1,11 @@
+{
+  "coldFirstCallMs": 857,
+  "intentClassificationMedianMs": 0,
+  "evidenceExtractionMedianMs": 0,
+  "claimVerificationMedianMs": 0,
+  "answerGenerationMedianMs": 913,
+  "answerGenerationP95Ms": 1627,
+  "totalEndToEndMedianMs": 914,
+  "totalEndToEndP95Ms": 1627,
+  "note": "Synthetic inline sources (external web search/network retrieval latency not included in this isolated local benchmark)."
+}

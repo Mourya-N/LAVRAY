@@ -1,0 +1,10 @@
+{
+  "model": "haya-v2:latest",
+  "devTotal": 150,
+  "devFactual": 150,
+  "devCitation": 150,
+  "holdoutTotal": 100,
+  "holdoutFactual": 100,
+  "holdoutCitation": 100,
+  "overlapBetweenDevAndHoldout": 0
+}

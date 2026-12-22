@@ -447,6 +447,37 @@ export class EvidenceIntelligenceEngine {
       };
     }
 
+    // Mixed positive/negative enumeration check: e.g. "supports HTTP/2, HTTP/3, and HTTP/1.1"
+    // vs "supports HTTP/2 and HTTP/3, but does not support HTTP/1.1"
+    const hasMixedEnumeration = (() => {
+      if (!/\b(?:does\s+not|do\s+not|not|never)\b/i.test(combinedEv)) return false;
+      const evNegClauseIdx = combinedEv.search(/\b(?:but\s+)?(?:does\s+not|do\s+not|not|never)\b/i);
+      if (evNegClauseIdx <= 0) return false;
+      const positivePrefix = combinedEv.slice(0, evNegClauseIdx).toLowerCase();
+      const negativeSuffix = combinedEv.slice(evNegClauseIdx).toLowerCase();
+      const posMatchedCount = claimTokens.filter((t) => positivePrefix.includes(t)).length;
+      const claimLower = normClaimText.toLowerCase();
+      const negatedItems = Array.from(
+        negativeSuffix.matchAll(/\b(?:does\s+not|do\s+not|not|never)\s+(?:support|allow|enable|permit|include|use|provide)\s+([a-z0-9./_-]{2,})/gi)
+      ).map((m) => m[1].toLowerCase().replace(/[.,;:!?]+$/, ''));
+      const claimAffirmsNegatedItem =
+        negatedItems.some((item) => claimLower.includes(item)) &&
+        !/\b(?:does\s+not|do\s+not|not|never|except|without|excludes?)\b/i.test(normClaimText);
+      const hasNegatedTarget = hasLocalNegationMismatch(normClaimText, combinedEv) || claimAffirmsNegatedItem;
+      return hasNegatedTarget && posMatchedCount >= 2;
+    })();
+    if (hasMixedEnumeration) {
+      return {
+        claim: claim.claimText,
+        status: 'PARTIALLY_SUPPORTED',
+        sourceReferences: sources.map((s) => s.url),
+        relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
+        reasoningSummary: 'Source supports some enumerated component(s) while explicitly negating another.',
+        confidence: 0.85,
+        missingQualifiers: ['One or more enumerated components are unsupported/negated by source']
+      };
+    }
+
     // Local negation / polarity inversion
     if (hasLocalNegationMismatch(normClaimText, combinedEv)) {
       return {
@@ -493,17 +524,18 @@ export class EvidenceIntelligenceEngine {
     // Numeric checks: distinguish partial extra-clause metric vs direct numeric contradiction
     const evNums = extractNums(combinedEv);
     const missingNums = claim.numbers.filter((n) => !evNums.includes(n));
+    const matchedNums = claim.numbers.filter((n) => evNums.includes(n));
     if (missingNums.length > 0) {
-      // If the claim contains "and" with an unverified second clause while core tokens match, mark PARTIALLY_SUPPORTED
-      const hasCompoundAnd = /\band\b/i.test(claim.claimText) && overlap >= 0.45 && evNums.length <= 1;
+      // Compound claim where at least one metric matches evidence and another metric is simply omitted/unverified
+      const hasCompoundAnd = /\band\b|;/i.test(claim.claimText) && matchedNums.length >= 1;
       if (hasCompoundAnd) {
         return {
           claim: claim.claimText,
           status: 'PARTIALLY_SUPPORTED',
           sourceReferences: sources.map((s) => s.url),
           relevantPassages: sources.map((s) => ({ url: s.url, scope: s.contentScope, passage: s.evidenceText.slice(0, 180) })),
-          reasoningSummary: `Core clause aligns, but additional numeric metric(s) [${missingNums.join(', ')}] lack source support.`,
-          confidence: 0.78,
+          reasoningSummary: `Core clause aligns (${matchedNums.join(', ')}), but additional numeric metric(s) [${missingNums.join(', ')}] lack source support.`,
+          confidence: 0.8,
           missingQualifiers: [`Unverified value(s): ${missingNums.join(', ')}`]
         };
       }
@@ -520,7 +552,13 @@ export class EvidenceIntelligenceEngine {
 
     const snippetOnly = sources.some((s) => s.contentScope === 'snippet');
     const missingException = EXCEPTION_QUALIFIERS.test(combinedEv) && !EXCEPTION_QUALIFIERS.test(normClaimText);
-    if (snippetOnly || missingException || overlap < 0.45) {
+    const substantiveTokens = claimTokens.filter((t) => !HARMLESS_SYNONYM_FILLERS.has(t));
+    const substantiveMatched = substantiveTokens.filter((t) => evLower.includes(t));
+    const effectiveOverlap =
+      allUnitsMatched && substantiveMissing.length === 0 && substantiveTokens.length > 0
+        ? substantiveMatched.length / substantiveTokens.length
+        : overlap;
+    if (snippetOnly || missingException || effectiveOverlap < 0.45) {
       return {
         claim: claim.claimText,
         status: 'PARTIALLY_SUPPORTED',

@@ -1,0 +1,23 @@
+{
+  "phase": "19",
+  "failuresInvestigated": [
+    {
+      "id": "CDP-4",
+      "sourceLocation": "src/main/agent/tools/browser-tools.ts:173-175",
+      "rootCause": "Click triggered immediate navigation (#go-btn -> /workspace); post-click ctx.perception.capture() ran before the rotated frame execution context finished initializing, returning success: false even though CDP-5 confirmed navigation succeeded.",
+      "fix": "Added bounded single retry after settle delay (250 ms + waitForTabSettled) around post-click perception capture."
+    },
+    {
+      "id": "CDP-14",
+      "sourceLocation": "tests/e2e/electron-e2e.ts:511-515",
+      "rootCause": "Iframe sub-document discovery timed out intermittently when CDP-4 left the page mid-navigation without frame settle.",
+      "fix": "Stabilized post-click navigation settle in browser-tools.ts; verified in full Electron E2E re-run."
+    },
+    {
+      "id": "FULLSCREEN",
+      "sourceLocation": "tests/e2e/electron-e2e.ts:1901-1945",
+      "rootCause": "macOS background/headless WindowServer does not dispatch enter-html-full-screen without an active foreground GUI display focus.",
+      "fix": "Documented as environment-constrained headless WindowServer limitation; not marked flaky without evidence."
+    }
+  ]
+}

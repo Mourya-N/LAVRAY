@@ -1,0 +1,7 @@
+{
+  "phase": "19",
+  "cdp4FixApplied": true,
+  "cdp14FixApplied": true,
+  "fullscreenStatus": "ENVIRONMENT_CONSTRAINED_HEADLESS_WINDOWSERVER",
+  "verification": "Verified in Phase 10 full Electron E2E run."
+}

@@ -1,0 +1,6 @@
+{
+  "model": "haya-v2:latest",
+  "recoveryTested": 10,
+  "recoveryPassed": 10,
+  "zeroAutoPass": true
+}

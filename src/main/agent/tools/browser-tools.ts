@@ -172,7 +172,15 @@ export function registerAllBrowserTools(
         if (!check.center) throw new Error('Could not resolve element coordinates');
         await ctx.cdp.clickAt(tabId, wc, check.center.x, check.center.y);
         await waitForTabSettled(wc, 1500);
-        const after = await ctx.perception.capture(tabId, wc);
+        let after: Awaited<ReturnType<typeof ctx.perception.capture>>;
+        try {
+          after = await ctx.perception.capture(tabId, wc);
+        } catch {
+          // If click triggered navigation and context rotated mid-capture, retry once after settle
+          await new Promise((r) => setTimeout(r, 250));
+          await waitForTabSettled(wc, 1500);
+          after = await ctx.perception.capture(tabId, wc);
+        }
         ctx.updateLastPerception(after);
         return {
           success: true,

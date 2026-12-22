@@ -1,0 +1,13 @@
+{
+  "phase": "19",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO",
+  "autonomousCareerAgent": "BETA_PROTOTYPE_CONTROLLED_WORKFLOWS_ONLY",
+  "notes": {
+    "controlledLocalBeta": "CDP-4 and CDP-14 fixed (36/37 E2E); verifier 300/300 (0 false-supported); note RT-03 fails only because haya-agent:v1 was removed.",
+    "publicBeta": "Blocked by unsigned macOS build, no notarization, Docker/Postgres CI gap, and headless FULLSCREEN E2E.",
+    "production": "Requires Public Beta gates plus signed auto-update, signature verification, and rollback validation.",
+    "autonomousCareerAgent": "Core local-first resume parser, matcher, interactive Q&A, persistent state machine, duplicate protection, approval gate, and dashboard UI are built and unit-tested. Not yet qualified against 100 live external public job boards or wired to live IPC form-fill execution across real ATS portals."
+  }
+}

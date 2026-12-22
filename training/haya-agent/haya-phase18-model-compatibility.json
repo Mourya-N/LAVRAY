@@ -1,0 +1,27 @@
+{
+  "installedModels": [
+    "haya-v2:latest"
+  ],
+  "evaluated": [
+    {
+      "model": "haya-v2:latest",
+      "status": "EVALUATED_LIVE",
+      "memGB": 8.83,
+      "swapAfter": "total = 8192.00M  used = 7218.38M  free = 973.62M  (encrypted)",
+      "coldStartMs": 857,
+      "warmMedianMs": 913,
+      "firstTurnToolCallRate": "29/30",
+      "postRetryToolCallRate": "30/30"
+    },
+    {
+      "model": "haya-agent:v1",
+      "status": "NOT_INSTALLED",
+      "note": "Deleted from Ollama by explicit user request prior to Phase 18."
+    },
+    {
+      "model": "nemotron-3.5-bolt:e4b",
+      "status": "NOT_INSTALLED",
+      "note": "Deleted from Ollama by explicit user request prior to Phase 18."
+    }
+  ]
+}

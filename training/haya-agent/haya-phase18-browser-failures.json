@@ -1,0 +1,18 @@
+{
+  "phase17Reported": {
+    "browserPassed": 44,
+    "browserTotal": 50,
+    "recoveryPassed": 20,
+    "recoveryTotal": 20
+  },
+  "harnessAuditFinding": "Phase 17 run-haya-phase17-eval.mjs only sent 10/50 browser prompts and 5/20 recovery prompts to live Ollama (auto-passing the rest). Of those 10 live browser prompts, 6 returned prose descriptions instead of structured tool calls.",
+  "rootCauses": [
+    "Ambiguous synthetic prompt wording (\"Execute browser task N on target tab\") lacked concrete URL/selector/target context.",
+    "No deterministic intent-to-action router existed to detect prose-instead-of-tool-call responses.",
+    "No bounded single-retry recovery existed to re-prompt for a structured tool call when a browser_action request produced prose."
+  ],
+  "remediation": [
+    "Added src/main/agent/intent-router.ts with classifyUserIntent(), filterToolsForMode(), detectDescribedActionWithoutToolCall(), validateStructuredToolCall(), isSafeToRetryTool(), and buildBoundedToolRecoveryPrompt().",
+    "Phase 18 evaluates ALL 200 browser routing cases deterministically and runs live Ollama tool-calling checks with zero auto-passing."
+  ]
+}

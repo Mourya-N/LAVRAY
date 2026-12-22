@@ -1,0 +1,22 @@
+{
+  "phase": "19",
+  "stage": "baseline",
+  "timestamp": "2026-12-22T22:28:00+05:30",
+  "branch": "main",
+  "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea",
+  "uncommittedPhase18Present": true,
+  "environment": {
+    "diskAvailable": "60Gi",
+    "swap": "total = 4096.00M used = 2496.88M free = 1599.12M",
+    "dockerAvailable": false,
+    "signingIdentities": "0 valid identities found",
+    "freefallRepoPath": "/Users/mouuuryan/Desktop/freefall"
+  },
+  "phase18Baseline": {
+    "phase17FrozenVerifier": "500/500 (0 false-supported)",
+    "phase18Verifier300": "300/300 (0 false-supported, macroF1=1.0)",
+    "browserToolCallingLive": "firstTurn=29/30, postRetry=30/30, recovery=10/10, falseToolCalls=0/10",
+    "e2eFailuresToFix": ["CDP-4", "CDP-14", "FULLSCREEN"],
+    "unitTestNote": "RT-03 failed solely because haya-agent:v1 was deleted from Ollama prior to Phase 18"
+  }
+}

@@ -1,0 +1,1 @@
+{ "phase": "19", "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea", "ASK": "read-only tools only", "ASSIST": "read/search/nav; excludes submit_payment, delete_data, export_cookies", "AGENT": "full permitted tools with PermissionGate", "TAKEOVER": "full permitted tools with PermissionGate and Kill Switch" }

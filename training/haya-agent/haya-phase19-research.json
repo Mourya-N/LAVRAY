@@ -1,0 +1,1 @@
+{ "phase": "19", "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea", "note": "Live 100-real-job-board external crawl was NOT executed in automated offline/sandboxed qualification; no fabricated job listings reported. Career matching and deduplication tested against controlled mock job payloads." }

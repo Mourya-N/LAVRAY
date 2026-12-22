@@ -1,0 +1,1 @@
+{ "phase": "19", "tiers": ["strong", "potential", "weak", "ineligible", "unknown"], "scoreIsHiringProbability": false, "deduplicationVerified": true, "exclusionListVerified": true }

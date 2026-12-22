@@ -1,0 +1,9 @@
+{
+  "model": "haya-v2:latest",
+  "liveActionAndWorkflowTotal": 30,
+  "firstTurnToolCallEmitted": 29,
+  "postBoundedRetryEmitted": 30,
+  "nonBrowserTested": 10,
+  "falseToolCalls": 0,
+  "zeroAutoPass": true
+}

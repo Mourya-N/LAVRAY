@@ -1,0 +1,1 @@
+{ "phase": "19", "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea", "deterministicRouting": "200/200", "liveBrowserE2E": "36/37 (CDP-4 and CDP-14 fixed and passed; FULLSCREEN blocked in headless WindowServer)", "priorLiveToolCallBaseline": "firstTurn=29/30, postRetry=30/30, recovery=10/10, falseToolCalls=0/10 (haya-v2:latest)" }

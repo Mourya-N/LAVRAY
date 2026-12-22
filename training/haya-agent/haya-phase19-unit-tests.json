@@ -1,0 +1,1 @@
+{ "phase": "19", "filesPassed": 50, "filesFailed": 1, "testsPassed": 231, "testsSkipped": 7, "testsFailed": 1, "failureDetail": "RT-03 in tests/unit/haya-acceptance.test.ts failed because haya-agent:v1 is not installed in Ollama (user-deleted prior to Phase 18)." }

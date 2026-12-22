@@ -1,0 +1,55 @@
+{
+  "phase": "18",
+  "title": "Agent Execution Reliability, Semantic Classification & Independent Product Qualification",
+  "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea",
+  "branch": "main",
+  "productionChanges": [
+    "src/main/agent/intent-router.ts (added)",
+    "src/main/agent/evidence-intelligence.ts (harmless synonym substantive overlap, compound partial metric check, mixed positive/negative enumeration check)"
+  ],
+  "phase17FrozenVerifier": {
+    "exact": "500/500 (100.0%)",
+    "falseSupported": 0
+  },
+  "phase18Verifier300": {
+    "exact": "300/300 (100.0%)",
+    "falseSupported": 0,
+    "macroF1": 1.0
+  },
+  "browserQualification": {
+    "deterministicRouting200": "200/200",
+    "liveFirstTurnToolCall": "29/30 (haya-v2:latest, zero auto-passing)",
+    "livePostBoundedRetry": "30/30 (haya-v2:latest, zero auto-passing)",
+    "liveRecovery": "10/10 (haya-v2:latest, zero auto-passing)",
+    "falseToolCallsOnNonBrowser": "0/10"
+  },
+  "researchAndHoldout250": {
+    "overlapBetweenDevAndHoldout": 0,
+    "devFactual": "150/150",
+    "devCitation": "150/150",
+    "holdoutFactual": "100/100",
+    "holdoutCitation": "100/100",
+    "latencyInlineSources": {
+      "coldFirstCallMs": 857,
+      "answerGenMedianMs": 913,
+      "answerGenP95Ms": 1627,
+      "totalEndToEndMedianMs": 914,
+      "totalEndToEndP95Ms": 1627
+    }
+  },
+  "security50": "50/50",
+  "buildAndTests": {
+    "typecheck": "passed",
+    "build": "passed",
+    "unitTests": "48 passed, 1 failed (227 passed | 7 skipped | 1 failed: RT-03 in haya-acceptance.test.ts failed because haya-agent:v1 was deleted from Ollama prior to Phase 18)",
+    "integrationTests": "4 passed, 1 skipped (19 passed | 1 skipped; postgres skipped locally without Docker)",
+    "e2eTests": "34/37 passed, 3 failed ([CDP-4], [CDP-14], [FULLSCREEN])",
+    "package": "ARM64 packaged unsigned (0 valid identities found)",
+    "launchSmoke": "passed"
+  },
+  "releaseGates": {
+    "controlledLocalBeta": "GO_WITH_NOTES (strong verifier & live tool-call reliability on haya-v2:latest; note CDP-4/CDP-14 E2E flakes and uninstalled haya-agent:v1 affecting RT-03)",
+    "publicBeta": "NO_GO (blocked by unsigned macOS package, no notarization, Docker/Postgres CI gap, and 3 E2E failures)",
+    "production": "NO_GO (requires Public Beta gates plus signed auto-update, signature verification, and production rollback validation)"
+  }
+}

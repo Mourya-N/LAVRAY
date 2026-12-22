@@ -1,0 +1,1 @@
+{ "phase": "19", "installedModels": ["haya-v2:latest"], "skippedModels": ["haya-agent:v1", "nemotron-3.5-bolt:e4b"], "reason": "Deleted by explicit user request prior to Phase 18; not re-downloaded." }

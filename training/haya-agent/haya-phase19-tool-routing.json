@@ -1,0 +1,1 @@
+{ "phase": "19", "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea", "routingChecks": "200/200", "modesQualified": ["ASK", "ASSIST", "AGENT", "TAKEOVER"], "askBlocksMutations": true, "assistExcludesDestructive": true }

@@ -1,0 +1,1 @@
+{ "phase": "19", "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1, "skipDetail": "tests/integration/postgres-account.integration.test.ts skipped because Docker is unavailable locally (DOCKER_DOWN)." }

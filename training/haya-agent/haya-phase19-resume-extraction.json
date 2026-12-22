@@ -1,0 +1,1 @@
+{ "phase": "19", "formatsSupported": ["TXT", "PDF (printable stream literals)", "DOCX (XML text runs)"], "userCorrections": true, "provenanceTracked": true, "neverFabricatesMissingFields": true, "testFile": "tests/unit/haya-phase19-career-agent.test.ts" }

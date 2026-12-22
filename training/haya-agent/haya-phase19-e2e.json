@@ -1,0 +1,1 @@
+{ "phase": "19", "passed": 36, "total": 37, "failed": 1, "fixedInPhase19": ["CDP-4", "CDP-14"], "remainingFailure": "FULLSCREEN (timeout in headless WindowServer execution)", "package": "ARM64 unsigned (0 valid Developer ID identities)", "launchSmoke": "passed" }

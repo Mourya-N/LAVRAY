@@ -1,0 +1,1 @@
+{ "phase": "19", "headCommit": "e656d8987fd19597af8dbdb45766315adda5bcea", "verifier300": "300/300 passed", "falseSupported": 0, "macroF1": 1.0, "testFile": "tests/unit/haya-phase19-qualification.test.ts" }

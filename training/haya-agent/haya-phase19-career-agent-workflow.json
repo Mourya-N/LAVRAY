@@ -1,0 +1,1 @@
+{ "phase": "19", "workflowStates": 12, "persistenceReloadVerified": true, "explicitApprovalGateVerified": true, "duplicateSubmissionBlocked": true, "captchaMfaHandoffVerified": true, "realEmployerSubmissions": 0, "testFile": "tests/unit/haya-phase19-career-agent.test.ts" }

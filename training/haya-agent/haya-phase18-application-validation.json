@@ -1,0 +1,14 @@
+{
+  "phase": "18",
+  "modesValidated": {
+    "ASK": "Read-only research/info tools only; mutating browser actions downgraded/blocked by filterToolsForMode().",
+    "ASSIST": "Read/search/navigation allowed; destructive actions (submit_payment, delete_data, export_cookies) excluded.",
+    "AGENT": "Full registered permitted tool set with runtime PermissionGate enforcement.",
+    "TAKEOVER": "Full registered permitted tool set with runtime PermissionGate and Kill Switch enforcement."
+  },
+  "uiAndElectronValidation": {
+    "electronE2ESuite": "34/37 passed, 3 failed ([CDP-4], [CDP-14], [FULLSCREEN])",
+    "package": "ARM64 packaged unsigned (0 valid identities found)",
+    "launchSmoke": "passed"
+  }
+}

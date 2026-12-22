@@ -1,0 +1,32 @@
+{
+  "phase": "18",
+  "stage": "baseline",
+  "actualHeadCommit": "e656d8987fd19597af8dbdb45766315adda5bcea",
+  "expectedPromptBaselineCommit": "c86a90c66006136665f8ab382fcbc12180eb674e",
+  "branch": "main",
+  "workingTreeClean": true,
+  "environment": {
+    "diskAvailable": "63Gi",
+    "swap": "total = 2048.00M used = 901.50M free = 1146.50M",
+    "dockerAvailable": false,
+    "signingIdentities": "0 valid identities found",
+    "installedModels": ["haya-v2:latest"],
+    "uninstalledModelsNote": "haya-agent:v1, gemma4:e4b, and nemotron-3.5-bolt:e4b were removed from Ollama by explicit user request prior to Phase 18; not re-downloaded per Phase 18 rules."
+  },
+  "phase17Baseline": {
+    "verifier500Exact": "460/500 (92.0%)",
+    "verifier500FalseSupported": 0,
+    "verifier40Errors": {
+      "harmless_synonym_paraphrase_as_PARTIALLY_SUPPORTED": 20,
+      "partial_compound_metric_as_CONTRADICTED": 20
+    },
+    "liveResearch150": {
+      "factual": "150/150",
+      "citation": "150/150",
+      "holdoutOverlapDisclosure": "In Phase 17, the 100 holdout tasks (RES17-051..RES17-150) were a SUBSET of the 150-task total, NOT an additional 100 independent tasks. Phase 18 runs 150 development + 100 strictly separate holdout = 250 distinct tasks."
+    },
+    "browserActions": "44/50",
+    "elementRecovery": "20/20",
+    "phase17LatencyNote": "770 ms median / 936 ms p95 measured Ollama /v1/chat/completions single-call inference latency on synthetic inline-source prompts (no live search/retrieval round-trip)."
+  }
+}

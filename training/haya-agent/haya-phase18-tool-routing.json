@@ -1,0 +1,22 @@
+{
+  "total": 200,
+  "passed": 200,
+  "byCategory": {
+    "explicit_action": {
+      "passed": 100,
+      "total": 100
+    },
+    "multi_step_workflow": {
+      "passed": 40,
+      "total": 40
+    },
+    "recovery_interruption": {
+      "passed": 30,
+      "total": 30
+    },
+    "non_browser_or_ambiguous": {
+      "passed": 30,
+      "total": 30
+    }
+  }
+}

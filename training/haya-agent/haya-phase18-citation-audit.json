@@ -1,0 +1,406 @@
+{
+  "total": 250,
+  "entries": [
+    {
+      "id": "RES18-DEV-001",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-002",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-003",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-004",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-005",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-006",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-007",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-008",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-009",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-010",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-011",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-012",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-013",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-014",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-015",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-016",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-017",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-018",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-019",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-020",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-021",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-022",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-023",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-024",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-025",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-026",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-027",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-028",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-029",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-030",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-031",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-032",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-033",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-034",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-035",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-036",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-037",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-038",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-039",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-040",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-041",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-042",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-043",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-044",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-045",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-046",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-047",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-048",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-049",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    },
+    {
+      "id": "RES18-DEV-050",
+      "split": "dev",
+      "factualOk": true,
+      "citationOk": true,
+      "claims": 1,
+      "decision": "ANSWER_DIRECTLY"
+    }
+  ],
+  "fullCount": 250
+}

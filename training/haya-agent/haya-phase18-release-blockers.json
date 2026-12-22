@@ -1,0 +1,12 @@
+{
+  "phase": "18",
+  "blockers": [
+    { "id": "RB-01", "area": "PostgreSQL Integration & CI", "status": "BLOCKED_ENV", "detail": "Docker daemon unavailable locally (DOCKER_DOWN); pg integration test skipped." },
+    { "id": "RB-02", "area": "Fullscreen Electron E2E", "status": "KNOWN_FLAKY_HEADLESS", "detail": "Fullscreen transition test times out in background WindowServer execution." },
+    { "id": "RB-03", "area": "Developer ID Signing", "status": "BLOCKED_CERT", "detail": "security find-identity returned 0 valid identities found; ARM64 package is unsigned." },
+    { "id": "RB-04", "area": "macOS Notarization", "status": "BLOCKED_CERT", "detail": "Requires Developer ID certificate and Apple notarization credentials." },
+    { "id": "RB-05", "area": "Auto-Update Infrastructure", "status": "NOT_CONFIGURED", "detail": "Signed update server and signature verification pipeline not configured for public release." },
+    { "id": "RB-06", "area": "Update Signature Verification", "status": "NOT_CONFIGURED", "detail": "Dependent on signed release artifacts." },
+    { "id": "RB-07", "area": "Rollback & Recovery", "status": "LOCAL_ONLY", "detail": "Git and SQLite backup/recovery exist locally; production auto-update rollback untested." }
+  ]
+}
