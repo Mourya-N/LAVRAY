@@ -69,14 +69,18 @@ npm run haya:dataset
 # Run the 20-case live Ollama intelligence, coding, tool-use, vision & safety benchmark
 node scripts/eval-haya-benchmark.mjs
 
-# Run the Phase 17 semantic citation & blind benchmark suite (500 blind verifier, 150 live research, 70 browser+recovery, 3-model memory/routing)
-node scripts/run-haya-phase17-eval.mjs
+# Run the Phase 18 agent execution & semantic verifier suite
+node scripts/run-haya-phase18-eval.mjs
+
+# Run the Phase 20 live public ATS job discovery benchmark (Greenhouse / Lever / Ashby)
+node scripts/run-haya-phase20-eval.mjs
 ```
 
-On Apple Silicon M4 (16 GB unified memory), Phase 17 certification measured:
-- **Semantic Citation Verifier & Live Research (`haya-v2:latest`)**: **460/500 (92.0%)** on the frozen 500-case blind verifier (`0` false-supported predictions), **150/150 (100.0%)** factual and **150/150 (100.0%)** citation accuracy on fresh live research (**100/100** factual and **100/100** citation on the 100-task holdout; `770 ms` median / `936 ms` p95), **44/50** browser actions, **20/20** element recovery, **20/20** factual completeness regressions, and **30/30** runtime auth/cancellation checks.
-- **Unified Memory & Model Routing**: `haya-agent:v1` (`2.16 GB`, `2786 ms`), `nemotron-3.5-bolt:e4b` (`6.68 GB`, `6168 ms`), `haya-v2:latest` (`8.74 GB`, `8150 ms`).
-- **Tests**: `48/48` unit files (`231/231` tests), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in background WindowServer), and unsigned ARM64 packaged launch verified. See [HAYA_PHASE17_ENGINEERING_REPORT.md](HAYA_PHASE17_ENGINEERING_REPORT.md).
+On Apple Silicon M4 (16 GB unified memory), Phases 18–20 measured:
+- **HAYA Phase 18 (Routing & Semantic Verifier)**: **500/500 (100.0%)** on the frozen Phase 17 verifier (`0` false-supported), **300/300 (100.0%)** on the fresh Phase 18 independent verifier (`macroF1 = 1.0000`, `0` false-supported), **200/200** deterministic routing, **29/30** first-turn & **30/30** post-retry live browser tool calls (`haya-v2:latest`, `0/10` false calls), and **250/250** distinct live research tasks (`150` dev + `100` separate holdout, `914 ms` median / `1627 ms` p95 on inline sources). See [HAYA_PHASE18_ENGINEERING_REPORT.md](HAYA_PHASE18_ENGINEERING_REPORT.md).
+- **HAYA Phase 19 (CDP Fixes & Autonomous Career Agent Core)**: Repaired **`CDP-4`** and **`CDP-14`** (`36/37` Electron E2E; `FULLSCREEN` blocked in headless WindowServer), audited Free Fall reference patterns (`haya-phase19-freefall-reference-audit.md`), and delivered the local-first career agent (`src/main/agent/career/` + `CareerAgentView.tsx`) with TXT/PDF/DOCX extraction, provenance, interactive missing-info Q&A, persistent 12-state workflows, duplicate blocking, CAPTCHA/MFA handoff, and explicit approval before every submission. See [HAYA_PHASE19_ENGINEERING_REPORT.md](HAYA_PHASE19_ENGINEERING_REPORT.md).
+- **HAYA Phase 20 (Live Public ATS Job Discovery & Batch Orchestration)**: Verified **6/6** live public ATS boards (`Stripe`, `Databricks`, `Cloudflare`, `Coinbase`, `Palantir`, `Linear`) retrieving **2,587** raw real listings (**140** India/Remote SDE & Software Engineer matches: `strong: 36`, `potential: 44`, `weak: 10`, `ineligible: 40`, `unknown: 10` in `9,479 ms`; `0` real employer submissions), plus **100/100** controlled multi-application batch scenarios and salary/LPA ambiguity protection. See [HAYA_PHASE20_ENGINEERING_REPORT.md](HAYA_PHASE20_ENGINEERING_REPORT.md).
+- **Tests**: `typecheck` & `build` passed, `51/52` unit files passed (`234 passed | 7 skipped | 1 failed`; sole failure is `RT-03` requiring user-removed `haya-agent:v1`), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in headless WindowServer), and unsigned ARM64 packaged launch verified.
 
 ## Testing & Packaging
 
@@ -97,6 +101,9 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+- [HAYA_PHASE20_ENGINEERING_REPORT.md](HAYA_PHASE20_ENGINEERING_REPORT.md) — Phase 20 live public ATS job discovery (Greenhouse/Lever/Ashby), ATS adapters & batch orchestration
+- [HAYA_PHASE19_ENGINEERING_REPORT.md](HAYA_PHASE19_ENGINEERING_REPORT.md) — Phase 19 CDP-4/CDP-14 fixes, Free Fall audit & Autonomous Career Agent core/UI
+- [HAYA_PHASE18_ENGINEERING_REPORT.md](HAYA_PHASE18_ENGINEERING_REPORT.md) — Phase 18 intent-to-action router, 500/500 & 300/300 verifier fixes & live browser qualification
 - [HAYA_PHASE17_ENGINEERING_REPORT.md](HAYA_PHASE17_ENGINEERING_REPORT.md) — Phase 17 semantic citation intelligence, 500-case blind verifier & 150-task live research qualification
 - [HAYA_PHASE16_ENGINEERING_REPORT.md](HAYA_PHASE16_ENGINEERING_REPORT.md) — Phase 16 independent reliability certification, 250-case adversarial verifier & release gates
 - [HAYA_PHASE14_ENGINEERING_REPORT.md](HAYA_PHASE14_ENGINEERING_REPORT.md) — Phase 14 release-candidate qualification, citation reliability, Apple Silicon swap stability & RC gates
