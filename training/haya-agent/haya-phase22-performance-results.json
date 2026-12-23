@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-12-23T13:44:03.895Z",
+  "fetchMedianMs": 760,
+  "fetchMaxMs": 1531,
+  "extractMedianMs": 2,
+  "swapAfter": "total = 1024.00M  used = 242.50M  free = 781.50M  (encrypted)"
+}

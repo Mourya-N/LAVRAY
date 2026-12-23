@@ -1,0 +1,1 @@
+{ "phase": "22", "headCommit": "23c4156114ec65399ea017d6d32bd77d9be43a91", "readBackVerification": true, "mismatchDetected": true, "sensitiveFieldsBlocked": true, "staleFieldsSkipped": true, "autoClickSubmitAllowed": false, "testFile": "tests/unit/haya-phase22-qualification.test.ts" }

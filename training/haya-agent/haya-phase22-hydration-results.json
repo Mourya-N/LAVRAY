@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-12-23T13:44:03.895Z",
+  "totalInspected": 10,
+  "spaHydrationMarkerCount": 5,
+  "staticFieldsAvailable": 5,
+  "note": "Pages with hydrationMarkerDetected=true and fieldsDiscovered=0 require rendered Electron WebContentsView DOM inspection (RENDERED_FORM_INSPECTION_SCRIPT)."
+}

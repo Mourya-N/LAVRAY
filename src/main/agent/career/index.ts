@@ -7,3 +7,5 @@ export * from './job-discovery';
 export * from './ats-adapters';
 export * from './batch-orchestrator';
 export * from './readiness-engine';
+export * from './live-dom-inspector';
+export * from './verified-filler';

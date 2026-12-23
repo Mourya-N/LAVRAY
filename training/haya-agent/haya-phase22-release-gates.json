@@ -1,0 +1,13 @@
+{
+  "phase": "22",
+  "headCommit": "23c4156114ec65399ea017d6d32bd77d9be43a91",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO",
+  "liveJobDiscovery": "VERIFIED_PUBLIC_ATS_APIS (Greenhouse, Ashby; Lever returned 0 in this run)",
+  "liveAtsInspection": "VERIFIED_10_REAL_PUBLIC_PAGES (greenhouse: 5, ashby: 5; 5/10 static HTML, 5/10 SPA hydration markers)",
+  "dynamicFormExtraction": "IMPLEMENTED_AND_FIXTURE_TESTED (RENDERED_FORM_INSPECTION_SCRIPT ready for WebContentsView)",
+  "verifiedFormFilling": "FIXTURE_AND_UNIT_TESTED (read-back verification, mismatch & legal blocking verified)",
+  "applicationReviewWorkflow": "IMPLEMENTED_AND_UNIT_TESTED",
+  "persistentRecovery": "FIXTURE_AND_UNIT_TESTED (URL/field-count/challenge conflict guards verified)"
+}
