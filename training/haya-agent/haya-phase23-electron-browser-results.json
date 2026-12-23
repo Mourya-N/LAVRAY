@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-12-23T14:32:33.826Z",
+  "fixtureTotal": 30,
+  "fixturePassed": 30,
+  "sampleResults": [
+    {
+      "fieldsFound": 8,
+      "hasVisa": true,
+      "pwExcluded": true,
+      "events": [
+        "input",
+        "change",
+        "blur"
+      ],
+      "nameRes": {
+        "found": true,
+        "blocked": false,
+        "domValue": "Aarav Sharma 0",
+        "checked": null,
+        "selectedText": null,
+        "validationMessage": null,
+        "survivedAfterBlur": true
+      },
+      "selRes": {
+        "found": true,
+        "blocked": false,
+        "domValue": "30",
+        "checked": null,
+        "selectedText": "30 days",
+        "validationMessage": null,
+        "survivedAfterBlur": true
+      },
+      "chkRes": {
+        "found": true,
+        "blocked": false,
+        "domValue": "on",
+        "checked": true,
+        "selectedText": null,
+        "validationMessage": null,
+        "survivedAfterBlur": true
+      },
+      "pwBlocked": {
+        "found": true,
+        "blocked": true,
+        "domValue": null,
+        "checked": null,
+        "selectedText": null,
+        "validationMessage": "Blocked sensitive/file/submit control",
+        "survivedAfterBlur": false
+      },
+      "fileBlocked": {
+        "found": true,
+        "blocked": true,
+        "domValue": null,
+        "checked": null,
+        "selectedText": null,
+        "validationMessage": "Blocked sensitive/file/submit control",
+        "survivedAfterBlur": false
+      }
+    }
+  ]
+}

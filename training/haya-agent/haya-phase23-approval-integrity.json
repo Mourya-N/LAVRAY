@@ -1,0 +1,1 @@
+{ "phase": "23", "headCommit": "19af559914a3338910389f31fe7fae2a4cf36a52", "scenariosPassed": "200/200 (form identity, approval invalidation, button safety)", "approvalInvalidatedOnResumeChange": true, "approvalInvalidatedOnAtsChange": true }

@@ -1,0 +1,14 @@
+{
+  "phase": "23",
+  "headCommit": "19af559914a3338910389f31fe7fae2a4cf36a52",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO",
+  "liveJobDiscovery": "VERIFIED (Phase 20: 6/6 public ATS boards, 2,587 raw / 140 matched)",
+  "liveAtsInspection": "PARTIALLY_VERIFIED_IN_ELECTRON (2/6 rendered live in shared BrowserWindow: Stripe Greenhouse & Linear Ashby; 4 hit redirect abort)",
+  "frameworkAwareFormInteraction": "VERIFIED_IN_REAL_ELECTRON_CHROMIUM (30/30 fixture workflows after FocusEvent blur fix)",
+  "verifiedFormFilling": "VERIFIED_ON_CONTROLLED_ELECTRON_FIXTURES",
+  "multiStepWorkflow": "UNIT_AND_FIXTURE_VERIFIED",
+  "persistentRecovery": "UNIT_AND_FIXTURE_VERIFIED",
+  "humanInTheLoopApplicationReview": "IMPLEMENTED_AND_UNIT_TESTED"
+}

@@ -1,0 +1,66 @@
+{
+  "timestamp": "2026-12-23T14:32:33.827Z",
+  "totalAttempted": 6,
+  "totalLoaded": 2,
+  "realEmployerSubmissions": 0,
+  "results": [
+    {
+      "url": "https://stripe.com/jobs/search?gh_jid=6037282",
+      "finalUrl": "https://stripe.com/careers/search?gh_jid=6037282",
+      "atsPlatform": "greenhouse",
+      "loaded": true,
+      "hydrated": true,
+      "renderedFieldCount": 3,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "latencyMs": 2476,
+      "inspectedAt": "2026-12-23T14:32:26.561Z",
+      "realSubmissionMade": false
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/linear",
+      "finalUrl": "https://jobs.ashbyhq.com/linear",
+      "atsPlatform": "ashby",
+      "loaded": true,
+      "hydrated": true,
+      "renderedFieldCount": 4,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "latencyMs": 1901,
+      "inspectedAt": "2026-12-23T14:32:28.462Z",
+      "realSubmissionMade": false
+    },
+    {
+      "url": "https://boards.greenhouse.io/cloudflare",
+      "loaded": false,
+      "error": "ERR_ABORTED (-3) loading 'https://www.cloudflare.com/careers/jobs/'",
+      "latencyMs": 5364,
+      "inspectedAt": "2026-12-23T14:32:33.826Z",
+      "realSubmissionMade": false
+    },
+    {
+      "url": "https://boards.greenhouse.io/databricks",
+      "loaded": false,
+      "error": "ERR_FAILED (-2) loading 'https://boards.greenhouse.io/databricks'",
+      "latencyMs": 0,
+      "inspectedAt": "2026-12-23T14:32:33.826Z",
+      "realSubmissionMade": false
+    },
+    {
+      "url": "https://boards.greenhouse.io/coinbase",
+      "loaded": false,
+      "error": "ERR_FAILED (-2) loading 'https://boards.greenhouse.io/coinbase'",
+      "latencyMs": 0,
+      "inspectedAt": "2026-12-23T14:32:33.826Z",
+      "realSubmissionMade": false
+    },
+    {
+      "url": "https://jobs.lever.co/palantir",
+      "loaded": false,
+      "error": "ERR_FAILED (-2) loading 'https://jobs.lever.co/palantir'",
+      "latencyMs": 0,
+      "inspectedAt": "2026-12-23T14:32:33.826Z",
+      "realSubmissionMade": false
+    }
+  ]
+}
