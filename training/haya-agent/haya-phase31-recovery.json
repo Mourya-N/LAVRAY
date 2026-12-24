@@ -1,0 +1,6 @@
+{
+  "phase": "31",
+  "crossProcessRestartRecovery": "PASS (fresh child node process)",
+  "nonIdempotentAutoResumeBlocked": true,
+  "duplicateConsequentialActions": 0
+}

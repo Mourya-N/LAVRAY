@@ -1,0 +1,12 @@
+{
+  "phase": "31",
+  "hardware": "Apple MacBook Air M4, 16 GB unified memory",
+  "diskFree": "66Gi",
+  "swapUsage": "total=5120.00M used=3604.56M free=1515.44M",
+  "dockerStatus": "DOCKER_DOWN",
+  "codeSigningIdentities": 0,
+  "model": "haya-v2:latest (9.5 GB MLX, 100% GPU)",
+  "live2TurnColdFirstLatencyMs": 13098,
+  "live2TurnWarmTurn1RangeMs": [1141, 2771],
+  "live2TurnWarmTurn2RangeMs": [1632, 2567]
+}

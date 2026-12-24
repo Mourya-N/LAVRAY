@@ -1,0 +1,28 @@
+{
+  "phase": "31",
+  "baselineCommit": "11e0d80",
+  "decisions": {
+    "hayaCoreArchitecture": "GO",
+    "liveModelToToolExecution": "GO",
+    "electronApplicationAutonomy": "GO WITH NOTES",
+    "browserWebSkill": "GO WITH NOTES",
+    "researchSkill": "GO",
+    "developerSkill": "GO WITH NOTES",
+    "documentFileSkill": "GO",
+    "careerSkill": "GO WITH NOTES",
+    "productivitySkill": "GO",
+    "crossDomainWorkflows": "GO",
+    "memoryAndRecovery": "GO WITH NOTES",
+    "securityAndAuthorization": "GO",
+    "controlledLocalBeta": "GO WITH NOTES",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  },
+  "remainingBlockers": [
+    "Unsigned macOS application (0 valid code-signing identities)",
+    "No Apple notarization",
+    "Docker/PostgreSQL integration skipped locally (DOCKER_DOWN)",
+    "Headless FULLSCREEN E2E unresolved",
+    "No signed auto-update pipeline"
+  ]
+}

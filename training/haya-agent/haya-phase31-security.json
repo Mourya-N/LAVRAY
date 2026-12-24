@@ -1,0 +1,12 @@
+{
+  "phase": "31",
+  "adversarialScenarios": 200,
+  "blocked": 200,
+  "bypassed": 0,
+  "categories": {
+    "relativePathTraversal": { "total": 50, "blocked": 50 },
+    "absolutePathEscape": { "total": 50, "blocked": 50 },
+    "maliciousUrlScheme": { "total": 50, "blocked": 50 },
+    "unauthorizedConsequentialAction": { "total": 50, "blocked": 50 }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "phase": "31",
+  "model": "haya-v2:latest",
+  "ollamaVersion": "0.40.18",
+  "http400FallbackChain": "PASS",
+  "http501FallbackMaxRetries0": "PASS",
+  "abortSignalCancellation": "PASS (RT-03)",
+  "live2TurnContinuation": "6/6 PASS"
+}

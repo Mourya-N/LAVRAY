@@ -1,0 +1,6 @@
+{
+  "phase": "31",
+  "statesVerified": ["planned", "authorized", "attempted", "executed", "verified", "partially_verified", "failed", "outcome_unknown"],
+  "falseSuccessPromotions": 0,
+  "corruptWriteRejected": true
+}

@@ -1,0 +1,69 @@
+{
+  "phase": "31",
+  "executionType": "live_ollama_multiturn_2_turn",
+  "model": "haya-v2:latest",
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "id": "MT31-BR",
+      "family": "browser_web",
+      "expectedTool": "browser_navigate",
+      "actualTool": "browser_navigate",
+      "turn1LatencyMs": 13098,
+      "turn2LatencyMs": 2412,
+      "groundedMatch": true,
+      "finalPreview": "The status reported by https://status.example.org is \"All systems operational since 08:00 UTC.\""
+    },
+    {
+      "id": "MT31-RE",
+      "family": "research_intel",
+      "expectedTool": "research_search",
+      "actualTool": "research_search",
+      "turn1LatencyMs": 1141,
+      "turn2LatencyMs": 2478,
+      "groundedMatch": true,
+      "finalPreview": "HTTP/3 uses QUIC over UDP. The source is RFC 9114."
+    },
+    {
+      "id": "MT31-DV",
+      "family": "developer_assist",
+      "expectedTool": "dev_read_file",
+      "actualTool": "dev_read_file",
+      "turn1LatencyMs": 2619,
+      "turn2LatencyMs": 2567,
+      "groundedMatch": true,
+      "finalPreview": "The bug in `mul()` is that it performs addition (`return a + b;`) instead of multiplication, despite its name. It should likely be `return a * b;`."
+    },
+    {
+      "id": "MT31-DC",
+      "family": "document_file",
+      "expectedTool": "doc_read_file",
+      "actualTool": "doc_read_file",
+      "turn1LatencyMs": 1415,
+      "turn2LatencyMs": 1676,
+      "groundedMatch": true,
+      "finalPreview": "The three launch steps are:\n1. verify backup\n2. rotate token\n3. notify team"
+    },
+    {
+      "id": "MT31-CA",
+      "family": "career_agent",
+      "expectedTool": "career_discover_jobs",
+      "actualTool": "career_discover_jobs",
+      "turn1LatencyMs": 1505,
+      "turn2LatencyMs": 1632,
+      "groundedMatch": true,
+      "finalPreview": "One match was found for SDE Intern jobs:\n*   **Company:** Acme\n*   **Title:** SDE Intern"
+    },
+    {
+      "id": "MT31-PR",
+      "family": "productivity_workflow",
+      "expectedTool": "task_update",
+      "actualTool": "task_update",
+      "turn1LatencyMs": 2771,
+      "turn2LatencyMs": 1836,
+      "groundedMatch": true,
+      "finalPreview": "The persistent task titled \"Verify backup\" has been created. The task ID is `t_p31`."
+    }
+  ]
+}

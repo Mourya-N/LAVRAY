@@ -1,0 +1,11 @@
+{
+  "phase": "31",
+  "families": {
+    "browser_web": { "liveMultiTurn": "1/1 PASS", "benchmark40": "40/40" },
+    "research_intel": { "liveMultiTurn": "1/1 PASS", "benchmark40": "40/40" },
+    "developer_assist": { "liveMultiTurn": "1/1 PASS", "benchmark40": "40/40" },
+    "document_file": { "liveMultiTurn": "1/1 PASS", "benchmark40": "40/40" },
+    "career_agent": { "liveMultiTurn": "1/1 PASS", "benchmark40": "40/40", "realSubmissions": 0 },
+    "productivity_workflow": { "liveMultiTurn": "1/1 PASS", "benchmark40": "40/40" }
+  }
+}
