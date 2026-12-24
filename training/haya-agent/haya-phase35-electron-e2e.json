@@ -1,0 +1,6 @@
+{
+  "phase": "35",
+  "status": "BLOCKED_HEADLESS_WINDOWSERVER",
+  "liveOllamaIncludedInUnit": "7/7 BT/ST checks verified via haya-v2:latest",
+  "requiredCommandInGuiSession": "npm run test:e2e (in visible macOS WindowServer session with Ollama running)"
+}

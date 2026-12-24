@@ -1,0 +1,5 @@
+{
+  "phase": "35",
+  "crossProcessPersistenceAndNonIdempotentGuard": "PASS (verified across Phase 27–34 suites)",
+  "fullElectronAppRestart": "BLOCKED_HEADLESS_WINDOWSERVER"
+}

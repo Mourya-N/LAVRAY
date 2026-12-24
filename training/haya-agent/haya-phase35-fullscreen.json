@@ -1,0 +1,5 @@
+{
+  "phase": "35",
+  "status": "BLOCKED_HEADLESS_WINDOWSERVER",
+  "manualProcedure": "Launch LAVRAY Browser.app visibly, enter fullscreen, exit, re-enter, verify renderer resize."
+}

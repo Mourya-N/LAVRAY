@@ -1,0 +1,7 @@
+{
+  "phase": "35",
+  "dockerAppInstalled": true,
+  "dockerDaemonStatus": "DOCKER_DOWN",
+  "status": "NOT_QUALIFIED",
+  "requiredAction": "Start Docker Desktop with sufficient free unified memory (unload haya-v2:latest first) and run postgres-account.integration.test.ts."
+}

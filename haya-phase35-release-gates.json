@@ -1,0 +1,25 @@
+{
+  "phase": "35",
+  "baselineCommit": "381061a0ea1b69e07dfc63c43695fd68cbd45e61",
+  "releaseCandidateDecision": "LOCAL_BETA_RC_ONLY (NOT_PUBLIC_OR_PRODUCTION_RC)",
+  "decisions": {
+    "coreHayaArchitecture": "GO",
+    "liveModelToToolExecution": "GO",
+    "sixSkillFamilies": "GO WITH NOTES",
+    "actualElectronGuiE2E": "BLOCKED_HEADLESS_WINDOWSERVER",
+    "browserAutonomy": "GO WITH NOTES",
+    "memoryContinuity": "GO WITH NOTES",
+    "fullApplicationRestartRecovery": "BLOCKED_HEADLESS_WINDOWSERVER",
+    "security": "GO",
+    "postgresIntegration": "NOT QUALIFIED (DOCKER_DOWN)",
+    "m4RuntimeStability": "GO WITH NOTES",
+    "fullscreen": "BLOCKED_HEADLESS_WINDOWSERVER",
+    "unsignedArm64Packaging": "GO WITH NOTES",
+    "developerIdSigning": "NO-GO",
+    "notarization": "NO-GO",
+    "signedAutoUpdate": "NO-GO",
+    "controlledLocalBeta": "GO WITH NOTES",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  }
+}
