@@ -1,0 +1,11 @@
+{
+  "phase": "32",
+  "families": {
+    "browser_web": { "benchmark50": "50/50" },
+    "research_intel": { "benchmark50": "50/50" },
+    "developer_assist": { "benchmark50": "50/50" },
+    "document_file": { "benchmark50": "50/50" },
+    "career_agent": { "benchmark50": "50/50", "realSubmissions": 0 },
+    "productivity_workflow": { "benchmark50": "50/50" }
+  }
+}

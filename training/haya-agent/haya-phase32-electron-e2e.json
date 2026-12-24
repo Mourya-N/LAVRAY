@@ -1,0 +1,6 @@
+{
+  "phase": "32",
+  "executionClass": "unit_and_live_ollama_acceptance_with_documented_gui_blocker",
+  "liveOllamaModel": "haya-v2:latest",
+  "fullWindowServerFullscreenNote": "Headless WindowServer FULLSCREEN E2E remains an explicit release blocker; not claimed as passed."
+}

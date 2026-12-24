@@ -1,0 +1,7 @@
+{
+  "phase": "32",
+  "crossProcessRestartRecovery": "PASS (fresh child node process)",
+  "nonIdempotentAutoResumeBlocked": true,
+  "duplicateConsequentialActions": 0,
+  "fullElectronAppRestartNote": "Tracked alongside GUI E2E; child-process persistence recovery verified."
+}

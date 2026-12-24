@@ -1,0 +1,5 @@
+{
+  "phase": "32",
+  "path": "User -> AgentPanel -> IPC -> AgentOrchestrator -> SelfHostedOpenAiProvider(HTTP 400/501 fallback) -> buildDynamicTaskPlan -> HayaMemoryStore -> ToolRegistry/HayaToolOrchestrator -> verifyOperationOutcome -> AgentPanel",
+  "bypassesFound": 0
+}

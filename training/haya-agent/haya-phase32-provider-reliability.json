@@ -1,0 +1,9 @@
+{
+  "phase": "32",
+  "provider": "SelfHostedOpenAiProvider",
+  "http400FallbackChain": "PASS",
+  "http501FallbackMaxRetries0": "PASS",
+  "abortSignalCancellation": "PASS (RT-03)",
+  "model": "haya-v2:latest",
+  "ollamaVersion": "0.40.18"
+}

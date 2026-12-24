@@ -1,0 +1,7 @@
+{
+  "phase": "32",
+  "totalWorkflows": 24,
+  "passed": 24,
+  "upstreamFailureStopsContinuation": true,
+  "corruptWriteRejected": true
+}

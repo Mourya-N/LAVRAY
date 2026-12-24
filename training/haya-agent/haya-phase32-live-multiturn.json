@@ -1,0 +1,5 @@
+{
+  "phase": "32",
+  "multiTurn3StepWorkflows": { "total": 24, "passed": 24 },
+  "priorLive2TurnRegression": "6/6 PASS (Phase 31 haya-phase31-live-multiturn.json)"
+}
