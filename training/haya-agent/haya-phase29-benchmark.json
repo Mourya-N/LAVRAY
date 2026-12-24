@@ -1,0 +1,11 @@
+{
+  "phase": "29",
+  "separatedResults": {
+    "liveOllamaAcceptance": { "passed": 20, "total": 20, "skipped": 0 },
+    "liveOllamaToolCalling16": { "firstTurnToolCallRate": 1.0, "correctToolRate": 1.0, "noToolCorrect": "4/4", "multiTurnContinuationVerified": true },
+    "deterministicHoldout150": { "passed": 150, "total": 150 },
+    "deterministicPhase28Benchmark300": { "passed": 300, "total": 300 },
+    "unitSuiteTotal": { "filesPassed": 61, "filesTotal": 61, "testsPassed": 277, "testsSkipped": 0 },
+    "integrationSuiteTotal": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1 }
+  }
+}

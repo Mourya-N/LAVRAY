@@ -1,0 +1,7 @@
+{
+  "phase": "29",
+  "crossProcessRestartRecovery": "PASS (phase28 & phase29 suites)",
+  "nonIdempotentAutoResumeBlocked": true,
+  "abortSignalCancellation": "PASS (RT-03, 108ms)",
+  "ollamaColdStartToReady": "PASS (0.3s daemon start, 13.96s cold first inference)"
+}

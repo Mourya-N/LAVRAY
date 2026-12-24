@@ -436,9 +436,15 @@ export class SelfHostedOpenAiProvider implements ModelProvider {
           signal: controller.signal
         });
 
-        // Fallback gracefully if an OpenAI-compatible server rejects json_schema -> retry once with json_object
-        if (res.status === 400 && bodyPayload.response_format && attempt === 0) {
-          bodyPayload.response_format = { type: 'json_object' };
+        // Fallback gracefully if an OpenAI-compatible server rejects response_format (e.g. HTTP 400 or Ollama MLX HTTP 501 "structured output is unavailable")
+        if ((res.status === 400 || res.status === 501) && bodyPayload.response_format) {
+          const fmt = bodyPayload.response_format as { type?: string };
+          if (res.status === 400 && fmt.type === 'json_schema') {
+            bodyPayload.response_format = { type: 'json_object' };
+          } else {
+            delete bodyPayload.response_format;
+          }
+          attempt--;
           continue;
         }
 

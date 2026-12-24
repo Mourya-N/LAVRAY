@@ -1,0 +1,15 @@
+{
+  "phase": "29",
+  "executionType": "live_ollama_and_integrated_core",
+  "model": "haya-v2:latest",
+  "liveAcceptance": { "bt01": "PASS", "bt02": "PASS", "bt03": "PASS", "bt04": "PASS", "st01": "PASS", "st02": "PASS", "st03": "PASS" },
+  "liveToolCallingByFamily": {
+    "browser_web": { "passed": 2, "total": 2 },
+    "research_intel": { "passed": 2, "total": 2 },
+    "developer_assist": { "passed": 2, "total": 2 },
+    "document_file": { "passed": 2, "total": 2 },
+    "career_agent": { "passed": 2, "total": 2, "realSubmissions": 0 },
+    "productivity_workflow": { "passed": 2, "total": 2 }
+  },
+  "holdout150": { "passed": 150, "total": 150 }
+}

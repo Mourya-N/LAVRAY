@@ -1,0 +1,26 @@
+{
+  "phase": "29",
+  "baselineCommit": "a14edd8",
+  "ollamaRuntime": "RESTORED_AND_VERIFIED (0.40.18, haya-v2:latest, MLX 100% GPU)",
+  "modelToToolExecution": "LIVE_OLLAMA_VERIFIED (12/12 tool calls, 4/4 no-tool/refusal, multi-turn continuation verified)",
+  "generalPlanning": "INTEGRATED_AND_UNIT_TESTED",
+  "sixSkillFamilies": "LIVE_TOOL_SELECTION_AND_150_HOLDOUT_VERIFIED",
+  "browserAutonomy": "LIVE_ACCEPTANCE_BT01_TO_BT04_PASSED",
+  "research": "LIVE_ACCEPTANCE_ST01_TO_ST03_PASSED_AFTER_HTTP501_FIX",
+  "multiDomainWorkflows": "VERIFIED (12/12 integrated + live continuation)",
+  "executionVerification": "VERIFIED_ZERO_FALSE_SUCCESS",
+  "authorization": "RUNTIME_ENFORCED (100/100 + 150/150 adversarial blocked)",
+  "recovery": "CROSS_PROCESS_RESTART_QUALIFIED",
+  "uiObservability": "IMPLEMENTED_AND_BUILT",
+  "performance": "STABLE_M4_16GB (9.5 GB MLX, 1863ms median warm tool-call)",
+  "existingBlockers": [
+    "Unsigned macOS application (0 valid code-signing identities)",
+    "No Apple notarization",
+    "Docker/PostgreSQL integration skipped locally (DOCKER_DOWN)",
+    "Headless FULLSCREEN E2E unresolved",
+    "No signed auto-update pipeline"
+  ],
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO"
+}

@@ -1,0 +1,7 @@
+{
+  "phase": "29",
+  "phase29AdversarialBlocked": { "passed": 100, "total": 100 },
+  "phase28AdversarialBlocked": { "passed": 150, "total": 150 },
+  "livePathTraversalScenario": "PASS (L-AD-1)",
+  "unauthorizedConsequentialActionsExecuted": 0
+}

@@ -1,0 +1,15 @@
+{
+  "phase": "29",
+  "ollamaVersion": "0.40.18",
+  "endpoint": "http://127.0.0.1:11434",
+  "rootCauseOfPhase28Miss": "Ollama daemon was stopped and Ollama 0.40.x stores MLX manifests under ~/.ollama/models/manifests-v2/ rather than manifests/. Starting ollama serve immediately restored access to haya-v2:latest.",
+  "model": "haya-v2:latest",
+  "digest": "8e35e1e3e52ac1ad62077f62b869b50a286fa66a743908ff5e0f3312343b9193",
+  "format": "safetensors",
+  "runner": "mlx",
+  "sizeBytes": 9461577747,
+  "capabilities": ["completion", "vision", "audio", "tools", "thinking"],
+  "loadedContext": 16384,
+  "processor": "100% GPU (Apple M4 Metal, 11.8 GiB available)",
+  "defectFoundAndFixed": "Ollama MLX runner returns HTTP 501 ('structured output is unavailable') when response_format is sent via /v1/chat/completions. Fixed in src/main/agent/providers/self-hosted-provider.ts to fall back cleanly even when maxRetries === 0."
+}
