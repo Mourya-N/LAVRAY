@@ -1,0 +1,9 @@
+{
+  "phase": "30",
+  "hardware": "Apple MacBook Air M4, 16 GB unified memory",
+  "diskFree": "67Gi",
+  "swapUsage": "total=4096.00M used=2595.62M free=1500.38M",
+  "dockerStatus": "DOCKER_DOWN",
+  "codeSigningIdentities": 0,
+  "model": "haya-v2:latest (9.5 GB MLX, 100% GPU)"
+}

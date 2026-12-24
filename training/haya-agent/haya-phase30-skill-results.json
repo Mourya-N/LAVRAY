@@ -1,0 +1,11 @@
+{
+  "phase": "30",
+  "skillFamilies": {
+    "browser_web": { "benchmarkCases": 30, "passed": 30 },
+    "research_intel": { "benchmarkCases": 30, "passed": 30 },
+    "developer_assist": { "benchmarkCases": 30, "passed": 30 },
+    "document_file": { "benchmarkCases": 30, "passed": 30 },
+    "career_agent": { "benchmarkCases": 30, "passed": 30, "realSubmissions": 0 },
+    "productivity_workflow": { "benchmarkCases": 30, "passed": 30 }
+  }
+}

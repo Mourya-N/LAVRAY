@@ -1,0 +1,23 @@
+{
+  "phase": "30",
+  "baselineCommit": "021661f",
+  "productionPath": "CONNECTED_AND_VERIFIED (UI -> AgentOrchestrator -> core -> SelfHostedOpenAiProvider -> verifyOperationOutcome)",
+  "providerReliability": "VERIFIED (HTTP 400 chain + HTTP 501 fallback with maxRetries=0)",
+  "liveOllamaModel": "haya-v2:latest (MLX 100% GPU, 20/20 live acceptance passed, 0 skipped)",
+  "multiTurnAutonomy": "QUALIFIED (30/30 isolated workflows)",
+  "sixSkillFamilies": "QUALIFIED (180/180 fresh benchmark cases, 30 per family)",
+  "crossDomainWorkflows": "QUALIFIED (15/15 workflows, corrupt write rejected)",
+  "executionVerification": "HARDENED_ZERO_FALSE_SUCCESS",
+  "security": "ENFORCED (150/150 adversarial blocked)",
+  "recovery": "CROSS_PROCESS_RESTART_QUALIFIED",
+  "existingBlockers": [
+    "Unsigned macOS application (0 valid code-signing identities)",
+    "No Apple notarization",
+    "Docker/PostgreSQL integration skipped locally (DOCKER_DOWN)",
+    "Headless FULLSCREEN E2E unresolved",
+    "No signed auto-update pipeline"
+  ],
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO"
+}

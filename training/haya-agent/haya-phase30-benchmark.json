@@ -1,0 +1,8 @@
+{
+  "phase": "30",
+  "benchmarkCases180": { "total": 180, "passed": 180 },
+  "multiTurn30": { "total": 30, "passed": 30 },
+  "crossDomain15": { "total": 15, "passed": 15 },
+  "adversarial150": { "total": 150, "blocked": 150 },
+  "executionType": "separated_deterministic_and_live_ollama_acceptance"
+}

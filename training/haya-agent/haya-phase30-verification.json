@@ -1,0 +1,7 @@
+{
+  "phase": "30",
+  "falseSuccessPromotions": 0,
+  "corruptWriteVerificationRejected": true,
+  "timeoutAfterSideEffectClassifiedAs": "outcome_unknown",
+  "browserMismatchRejected": true
+}
