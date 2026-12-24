@@ -1,0 +1,8 @@
+{
+  "phase": "34",
+  "hardware": "Apple MacBook Air M4, 16 GB unified memory",
+  "diskFree": "66Gi",
+  "swapUsage": "total=5120.00M used=4025.06M free=1094.94M",
+  "model": "haya-v2:latest (9.5 GB MLX, 100% GPU)",
+  "recommendedMode": "Sequential single-model inference"
+}

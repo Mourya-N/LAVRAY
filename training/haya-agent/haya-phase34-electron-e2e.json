@@ -1,0 +1,6 @@
+{
+  "phase": "34",
+  "status": "NOT_QUALIFIED_HEADLESS",
+  "liveOllamaIncludedInUnit": "7/7 BT/ST checks passed via haya-v2:latest",
+  "note": "Visible macOS WindowServer session required for interactive Electron GUI E2E."
+}

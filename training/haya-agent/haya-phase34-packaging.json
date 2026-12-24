@@ -1,0 +1,9 @@
+{
+  "phase": "34",
+  "unsignedArm64BundlePresent": true,
+  "bundlePath": "release/mac-arm64/LAVRAY Browser.app",
+  "codeSigningIdentities": 0,
+  "developerIdSigned": false,
+  "notarized": false,
+  "externalPrerequisites": ["Apple Developer ID Application certificate", "App Store Connect API key or notarization credentials"]
+}

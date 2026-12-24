@@ -1,0 +1,6 @@
+{
+  "phase": "34",
+  "crossProcessRecoveryGuard": "PASS (Phase 33 & Phase 34 suites)",
+  "nonIdempotentAutoResumeBlocked": true,
+  "fullElectronAppRestart": "NOT_QUALIFIED_HEADLESS"
+}

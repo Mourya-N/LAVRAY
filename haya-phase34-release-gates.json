@@ -1,0 +1,24 @@
+{
+  "phase": "34",
+  "baselineCommit": "8449a3e21a24287070930306c26384a3a38831cb",
+  "decisions": {
+    "coreHayaArchitecture": "GO",
+    "liveModelToToolExecution": "GO",
+    "sixSkillFamilies": "GO WITH NOTES",
+    "actualElectronE2E": "NO-GO (NOT_QUALIFIED_HEADLESS)",
+    "browserAutonomy": "GO WITH NOTES",
+    "memoryContinuity": "GO WITH NOTES",
+    "applicationRestartRecovery": "GO WITH NOTES",
+    "securityAndAuthorization": "GO",
+    "postgresIntegration": "NO-GO (NOT_QUALIFIED_DOCKER_DOWN)",
+    "m4RuntimeStability": "GO WITH NOTES",
+    "fullscreen": "NO-GO (BLOCKED_HEADLESS_WINDOWSERVER)",
+    "unsignedLocalArm64Package": "GO WITH NOTES",
+    "developerIdSigning": "NO-GO",
+    "notarization": "NO-GO",
+    "signedAutoUpdate": "NO-GO",
+    "controlledLocalBeta": "GO WITH NOTES",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "phase": "34",
+  "dockerCliInstalled": true,
+  "dockerDaemonStatus": "DOCKER_DOWN",
+  "testFile": "tests/integration/postgres-account.integration.test.ts",
+  "status": "NOT_QUALIFIED",
+  "reconciledIntegrationCounts": "4 passed files / 1 skipped file (19 passed tests / 1 skipped test = 20 total)",
+  "requiredAction": "Start Docker Desktop locally or run PostgreSQL CI service container."
+}

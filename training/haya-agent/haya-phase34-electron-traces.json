@@ -1,0 +1,7 @@
+{
+  "phase": "34",
+  "traceStatus": "UNIT_AND_LIVE_OLLAMA_ONLY",
+  "path": "AgentPanel -> IPC -> AgentOrchestrator -> SelfHostedOpenAiProvider -> buildDynamicTaskPlan -> HayaMemoryStore -> ToolRegistry/HayaToolOrchestrator -> verifyOperationOutcome -> AgentPanel",
+  "guiTracesCaptured": 0,
+  "reason": "Headless session without automated WindowServer GUI driver."
+}

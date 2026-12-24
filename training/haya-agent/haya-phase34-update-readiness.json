@@ -1,0 +1,5 @@
+{
+  "phase": "34",
+  "sha256TamperDetectionUnitTest": "PASS",
+  "signedAutoUpdatePipeline": "NO-GO (no Developer ID certificate or release feed infrastructure)"
+}
