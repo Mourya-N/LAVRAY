@@ -1,0 +1,19 @@
+{
+  "phase": "27",
+  "headCommit": "645d2e450afe0544af587bed8f8f7739ff761b96",
+  "generalPurposeTaskPlanning": "IMPLEMENTED_AND_UNIT_TESTED",
+  "skillExecution": "IMPLEMENTED_AND_UNIT_TESTED (6/6 families)",
+  "toolOrchestration": "IMPLEMENTED_AND_UNIT_TESTED (9/9 outcome categories)",
+  "browserAutomation": "VERIFIED_ELECTRON_FIXTURES_AND_READ_ONLY_ATS",
+  "research": "VERIFIED (500/500 & 300/300, 0 false-supported)",
+  "developerAssistance": "IMPLEMENTED_AND_UNIT_TESTED",
+  "documentProcessing": "IMPLEMENTED_AND_UNIT_TESTED",
+  "careerAssistance": "VERIFIED_AS_SKILL_FAMILY (0 real submissions)",
+  "productivityWorkflows": "IMPLEMENTED_AND_UNIT_TESTED",
+  "memoryIntegration": "VERIFIED_100_SCENARIOS",
+  "restartRecovery": "VERIFIED_CROSS_PROCESS_DISK_RELOAD",
+  "authorization": "VERIFIED_DETERMINISTIC_RUNTIME_POLICY",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO"
+}
