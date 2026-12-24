@@ -1,0 +1,1 @@
+{ "phase": "26", "headCommit": "fd6101aed904f836403c2c382cbdecb252fc1941", "totalScenarios": 200, "passed": 200, "taskFamilies": 20, "scenariosPerFamily": 10, "careerSharePct": 5, "testFile": "tests/unit/haya-phase26-general-agent.test.ts" }

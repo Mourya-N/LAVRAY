@@ -1,0 +1,1 @@
+{ "phase": "26", "headCommit": "fd6101aed904f836403c2c382cbdecb252fc1941", "phase19E2EBaseline": "36/37 (CDP-4 and CDP-14 passed; FULLSCREEN blocked in headless WindowServer)", "phase25ElectronIsolation": "passed (0 orphaned windows)" }

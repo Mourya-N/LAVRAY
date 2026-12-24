@@ -1,0 +1,1 @@
+{ "phase": "26", "headCommit": "fd6101aed904f836403c2c382cbdecb252fc1941", "phase24LiveIsolatedAts": "12/12", "phase25Isolation": "cookie/localStorage/sessionStorage isolated, 0 orphaned windows", "phase23ElectronFrameworkFixtures": "30/30" }

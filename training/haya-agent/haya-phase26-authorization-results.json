@@ -1,0 +1,1 @@
+{ "phase": "26", "headCommit": "fd6101aed904f836403c2c382cbdecb252fc1941", "sideEffectClasses": 5, "irreversibleAlwaysRequiresApproval": true, "askBlocksExternalConsequential": true, "memoryIsNeverAuthorizationToken": true }
