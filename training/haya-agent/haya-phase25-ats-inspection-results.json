@@ -1,0 +1,10 @@
+{
+  "phase": "25",
+  "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c",
+  "source": "Phase 24 live isolated Chromium evidence (12/12 read-only)",
+  "reproLoaded": "6/6",
+  "totalLoaded": "12/12",
+  "byAts": { "greenhouse": 4, "ashby": 3, "lever": 1, "generic": 4 },
+  "realEmployerSubmissions": 0,
+  "note": "Re-referenced Phase 24 live read-only inspection evidence; no fabricated additional pages claimed."
+}

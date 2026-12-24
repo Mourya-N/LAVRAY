@@ -1,0 +1,14 @@
+{
+  "phase": "24",
+  "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c",
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO",
+  "browserNavigationReliability": "VERIFIED_12_OF_12_ISOLATED_ELECTRON (repro jumped 2/6 -> 6/6)",
+  "liveAtsInspection": "VERIFIED_12_REAL_PUBLIC_PAGES (greenhouse: 4, ashby: 3, lever: 1, generic: 4 post-redirect; read-only)",
+  "frameworkAwareFormInteraction": "VERIFIED_IN_REAL_ELECTRON_CHROMIUM (30/30 fixtures)",
+  "verifiedFieldFilling": "FIXTURE_AND_ELECTRON_VERIFIED",
+  "persistentRecovery": "UNIT_AND_FIXTURE_VERIFIED",
+  "crossApplicationIsolation": "VERIFIED (ephemeral partition per BrowserWindow + listener cleanup)",
+  "humanInTheLoopReview": "IMPLEMENTED_AND_UNIT_TESTED"
+}

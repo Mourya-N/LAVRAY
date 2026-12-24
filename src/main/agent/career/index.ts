@@ -11,3 +11,4 @@ export * from './live-dom-inspector';
 export * from './verified-filler';
 export * from './form-identity';
 export * from './framework-filler';
+export * from './navigation-lifecycle';

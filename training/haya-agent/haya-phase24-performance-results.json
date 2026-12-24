@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-12-24T07:11:28.173Z",
+  "maxConcurrency": 2,
+  "totalElapsedMs": 30730,
+  "avgPerInspectionMs": 2561,
+  "memoryMB": 157
+}

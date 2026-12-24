@@ -1,0 +1,1 @@
+{ "phase": "25", "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c", "persistedConflictBlocksResume": true, "terminalStatesImmutable": true, "orphanedWindowsAfterCleanup": 0, "blindPostSubmitRetryBlocked": true, "testFile": "tests/unit/haya-phase25-qualification.test.ts" }

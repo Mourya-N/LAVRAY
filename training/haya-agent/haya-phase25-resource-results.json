@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-12-24T07:38:44.319Z",
+  "memBeforeMB": 96,
+  "peakSingleMB": 150,
+  "peakConcurrentMB": 159,
+  "memAfterCleanupMB": 158,
+  "orphanedWindows": 0,
+  "seqMedianMs": 70,
+  "seqMaxMs": 83
+}

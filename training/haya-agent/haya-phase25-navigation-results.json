@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-24T07:38:44.318Z",
+  "cookieIsolated": true,
+  "localStorageIsolated": true,
+  "sessionStorageIsolated": true,
+  "orphanedWindows": 0,
+  "sequentialRuns": 20,
+  "concurrentTwoContextRuns": 5
+}

@@ -1,0 +1,20 @@
+{
+  "phase": "25",
+  "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c",
+  "controlledLocalCareerAgentBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "productionReadiness": "NO_GO",
+  "navigationReliability": "VERIFIED (12/12 isolated Electron Chromium; terminal-state rules 50+ checks)",
+  "atsCompatibility": "PARTIAL_READ_ONLY_VERIFIED (Greenhouse, Ashby, Lever; real submissions prohibited)",
+  "frameworkAwareFilling": "VERIFIED_CONTROLLED_ELECTRON_RERENDER",
+  "resumeAnswerCorrectness": "VERIFIED_UNIT_AND_PROVENANCE (zero fabricated facts)",
+  "approvalIntegrity": "VERIFIED_100_SCENARIOS (employer, jobId, formAction, legal, replay, reorder)",
+  "persistentRecovery": "VERIFIED_UNIT_AND_FIXTURE",
+  "security": "VERIFIED_ISOLATION_AND_GUARDS (observable cookie/localStorage/sessionStorage isolation)",
+  "remainingBlockers": [
+    "macOS Developer ID signing & notarization (0 valid identities)",
+    "Docker/PostgreSQL integration CI (DOCKER_DOWN locally)",
+    "Headless WindowServer FULLSCREEN E2E timeout",
+    "Signed auto-update / rollback infrastructure"
+  ]
+}

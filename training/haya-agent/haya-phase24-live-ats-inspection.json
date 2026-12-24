@@ -1,0 +1,353 @@
+{
+  "timestamp": "2026-12-24T07:11:28.173Z",
+  "totalAttempted": 12,
+  "totalLoaded": 12,
+  "reproLoaded": "6/6",
+  "byAts": {
+    "greenhouse": 4,
+    "ashby": 3,
+    "generic": 4,
+    "lever": 1
+  },
+  "realEmployerSubmissions": 0,
+  "results": [
+    {
+      "employer": "Stripe",
+      "group": "phase23_repro",
+      "initialUrl": "https://stripe.com/jobs/search?gh_jid=6037282",
+      "finalUrl": "https://stripe.com/careers/search?gh_jid=6037282",
+      "redirectChain": [
+        "https://stripe.com/careers/search/redirect?gh_jid=6037282",
+        "https://stripe.com/careers/search?gh_jid=6037282"
+      ],
+      "atsPlatform": "greenhouse",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 0,
+      "renderedFieldCount": 3,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1537,
+      "isolatedPartition": "temp-ats-insp-0-1798096257443",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Linear",
+      "group": "phase23_repro",
+      "initialUrl": "https://jobs.ashbyhq.com/linear",
+      "finalUrl": "https://jobs.ashbyhq.com/linear",
+      "redirectChain": [],
+      "atsPlatform": "ashby",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 4,
+      "renderedFieldCount": 4,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1058,
+      "isolatedPartition": "temp-ats-insp-1-1798096258982",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Cloudflare",
+      "group": "phase23_repro",
+      "initialUrl": "https://boards.greenhouse.io/cloudflare",
+      "finalUrl": "https://www.cloudflare.com/careers/jobs/",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/cloudflare",
+        "https://www.cloudflare.com/careers/#open-roles"
+      ],
+      "atsPlatform": "generic",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 2,
+      "renderedFieldCount": 4,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 2815,
+      "isolatedPartition": "temp-ats-insp-2-1798096260044",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Databricks",
+      "group": "phase23_repro",
+      "initialUrl": "https://boards.greenhouse.io/databricks",
+      "finalUrl": "https://www.databricks.com/company/careers/open-positions",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/databricks",
+        "https://databricks.com/company/careers/open-positions",
+        "https://www.databricks.com/company/careers/open-positions"
+      ],
+      "atsPlatform": "generic",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 2,
+      "renderedFieldCount": 4,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1822,
+      "isolatedPartition": "temp-ats-insp-3-1798096262864",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Coinbase",
+      "group": "phase23_repro",
+      "initialUrl": "https://boards.greenhouse.io/coinbase",
+      "finalUrl": "https://www.coinbase.com/en-in/careers",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/coinbase",
+        "https://www.coinbase.com/careers",
+        "https://www.coinbase.com/en-in/careers"
+      ],
+      "atsPlatform": "generic",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 29,
+      "renderedFieldCount": 0,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 2179,
+      "isolatedPartition": "temp-ats-insp-4-1798096264687",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Palantir",
+      "group": "phase23_repro",
+      "initialUrl": "https://jobs.lever.co/palantir",
+      "finalUrl": "https://jobs.lever.co/palantir",
+      "redirectChain": [],
+      "atsPlatform": "lever",
+      "loaded": true,
+      "hydrated": false,
+      "hydrationWaitedMs": 5037,
+      "renderedFieldCount": 0,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 6799,
+      "isolatedPartition": "temp-ats-insp-5-1798096266867",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Discord",
+      "group": "expanded",
+      "initialUrl": "https://boards.greenhouse.io/discord",
+      "finalUrl": "https://job-boards.greenhouse.io/discord",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/discord"
+      ],
+      "atsPlatform": "greenhouse",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 1,
+      "renderedFieldCount": 3,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1451,
+      "isolatedPartition": "temp-ats-insp-6-1798096273674",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Figma",
+      "group": "expanded",
+      "initialUrl": "https://boards.greenhouse.io/figma",
+      "finalUrl": "https://www.figma.com/careers/",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/figma",
+        "https://www.figma.com/careers/"
+      ],
+      "atsPlatform": "generic",
+      "loaded": true,
+      "hydrated": false,
+      "hydrationWaitedMs": 5077,
+      "renderedFieldCount": 0,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 6942,
+      "isolatedPartition": "temp-ats-insp-7-1798096275126",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Notion",
+      "group": "expanded",
+      "initialUrl": "https://jobs.ashbyhq.com/notion",
+      "finalUrl": "https://jobs.ashbyhq.com/notion",
+      "redirectChain": [],
+      "atsPlatform": "ashby",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 7,
+      "renderedFieldCount": 4,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1416,
+      "isolatedPartition": "temp-ats-insp-8-1798096282073",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Ramp",
+      "group": "expanded",
+      "initialUrl": "https://jobs.ashbyhq.com/ramp",
+      "finalUrl": "https://jobs.ashbyhq.com/ramp",
+      "redirectChain": [],
+      "atsPlatform": "ashby",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 8,
+      "renderedFieldCount": 4,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1581,
+      "isolatedPartition": "temp-ats-insp-9-1798096283492",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Anthropic",
+      "group": "expanded",
+      "initialUrl": "https://boards.greenhouse.io/anthropic",
+      "finalUrl": "https://job-boards.greenhouse.io/anthropic",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/anthropic"
+      ],
+      "atsPlatform": "greenhouse",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 1,
+      "renderedFieldCount": 3,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1824,
+      "isolatedPartition": "temp-ats-insp-10-1798096285074",
+      "realSubmissionMade": false
+    },
+    {
+      "employer": "Vercel",
+      "group": "expanded",
+      "initialUrl": "https://boards.greenhouse.io/vercel",
+      "finalUrl": "https://job-boards.greenhouse.io/vercel",
+      "redirectChain": [
+        "https://job-boards.greenhouse.io/vercel"
+      ],
+      "atsPlatform": "greenhouse",
+      "loaded": true,
+      "hydrated": true,
+      "hydrationWaitedMs": 1,
+      "renderedFieldCount": 1,
+      "requiredFieldCount": 0,
+      "authChallenge": null,
+      "statesVisited": [
+        "CREATED",
+        "NAVIGATING",
+        "REDIRECTING",
+        "DOCUMENT_READY",
+        "HYDRATING",
+        "INSPECTABLE",
+        "INSPECTED"
+      ],
+      "totalLatencyMs": 1271,
+      "isolatedPartition": "temp-ats-insp-11-1798096286899",
+      "realSubmissionMade": false
+    }
+  ]
+}

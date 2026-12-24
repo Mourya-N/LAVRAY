@@ -1,0 +1,1 @@
+{ "phase": "24", "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c", "sandboxTrue": true, "contextIsolationTrue": true, "ephemeralPartitionPerInspection": true, "employerJobIdFormActionHashed": true, "noCookieOrSessionLeakage": true }

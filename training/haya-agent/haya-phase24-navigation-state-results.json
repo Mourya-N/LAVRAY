@@ -1,0 +1,1 @@
+{ "phase": "24", "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c", "statesCount": 11, "illegalTransitionsBlocked": true, "destroyedReuseBlocked": true, "transientRedirectAbortDistinguished": true, "testFile": "tests/unit/haya-phase24-qualification.test.ts" }

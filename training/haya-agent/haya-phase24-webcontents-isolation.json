@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-12-24T07:11:28.173Z",
+  "isolatedBrowserWindowPerInspection": true,
+  "ephemeralPartitionPerInspection": true,
+  "maxConcurrentInspections": 2,
+  "listenersCleanedUp": true,
+  "crossInspectionAbortOccurred": false
+}

@@ -1,0 +1,1 @@
+{ "phase": "25", "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c", "cookieIsolated": true, "localStorageIsolated": true, "sessionStorageIsolated": true, "pathTraversalRejected": true, "promptInjectionCannotAutoSubmit": true, "legalDeclarationsBlocked": true, "piiLogRedactionVerified": true, "realEmployerSubmissions": 0 }

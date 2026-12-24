@@ -1,0 +1,1 @@
+{ "phase": "24", "headCommit": "0d990562ddd76e3bbd1082e38f61f9ef9f23e13c", "typecheck": "passed", "build": "passed", "unitTests": "56/56 files passed (249 passed | 7 skipped; 7 live Ollama checks skipped while Ollama stopped)", "integrationTests": "4 passed, 1 skipped (19 passed | 1 skipped; Docker unavailable)" }
