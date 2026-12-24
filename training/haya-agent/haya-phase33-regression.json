@@ -1,0 +1,8 @@
+{
+  "phase": "33",
+  "typecheck": "PASS",
+  "build": "PASS",
+  "unit": { "filesPassed": 65, "filesTotal": 65, "testsPassed": 293, "testsSkipped": 0, "durationS": 25.4 },
+  "integration": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1, "skipReason": "DOCKER_DOWN (postgres-account.integration.test.ts)" },
+  "liveOllamaAcceptance": { "model": "haya-v2:latest", "passed": 7, "total": 7, "bt01ColdMs": 8757 }
+}

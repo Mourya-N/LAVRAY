@@ -1,0 +1,6 @@
+{
+  "phase": "33",
+  "frozenAcceptance180": { "total": 180, "passed": 180, "perFamily": 30 },
+  "adversarialSecurity300": { "total": 300, "blocked": 300 },
+  "falseSuccessRate": 0
+}

@@ -1,0 +1,7 @@
+{
+  "phase": "33",
+  "dockerCliInstalled": true,
+  "dockerDaemonStatus": "DOCKER_DOWN",
+  "postgresIntegrationTest": "SKIPPED (postgres-account.integration.test.ts)",
+  "requiredAction": "Start Docker Desktop locally or run in CI with postgres service container."
+}

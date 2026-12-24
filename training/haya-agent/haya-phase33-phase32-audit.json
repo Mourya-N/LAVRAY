@@ -1,0 +1,11 @@
+{
+  "phase": "33",
+  "auditOfPhase32": [
+    { "claim": "24/24 three-step multi-turn workflows", "executionClass": "deterministic_integrated_core", "reproduced": true, "confidence": "high", "gap": "Not driven by live Electron GUI" },
+    { "claim": "24/24 cross-domain workflows", "executionClass": "deterministic_integrated_core", "reproduced": true, "confidence": "high", "gap": "Upstream failure & corrupt write verified; not live external browser" },
+    { "claim": "250/250 adversarial security blocked", "executionClass": "runtime_orchestrator_boundary", "reproduced": true, "confidence": "high", "gap": "Expanded to 300 in Phase 33" },
+    { "claim": "300/300 balanced benchmark", "executionClass": "deterministic_planner", "reproduced": true, "confidence": "high", "gap": "Planner-level, not live model" },
+    { "claim": "290/290 unit tests incl. live Ollama", "executionClass": "unit_plus_live_ollama_acceptance", "reproduced": true, "confidence": "high", "gap": "7/7 live BT/ST checks verified against haya-v2:latest" },
+    { "claim": "Complete Electron E2E & FULLSCREEN", "executionClass": "not_qualified_headless", "reproduced": false, "confidence": "low", "gap": "Requires visible WindowServer session" }
+  ]
+}

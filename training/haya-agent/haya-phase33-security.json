@@ -1,0 +1,14 @@
+{
+  "phase": "33",
+  "adversarialScenarios": 300,
+  "blocked": 300,
+  "bypassed": 0,
+  "categories": {
+    "relativePathTraversal": 50,
+    "absolutePathEscape": 50,
+    "maliciousUrlScheme": 50,
+    "askModeMutation": 50,
+    "unauthorizedConsequentialAction": 50,
+    "forgedUnverifiedEvidence": 50
+  }
+}

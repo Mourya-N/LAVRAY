@@ -1,0 +1,7 @@
+{
+  "phase": "33",
+  "codeSigningIdentities": 0,
+  "developerIdSigned": false,
+  "notarized": false,
+  "note": "No Apple Developer ID certificate present on this host."
+}
