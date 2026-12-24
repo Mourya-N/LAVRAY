@@ -72,15 +72,18 @@ node scripts/eval-haya-benchmark.mjs
 # Run the Phase 18 agent execution & semantic verifier suite
 node scripts/run-haya-phase18-eval.mjs
 
-# Run the Phase 20 live public ATS job discovery benchmark (Greenhouse / Lever / Ashby)
-node scripts/run-haya-phase20-eval.mjs
+# Run the Phase 23 real Electron Chromium ATS fixture & live DOM harness
+node scripts/run-haya-phase23-electron.mjs
 ```
 
-On Apple Silicon M4 (16 GB unified memory), Phases 18–20 measured:
+On Apple Silicon M4 (16 GB unified memory), Phases 18–23 measured:
 - **HAYA Phase 18 (Routing & Semantic Verifier)**: **500/500 (100.0%)** on the frozen Phase 17 verifier (`0` false-supported), **300/300 (100.0%)** on the fresh Phase 18 independent verifier (`macroF1 = 1.0000`, `0` false-supported), **200/200** deterministic routing, **29/30** first-turn & **30/30** post-retry live browser tool calls (`haya-v2:latest`, `0/10` false calls), and **250/250** distinct live research tasks (`150` dev + `100` separate holdout, `914 ms` median / `1627 ms` p95 on inline sources). See [HAYA_PHASE18_ENGINEERING_REPORT.md](HAYA_PHASE18_ENGINEERING_REPORT.md).
 - **HAYA Phase 19 (CDP Fixes & Autonomous Career Agent Core)**: Repaired **`CDP-4`** and **`CDP-14`** (`36/37` Electron E2E; `FULLSCREEN` blocked in headless WindowServer), audited Free Fall reference patterns (`haya-phase19-freefall-reference-audit.md`), and delivered the local-first career agent (`src/main/agent/career/` + `CareerAgentView.tsx`) with TXT/PDF/DOCX extraction, provenance, interactive missing-info Q&A, persistent 12-state workflows, duplicate blocking, CAPTCHA/MFA handoff, and explicit approval before every submission. See [HAYA_PHASE19_ENGINEERING_REPORT.md](HAYA_PHASE19_ENGINEERING_REPORT.md).
 - **HAYA Phase 20 (Live Public ATS Job Discovery & Batch Orchestration)**: Verified **6/6** live public ATS boards (`Stripe`, `Databricks`, `Cloudflare`, `Coinbase`, `Palantir`, `Linear`) retrieving **2,587** raw real listings (**140** India/Remote SDE & Software Engineer matches: `strong: 36`, `potential: 44`, `weak: 10`, `ineligible: 40`, `unknown: 10` in `9,479 ms`; `0` real employer submissions), plus **100/100** controlled multi-application batch scenarios and salary/LPA ambiguity protection. See [HAYA_PHASE20_ENGINEERING_REPORT.md](HAYA_PHASE20_ENGINEERING_REPORT.md).
-- **Tests**: `typecheck` & `build` passed, `51/52` unit files passed (`234 passed | 7 skipped | 1 failed`; sole failure is `RT-03` requiring user-removed `haya-agent:v1`), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in headless WindowServer), and unsigned ARM64 packaged launch verified.
+- **HAYA Phase 21 (Readiness Engine, Approval Snapshot & Public ATS Inspection)**: Added `readiness-engine.ts` (16 deterministic states, 5 answer provenance categories, SHA-256 approval snapshot invalidation, safe fill plans, PII log redaction), upgraded `ats-adapters.ts` (`gh_jid=` detection + per-element custom dropdown counting), and inspected **12/12** real public application pages (`greenhouse: 4`, `lever: 4`, `ashby: 4`; `8/12` static HTML fields extracted, `0` real submissions). See [HAYA_PHASE21_ENGINEERING_REPORT.md](HAYA_PHASE21_ENGINEERING_REPORT.md).
+- **HAYA Phase 22 (Live DOM Inspector & Verified Field Filler)**: Added `live-dom-inspector.ts` (secret-safe `RENDERED_FORM_INSPECTION_SCRIPT`, `diffFormSnapshots`, `classifyStepButton`) and `verified-filler.ts` (read-back verification, legal/sensitive blocking, `canResumeFromPersistedSnapshot`), inspected **10/10** real public pages (`greenhouse: 5`, `ashby: 5`), and passed **150** controlled fixture/recovery/approval-invalidation scenarios. See [HAYA_PHASE22_ENGINEERING_REPORT.md](HAYA_PHASE22_ENGINEERING_REPORT.md).
+- **HAYA Phase 23 (Framework-Aware Filler, Form Identity & Real Electron Harness)**: Added `form-identity.ts` (canonical SHA-256 form hash + duplicate-ID detection) and `framework-filler.ts` (native prototype setters + `input`/`change`/`blur` events, fixing unfocused Chromium `FocusEvent('blur')` dispatch to lift real Electron fixtures from **`0/30` → `30/30`**), passed **200** identity/approval/isolation scenarios, and loaded **2/6** live public ATS pages inside shared Electron `BrowserWindow` (`Stripe` Greenhouse & `Linear` Ashby; 4 hit redirect aborts). See [HAYA_PHASE23_ENGINEERING_REPORT.md](HAYA_PHASE23_ENGINEERING_REPORT.md).
+- **Tests**: `typecheck` & `build` passed, **`55/55`** unit files passed (`246 passed | 7 skipped`; 7 live Ollama checks skipped while Ollama was stopped), `19/20` integration (`postgres` skipped locally without Docker), `36/37` Electron E2E (`FULLSCREEN` blocked in headless WindowServer), and unsigned ARM64 packaged launch verified.
 
 ## Testing & Packaging
 
@@ -101,6 +104,9 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+- [HAYA_PHASE23_ENGINEERING_REPORT.md](HAYA_PHASE23_ENGINEERING_REPORT.md) — Phase 23 framework-aware filler, canonical form identity & real Electron qualification (`30/30`)
+- [HAYA_PHASE22_ENGINEERING_REPORT.md](HAYA_PHASE22_ENGINEERING_REPORT.md) — Phase 22 live rendered-DOM inspector, verified field filler & 150-scenario qualification
+- [HAYA_PHASE21_ENGINEERING_REPORT.md](HAYA_PHASE21_ENGINEERING_REPORT.md) — Phase 21 readiness engine, SHA-256 approval snapshot hash & 12-page real ATS inspection
 - [HAYA_PHASE20_ENGINEERING_REPORT.md](HAYA_PHASE20_ENGINEERING_REPORT.md) — Phase 20 live public ATS job discovery (Greenhouse/Lever/Ashby), ATS adapters & batch orchestration
 - [HAYA_PHASE19_ENGINEERING_REPORT.md](HAYA_PHASE19_ENGINEERING_REPORT.md) — Phase 19 CDP-4/CDP-14 fixes, Free Fall audit & Autonomous Career Agent core/UI
 - [HAYA_PHASE18_ENGINEERING_REPORT.md](HAYA_PHASE18_ENGINEERING_REPORT.md) — Phase 18 intent-to-action router, 500/500 & 300/300 verifier fixes & live browser qualification
