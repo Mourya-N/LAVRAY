@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9a0be8b",
+  "branch": "main",
+  "fullscreenE2E": {
+    "status": "NO-GO",
+    "initialRun": "36/37 passed, 1 failed",
+    "failingCase": "[FULLSCREEN] HTML5 video fullscreen permission, WebContentsView full bounds & tab-switch restore",
+    "timeoutLocation": "dist/e2e/electron-e2e.js:86358",
+    "rootCause": "Step 3 (requestFullscreen + full bounds) PASSED; Step 4 (document.exitFullscreen()) timed out after 5s waiting for document.fullscreenElement === null && !tabManager.isTabInHtmlFullscreen(...). A second run hung >180s in the non-foreground shell WindowServer session. Requires active foreground macOS Space to resolve cleanly without weakening assertions or adding delays.",
+    "consecutive3xPasses": false
+  },
+  "postgresIntegration": {
+    "status": "NOT QUALIFIED",
+    "ciWorkflowPresent": ".github/workflows/ci.yml (postgres:16-alpine service container)",
+    "localDockerStatus": "DOCKER_DOWN (/Applications/Docker.app installed)",
+    "ghCliAvailable": false,
+    "testFile": "tests/integration/postgres-account.integration.test.ts"
+  },
+  "macOsSigningAndDistribution": {
+    "status": "NO-GO",
+    "unsignedArm64Bundle": "release/mac-arm64/LAVRAY Browser.app (Mach-O 64-bit executable arm64)",
+    "entitlementsPresent": "build/entitlements.mac.plist",
+    "signingScriptPresent": "build/sign-and-notarize.sh",
+    "developerIdIdentities": 0,
+    "notarized": false,
+    "signedAutoUpdate": false
+  },
+  "decisions": {
+    "controlledLocalBeta": "GO WITH NOTES",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  }
+}
