@@ -1,0 +1,25 @@
+{
+  "phase": "28",
+  "baselineCommit": "d482aea",
+  "previousBaselineCommit": "645d2e450afe0544af587bed8f8f7739ff761b96",
+  "generalPurposePlanning": "INTEGRATED_INTO_ORCHESTRATOR_AND_UNIT_TESTED",
+  "sixSkillFamilies": "INTEGRATED_AND_QUALIFIED (300/300 scenarios across 6 families)",
+  "modelToToolIntegration": "BLOCKED_OLLAMA_UNREACHABLE",
+  "crossDomainWorkflows": "QUALIFIED_INTEGRATED_RUNTIME (12/12 workflows)",
+  "executionVerification": "HARDENED_ZERO_FALSE_SUCCESS (10/10 scenarios)",
+  "authorization": "RUNTIME_ENFORCED (10/10 mode matrix, 150/150 adversarial blocked)",
+  "memory": "SCOPED_AND_ISOLATED (100/100 scenarios)",
+  "recovery": "CROSS_PROCESS_RESTART_QUALIFIED",
+  "uiObservability": "IMPLEMENTED_AND_BUILT",
+  "security": "ADVERSARIAL_QUALIFIED (150/150 blocked)",
+  "existingBlockers": [
+    "Unsigned macOS application (0 valid code-signing identities)",
+    "No Apple notarization",
+    "Docker/PostgreSQL integration skipped locally (DOCKER_DOWN)",
+    "Headless FULLSCREEN E2E unresolved",
+    "No signed auto-update pipeline"
+  ],
+  "controlledLocalBeta": "GO_WITH_NOTES",
+  "publicBeta": "NO_GO",
+  "production": "NO_GO"
+}

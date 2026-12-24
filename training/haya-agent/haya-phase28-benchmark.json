@@ -1,0 +1,15 @@
+{
+  "phase": "28",
+  "totalScenarios": 300,
+  "passed": 300,
+  "perDomain": {
+    "browser": { "total": 50, "passed": 50 },
+    "research": { "total": 50, "passed": 50 },
+    "developer": { "total": 50, "passed": 50 },
+    "document": { "total": 50, "passed": 50 },
+    "career": { "total": 50, "passed": 50 },
+    "productivity": { "total": 50, "passed": 50 }
+  },
+  "crossDomainWorkflows": { "total": 12, "passed": 12 },
+  "executionType": "deterministic_unit_and_integrated_core"
+}

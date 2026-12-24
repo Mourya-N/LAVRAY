@@ -1,0 +1,10 @@
+{
+  "phase": "28",
+  "status": "BLOCKED_OR_SKIPPED",
+  "endpoint": "http://127.0.0.1:11434",
+  "ollamaBinary": "/opt/homebrew/bin/ollama",
+  "reachable": false,
+  "installedModelsObserved": [],
+  "reason": "Ollama daemon is not running on 127.0.0.1:11434 and ~/.ollama/models/manifests/registry.ollama.ai/library/ is empty. Live model-to-tool execution was NOT substituted with deterministic fixtures.",
+  "liveOllamaTestsSkipped": 7
+}

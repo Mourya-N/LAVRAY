@@ -37,6 +37,7 @@ import { classifyToolFailure, RecoveryMonitor } from './recovery';
 import { ResearchStateTracker } from './research-state';
 import type { ToolExecutionContext, ToolRegistry } from './tool-registry';
 import { ActionVerifier } from './verifier';
+import { buildDynamicTaskPlan, HayaMemoryStore, verifyOperationOutcome } from './core';
 
 export type AgentEventPayload =
   | { type: 'run_updated'; run: AgentRun }
@@ -169,6 +170,7 @@ export class AgentOrchestrator {
   private contextManager: ContextManager;
   private planner: AgentPlanner;
   private verifier = new ActionVerifier();
+  private coreMemory = new HayaMemoryStore();
   private offlineFallbackHandler?: (
     goal: string,
     mode: AgentMode,
@@ -504,6 +506,17 @@ export class AgentOrchestrator {
       this.maybeGenerateConversationTitle(params.conversationId, params.goal, provider, model);
     }
 
+    const dynamicPlan = buildDynamicTaskPlan(parsedCmd.expandedGoal, params.mode, this.coreMemory, runId);
+    if (!isPrivate) {
+      this.coreMemory.set({
+        scope: 'active_task',
+        key: 'objective',
+        value: parsedCmd.expandedGoal,
+        taskId: runId,
+        provenance: 'orchestrator.startRun'
+      });
+    }
+
     const run: AgentRun = {
       id: runId,
       conversationId: params.conversationId,
@@ -512,6 +525,10 @@ export class AgentOrchestrator {
       goal: parsedCmd.expandedGoal,
       mode: params.mode,
       status: 'planning',
+      domain: dynamicPlan.primaryDomain,
+      selectedSkills: Array.from(new Set(dynamicPlan.steps.map((s) => s.skillId))),
+      progressPct: 0,
+      verificationStatus: 'planned',
       subgoals: [],
       steps: [],
       totalInputTokens: 0,
@@ -1327,6 +1344,22 @@ export class AgentOrchestrator {
           afterPerception: lastPerception,
           maxRetries: opts.budgets.maxRetriesPerStep
         });
+
+        const coreVerification = verifyOperationOutcome({
+          domain: (run.domain as import('./core').TaskDomain) ?? 'general',
+          executed: true,
+          observableEvidence: {
+            verified: execResult.outcome.success && verification.outcome === 'passed',
+            partial: execResult.outcome.success && verification.outcome !== 'passed',
+            summary: verification.evidence
+          },
+          error: execResult.outcome.success ? undefined : execResult.outcome.error
+        });
+        run.verificationStatus = coreVerification.status;
+        if (run.subgoals.length > 0) {
+          const done = run.subgoals.filter((s) => s.status === 'completed').length;
+          run.progressPct = Math.round((done / run.subgoals.length) * 100);
+        }
 
         if (execResult.outcome.success) {
           budgetState.consecutiveFailures = 0;

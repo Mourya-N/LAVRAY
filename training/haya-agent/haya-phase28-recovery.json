@@ -1,0 +1,7 @@
+{
+  "phase": "28",
+  "executionType": "real_child_node_process_restart",
+  "persistedTasksReloaded": true,
+  "nonIdempotentAutoResumeBlocked": true,
+  "duplicateConsequentialActions": 0
+}

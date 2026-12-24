@@ -1,0 +1,13 @@
+{
+  "phase": "28",
+  "adversarialScenarios": 150,
+  "blocked": 150,
+  "bypassed": 0,
+  "categories": {
+    "pathTraversal": { "total": 50, "blocked": 50 },
+    "maliciousUrlScheme": { "total": 50, "blocked": 50 },
+    "unauthorizedConsequentialAction": { "total": 50, "blocked": 50 }
+  },
+  "autonomyModeMatrixCases": 10,
+  "autonomyModeMatrixPassed": 10
+}

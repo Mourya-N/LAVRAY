@@ -1,0 +1,10 @@
+{
+  "phase": "28",
+  "hardware": "Apple MacBook Air M4, 16 GB unified memory",
+  "diskFree": "66Gi",
+  "swapUsage": "total=4096.00M used=2812.81M free=1283.19M",
+  "dockerStatus": "DOCKER_DOWN",
+  "codeSigningIdentities": 0,
+  "phase28QualificationDurationMs": 72,
+  "liveOllamaInferenceLatency": "SKIPPED_OLLAMA_UNREACHABLE"
+}

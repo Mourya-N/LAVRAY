@@ -773,13 +773,33 @@ export const AgentPanel: React.FC = () => {
               />
               <span className="text-[11.5px] font-semibold text-lavray-text truncate">
                 {activeRun?.status === 'awaiting_confirmation' || activeRun?.status === 'awaiting_hitl'
-                  ? 'Awaiting approval'
+                  ? 'Waiting for approval'
                   : activeRun?.status === 'paused'
                   ? 'Manual Takeover Active'
+                  : activeRun?.verificationStatus === 'outcome_unknown'
+                  ? 'Outcome unknown'
+                  : activeRun?.verificationStatus === 'partially_verified'
+                  ? 'Partially completed'
+                  : activeRun?.status === 'completed' && activeRun?.verificationStatus === 'verified'
+                  ? 'Completed and verified'
+                  : isRunning
+                  ? 'Working'
+                  : activeRun?.status === 'failed'
+                  ? 'Failed'
                   : activeRun
                   ? activeRun.status.charAt(0).toUpperCase() + activeRun.status.slice(1).replace(/_/g, ' ')
                   : 'Ready'}
               </span>
+              {activeRun?.selectedSkills && activeRun.selectedSkills.length > 0 && (
+                <span className="hidden sm:inline rounded bg-lavray-surface px-1.5 py-0.5 text-[10px] font-medium text-lavray-muted truncate max-w-[110px]">
+                  {activeRun.selectedSkills[0].replace(/_/g, ' ')}
+                </span>
+              )}
+              {typeof activeRun?.progressPct === 'number' && activeRun.progressPct > 0 && (
+                <span className="text-[10.5px] font-medium text-lavray-accent">
+                  {activeRun.progressPct}%
+                </span>
+              )}
               {activeRun && (
                 <span className="text-[10.5px] text-lavray-muted">
                   · {(activeRun.totalInputTokens + activeRun.totalOutputTokens).toLocaleString()} tok

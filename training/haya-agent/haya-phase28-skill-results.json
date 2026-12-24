@@ -1,0 +1,12 @@
+{
+  "phase": "28",
+  "executionType": "unit_and_fixture_integrated_runtime",
+  "skillFamilies": [
+    { "skillId": "browser_web", "scenariosPassed": 50, "scenariosTotal": 50, "verified": true },
+    { "skillId": "research_intel", "scenariosPassed": 50, "scenariosTotal": 50, "verified": true },
+    { "skillId": "developer_assist", "scenariosPassed": 50, "scenariosTotal": 50, "verified": true },
+    { "skillId": "document_file", "scenariosPassed": 50, "scenariosTotal": 50, "verified": true },
+    { "skillId": "career_agent", "scenariosPassed": 50, "scenariosTotal": 50, "verified": true, "realSubmissions": 0 },
+    { "skillId": "productivity_workflow", "scenariosPassed": 50, "scenariosTotal": 50, "verified": true }
+  ]
+}

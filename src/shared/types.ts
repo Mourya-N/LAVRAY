@@ -274,6 +274,18 @@ export interface AgentRun {
   mode: AgentMode;
   status: AgentRunStatus;
   planSummary?: string | null;
+  domain?: string | null;
+  selectedSkills?: string[];
+  progressPct?: number;
+  verificationStatus?:
+    | 'planned'
+    | 'authorized'
+    | 'attempted'
+    | 'executed'
+    | 'verified'
+    | 'partially_verified'
+    | 'failed'
+    | 'outcome_unknown';
   subgoals: Subgoal[];
   steps: AgentStep[];
   finalAnswer?: string | null;

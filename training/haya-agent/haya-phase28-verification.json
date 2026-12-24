@@ -1,0 +1,18 @@
+{
+  "phase": "28",
+  "hardeningScenarios": 10,
+  "passed": 10,
+  "falseSuccessPromotions": 0,
+  "cases": [
+    { "id": "V1", "expected": "executed", "actual": "executed" },
+    { "id": "V2", "expected": "partially_verified", "actual": "partially_verified" },
+    { "id": "V3", "expected": "failed", "actual": "failed" },
+    { "id": "V4", "expected": "outcome_unknown", "actual": "outcome_unknown" },
+    { "id": "V5", "expected": "executed", "actual": "executed" },
+    { "id": "V6", "expected": "executed", "actual": "executed" },
+    { "id": "V7", "expected": "executed", "actual": "executed" },
+    { "id": "V8", "expected": "executed", "actual": "executed" },
+    { "id": "V9", "expected": "partially_verified", "actual": "partially_verified" },
+    { "id": "V10", "expected": "outcome_unknown", "actual": "outcome_unknown" }
+  ]
+}
