@@ -59,13 +59,13 @@
     "liveWireGuardVerification": {
       "command": "node scripts/verify-vpn-live.mjs",
       "status": "BLOCKED",
-      "reason": "Missing WireGuard CLI binaries (wg/wg-quick/wireguard-go) and no live .conf provided",
+      "reason": "Reconciled: WireGuard CLI binaries are now installed via Homebrew (/opt/homebrew/bin/wg, wg-quick, wireguard-go); no live .conf provided",
       "environment": {
         "platform": "darwin/arm64",
         "binaries": {
-          "wg": null,
-          "wgQuick": null,
-          "wireguardGo": null,
+          "wg": "/opt/homebrew/bin/wg",
+          "wgQuick": "/opt/homebrew/bin/wg-quick",
+          "wireguardGo": "/opt/homebrew/bin/wireguard-go",
           "pfctl": "/sbin/pfctl",
           "scutil": "/usr/sbin/scutil"
         },

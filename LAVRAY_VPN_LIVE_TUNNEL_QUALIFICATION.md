@@ -65,7 +65,7 @@ LAVRAY_LIVE_WG_CONF=/path/to/your-test.conf node scripts/verify-vpn-live.mjs
 
 ## 2. Real Tunnel Qualification Findings
 
-- **Handshake, transfer counters, route-table diff, and before/after public IPv4 egress:** **BLOCKED** (missing `wg`, `wg-quick`, `wireguard-go`, and no live peer `.conf`). No mock or fabricated handshake results are reported as real tunnel evidence.
+- **Handshake, transfer counters, route-table diff, and before/after public IPv4 egress:** **BLOCKED** (`wg`, `wg-quick`, and `wireguard-go` are installed at `/opt/homebrew/bin/`, but no live peer `.conf` has been provided). No mock or fabricated handshake results are reported as real tunnel evidence.
 - **Full-tunnel vs. split-tunnel route check (code & unit test):**
   - `WireGuardCliAdapter.connect()` verifies `/sbin/route -n get <probeTarget>` equals the created `utun` interface for `0.0.0.0/0` full-tunnel profiles and disconnects + throws `ROUTE_UNVERIFIED` on mismatch.
   - **Defect fixed in this phase:** `MacOsSystemVpnAdapter.connect()` and `pollHealth()` previously hardcoded `routeVerified: true` without inspecting the OS routing table; both now call `verifyDefaultRouteInterface(parsed.interfaceName, '1.1.1.1')`.

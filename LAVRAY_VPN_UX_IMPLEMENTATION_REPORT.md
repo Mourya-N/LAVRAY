@@ -96,18 +96,18 @@ All existing WireGuard capabilities remain intact behind **Advanced Configuratio
 
 ## 6. Actual Infrastructure & Endpoint Availability
 
-Probe executed via `node scripts/verify-vpn-live.mjs`:
+Initial probe executed before Homebrew provisioning (superseded once `wireguard-tools` & `wireguard-go` were installed with user approval — see `LAVRAY_VPN_LIVE_TUNNEL_QUALIFICATION.md` and `LAVRAY_VPN_PF_FINAL_QUALIFICATION.json`):
 - Platform: `darwin/arm64`
-- `wg`: `null` (not installed)
-- `wg-quick`: `null` (not installed)
-- `wireguard-go`: `null` (not installed)
+- `wg`: `/opt/homebrew/bin/wg` (`wireguard-tools v1.0.20260223` — installed post-audit)
+- `wg-quick`: `/opt/homebrew/bin/wg-quick` (installed post-audit)
+- `wireguard-go`: `/opt/homebrew/bin/wireguard-go` (`0.0.20250522` — installed post-audit)
 - `pfctl`: `/sbin/pfctl`
 - `scutil`: `/usr/sbin/scutil`
 - Live `.conf` provided: `false`
 - Observed OS DNS servers: 2 addresses detected (1 IPv6, 1 IPv4; values redacted)
 - Observed non-tunnel global IPv6 addresses: 2 addresses on `en0` (values redacted)
 - Live public IPv4 reachable: `true` (value redacted)
-- **Live WireGuard tunnel verification status:** `BLOCKED` (missing WireGuard CLI binaries and live endpoint `.conf`).
+- **Live WireGuard tunnel verification status:** `BLOCKED` (no live endpoint `.conf` provided).
 
 No fake servers, hosted VPN backend, or subscription flows were introduced.
 
@@ -124,6 +124,6 @@ No fake servers, hosted VPN backend, or subscription flows were introduced.
 | Full unit suite (`HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit`) | **PASS** (`68/68` files, `304/304` tests) |
 | Integration suite (`npm run test:integration`) | **PASS** (`4` passed / `1` skipped, `19/20`; `vpn-control-plane.integration.test.ts` `5/5`, `postgres-account.integration.test.ts` skipped — Docker unavailable) |
 | Electron GUI E2E (`npm run test:e2e`) | **PASS** (`37/37`, including `[VPN]` and `[FULLSCREEN]`) |
-| Live WireGuard tunnel (`node scripts/verify-vpn-live.mjs`) | **BLOCKED** (missing `wg`/`wg-quick`/`wireguard-go` + no live `.conf`) |
+| Live WireGuard tunnel (`node scripts/verify-vpn-live.mjs`) | **BLOCKED** (WireGuard CLI binaries now installed at `/opt/homebrew/bin/`; no live `.conf` endpoint provided) |
 
 Working tree intentionally left **uncommitted** (no commit, push, tag, or deploy executed).

@@ -10,6 +10,7 @@ import {
   hasExpectedLavrayPfRules,
   isChildAnchorAttached,
   isParentAnchorEvaluated,
+  isPfTokenListedInReferences,
   isValidPfToken,
   parsePfEnableToken,
   parsePfEnabled,
@@ -24,6 +25,13 @@ const SAMPLE_NORMALIZED_RULES = [
   'block drop out quick inet6 all',
   'block drop out quick proto tcp from any to 10.0.0.0/8 port = domain',
   'block drop out quick proto udp from any to 10.0.0.0/8 port = 53',
+  'block drop out quick proto tcp from any to 10.0.0.0/8 port = 853',
+  'block drop out quick proto tcp from any to 172.16.0.0/12 port = domain',
+  'block drop out quick proto udp from any to 172.16.0.0/12 port = 53',
+  'block drop out quick proto tcp from any to 172.16.0.0/12 port = domain-s',
+  'block drop out quick proto tcp from any to 192.168.0.0/16 port = domain',
+  'block drop out quick proto udp from any to 192.168.0.0/16 port = 53',
+  'block drop out quick proto tcp from any to 192.168.0.0/16 port = 853',
   'block drop out all'
 ].join('\n');
 
@@ -49,9 +57,18 @@ describe('macOS PF Anchor Hierarchy & Reference-Counted Token Lifecycle (VPN-SEC
     expect(parsePfEnabled('Status: Disabled\n')).toBe(false);
 
     expect(isParentAnchorEvaluated('anchor "com.apple/*" all\n')).toBe(true);
+    expect(isParentAnchorEvaluated('anchor "com.apple/*"\n')).toBe(true);
     expect(isParentAnchorEvaluated(`anchor "${MACOS_PF_ANCHOR_PATH}" all\n`)).toBe(true);
+    // Conditional/scoped anchor rules MUST NOT pass (per man pf.conf!)
+    expect(isParentAnchorEvaluated('anchor "com.apple/*" on lo0 all\n')).toBe(false);
+    expect(isParentAnchorEvaluated('anchor "com.apple/*" proto tcp from any to any port 80\n')).toBe(false);
     expect(isParentAnchorEvaluated('# anchor "com.apple/*"\npass out all\n')).toBe(false);
     expect(isParentAnchorEvaluated('anchor "com.other/*"\n')).toBe(false);
+
+    // Exact digit-boundary matching for persisted PF reference tokens
+    expect(isPfTokenListedInReferences(`   0  pfctl   ${SAMPLE_TOKEN}  2026-12-27\n`, SAMPLE_TOKEN)).toBe(true);
+    expect(isPfTokenListedInReferences(`   0  pfctl   9${SAMPLE_TOKEN}  2026-12-27\n`, SAMPLE_TOKEN)).toBe(false);
+    expect(isPfTokenListedInReferences('', SAMPLE_TOKEN)).toBe(false);
 
     expect(isChildAnchorAttached('200.AirDrop\n250.ApplicationFirewall\ncom.lavray.vpn.killswitch\n')).toBe(true);
     expect(isChildAnchorAttached(`com.apple/250.ApplicationFirewall\n${MACOS_PF_ANCHOR_PATH}\n`)).toBe(true);
@@ -59,6 +76,12 @@ describe('macOS PF Anchor Hierarchy & Reference-Counted Token Lifecycle (VPN-SEC
 
     expect(hasExpectedLavrayPfRules(SAMPLE_NORMALIZED_RULES, false)).toBe(true);
     expect(hasExpectedLavrayPfRules('pass quick on lo0 all\n', false)).toBe(false);
+    // Partial RFC1918 coverage (missing 192.168.0.0/16 DNS block) MUST fail verification!
+    const missing192 = SAMPLE_NORMALIZED_RULES.split('\n').filter((l) => !l.includes('192.168.0.0/16')).join('\n');
+    expect(hasExpectedLavrayPfRules(missing192, false)).toBe(false);
+    // Missing DoT (port 853/domain-s) MUST fail verification!
+    const missingDot = SAMPLE_NORMALIZED_RULES.split('\n').filter((l) => !l.includes('853') && !l.includes('domain-s')).join('\n');
+    expect(hasExpectedLavrayPfRules(missingDot, false)).toBe(false);
     // When IPv6 is NOT tunneled, missing inet6 block MUST fail verification
     expect(hasExpectedLavrayPfRules(SAMPLE_NORMALIZED_RULES.replace('block drop out quick inet6 all\n', ''), false)).toBe(false);
     // When IPv6 IS tunneled, omitting inet6 block is valid
@@ -96,6 +119,9 @@ describe('macOS PF Anchor Hierarchy & Reference-Counted Token Lifecycle (VPN-SEC
       if (args[0] === '-a' && args[1] === MACOS_PF_ANCHOR_PATH && args[2] === '-F' && args[3] === 'rules') {
         rulesLoaded = false;
         return { stdout: 'rules cleared\n', stderr: '', exitCode: 0 };
+      }
+      if (args[0] === '-s' && args[1] === 'References') {
+        return { stdout: `   0  pfctl   ${SAMPLE_TOKEN}  2026-12-27\n`, stderr: '', exitCode: 0 };
       }
       if (args[0] === '-X' && args[1] === SAMPLE_TOKEN) {
         return { stdout: '', stderr: 'Token deleted\n', exitCode: 0 };
@@ -167,6 +193,9 @@ describe('macOS PF Anchor Hierarchy & Reference-Counted Token Lifecycle (VPN-SEC
       }
       if (args[0] === '-a' && args[1] === MACOS_PF_ANCHOR_PATH && args[2] === '-sr') {
         return { stdout: SAMPLE_NORMALIZED_RULES, stderr: '', exitCode: 0 };
+      }
+      if (args[0] === '-s' && args[1] === 'References') {
+        return { stdout: `   0  pfctl   ${SAMPLE_TOKEN}  2026-12-27\n`, stderr: '', exitCode: 0 };
       }
       if (args[0] === '-a' && args[2] === '-F' && args[3] === 'rules') return { stdout: '', stderr: '', exitCode: 0 };
       if (args[0] === '-X' && args[1] === SAMPLE_TOKEN) return { stdout: '', stderr: '', exitCode: 0 };
@@ -284,10 +313,81 @@ describe('macOS PF Anchor Hierarchy & Reference-Counted Token Lifecycle (VPN-SEC
       ]);
       expect(shield.getPfEnableToken()).toBeNull();
       expect(shield.getPfState().status).toBe('inactive');
-      expect(maxConcurrent).toBeLessThanOrEqual(4); // Promise.all inside verifyPfHierarchy runs 4 read-only checks concurrently
+      expect(maxConcurrent).toBeLessThanOrEqual(5); // Promise.all inside verifyPfHierarchy runs 5 read-only checks concurrently (-s info, -sr, -s Anchors, anchor -sr, -s References)
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('reconciles persisted PF token against pfctl -s References without clearing uncertain kernel state', async () => {
+    // Case A: Permission denied -> MUST retain token & recovery_required
+    const s1 = new VpnLeakShield({
+      pfCommandRunner: async () => ({ stdout: '', stderr: 'Permission denied', exitCode: 1 })
+    });
+    s1.restorePersistedPfLifecycle({
+      anchorPath: MACOS_PF_ANCHOR_PATH,
+      token: SAMPLE_TOKEN,
+      recoveryRequired: true,
+      lastError: 'Simulated crash',
+      updatedAt: Date.now()
+    });
+    expect(await s1.probeMacOsPfAnchor()).toBe(false);
+    expect(s1.getPfEnableToken()).toBe(SAMPLE_TOKEN);
+    expect(s1.getPfState().status).toBe('recovery_required');
+
+    // Case B: References readable, token absent, anchor STILL loaded -> MUST retain recovery_required
+    const s2 = new VpnLeakShield({
+      pfCommandRunner: async (args) => {
+        if (args[0] === '-s' && args[1] === 'info') return { stdout: 'Status: Enabled\n', stderr: '', exitCode: 0 };
+        if (args[0] === '-sr') return { stdout: 'anchor "com.apple/*" all\n', stderr: '', exitCode: 0 };
+        if (args[0] === '-a' && args[1] === MACOS_PF_PARENT_ANCHOR && args[3] === 'Anchors') {
+          return { stdout: 'com.lavray.vpn.killswitch\n', stderr: '', exitCode: 0 };
+        }
+        if (args[0] === '-a' && args[1] === MACOS_PF_ANCHOR_PATH && args[2] === '-sr') {
+          return { stdout: SAMPLE_NORMALIZED_RULES, stderr: '', exitCode: 0 };
+        }
+        if (args[0] === '-s' && args[1] === 'References') {
+          return { stdout: '   0  pfctl   999999  2026-12-27\n', stderr: '', exitCode: 0 };
+        }
+        return { stdout: '', stderr: '', exitCode: 1 };
+      }
+    });
+    s2.restorePersistedPfLifecycle({
+      anchorPath: MACOS_PF_ANCHOR_PATH,
+      token: SAMPLE_TOKEN,
+      recoveryRequired: true,
+      lastError: 'Simulated crash',
+      updatedAt: Date.now()
+    });
+    expect(await s2.probeMacOsPfAnchor()).toBe(true);
+    expect(s2.getPfEnableToken()).toBe(SAMPLE_TOKEN);
+
+    // Case C: References readable, token absent, anchor empty -> safe to clear stale token
+    const s3 = new VpnLeakShield({
+      pfCommandRunner: async (args) => {
+        if (args[0] === '-s' && args[1] === 'info') return { stdout: 'Status: Disabled\n', stderr: '', exitCode: 0 };
+        if (args[0] === '-sr') return { stdout: 'anchor "com.apple/*" all\n', stderr: '', exitCode: 0 };
+        if (args[0] === '-a' && args[1] === MACOS_PF_PARENT_ANCHOR && args[3] === 'Anchors') {
+          return { stdout: '', stderr: '', exitCode: 0 };
+        }
+        if (args[0] === '-a' && args[1] === MACOS_PF_ANCHOR_PATH && args[2] === '-sr') {
+          return { stdout: '', stderr: '', exitCode: 0 };
+        }
+        if (args[0] === '-s' && args[1] === 'References') {
+          return { stdout: '', stderr: '', exitCode: 0 };
+        }
+        return { stdout: '', stderr: '', exitCode: 1 };
+      }
+    });
+    s3.restorePersistedPfLifecycle({
+      anchorPath: MACOS_PF_ANCHOR_PATH,
+      token: SAMPLE_TOKEN,
+      recoveryRequired: true,
+      lastError: 'Simulated crash before reboot',
+      updatedAt: Date.now()
+    });
+    await s3.probeMacOsPfAnchor();
+    expect(s3.getPfEnableToken()).toBeNull();
   });
 
   it.skipIf(process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl'))(

@@ -1,53 +1,67 @@
 {
-  "generatedAt": "2026-12-27T15:57:10Z",
+  "generatedAt": "2026-12-27T16:09:20Z",
   "repository": "/Users/mouuuryan/LAVRAY",
   "branch": "main",
-  "baselineCommit": "467b20dad1abc8494d7a5352aafb78e59f40ce45",
+  "currentHead": "55e1f1466278c4cb3ed56cfbf3eb173615197f0e",
+  "prePushBaseline": "467b20dad1abc8494d7a5352aafb78e59f40ce45",
   "workingTreeCommitted": false,
-  "anchorArchitecture": {
+  "wireGuardBinaries": {
+    "installed": true,
+    "wg": "/opt/homebrew/bin/wg",
+    "wgVersion": "wireguard-tools v1.0.20260223",
+    "wgQuick": "/opt/homebrew/bin/wg-quick",
+    "wireguardGo": "/opt/homebrew/bin/wireguard-go",
+    "wireguardGoVersion": "0.0.20250522",
+    "liveConfProvided": false
+  },
+  "pfModel": {
     "parentAnchor": "com.apple",
-    "childAnchorLeaf": "com.lavray.vpn.killswitch",
-    "anchorPath": "com.apple/com.lavray.vpn.killswitch",
+    "productionChildAnchor": "com.apple/com.lavray.vpn.killswitch",
+    "manualSelfTestAnchorPattern": "com.apple/com.lavray.vpn.selftest.<timestamp>.<pid>",
+    "distinctStatusFieldsCount": 8,
+    "distinctStatusFields": [
+      "pfEnabled",
+      "parentAnchorEvaluated",
+      "childAnchorAttached",
+      "anchorLoaded",
+      "rulesPresent",
+      "tokenRetained",
+      "trafficEnforcementTested",
+      "recoveryRequired"
+    ],
     "modifiesEtcPfConf": false,
     "usesBarePfctlEnable": false,
     "usesPfctlFlushAll": false,
-    "enableCommand": "pfctl -E",
-    "releaseCommand": "pfctl -X <token>",
-    "flushCommand": "pfctl -a com.apple/com.lavray.vpn.killswitch -F rules",
-    "persistedLifecycleSettingKey": "vpn.pf_lifecycle"
+    "reconcilesTokenViaPfctlReferences": true,
+    "requiresAllThreeRfc1918DnsAndDotBlocks": true,
+    "rejectsConditionalParentAnchors": true
   },
   "verdicts": {
-    "vpnSec06SourceAndUnit": "PASS",
-    "vpnSec06SyntaxValidation": "PASS",
-    "vpnSec06LiveKernelHierarchy": "BLOCKED",
-    "referenceCountedTokenLifecycleUnit": "PASS",
-    "referenceCountedTokenLifecycleLiveKernel": "BLOCKED",
-    "systemWidePfTrafficEnforcement": "BLOCKED",
-    "browserVpnProtection": "PASS",
+    "sourceArchitecture": "PASS",
+    "unitAndSyntaxQualification": "PASS",
+    "livePfHierarchy": "BLOCKED",
+    "referenceCountedKernelLifecycle": "BLOCKED",
+    "packetLevelSystemWideEnforcement": "BLOCKED",
     "realWireGuardTunnelProtection": "BLOCKED"
-  },
-  "blockedReasons": {
-    "liveKernelPf": "sudo -n true returned SUDO_NOPASS:NO; passwords are never requested in chat or scripted.",
-    "liveWireGuardTunnel": "WireGuard CLI binaries are installed (/opt/homebrew/bin/wg, wg-quick, wireguard-go), but no user-controlled live .conf endpoint was provided."
   },
   "testResults": {
     "typecheck": { "command": "npm run typecheck", "exitCode": 0, "status": "PASS" },
-    "build": { "command": "npm run build", "exitCode": 0, "status": "PASS", "rendererSeconds": 1.35 },
-    "unitTests": {
+    "build": { "command": "npm run build", "exitCode": 0, "status": "PASS", "rendererSeconds": 1.36 },
+    "unitFullRunInitial": {
       "command": "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit",
+      "exitCode": 1,
+      "status": "ASSERTION_UPDATED_AND_RERUN",
+      "testsPassed": 318,
+      "testsFailed": 1,
+      "note": "vpn-pf-lifecycle.test.ts concurrency bound updated from <=4 to <=5 after adding read-only -s References check"
+    },
+    "vpnPfLifecycleRerun": {
+      "command": "ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron ./node_modules/vitest/vitest.mjs run tests/unit/vpn-pf-lifecycle.test.ts",
       "exitCode": 0,
       "status": "PASS",
-      "filesPassed": 70,
-      "filesTotal": 70,
-      "testsPassed": 318,
-      "testsTotal": 318,
-      "testsSkipped": 0,
-      "vpnSuites": {
-        "vpnPfLifecycle": { "passed": 7, "total": 7, "includesRealPfctlSyntaxCheck": true },
-        "vpnLeakHardening": { "passed": 7, "total": 7 },
-        "vpnLocations": { "passed": 6, "total": 6 },
-        "vpnSystem": { "passed": 13, "total": 13 }
-      }
+      "passed": 8,
+      "total": 8,
+      "includesRealPfctlSyntaxCheck": true
     },
     "integrationTests": {
       "command": "npm run test:integration",
@@ -72,11 +86,10 @@
       "fullscreenCase": "PASS"
     }
   },
-  "filesChangedInThisPhase": [
-    "src/shared/vpn-types.ts",
-    "src/main/vpn/leak-shield.ts",
-    "src/main/vpn/vpn-service.ts",
-    "tests/unit/vpn-pf-lifecycle.test.ts"
+  "outstandingRisks": [
+    "Preceding Apple anchors (com.apple/200.AirDrop/*, com.apple/250.ApplicationFirewall/*) evaluate before com.lavray.vpn.killswitch; any pass quick rule inside them would abort evaluation before LAVRAY rules run (per man pf.conf).",
+    "Live kernel PF hierarchy, reference-counted token acquisition/release, and packet-level blocking require interactive sudo (SUDO_NOPASS:NO).",
+    "Real WireGuard tunnel qualification requires a user-controlled live .conf endpoint."
   ],
   "deliverables": [
     "LAVRAY_VPN_PF_ARCHITECTURE_REPORT.md",

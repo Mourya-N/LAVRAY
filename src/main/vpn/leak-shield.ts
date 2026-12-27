@@ -67,7 +67,8 @@ export function parsePfEnabled(infoOutput: string): boolean {
 
 /**
  * Confirms that an active main ruleset genuinely evaluates the LAVRAY parent anchor wildcard
- * (e.g. `anchor "com.apple/*"`) or explicit LAVRAY child anchor path.
+ * (e.g. `anchor "com.apple/*" all`) or explicit LAVRAY child anchor path WITHOUT packet-filter
+ * restrictions (e.g. rejects `anchor "com.apple/*" on lo0` or `proto tcp`).
  * Ignores commented lines.
  */
 export function isParentAnchorEvaluated(
@@ -77,9 +78,9 @@ export function isParentAnchorEvaluated(
 ): boolean {
   if (!mainRulesOutput) return false;
   const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const wildcardRe = new RegExp(`^\\s*anchor\\s+"${escapeRe(parentAnchor)}/\\*"`, 'i');
-  const exactParentRe = new RegExp(`^\\s*anchor\\s+"${escapeRe(parentAnchor)}"(?:\\s|$)`, 'i');
-  const exactChildRe = new RegExp(`^\\s*anchor\\s+"${escapeRe(childAnchorPath)}"(?:\\s|$)`, 'i');
+  const wildcardRe = new RegExp(`^anchor\\s+"${escapeRe(parentAnchor)}/\\*"(?:\\s+all)?$`, 'i');
+  const exactParentRe = new RegExp(`^anchor\\s+"${escapeRe(parentAnchor)}"(?:\\s+all)?$`, 'i');
+  const exactChildRe = new RegExp(`^anchor\\s+"${escapeRe(childAnchorPath)}"(?:\\s+all)?$`, 'i');
 
   for (const rawLine of mainRulesOutput.split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -89,6 +90,19 @@ export function isParentAnchorEvaluated(
     }
   }
   return false;
+}
+
+/**
+ * Checks whether a persisted numeric PF enable token is still listed in `pfctl -s References`.
+ * Exact digit-boundary matching prevents substring collisions against other applications' tokens.
+ */
+export function isPfTokenListedInReferences(refsOutput: string, token: string): boolean {
+  if (!refsOutput || !isValidPfToken(token)) return false;
+  const escaped = token.trim();
+  const tokenRe = new RegExp(`(?:^|[^0-9])${escaped}(?:[^0-9]|$)`);
+  return refsOutput
+    .split(/\r?\n/)
+    .some((line) => !line.trim().startsWith('#') && tokenRe.test(line));
 }
 
 /**
@@ -113,7 +127,8 @@ export function isChildAnchorAttached(
 
 /**
  * Verifies that LAVRAY's expected Kill Switch rules are genuinely present inside the anchor ruleset
- * (handles both raw rule text and macOS `pfctl -sr` normalized/expanded output where port 53 may display as `domain`).
+ * (handles both raw rule text and macOS `pfctl -sr` normalized/expanded output where port 53/853
+ * may display as `domain` / `domain-s`). Requires ALL THREE RFC1918 CIDRs to block DNS/DoT!
  */
 export function hasExpectedLavrayPfRules(anchorRulesOutput: string, tunnelHasIpv6: boolean): boolean {
   if (!anchorRulesOutput || !anchorRulesOutput.trim()) return false;
@@ -123,15 +138,26 @@ export function hasExpectedLavrayPfRules(anchorRulesOutput: string, tunnelHasIpv
     .filter((l) => l && !l.startsWith('#'));
 
   const hasDefaultBlock = lines.some((l) => /\bblock\s+drop\s+out\s+all\b/.test(l));
-  const hasRfc1918DnsBlock = lines.some(
-    (l) =>
-      l.includes('block drop out quick') &&
-      (l.includes('10.0.0.0/8') || l.includes('172.16.0.0/12') || l.includes('192.168.0.0/16')) &&
-      (/\b53\b/.test(l) || /\bdomain\b/.test(l))
+  const requiredCidrs = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
+  const allRfc1918DnsBlocked = requiredCidrs.every((cidr) =>
+    lines.some(
+      (l) =>
+        l.includes('block drop out quick') &&
+        l.includes(cidr) &&
+        (/\b53\b/.test(l) || /\bdomain\b/.test(l))
+    )
+  );
+  const allRfc1918DotBlocked = requiredCidrs.every((cidr) =>
+    lines.some(
+      (l) =>
+        l.includes('block drop out quick') &&
+        l.includes(cidr) &&
+        (/\b853\b/.test(l) || /\bdomain-s\b/.test(l))
+    )
   );
   const hasIpv6Block = tunnelHasIpv6 || lines.some((l) => /\bblock\s+drop\s+out\s+quick\s+inet6\s+all\b/.test(l));
 
-  return hasDefaultBlock && hasRfc1918DnsBlock && hasIpv6Block;
+  return hasDefaultBlock && allRfc1918DnsBlocked && allRfc1918DotBlocked && hasIpv6Block;
 }
 
 function createInitialPfState(): VpnMacOsPfState {
@@ -631,14 +657,17 @@ export class VpnLeakShield {
       return this.getPfState();
     }
 
-    const [infoRes, mainRulesRes, childAnchorsRes, anchorRulesRes] = await Promise.all([
+    const [infoRes, mainRulesRes, childAnchorsRes, anchorRulesRes, refsRes] = await Promise.all([
       this.pfCommandRunner(['-s', 'info'], { privileged: true, timeoutMs: 3000 }),
       this.pfCommandRunner(['-sr'], { privileged: true, timeoutMs: 3000 }),
       this.pfCommandRunner(['-a', MACOS_PF_PARENT_ANCHOR, '-s', 'Anchors'], { privileged: true, timeoutMs: 3000 }),
-      this.pfCommandRunner(['-a', MACOS_PF_ANCHOR_PATH, '-sr'], { privileged: true, timeoutMs: 3000 })
+      this.pfCommandRunner(['-a', MACOS_PF_ANCHOR_PATH, '-sr'], { privileged: true, timeoutMs: 3000 }),
+      this.pfEnableToken
+        ? this.pfCommandRunner(['-s', 'References'], { privileged: true, timeoutMs: 3000 })
+        : Promise.resolve({ stdout: '', stderr: '', exitCode: 0 })
     ]);
 
-    const permissionDenied = [infoRes, mainRulesRes, childAnchorsRes, anchorRulesRes].some(
+    const permissionDenied = [infoRes, mainRulesRes, childAnchorsRes, anchorRulesRes, refsRes].some(
       (r) => r.exitCode !== 0 && /permission denied|operation not permitted|password is required/i.test(r.stderr)
     );
     if (permissionDenied) {
@@ -666,6 +695,16 @@ export class VpnLeakShield {
     const anchorLoaded = anchorRulesRes.exitCode === 0 && anchorRulesRes.stdout.trim().length > 0;
     const rulesPresent =
       anchorLoaded && hasExpectedLavrayPfRules(anchorRulesRes.stdout, tunnelHasIpv6);
+
+    // Reconcile persisted token against actual kernel References table when readable.
+    // Never release or clear a token while kernel state is uncertain (exitCode !== 0) or rules remain loaded.
+    if (this.pfEnableToken && refsRes.exitCode === 0) {
+      const stillInKernel = isPfTokenListedInReferences(refsRes.stdout, this.pfEnableToken);
+      if (!stillInKernel && !anchorLoaded) {
+        this.pfEnableToken = null;
+        this.persistPfLifecycle();
+      }
+    }
 
     const activeVerified =
       pfEnabled && parentAnchorEvaluated && childAnchorAttached && rulesPresent;

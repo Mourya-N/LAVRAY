@@ -65,7 +65,7 @@ Because `wg`, `wg-quick`, `wireguard-go`, a live WireGuard `.conf`, configured m
 | `npm run test:integration` | Integration tests | **PASS** (`4` passed / `1` skipped, `19/20` — `vpn-control-plane.integration.test.ts` `5/5`; `postgres-account.integration.test.ts` skipped due to Docker unavailable) |
 | `npm run test:e2e` | Real Electron GUI E2E | **PASS** (`37/37`, including `[VPN]`, `[SEC-1]`, `[FULLSCREEN]`) |
 | `vpn-leak-shield-probe.ts` (scratch) | Real Electron Chromium security probe | **PASS** (`11` blocked events across `default` & `private` sessions; WebRTC `0` vs `4` candidates) |
-| `node scripts/verify-vpn-live.mjs` | Real OS / external endpoint test | **BLOCKED** (missing `wg`/`wg-quick`/`wireguard-go` + no live `.conf`) |
+| `node scripts/verify-vpn-live.mjs` | Real OS / external endpoint test | **BLOCKED** (WireGuard binaries installed at `/opt/homebrew/bin/`; no live `.conf` provided) |
 
 ---
 

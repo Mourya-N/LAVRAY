@@ -23,7 +23,7 @@
 | **Accidental profile deletion prevention** | Code review | **PASS** | `VpnSettingsSection.tsx` now requires explicit inline `Confirm` / `Cancel` before calling `window.lavray.removeVpnServer()`. |
 | **IPv6 exposure disclosure** | UI + Live probe | **PARTIAL / DISCLOSED** | `VpnPopover.tsx` explicitly warns when a connected profile lacks an IPv6 tunnel address under `system_default` IPv6 mode. Live host probe detected 2 non-tunnel global IPv6 addresses on `en0` (redacted). |
 | **Remote website isolation** | Electron E2E | **PASS** | `[SEC-1]` verified remote pages in `WebContentsView` have zero access to `window.lavray` or Electron APIs. |
-| **Live WireGuard tunnel / DNS / IPv6 leak test** | Live probe | **BLOCKED** | `node scripts/verify-vpn-live.mjs` returned `BLOCKED`: `wg`, `wg-quick`, and `wireguard-go` are not installed on this Mac and no live `.conf` endpoint was supplied. |
+| **Live WireGuard tunnel / DNS / IPv6 leak test** | Live probe | **BLOCKED** | `node scripts/verify-vpn-live.mjs` returned `BLOCKED`: WireGuard CLI binaries are now installed (`/opt/homebrew/bin/wg`, `wg-quick`, `wireguard-go`), but no live `.conf` endpoint was supplied. |
 
 ---
 

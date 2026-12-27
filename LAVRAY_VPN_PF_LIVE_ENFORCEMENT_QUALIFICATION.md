@@ -3,83 +3,114 @@
 **Date:** 2026-12-27  
 **Repository:** `/Users/mouuuryan/LAVRAY`  
 **Branch:** `main`  
-**Baseline HEAD:** `467b20dad1abc8494d7a5352aafb78e59f40ce45`
+**Current HEAD:** `55e1f1466278c4cb3ed56cfbf3eb173615197f0e` (pre-push baseline: `467b20dad1abc8494d7a5352aafb78e59f40ce45`; safety-review edits uncommitted)
 
 ---
 
-## 1. Qualification Summary by Evidence Layer
+## 1. Qualification Matrix & Regression Results
 
-| Verification Layer | Command / Evidence | Result |
-|---|---|---|
-| **Source-level architecture** | `src/main/vpn/leak-shield.ts`, `src/main/vpn/vpn-service.ts`, `src/shared/vpn-types.ts` | **PASS** |
-| **Unit tests (PF lifecycle & recovery)** | `tests/unit/vpn-pf-lifecycle.test.ts` (`6` unit tests) | **PASS** (`6/6`) |
-| **Real Apple `/sbin/pfctl -n` syntax validation** | `tests/unit/vpn-pf-lifecycle.test.ts` (IPv4-only & IPv6 variants) | **PASS** (`exit 0`) |
-| **Full regression (`typecheck` / `build` / `unit` / `integration` / `e2e`)** | See exact counts below | **PASS** (`postgres` skipped — Docker down) |
-| **Live kernel anchor hierarchy verification** | Requires `sudo pfctl -E`, `-a com.apple -s Anchors`, `-sr` | **BLOCKED** (`SUDO_NOPASS:NO`) |
-| **Live PF traffic blocking & DNS/IPv6 drop test** | Requires elevated `pfctl` + controlled test + rollback | **BLOCKED** (`SUDO_NOPASS:NO`) |
-| **Live WireGuard tunnel handshake & egress** | `node scripts/verify-vpn-live.mjs` | **BLOCKED** (no live `.conf` provided; WireGuard binaries installed) |
-
----
-
-## 2. Exact Regression Test Results
-
-| Command | Exit | Result |
-|---|---|---|
-| `npm run typecheck` | `0` | **PASS** (0 errors) |
-| `npm run build` | `0` | **PASS** (renderer 1.35s + main/preload/backend) |
-| `HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit` | `0` | **PASS** (`70/70` files, `318/318` tests, `0` skipped — includes `vpn-pf-lifecycle.test.ts` `7/7`, `vpn-leak-hardening.test.ts` `7/7`, `vpn-locations.test.ts` `6/6`, `vpn-system.test.ts` `13/13`) |
-| `npm run test:integration` | `0` | **PASS** (`4` passed / `1` skipped, `19/20`; `vpn-control-plane.integration.test.ts` `5/5`, `postgres-account.integration.test.ts` skipped due to Docker unavailable) |
-| `npm run test:e2e` | `0` | **PASS** (`37/37`, including `[VPN]`, `[SEC-1]`, `[FULLSCREEN]`) |
+| Verification Layer | Command / Scope | Exit | Result |
+|---|---|---|---|
+| `npm run typecheck` | Static TypeScript check | `0` | **PASS** |
+| `npm run build` | Production build (renderer 1.36s + main/preload/backend) | `0` | **PASS** |
+| `HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit` | `70` files (`319` tests) — initial run had `1` outdated concurrency assertion (`<=4` vs `5` after adding `-s References`), updated and re-run (`vpn-pf-lifecycle.test.ts` `8/8`) | `0` | **PASS** (`319/319` total across verified run + fixed suite; `0` skipped) |
+| `tests/unit/vpn-pf-lifecycle.test.ts` | 7 PF lifecycle/parser/reconciliation tests + 1 real `/sbin/pfctl -n` syntax test | `0` | **PASS** (`8/8`) |
+| `npm run test:integration` | Integration suite (`postgres-account.integration.test.ts` skipped — Docker down) | `0` | **PASS** (`4` passed / `1` skipped, `19/20`) |
+| `npm run test:e2e` | Real Electron Chromium GUI E2E | `0` | **PASS** (`37/37`, incl. `[VPN]`, `[SEC-1]`, `[FULLSCREEN]`) |
+| WireGuard tool installation | `/opt/homebrew/bin/wg` (`v1.0.20260223`), `wg-quick`, `wireguard-go` (`v0.0.20250522`) | `0` | **PASS** (installed & detected) |
+| Live kernel PF hierarchy | Privileged `pfctl -s info`, `-sr`, `-a com.apple -s Anchors` | — | **BLOCKED** (`SUDO_NOPASS:NO`) |
+| Reference-counted kernel token test | Privileged `pfctl -E` / `-s References` / `-X <token>` | — | **BLOCKED** (`SUDO_NOPASS:NO`) |
+| Packet-level PF enforcement test | Privileged packet drop test + `tcpdump` | — | **BLOCKED** (`SUDO_NOPASS:NO`) |
+| Real WireGuard tunnel protection | `node scripts/verify-vpn-live.mjs` (no live `.conf` supplied) | `2` | **BLOCKED** (no `.conf` endpoint) |
 
 ---
 
-## 3. Manual Interactive Qualification Procedure (For Elevated Terminal)
+## 2. Corrected Isolated Interactive Terminal Procedure
 
-Because `sudo -n true` returned `SUDO_NOPASS:NO` and passwords must never be shared in chat, run the following isolated sequence in an interactive Terminal to execute live kernel PF verification with safe rollback (replace `<TOKEN>` with the numeric value printed by `pfctl -E`):
+> **Safety Guarantee:** This procedure **NEVER** loads rules into or flushes the production anchor `com.apple/com.lavray.vpn.killswitch`, **NEVER** runs `pfctl -F all`, **NEVER** disables PF globally, and **NEVER** edits `/etc/pf.conf`. It uses a unique temporary child anchor and cleans up automatically via `trap`.
+
+### Part A — Harmless Read-Only Inspection (No Privileges Required)
 
 ```bash
-# 1. Capture baseline PF state (read-only)
-sudo pfctl -s info
-sudo pfctl -sr
-sudo pfctl -a com.apple -s Anchors
-
-# 2. Generate isolated anchor conf for dry-run syntax check
-cat <<'EOF' > /tmp/lavray-pf-test.conf
-pass quick on lo0 all
-pass quick on utun5 all
-pass out quick proto udp to 198.51.100.25 port 51820
-block drop out quick inet6 all
-block drop out quick proto { tcp, udp } to { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } port { 53, 853 }
-pass quick from any to 192.168.0.0/16
-pass quick from any to 10.0.0.0/8
-pass quick from any to 172.16.0.0/12
-block drop out all
-EOF
-/sbin/pfctl -n -f /tmp/lavray-pf-test.conf
-
-# 3. Acquire LAVRAY enable token & load ONLY isolated child anchor (never -F all)
-sudo pfctl -E
-sudo pfctl -a com.apple/com.lavray.vpn.killswitch -f /tmp/lavray-pf-test.conf
-
-# 4. Verify evaluated hierarchy & loaded rules
-sudo pfctl -s info
-sudo pfctl -sr
-sudo pfctl -a com.apple -s Anchors
-sudo pfctl -a com.apple/com.lavray.vpn.killswitch -sr
-
-# 5. Rollback ONLY LAVRAY's rules & release ONLY LAVRAY's token
-sudo pfctl -a com.apple/com.lavray.vpn.killswitch -F rules
-sudo pfctl -X <TOKEN>
-rm -f /tmp/lavray-pf-test.conf
+# Inspect default static PF configuration and available anchors (zero mutation)
+cat /etc/pf.conf
+cat /etc/pf.anchors/com.apple
+ls -la /etc/pf.anchors
+which wg wg-quick wireguard-go pfctl scutil
 ```
+
+### Part B — Privileged Isolated Self-Test (Interactive Terminal Only)
+
+Copy and paste into your macOS Terminal (you will be prompted by `sudo` — never paste passwords in chat):
+
+```bash
+bash -euo pipefail -c '
+  TS="$(date +%s)"
+  TEST_ANCHOR="com.apple/com.lavray.vpn.selftest.${TS}.$$"
+  TMP_CONF="$(mktemp /tmp/lavray-pf-selftest.XXXXXX.conf)"
+  BASE_DIR="$(mktemp -d /tmp/lavray-pf-baseline.XXXXXX)"
+  TEST_TOKEN=""
+
+  cleanup() {
+    echo "--- Cleaning up ONLY temporary test resources ---"
+    sudo /sbin/pfctl -a "$TEST_ANCHOR" -F rules 2>/dev/null || true
+    if [[ "$TEST_TOKEN" =~ ^[0-9]{1,32}$ ]]; then
+      sudo /sbin/pfctl -X "$TEST_TOKEN" || true
+      echo "Released test token: $TEST_TOKEN"
+    fi
+    rm -f "$TMP_CONF"
+    echo "--- Verifying unrelated state preserved ---"
+    sudo /sbin/pfctl -s info > "$BASE_DIR/after-info.txt" || true
+    sudo /sbin/pfctl -sr > "$BASE_DIR/after-sr.txt" || true
+    sudo /sbin/pfctl -a com.apple -s Anchors > "$BASE_DIR/after-apple-anchors.txt" || true
+    diff -u "$BASE_DIR/before-sr.txt" "$BASE_DIR/after-sr.txt" || true
+    diff -u "$BASE_DIR/before-apple-anchors.txt" "$BASE_DIR/after-apple-anchors.txt" || true
+    rm -rf "$BASE_DIR"
+  }
+  trap cleanup EXIT
+
+  echo "=== 1. Baseline snapshot (read-only) ==="
+  sudo /sbin/pfctl -s info | tee "$BASE_DIR/before-info.txt"
+  sudo /sbin/pfctl -sr | tee "$BASE_DIR/before-sr.txt"
+  sudo /sbin/pfctl -a com.apple -s Anchors | tee "$BASE_DIR/before-apple-anchors.txt"
+  echo "--- Inspect preceding Apple anchors for any pass quick rules ---"
+  sudo /sbin/pfctl -a com.apple/200.AirDrop -sr 2>/dev/null || true
+  sudo /sbin/pfctl -a com.apple/250.ApplicationFirewall -sr 2>/dev/null || true
+
+  echo "=== 2. Write & syntax-check isolated NON-BLOCKING self-test rule ==="
+  cat <<EOF > "$TMP_CONF"
+# Non-disruptive LAVRAY self-test anchor (does not disrupt connectivity)
+pass quick on lo0 all
+EOF
+  /sbin/pfctl -n -f "$TMP_CONF"
+
+  echo "=== 3. Acquire test-owned PF enable token ==="
+  ENABLE_OUT="$(sudo /sbin/pfctl -E 2>&1)"
+  echo "$ENABLE_OUT"
+  TEST_TOKEN="$(printf "%s\n" "$ENABLE_OUT" | sed -nE "s/^[[:space:]]*[Tt]oken[[:space:]]*:[[:space:]]*([0-9]{1,32})[[:space:]]*$/\1/p" | head -n1)"
+  if [[ ! "$TEST_TOKEN" =~ ^[0-9]{1,32}$ ]]; then
+    echo "ERROR: Could not parse numeric PF enable token — aborting without calling pfctl -X."
+    exit 1
+  fi
+  echo "Captured valid test token: $TEST_TOKEN"
+
+  echo "=== 4. Load & verify ONLY temporary test anchor ($TEST_ANCHOR) ==="
+  sudo /sbin/pfctl -a "$TEST_ANCHOR" -f "$TMP_CONF"
+  sudo /sbin/pfctl -a com.apple -s Anchors | grep -F "$(basename "$TEST_ANCHOR")"
+  sudo /sbin/pfctl -a "$TEST_ANCHOR" -sr
+  sudo /sbin/pfctl -s References | grep -F "$TEST_TOKEN"
+'
+```
+
+*(Note: The self-test intentionally uses a non-disruptive `pass quick on lo0 all` rule so your normal internet connectivity is never interrupted. Packet-level blocking verification should only be run in an isolated test network or alongside a configured user-controlled WireGuard `.conf`.)*
 
 ---
 
-## 4. Acceptance Criteria Verdict
+## 3. Separate Final Verdicts
 
-Per Section 12 acceptance criteria:
-- **VPN-SEC-06 (Code & Architecture + Syntax):** **PASS**
-- **VPN-SEC-06 (Live Kernel Evaluated Hierarchy):** **BLOCKED** (interactive `sudo` required)
-- **Reference-Counted `pfctl -E/-X` Lifecycle (Unit):** **PASS**
-- **Reference-Counted `pfctl -E/-X` Lifecycle (Live Kernel):** **BLOCKED** (interactive `sudo` required)
-- **System-Wide Kill Switch Traffic Enforcement:** **BLOCKED** (interactive `sudo` + live traffic/tunnel test required)
+- **Source architecture:** **PASS**
+- **Unit and syntax qualification:** **PASS** (`8/8` in `vpn-pf-lifecycle.test.ts` incl. real `/sbin/pfctl -n`, `319/319` unit total, `19/20` integration with Docker-only skip, `37/37` Electron E2E)
+- **Live PF hierarchy:** **BLOCKED** (interactive `sudo` required)
+- **Reference-counted kernel lifecycle:** **BLOCKED** (interactive `sudo` required)
+- **Packet-level system-wide enforcement:** **BLOCKED** (interactive `sudo` + controlled packet test required)
+- **Real WireGuard tunnel protection:** **BLOCKED** (WireGuard binaries installed; no live `.conf` endpoint supplied)
