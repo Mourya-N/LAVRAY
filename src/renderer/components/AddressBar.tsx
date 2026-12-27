@@ -3,20 +3,13 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Bookmark,
-  Bot,
-  Code2,
-  Download,
-  History,
   Home,
   Lock,
   Menu,
   OctagonAlert,
   PanelLeft,
-  Puzzle,
   RotateCw,
   Search,
-  Settings,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -30,6 +23,7 @@ import {
 import type { OmniboxSuggestion } from '@shared/types';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { AdBlockerPopover } from './AdBlockerPopover';
+import { BrowserMenuPopover } from './BrowserMenuPopover';
 import { ProfilePopover } from './ProfilePopover';
 import { VpnPopover } from './VpnPopover';
 import { AskHayaLoopLabel, HayaMark, LavrayMark } from './BrandMarks';
@@ -59,12 +53,9 @@ export const AddressBar: React.FC = () => {
     profilePopoverOpen,
     setProfilePopoverOpen,
     setFloatingMenuOpen,
-    setCommandPaletteOpen,
-    setSettingsSection,
     activeConversationId,
     settings,
     profileContext,
-    extensions,
     pushToast
   } = useLavrayStore();
 
@@ -641,6 +632,7 @@ export const AddressBar: React.FC = () => {
             type="button"
             onClick={() => {
               setAdBlockPopoverOpen(false);
+              setVpnPopoverOpen(false);
               setProfilePopoverOpen(false);
               setMenuOpen((o) => !o);
             }}
@@ -661,43 +653,13 @@ export const AddressBar: React.FC = () => {
               align="right"
               onDismiss={() => setMenuOpen(false)}
             >
-              <div className="glass-popover lavray-popover-enter w-60 rounded-xl border p-1.5 text-xs">
-              <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-lavray-muted">
-                Library
-              </div>
-              <MenuBtn icon={<History className="h-3.5 w-3.5" />} label="History" onClick={() => { setOverlayView('history'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Bookmark className="h-3.5 w-3.5" />} label="Bookmarks" onClick={() => { setOverlayView('bookmarks'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Puzzle className="h-3.5 w-3.5" />} label={`Extensions (${extensions.filter((e) => e.enabled).length})`} onClick={() => { setOverlayView('extensions'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Download className="h-3.5 w-3.5" />} label="Downloads" onClick={() => { setOverlayView('downloads'); setMenuOpen(false); }} />
-
-              <div className="my-1 border-t border-lavray-border" />
-              <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-lavray-muted">
-                Research & Automation
-              </div>
-              <MenuBtn icon={<Search className="h-3.5 w-3.5" />} label="LAVRAY Intelligent Search" onClick={() => { openLavraySearch(''); setMenuOpen(false); }} />
-              <MenuBtn icon={<Sparkles className="h-3.5 w-3.5" />} label="Research Workspace" onClick={() => { setOverlayView('intelligence'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Structured Extraction" onClick={() => { setOverlayView('extract'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Bot className="h-3.5 w-3.5" />} label="Skills Library" onClick={() => { setOverlayView('skills'); setMenuOpen(false); }} />
-              <MenuBtn icon={<BookOpen className="h-3.5 w-3.5" />} label="Local Memory" onClick={() => { setOverlayView('memory'); setMenuOpen(false); }} />
-              <MenuBtn icon={<RotateCw className="h-3.5 w-3.5" />} label="Run History & Replay" onClick={() => { setOverlayView('runs'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Shield className="h-3.5 w-3.5" />} label="Scheduled Tasks" onClick={() => { setOverlayView('scheduler'); setMenuOpen(false); }} />
-
-              <div className="my-1 border-t border-lavray-border" />
-              <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-lavray-muted">
-                Privacy & System
-              </div>
-              <MenuBtn icon={<Lock className="h-3.5 w-3.5" />} label="New Private Window" onClick={() => { void window.lavray.newPrivateWindow(); setMenuOpen(false); }} />
-              <MenuBtn icon={<ShieldCheck className="h-3.5 w-3.5" />} label="VPN & Encrypted Tunnel" onClick={() => { setSettingsSection('vpn'); setOverlayView('settings'); setMenuOpen(false); }} />
-              <MenuBtn icon={<ShieldAlert className="h-3.5 w-3.5" />} label="Privacy, Rules & Audit" onClick={() => { setOverlayView('audit'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Observability & Costs" onClick={() => { setOverlayView('dashboard'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Local MCP Server" onClick={() => { setOverlayView('mcp'); setMenuOpen(false); }} />
-              <MenuBtn icon={<OctagonAlert className="h-3.5 w-3.5" />} label="Emergency Stop HAYA" danger onClick={() => { void handleKillSwitch(); setMenuOpen(false); }} />
-              <div className="my-1 border-t border-lavray-border" />
-              <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Developer Tools" onClick={() => { if (activeTab && !isNewTab) void window.lavray.openDevTools(activeTab.id); setMenuOpen(false); }} />
-              <MenuBtn icon={<Code2 className="h-3.5 w-3.5" />} label="Developer Workbench (JSON / JWT / Regex)" onClick={() => { setOverlayView('devworkbench'); setMenuOpen(false); }} />
-              <MenuBtn icon={<Search className="h-3.5 w-3.5" />} label="Command Palette (Cmd/Ctrl+K)" onClick={() => { setCommandPaletteOpen(true); setMenuOpen(false); }} />
-              <MenuBtn icon={<Settings className="h-3.5 w-3.5" />} label="Settings" onClick={() => { setOverlayView('settings'); setMenuOpen(false); }} />
-              </div>
+              <BrowserMenuPopover
+                activeTab={activeTab}
+                isNewTab={isNewTab}
+                agentBusy={agentBusy}
+                onKillSwitch={() => void handleKillSwitch()}
+                onClose={() => setMenuOpen(false)}
+              />
             </AnchoredPopoverPortal>
           )}
         </div>
@@ -705,21 +667,3 @@ export const AddressBar: React.FC = () => {
     </header>
   );
 };
-
-const MenuBtn: React.FC<{ icon: React.ReactNode; label: string; danger?: boolean; onClick: () => void }> = ({
-  icon,
-  label,
-  danger,
-  onClick
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors ${
-      danger ? 'text-lavray-danger hover:bg-lavray-danger/10' : 'text-lavray-text hover:bg-lavray-elevated/80'
-    }`}
-  >
-    <span className={danger ? 'text-lavray-danger' : 'text-lavray-muted'}>{icon}</span>
-    <span>{label}</span>
-  </button>
-);
