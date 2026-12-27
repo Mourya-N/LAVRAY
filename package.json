@@ -72,6 +72,11 @@
     },
     "files": [
       "dist/**/*",
+      "!dist/e2e/**/*",
+      "!dist/e2e",
+      "!dist/phase*-runner.cjs",
+      "!dist/career-bundle.cjs",
+      "!dist/**/*.map",
       "assets/**/*",
       "package.json"
     ],

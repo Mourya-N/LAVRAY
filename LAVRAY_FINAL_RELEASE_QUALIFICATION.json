@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-27T17:36:43Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "baselineHead": "08228044cc77c24a06b9a725c0998a13effa5820",
+  "workingTree": {
+    "modifiedTrackedFiles": [
+      "package.json"
+    ],
+    "newUntrackedReports": [
+      "LAVRAY_FINAL_RELEASE_GATE_AUDIT.md",
+      "LAVRAY_DEPENDENCY_AND_SUPPLY_CHAIN_REMEDIATION.md",
+      "LAVRAY_PACKAGE_CONTENTS_AND_DISTRIBUTION_AUDIT.md",
+      "LAVRAY_POSTGRESQL_INTEGRATION_QUALIFICATION.md",
+      "LAVRAY_VPN_PF_MANUAL_QUALIFICATION.md",
+      "LAVRAY_MACOS_SIGNING_AND_NOTARIZATION_READINESS.md",
+      "LAVRAY_FINAL_RELEASE_QUALIFICATION.json"
+    ],
+    "committedOrPushed": false,
+    "taggedOrPublished": false
+  },
+  "verdicts": {
+    "localDevelopmentReadiness": "PASS",
+    "controlledLocalBetaReadiness": "PASS",
+    "publicReleaseReadiness": "BLOCKED"
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "unitTests": {
+      "command": "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit",
+      "exitCode": 0,
+      "status": "PASS",
+      "filesPassed": 72,
+      "filesTotal": 72,
+      "testsPassed": 332,
+      "testsTotal": 332,
+      "skipped": 0,
+      "durationSeconds": 44.06
+    },
+    "integrationTests": {
+      "command": "npm run test:integration",
+      "exitCode": 0,
+      "status": "PASS",
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "filesTotal": 5,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "testsTotal": 20,
+      "durationSeconds": 1.8,
+      "skippedTests": [
+        "tests/integration/postgres-account.integration.test.ts"
+      ],
+      "scaleBenchmark": {
+        "histCount": 100000,
+        "bmCount": 10000,
+        "histMs": 1.94,
+        "topMs": 4,
+        "bmMs": 1.5,
+        "omniMs": 1.58
+      }
+    },
+    "electronE2e": {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "passed": 37,
+      "failed": 0,
+      "total": 37,
+      "durationSeconds": 19
+    },
+    "npmAuditProduction": {
+      "command": "npm audit --json --omit=dev",
+      "exitCode": 1,
+      "status": "MITIGATED",
+      "dependenciesProd": 65,
+      "vulnerabilities": {
+        "critical": 0,
+        "high": 3,
+        "moderate": 0,
+        "low": 0,
+        "info": 0,
+        "total": 3
+      },
+      "affectedChain": [
+        "linkedom@0.18.15",
+        "htmlparser2@10.1.0",
+        "domutils@3.2.2 (nested under htmlparser2)"
+      ],
+      "compensatingControls": [
+        "2 MB UTF-8 pre-parse cap in src/main/browser/reader-extractor.ts and src/backend/modules/research/research-extractor.ts",
+        "Linear O(n) isSafeHtmlStructure(50_000 tags, 128 depth) pre-parse guard",
+        "Post-extraction sanitizeReaderHtml() allowlist in reader-extractor.ts"
+      ]
+    },
+    "npmAuditFull": {
+      "command": "npm audit --json",
+      "exitCode": 1,
+      "status": "OPEN",
+      "dependenciesTotal": 552,
+      "dependenciesDev": 487,
+      "vulnerabilities": {
+        "critical": 1,
+        "high": 4,
+        "moderate": 7,
+        "low": 0,
+        "info": 0,
+        "total": 12
+      },
+      "devOnlyCriticalAndHigh": [
+        "cross-spawn@7.0.6 (critical, 3 advisories; Windows command/arg injection)",
+        "tar@7.5.23 (high, 23 advisories; symlink containment/PAX/DoS)"
+      ],
+      "devDepsShippedInAsar": false
+    },
+    "packageContentsAudit": {
+      "inspectedAppPath": "release/mac-arm64/LAVRAY Browser.app",
+      "artifactMtimeUtc": "2026-12-27T18:23:44.854312+00:00",
+      "asarSize": "55M",
+      "asarSizeBytes": 57316952,
+      "asarFileCount": 5813,
+      "baselineDec22AsarSize": "79M",
+      "baselineDec22FileCount": 5822,
+      "staleBundle": false,
+      "distE2eFilesInRebuiltBundle": 0,
+      "distSourceMapFilesInRebuiltBundle": 0,
+      "remainingNodeModulesMapFiles": 2092,
+      "runnerFilesInRebuiltBundle": 0,
+      "sensitiveFilesInAsar": 0,
+      "devDepsInAsar": 0,
+      "unpackedBetterSqlite3Prebuilds": 8,
+      "remediationStatus": "FIXED AND VERIFIED",
+      "repackagingVerified": "PASS",
+      "packagedSmokeTest": "PASS",
+      "remediationSummary": "Added !dist/e2e/**/*, !dist/e2e, !dist/phase*-runner.cjs, !dist/career-bundle.cjs, and !dist/**/*.map to package.json build.files; rebuilt via electron-builder --dir and verified via raw app.asar header walk + isolated CDP launch smoke test."
+    },
+    "postgresIntegration": {
+      "status": "BLOCKED",
+      "reason": "DOCKER:DOWN; no DATABASE_URL configured locally",
+      "ciWorkflowFile": ".github/workflows/ci.yml",
+      "ciPostgresImage": "postgres:16-alpine",
+      "remoteCiRunVerified": false
+    },
+    "vpnWireGuardTools": {
+      "wgPath": "/opt/homebrew/bin/wg",
+      "wgQuickPath": "/opt/homebrew/bin/wg-quick",
+      "wireguardGoPath": "/opt/homebrew/bin/wireguard-go",
+      "liveTunnelTestStatus": "BLOCKED",
+      "reason": "No live WireGuard .conf endpoint provided"
+    },
+    "macOsPfLiveEnforcement": {
+      "sudoNonInteractive": false,
+      "status": "BLOCKED",
+      "reason": "SUDO_NOPASS:NO; privileged pfctl commands intentionally not executed",
+      "productionAnchor": "com.apple/com.lavray.vpn.killswitch",
+      "manualProcedureDoc": "LAVRAY_VPN_PF_MANUAL_QUALIFICATION.md"
+    },
+    "macOsCodeSigning": {
+      "status": "BLOCKED",
+      "validIdentitiesFound": 0,
+      "rebuiltBundleSignature": "adhoc",
+      "rebuiltBundleTeamIdentifier": "not set",
+      "rebuiltBundleSealedResources": "none",
+      "spctlResult": "internal error in Code Signing subsystem",
+      "notarizationVerified": false
+    },
+    "autoUpdater": {
+      "status": "BLOCKED",
+      "present": false,
+      "reason": "No autoUpdater/electron-updater/checkForUpdates implementation found in src/ or package.json"
+    }
+  }
+}
