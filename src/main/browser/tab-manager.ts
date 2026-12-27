@@ -77,6 +77,8 @@ export class TabManager {
   private layoutByWindow = new Map<number, WindowLayoutInsets>();
   private windows = new Map<number, { win: BrowserWindow; isPrivate: boolean; partitionId?: string }>();
   private htmlFullscreenByWindow = new Map<number, string>();
+  private nativeFullscreenTransitioning = new Set<number>();
+  private pendingExitFullscreen = new Set<number>();
   private stateListeners = new Set<(windowId: number) => void>();
   private contextActionListeners = new Set<
     (action: string, payload: { tabId: string; url: string; selectedText?: string }) => void
@@ -116,8 +118,17 @@ export class TabManager {
     });
 
     win.on('resize', () => this.relayoutWindow(win.id));
-    win.on('enter-full-screen', () => this.relayoutWindow(win.id));
+    win.on('enter-full-screen', () => {
+      this.nativeFullscreenTransitioning.delete(win.id);
+      if (this.pendingExitFullscreen.delete(win.id)) {
+        this.exitHtmlFullscreenForWindow(win.id, true);
+        return;
+      }
+      this.relayoutWindow(win.id);
+    });
     win.on('leave-full-screen', () => {
+      this.nativeFullscreenTransitioning.delete(win.id);
+      this.pendingExitFullscreen.delete(win.id);
       if (this.htmlFullscreenByWindow.has(win.id)) {
         this.exitHtmlFullscreenForWindow(win.id, true);
         return;
@@ -126,6 +137,8 @@ export class TabManager {
     });
     win.on('closed', () => {
       this.htmlFullscreenByWindow.delete(win.id);
+      this.nativeFullscreenTransitioning.delete(win.id);
+      this.pendingExitFullscreen.delete(win.id);
       const tabIds = this.getTabsForWindow(win.id).map((t) => t.id);
       for (const id of tabIds) {
         this.destroyTabView(id);
@@ -231,6 +244,10 @@ export class TabManager {
   }
 
   private exitHtmlFullscreenForWindow(windowId: number, notifyPage: boolean): void {
+    if (process.platform === 'darwin' && this.nativeFullscreenTransitioning.has(windowId)) {
+      if (notifyPage) this.pendingExitFullscreen.add(windowId);
+      return;
+    }
     const fsTabId = this.htmlFullscreenByWindow.get(windowId);
     if (!fsTabId) return;
     this.htmlFullscreenByWindow.delete(windowId);
@@ -541,7 +558,15 @@ export class TabManager {
 
     wc.on('enter-html-full-screen', () => {
       const windowId = info.windowId;
+      const winMeta = this.windows.get(windowId);
+      if (process.platform === 'darwin' && winMeta && !winMeta.win.isDestroyed()) {
+        this.nativeFullscreenTransitioning.add(windowId);
+      }
       if (this.activeTabByWindow.get(windowId) !== info.id) {
+        if (process.platform === 'darwin' && this.nativeFullscreenTransitioning.has(windowId)) {
+          this.pendingExitFullscreen.add(windowId);
+          return;
+        }
         void wc
           .executeJavaScript('document.fullscreenElement ? document.exitFullscreen() : Promise.resolve()', true)
           .catch(() => undefined);

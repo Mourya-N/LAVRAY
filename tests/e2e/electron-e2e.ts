@@ -1938,6 +1938,13 @@ app.whenReady().then(async () => {
 
     // 3. Enter HTML5 fullscreen with a real user gesture -> WebContentsView fills full content area
     fsWc.focus();
+    const nativeEnterP1 =
+      process.platform === 'darwin'
+        ? new Promise<void>((resolve) => {
+            win.once('enter-full-screen', () => resolve());
+            setTimeout(resolve, 3500);
+          })
+        : Promise.resolve();
     await Promise.race([
       fsWc.executeJavaScript(
         `document.getElementById('player-container').requestFullscreen().catch((e) => console.error('[FS_ERR]', e?.message || e))`,
@@ -1949,6 +1956,8 @@ app.whenReady().then(async () => {
       const activeId = await fsWc.executeJavaScript(`document.fullscreenElement?.id || null`);
       return activeId === 'player-container' && tabManager.isTabInHtmlFullscreen(win.id, fsTab.id);
     }, 5000);
+    // Wait for macOS native Space enter transition before requesting exit so Chromium does not wedge fullscreenElement
+    await nativeEnterP1;
 
     // Even if renderer sends a layout update (e.g. during window resize / HAYA panel), fullscreen view stays full-bleed
     tabManager.setLayout(win.id, {
@@ -1987,11 +1996,19 @@ app.whenReady().then(async () => {
     assert.equal(restoredBounds.height, Math.max(100, restoredH - normalBounds.y));
 
     // 5. Switching away from a fullscreen tab cleanly exits HTML5 fullscreen on the previous tab
+    const nativeEnterP2 =
+      process.platform === 'darwin'
+        ? new Promise<void>((resolve) => {
+            win.once('enter-full-screen', () => resolve());
+            setTimeout(resolve, 3500);
+          })
+        : Promise.resolve();
     await Promise.race([
       fsWc.executeJavaScript(`void document.getElementById('player-container').requestFullscreen().catch(() => {})`, true),
       new Promise((r) => setTimeout(r, 4000))
     ]);
     await waitForCondition(async () => tabManager.isTabInHtmlFullscreen(win.id, fsTab.id), 5000);
+    await nativeEnterP2;
 
     const otherTab = tabManager.createTab(win.id, { url: `${server.baseUrl}/`, activate: true });
     await waitForTabLoad(tabManager, otherTab.id);

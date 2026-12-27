@@ -1,0 +1,47 @@
+{
+  "baselineCommit": "d44d424df5b6ff3be3351041846571e6ad8f7222",
+  "branch": "main",
+  "workingTree": "uncommitted_for_manual_review",
+  "websiteExcluded": true,
+  "decisions": {
+    "controlledLocalBeta": "GO WITH NOTES",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  },
+  "fullscreenQualification": {
+    "status": "PASS",
+    "consecutiveRuns": 5,
+    "passedRuns": 5,
+    "assertionsPerRun": 37,
+    "totalAssertionsPassed": 185,
+    "fixFiles": ["src/main/browser/tab-manager.ts", "tests/e2e/electron-e2e.ts"]
+  },
+  "htmlSecurityHardening": {
+    "maxBytesUtf8": 2000000,
+    "maxTagCount": 50000,
+    "maxNestingDepth": 128,
+    "files": ["src/main/browser/reader-extractor.ts", "src/backend/modules/research/research-extractor.ts", "tests/unit/security-remediation.test.ts"]
+  },
+  "tests": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "e2e": { "runs": 5, "passed": 37, "failed": 0 },
+    "unit": { "filesPassed": 67, "filesTotal": 67, "testsPassed": 298, "testsSkipped": 0, "durationS": 29.31 },
+    "liveOllama": { "model": "haya-v2:latest", "passed": 7, "total": 7, "bt01ColdMs": 12186 },
+    "integration": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1, "skipReason": "DOCKER_DOWN" }
+  },
+  "npmAuditProd": {
+    "critical": 0,
+    "moderate": 0,
+    "high": 3,
+    "low": 0,
+    "packages": ["domutils@3.2.2", "htmlparser2@10.1.0", "linkedom@0.18.15"]
+  },
+  "externalBlockers": [
+    "PostgreSQL 16 live CI/Docker qualification (DOCKER_DOWN / NO_GH)",
+    "Apple Developer ID Application certificate (0 valid identities found)",
+    "Apple notarization and stapling",
+    "Signed HTTPS auto-update and rollback verification",
+    "Upstream non-breaking patch for linkedom/htmlparser2/domutils@3.2.2"
+  ]
+}

@@ -11,6 +11,9 @@ describe('Security Remediation — HTML Parser Bounds & cron-parser@5 Compatibil
     const oversized = `<p>${'a'.repeat(MAX_READER_HTML_BYTES + 10)}</p>`;
     expect(extractReadableArticle(oversized, 'https://example.com')).toBeNull();
 
+    const deeplyNested = `${'<div>'.repeat(250)}boom${'</div>'.repeat(250)}`;
+    expect(extractReadableArticle(deeplyNested, 'https://example.com')).toBeNull();
+
     const malformed = '<html><body><article><h1>Hi<div><p>unclosed';
     expect(() => extractReadableArticle(malformed, 'https://example.com')).not.toThrow();
 
@@ -30,6 +33,12 @@ describe('Security Remediation — HTML Parser Bounds & cron-parser@5 Compatibil
 
     const oversized = `<div>${'x'.repeat(MAX_RESEARCH_HTML_BYTES + 10)}</div>`;
     expect(() => svc.extractFromHtml('https://example.com', oversized)).toThrow(/maximum allowed size/i);
+
+    const deeplyNested = `${'<div>'.repeat(250)}boom${'</div>'.repeat(250)}`;
+    expect(() => svc.extractFromHtml('https://example.com', deeplyNested)).toThrow(/nesting or tag-count/i);
+
+    const unicodeOversized = `<p>${'🚀'.repeat(600_000)}</p>`; // > 2.4 MB UTF-8 despite < 1.3M JS code units
+    expect(() => svc.extractFromHtml('https://example.com', unicodeOversized)).toThrow(/maximum allowed size/i);
 
     const malformed = '<html><h1>Broken<div><p>text without closing';
     const doc = svc.extractFromHtml('https://example.com', malformed);

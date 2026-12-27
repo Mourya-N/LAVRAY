@@ -1,17 +1,15 @@
-# LAVRAY Public Launch Checklist
+# LAVRAY Public Launch Checklist (Desktop Application)
 
-- [x] `npm run typecheck` passed
-- [x] `npm run build` passed (`1.15s` Vite build)
-- [x] `67/67` unit suites passed (`298/298`, **`0` skipped**, incl. `7/7` live `haya-v2:latest`)
-- [x] HAYA modes streamlined to `ASK` (clean ChatGPT/Gemini UX) and `AGENT`
-- [x] `css-what@8.1.0` & `cron-parser@5.12.0` patched (`moderate: 2 → 0`)
-- [x] Strict 2 MB HTML input bounds implemented & tested in `reader-extractor.ts` and `research-extractor.ts`
-- [x] `tests/unit/security-remediation.test.ts` added and passing (`3/3`)
-- [x] Live website `https://lavray.pages.dev/` serving HTTP/2 200 with strict security headers & approved tagline
-- [ ] Resolve upstream `linkedom` / `htmlparser2` / `domutils@3.2.2` advisories (`3` high)
-- [ ] Fix `robots.txt` & `sitemap.xml` in `Mourya-N/LR-Web` (`lavray.com` → `lavray.pages.dev`, remove `#fragments`)
-- [ ] Resolve `[FULLSCREEN]` E2E in active foreground macOS Space (`36/37` → `37/37`, 5x consecutive)
+- [x] Electron security boundaries verified (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, IPC validation, `[SEC-1..5]` live E2E)
+- [x] **`[FULLSCREEN]` root-caused & fixed (`37/37 PASSED × 5/5 consecutive` real macOS GUI E2E runs)**
+- [x] HAYA streamlined to `ASK` (clean ChatGPT/Gemini UX) and `AGENT`
+- [x] Live `haya-v2:latest` acceptance **`7/7` PASSED** (`67/67` unit files, `298/298` tests, `0` skipped)
+- [x] `css-what@8.1.0` & `cron-parser@5.12.0` patched (`critical: 0`, `moderate: 0`)
+- [x] O(n) HTML nesting-depth (`128`), tag-count (`50,000`), and 2 MB UTF-8 byte guards implemented & tested
+- [x] Local FTS5 search qualified (`1.43–3.66 ms` at 100k history / 10k bookmarks; `ndcgAt10: 0.9888`)
+- [x] Unsigned ARM64 bundle present (`release/mac-arm64/LAVRAY Browser.app`)
+- [ ] Monitor/resolve upstream `linkedom@0.18.15` → `htmlparser2@10.1.0` → `domutils@3.2.2` (`3` high advisories)
 - [ ] Qualify `tests/integration/postgres-account.integration.test.ts` on live PostgreSQL 16 (Docker/CI)
-- [ ] Obtain Apple Developer ID certificate, notarize & staple ARM64 build (`0 valid identities found`)
-- [ ] Configure & verify signed HTTPS auto-update feed and rollback
-- [ ] Run Lighthouse CWV audit and submit corrected sitemap to Google Search Console / Bing Webmaster Tools
+- [ ] Install Apple Developer ID Application certificate (`0 valid identities found`)
+- [ ] Complete Apple notarization, stapling, and Gatekeeper verification
+- [ ] Configure & verify signed HTTPS auto-update feed, upgrade, and rollback

@@ -18,6 +18,44 @@ export interface ExtractedWebDocument {
 }
 
 export const MAX_RESEARCH_HTML_BYTES = 2_000_000;
+const MAX_HTML_NESTING_DEPTH = 128;
+const MAX_HTML_TAG_COUNT = 50_000;
+const VOID_TAGS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'
+]);
+
+function isSafeHtmlStructure(html: string): boolean {
+  let tags = 0;
+  let depth = 0;
+  const len = html.length;
+  for (let i = 0; i < len; i++) {
+    if (html.charCodeAt(i) !== 60) continue;
+    const next = html.charCodeAt(i + 1);
+    if (next === 33 || next === 63) continue;
+    const isClose = next === 47;
+    let j = isClose ? i + 2 : i + 1;
+    let name = '';
+    while (j < len && name.length < 16) {
+      const ch = html.charCodeAt(j);
+      if ((ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || (ch >= 48 && ch <= 57)) {
+        name += html[j];
+        j++;
+      } else {
+        break;
+      }
+    }
+    if (!name) continue;
+    tags++;
+    if (tags > MAX_HTML_TAG_COUNT) return false;
+    if (isClose) {
+      if (depth > 0) depth--;
+    } else if (!VOID_TAGS.has(name.toLowerCase())) {
+      depth++;
+      if (depth > MAX_HTML_NESTING_DEPTH) return false;
+    }
+  }
+  return true;
+}
 
 export class ResearchExtractorService {
   constructor(private readonly ssrfGuard: SsrfGuard) {}
@@ -41,6 +79,9 @@ export class ResearchExtractorService {
     }
     if (Buffer.byteLength(html, 'utf8') > MAX_RESEARCH_HTML_BYTES) {
       throw new Error(`HTML input exceeds maximum allowed size (${MAX_RESEARCH_HTML_BYTES} bytes).`);
+    }
+    if (!isSafeHtmlStructure(html)) {
+      throw new Error('HTML input exceeds safe structural nesting or tag-count limits.');
     }
     const { document } = parseHTML(html);
 
