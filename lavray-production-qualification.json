@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "5ad46cb91c834fc68a6d987900db8b077c0eeeac",
+  "branch": "main",
+  "canLaunchPubliclyToday": false,
+  "decisions": {
+    "controlledLocalBeta": "GO WITH NOTES",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  },
+  "remediation": {
+    "patchedPackages": ["css-what@8.1.0", "cron-parser@5.12.0"],
+    "htmlInputBoundsImplemented": {
+      "readerExtractorMaxBytes": 2000000,
+      "researchExtractorMaxBytes": 2000000,
+      "readerContentHtmlMaxChars": 500000,
+      "readerTextMaxChars": 100000
+    },
+    "remainingAuditFindings": { "critical": 0, "high": 3, "moderate": 0, "low": 0, "total": 3, "packages": ["domutils@3.2.2", "htmlparser2@10.1.0", "linkedom@0.18.15"], "residualRisk": "Strict byte bounds mitigate oversized input DoS, not deeply nested DOM advisories." }
+  },
+  "verification": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "unit": { "filesPassed": 67, "filesTotal": 67, "testsPassed": 298, "testsSkipped": 0, "durationS": 32.49 },
+    "liveOllamaChecks": { "model": "haya-v2:latest", "passed": 7, "total": 7, "bt01ColdMs": 14042 },
+    "integrationPrior": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1, "skipReason": "DOCKER_DOWN" },
+    "macOsSigningIdentities": 0,
+    "fullscreenE2E": "OPEN (36/37 prior run)"
+  }
+}

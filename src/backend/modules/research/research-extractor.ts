@@ -17,10 +17,31 @@ export interface ExtractedWebDocument {
   byteLength: number;
 }
 
+export const MAX_RESEARCH_HTML_BYTES = 2_000_000;
+
 export class ResearchExtractorService {
   constructor(private readonly ssrfGuard: SsrfGuard) {}
 
   public extractFromHtml(url: string, html: string, byteLength = html.length): ExtractedWebDocument {
+    if (typeof html !== 'string' || !html.trim()) {
+      return {
+        url,
+        finalUrl: url,
+        title: url,
+        byline: null,
+        publishedAt: null,
+        excerpt: '',
+        textContent: '',
+        headings: [],
+        canonicalUrl: this.safeResolveUrl(url, url),
+        language: 'en',
+        chunks: [],
+        byteLength: 0
+      };
+    }
+    if (Buffer.byteLength(html, 'utf8') > MAX_RESEARCH_HTML_BYTES) {
+      throw new Error(`HTML input exceeds maximum allowed size (${MAX_RESEARCH_HTML_BYTES} bytes).`);
+    }
     const { document } = parseHTML(html);
 
     const metaDesc =

@@ -1,5 +1,5 @@
 import { Notification } from 'electron';
-import cronParser from 'cron-parser';
+import { CronExpressionParser } from 'cron-parser';
 import { randomUUID } from 'node:crypto';
 import type { ScheduledJob, ScheduleTriggerType } from '@shared/types';
 import type { PlatformRepository } from '@main/db/repositories/platform-repo';
@@ -27,7 +27,7 @@ export function computeNextRunAt(
     else return null;
   }
   try {
-    const interval = cronParser.parseExpression(expr, {
+    const interval = CronExpressionParser.parse(expr, {
       currentDate: new Date(fromMs),
       tz: timezone || 'UTC'
     });

@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { extractReadableArticle, MAX_READER_HTML_BYTES } from '@main/browser/reader-extractor';
+import { MAX_RESEARCH_HTML_BYTES, ResearchExtractorService } from '../../src/backend/modules/research/research-extractor';
+import { computeNextRunAt } from '@main/scheduler/job-scheduler';
+
+describe('Security Remediation — HTML Parser Bounds & cron-parser@5 Compatibility', () => {
+  it('bounds extractReadableArticle against empty, malformed, and oversized HTML', () => {
+    expect(extractReadableArticle('', 'https://example.com')).toBeNull();
+    expect(extractReadableArticle('   \n  ', 'https://example.com')).toBeNull();
+
+    const oversized = `<p>${'a'.repeat(MAX_READER_HTML_BYTES + 10)}</p>`;
+    expect(extractReadableArticle(oversized, 'https://example.com')).toBeNull();
+
+    const malformed = '<html><body><article><h1>Hi<div><p>unclosed';
+    expect(() => extractReadableArticle(malformed, 'https://example.com')).not.toThrow();
+
+    const longBody = 'This is a valid readable paragraph with plenty of meaningful content for extraction. '.repeat(8);
+    const article = extractReadableArticle(`<html><head><title>Hello</title></head><body><article><h1>Hello</h1><p>${longBody}</p></article></body></html>`, 'https://example.com/post');
+    expect(article).not.toBeNull();
+    expect(article?.title).toContain('Hello');
+    expect(article!.textContent.length).toBeGreaterThan(100);
+  });
+
+  it('bounds ResearchExtractorService.extractFromHtml against empty, malformed, and oversized HTML', () => {
+    const svc = new ResearchExtractorService({} as any);
+
+    const empty = svc.extractFromHtml('https://example.com', '   ');
+    expect(empty.textContent).toBe('');
+    expect(empty.byteLength).toBe(0);
+
+    const oversized = `<div>${'x'.repeat(MAX_RESEARCH_HTML_BYTES + 10)}</div>`;
+    expect(() => svc.extractFromHtml('https://example.com', oversized)).toThrow(/maximum allowed size/i);
+
+    const malformed = '<html><h1>Broken<div><p>text without closing';
+    const doc = svc.extractFromHtml('https://example.com', malformed);
+    expect(doc.headings[0]).toContain('Broken');
+
+    const ok = svc.extractFromHtml(
+      'https://example.com/guide',
+      '<html><head><title>Guide</title><meta name="description" content="Short desc"/></head><body><article><h1>Guide</h1><p>Structured content here for research extraction.</p></article></body></html>'
+    );
+    expect(ok.title).toContain('Guide');
+    expect(ok.textContent).toContain('Structured content');
+  });
+
+  it('preserves scheduler cron-parser@5.12.0 behavior across triggers, timezones, and invalid expressions', () => {
+    const baseMs = Date.parse('2026-12-27T10:00:00.000Z');
+
+    const dailyUtc = computeNextRunAt('daily', null, null, 'UTC', baseMs);
+    expect(dailyUtc).toBeTypeOf('number');
+    expect(dailyUtc!).toBeGreaterThan(baseMs);
+
+    const weeklyKolkata = computeNextRunAt('weekly', null, null, 'Asia/Kolkata', baseMs);
+    expect(weeklyKolkata).toBeTypeOf('number');
+    expect(weeklyKolkata!).toBeGreaterThan(baseMs);
+
+    const custom = computeNextRunAt('cron', '*/15 * * * *', null, 'UTC', baseMs);
+    expect(custom).toBe(baseMs + 15 * 60 * 1000);
+
+    expect(computeNextRunAt('cron', 'not-a-cron-expr', null, 'UTC', baseMs)).toBeNull();
+    expect(computeNextRunAt('once', null, baseMs + 60_000, 'UTC', baseMs)).toBe(baseMs + 60_000);
+    expect(computeNextRunAt('once', null, baseMs - 60_000, 'UTC', baseMs)).toBeNull();
+    expect(computeNextRunAt('event', null, null, 'UTC', baseMs)).toBeNull();
+  });
+});
