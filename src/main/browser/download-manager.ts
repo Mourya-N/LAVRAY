@@ -25,7 +25,10 @@ const DANGEROUS_EXTENSIONS = new Set([
 ]);
 
 export function resolveUniqueFilePath(dir: string, filename: string): string {
-  const safeName = path.basename(filename || 'download');
+  const stripped = (filename || 'download')
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .trim();
+  const safeName = path.basename(stripped || 'download') || 'download';
   const ext = path.extname(safeName);
   const base = ext ? safeName.slice(0, -ext.length) : safeName;
   let candidate = path.join(dir, safeName);

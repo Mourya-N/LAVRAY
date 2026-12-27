@@ -551,10 +551,14 @@ export class BrowserExtensionService {
   }
 
   private readIconAsDataUrl(rootDir: string, relPath: string | null): string | null {
-    if (!relPath) return null;
+    if (!relPath || relPath.includes('\0')) return null;
+    const resolvedRoot = path.resolve(rootDir);
     const clean = relPath.replace(/^\/+/, '');
-    const full = path.resolve(rootDir, clean);
-    if (!full.startsWith(path.resolve(rootDir)) || !fs.existsSync(full)) return null;
+    const full = path.resolve(resolvedRoot, clean);
+    // Strict separator check prevents sibling-directory prefix traversal (e.g. /ext vs /ext-secret)
+    if (!full.startsWith(resolvedRoot + path.sep) || !fs.existsSync(full)) return null;
+    const lstat = fs.lstatSync(full);
+    if (lstat.isSymbolicLink() || !lstat.isFile()) return null;
     const ext = path.extname(full).toLowerCase();
     const mime =
       ext === '.png'

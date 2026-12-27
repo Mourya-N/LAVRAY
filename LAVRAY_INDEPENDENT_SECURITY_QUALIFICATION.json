@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-12-27T17:11:10Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "headCommit": "d92e40b270cfe72e26035a76cff38ebc5a814dfe",
+  "workingTreeCommitted": false,
+  "verdicts": {
+    "electronApplicationSecurity": "PASS",
+    "networkAndSsrfSecurity": "FIXED_AND_VERIFIED",
+    "databaseSecurity": "PASS",
+    "inputValidation": "FIXED_AND_VERIFIED",
+    "fileIngestion": "FIXED_AND_VERIFIED",
+    "promptInjectionResistance": "FIXED_AND_VERIFIED",
+    "hayaHarmfulRequestSafety": "PASS",
+    "hayaAuthorizationAndToolExecution": "PASS",
+    "legitimateFormFillingAndJobApplications": "PASS",
+    "dependencyAndSupplyChainSecurity": "OPEN",
+    "overallLocalBetaReadiness": "PASS",
+    "overallPublicReleaseReadiness": "BLOCKED"
+  },
+  "findings": [
+    {
+      "id": "IND-01",
+      "severity": "HIGH",
+      "component": "src/main/cloud/api-workbench-service.ts",
+      "attackScenario": "Cross-origin 3xx redirect leaking Authorization/secretHeaderRefs; CRLF header injection",
+      "remediation": "Strip sensitive & vault-injected headers on cross-origin redirect; reject CR/LF/NUL & invalid header names",
+      "regressionTest": "tests/unit/independent-adversarial-fuzz.test.ts",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low"
+    },
+    {
+      "id": "IND-02",
+      "severity": "HIGH",
+      "component": "src/main/mcp/mcp-server.ts",
+      "attackScenario": "Non-object JSON-RPC crash (DoS), prototype-key injection, cloud metadata SSRF via MCP navigate",
+      "remediation": "Enforce plain-object rpc/params/arguments, strip __proto__/constructor/prototype, block metadata/link-local/credentialed URLs in navigate",
+      "regressionTest": "typecheck/build + [SEC-5] E2E",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low (loopback preserved for authorized local dev)"
+    },
+    {
+      "id": "IND-03",
+      "severity": "MEDIUM",
+      "component": "src/main/agent/career/resume-parser.ts",
+      "attackScenario": "Oversized/spoofed PDF resume without %PDF- header; null/bidi control chars",
+      "remediation": "15 MB cap, %PDF- header check, null/control/bidi stripping, 350k-char cap",
+      "regressionTest": "tests/unit/independent-adversarial-fuzz.test.ts + tests/unit/haya-phase19-career-agent.test.ts",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low (no AV scanner bundled)"
+    },
+    {
+      "id": "IND-04",
+      "severity": "HIGH",
+      "component": "src/main/browser/tab-manager.ts",
+      "attackScenario": "Remote http/https page navigating or opening file://, view-source:file://, or data: popup",
+      "remediation": "Added isAllowedPageInitiatedUrl() blocking file:/view-source:file:/data: from remote origins",
+      "regressionTest": "tests/unit/independent-adversarial-fuzz.test.ts + E2E 37/37",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low"
+    },
+    {
+      "id": "SEC-01",
+      "severity": "HIGH",
+      "component": "src/main/browser/reader-extractor.ts",
+      "attackScenario": "XSS in ReaderView dangerouslySetInnerHTML (incl. entity, tab-split, SVG data URI)",
+      "remediation": "Strict DOM-allowlist sanitizeReaderHtml()",
+      "regressionTest": "tests/unit/master-security-audit.test.ts + tests/unit/independent-adversarial-fuzz.test.ts",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low"
+    },
+    {
+      "id": "SEC-02",
+      "severity": "HIGH",
+      "component": "src/backend/security/ssrf-guard.ts",
+      "attackScenario": "IPv6 bracket bypass ([::1], [::ffff:127.0.0.1])",
+      "remediation": "Strip IPv6 brackets before net.isIP() and hostname checks",
+      "regressionTest": "tests/unit/master-security-audit.test.ts + deterministic 200-iter fuzz",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low"
+    },
+    {
+      "id": "SEC-03",
+      "severity": "HIGH",
+      "component": "src/main/agent/attachment-service.ts",
+      "attackScenario": "Unbounded PDF FlateDecode decompression bomb & spoofed image/PDF signatures",
+      "remediation": "2 MB/stream, 8 MB total, 200-stream inflate cap; %PDF- & image magic-byte checks",
+      "regressionTest": "tests/unit/master-security-audit.test.ts",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low (no AV scanner bundled)"
+    },
+    {
+      "id": "SEC-04",
+      "severity": "MEDIUM",
+      "component": "src/main/security/injection-guard.ts",
+      "attackScenario": "Zero-width/bidi obfuscated prompt injection & fence label breakout",
+      "remediation": "Strip zero-width/bidi chars, add prompt-extraction/authority/coercion rules, sanitize label",
+      "regressionTest": "tests/unit/master-security-audit.test.ts + [SEC-2] E2E",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Medium (inherent LLM residual risk; mitigated by deterministic PermissionGate)"
+    },
+    {
+      "id": "SEC-05",
+      "severity": "MEDIUM",
+      "component": "src/main/browser/extension-service.ts",
+      "attackScenario": "Sibling-prefix directory traversal & symlink icon read",
+      "remediation": "resolvedRoot + path.sep check + lstatSync symlink rejection",
+      "regressionTest": "typecheck/build + [PROFILE-GROUPS-EXT] E2E",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low"
+    },
+    {
+      "id": "SEC-06",
+      "severity": "LOW",
+      "component": "src/main/browser/download-manager.ts",
+      "attackScenario": "Null/control/bidi RTLO download filename spoofing",
+      "remediation": "Strip null, control, and bidi override chars in resolveUniqueFilePath()",
+      "regressionTest": "tests/unit/master-security-audit.test.ts + deterministic 200-iter fuzz",
+      "status": "FIXED_AND_VERIFIED",
+      "residualRisk": "Low"
+    },
+    {
+      "id": "DEP-01",
+      "severity": "HIGH",
+      "component": "linkedom@0.18.15 -> htmlparser2@10.1.0 -> domutils@3.2.2",
+      "attackScenario": "Upstream quadratic CPU / stack-overflow DoS in HTML parsing",
+      "remediation": "2 MB UTF-8 cap + O(n) isSafeHtmlStructure(50_000, 128) + sanitizeReaderHtml()",
+      "regressionTest": "tests/unit/security-remediation.test.ts",
+      "status": "MITIGATED",
+      "residualRisk": "Medium (upstream semver fix unavailable without breaking linkedom)"
+    },
+    {
+      "id": "DEP-02",
+      "severity": "CRITICAL",
+      "component": "cross-spawn@7.0.6, tar@7.5.23 (via @electron/rebuild, electron-builder)",
+      "attackScenario": "Dev/build-time Windows cmd injection (cross-spawn) & symlink containment (tar)",
+      "remediation": "Tracked as dev-only; not blindly upgraded via npm audit fix --force",
+      "regressionTest": "npm audit --json",
+      "status": "OPEN",
+      "residualRisk": "Low-Medium (build pipeline only; not shipped in runtime)"
+    }
+  ],
+  "blockedExternalDependencies": [
+    "PostgreSQL integration tests (Docker unavailable locally)",
+    "Live WireGuard tunnel handshake & DNS/IPv6 packet test (no live .conf endpoint)",
+    "Live macOS PF kernel hierarchy & traffic enforcement (SUDO_NOPASS:NO)",
+    "Apple Developer ID code signing & notarization (no signing identity installed)"
+  ],
+  "regressionSummary": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "unitTests": "332/332 PASS (71/72 initial + updated synthetic PDF header fixture; 15/15 targeted rerun)",
+    "integrationTests": "19/20 PASS (1 skipped: postgres-account.integration.test.ts, Docker down)",
+    "electronE2E": "37/37 PASS"
+  }
+}

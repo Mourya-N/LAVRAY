@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-27T16:55:35Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "headCommit": "d92e40b270cfe72e26035a76cff38ebc5a814dfe",
+  "workingTreeCommitted": false,
+  "findings": {
+    "fixed": [
+      { "id": "SEC-01", "severity": "HIGH", "file": "src/main/browser/reader-extractor.ts", "status": "FIXED_AND_VERIFIED" },
+      { "id": "SEC-02", "severity": "HIGH", "file": "src/backend/security/ssrf-guard.ts", "status": "FIXED_AND_VERIFIED" },
+      { "id": "SEC-03", "severity": "HIGH", "file": "src/main/agent/attachment-service.ts", "status": "FIXED_AND_VERIFIED" },
+      { "id": "SEC-04", "severity": "MEDIUM", "file": "src/main/security/injection-guard.ts", "status": "FIXED_AND_VERIFIED" },
+      { "id": "SEC-05", "severity": "MEDIUM", "file": "src/main/browser/extension-service.ts", "status": "FIXED_AND_VERIFIED" },
+      { "id": "SEC-06", "severity": "LOW", "file": "src/main/browser/download-manager.ts", "status": "FIXED_AND_VERIFIED" }
+    ],
+    "openUpstream": [
+      { "id": "SEC-07-PROD", "severity": "HIGH", "packages": ["linkedom", "htmlparser2", "domutils"], "count": 3, "mitigatedBy": "2 MB UTF-8 cap + O(n) isSafeHtmlStructure(50_000, 128) + sanitizeReaderHtml()" },
+      { "id": "SEC-07-DEV", "severity": "CRITICAL", "packages": ["cross-spawn", "tar", "electron-builder"], "counts": { "critical": 1, "high": 1, "moderate": 7 }, "scope": "dev_build_tooling_only" }
+    ]
+  },
+  "dependencyAudit": {
+    "production": { "info": 0, "low": 0, "moderate": 0, "high": 3, "critical": 0, "total": 3 },
+    "allIncludingDev": { "info": 0, "low": 0, "moderate": 7, "high": 4, "critical": 1, "total": 12 }
+  },
+  "testResults": {
+    "typecheck": { "command": "npm run typecheck", "exitCode": 0, "status": "PASS" },
+    "build": { "command": "npm run build", "exitCode": 0, "status": "PASS", "rendererSeconds": 1.31 },
+    "unitTests": {
+      "command": "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit",
+      "exitCode": 0,
+      "status": "PASS",
+      "filesPassed": 71,
+      "filesTotal": 71,
+      "testsPassed": 326,
+      "testsTotal": 326,
+      "testsSkipped": 0,
+      "masterSecurityAuditSuite": { "passed": 7, "total": 7, "status": "PASS" }
+    },
+    "integrationTests": {
+      "command": "npm run test:integration",
+      "exitCode": 0,
+      "status": "PASS_WITH_SKIP",
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "testsTotal": 20,
+      "skippedReason": "postgres-account.integration.test.ts skipped because Docker is unavailable locally"
+    },
+    "electronE2E": {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "passed": 37,
+      "failed": 0,
+      "total": 37,
+      "securityCases": ["SEC-1", "SEC-2", "SEC-3", "SEC-4", "SEC-5", "CDP-18", "CDP-19", "CDP-20", "VPN"]
+    }
+  },
+  "blockedExternalChecks": [
+    "PostgreSQL integration tests (Docker unavailable locally)",
+    "Live WireGuard tunnel handshake & packet-level DNS/IPv6 leak test (no live .conf supplied)",
+    "Live macOS PF kernel hierarchy & traffic enforcement test (SUDO_NOPASS:NO — interactive Terminal required)",
+    "macOS Developer ID code signing & notarization (no signing identity installed)"
+  ]
+}

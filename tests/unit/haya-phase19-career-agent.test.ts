@@ -37,7 +37,7 @@ describe('HAYA Phase 19 — Autonomous Career Agent E2E Workflow (25 Scenarios)'
     expect(txtRes.frameworks).toContain('React');
     expect(txtRes.certifications).toEqual([]); // Never fabricated!
 
-    const pdfLike = Buffer.from('BT (Priya Nair) Tj (priya@example.org) Tj (Python React Docker) Tj ET', 'latin1');
+    const pdfLike = Buffer.from('%PDF-1.4\nBT (Priya Nair) Tj (priya@example.org) Tj (Python React Docker) Tj ET', 'latin1');
     const pdfExt = extractTextFromResumeBuffer(pdfLike, 'priya.pdf');
     expect(pdfExt.mimeType).toBe('application/pdf');
     expect(pdfExt.text).toContain('Priya Nair');

@@ -280,14 +280,21 @@ export class LocalMcpServer {
     }
     const bodyRaw = Buffer.concat(chunks).toString('utf8');
 
-    let rpc: { id?: string | number; method?: string; params?: Record<string, unknown> };
+    let rpcRaw: unknown;
     try {
-      rpc = JSON.parse(bodyRaw);
+      rpcRaw = JSON.parse(bodyRaw);
     } catch {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: 'Invalid JSON' }));
       return;
     }
+
+    if (!rpcRaw || typeof rpcRaw !== 'object' || Array.isArray(rpcRaw)) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'Invalid JSON-RPC object' }));
+      return;
+    }
+    const rpc = rpcRaw as { id?: string | number; method?: string; params?: Record<string, unknown> };
 
     this.requestCount += 1;
     this.lastRequestAt = Date.now();
@@ -317,8 +324,23 @@ export class LocalMcpServer {
       return;
     }
 
-    const toolName = String(rpc.params?.name || '');
-    const args = (rpc.params?.arguments as Record<string, unknown>) ?? {};
+    if (!rpc.params || typeof rpc.params !== 'object' || Array.isArray(rpc.params)) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'Invalid params object' }));
+      return;
+    }
+    const toolName = String(rpc.params.name || '');
+    const rawArgs = rpc.params.arguments;
+    if (rawArgs !== undefined && (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs))) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'Invalid tool arguments object' }));
+      return;
+    }
+    const args: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries((rawArgs as Record<string, unknown>) ?? {})) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      args[k] = v;
+    }
 
     if (!cfg.allowedTools.includes(toolName) || !this.isToolPermittedByTier(toolName, cfg)) {
       this.auditLogger.log({
@@ -506,6 +528,22 @@ export class LocalMcpServer {
         }
         if (!['http:', 'https:'].includes(parsed.protocol)) {
           throw new Error(`Disallowed protocol for MCP navigate: ${parsed.protocol}`);
+        }
+        if (parsed.username || parsed.password) {
+          throw new Error('Embedded credentials disallowed in MCP navigate URL');
+        }
+        const hostClean = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+        if (
+          hostClean === '169.254.169.254' ||
+          hostClean === 'metadata' ||
+          hostClean === 'metadata.google.internal' ||
+          hostClean === 'metadata.goog' ||
+          hostClean === '100.100.100.200' ||
+          hostClean.startsWith('169.254.') ||
+          hostClean.startsWith('::ffff:169.254.') ||
+          hostClean.startsWith('::ffff:a9fe:')
+        ) {
+          throw new Error(`Blocked cloud metadata / link-local target for MCP navigate: ${hostClean}`);
         }
         const tab = this.tabManager.getTab(tabId);
         if (!tab || tab.info.isPrivate) throw new Error(`Tab unavailable: ${tabId}`);

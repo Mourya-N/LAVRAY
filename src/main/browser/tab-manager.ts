@@ -33,6 +33,18 @@ export interface WindowLayoutInsets {
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'about:', 'data:', 'file:']);
 
+export function isAllowedPageInitiatedUrl(sourceUrl: string, targetUrl: string): boolean {
+  if (!isAllowedNavigationUrl(targetUrl)) return false;
+  const sourceIsRemote = /^https?:\/\//i.test(sourceUrl || '');
+  if (!sourceIsRemote) return true;
+  const lower = targetUrl.trim().toLowerCase();
+  // Security fix (IND-04): remote web pages must never navigate or open local file:// or data: popups
+  if (lower.startsWith('file:') || lower.startsWith('data:') || lower.startsWith('view-source:file:')) {
+    return false;
+  }
+  return true;
+}
+
 export function isAllowedNavigationUrl(url: string): boolean {
   if (!url) return false;
   if (url === 'about:blank' || url.startsWith('lavray://')) return true;
@@ -428,14 +440,14 @@ export class TabManager {
         this.emitState(info.windowId);
         return { action: 'deny' };
       }
-      if (isAllowedNavigationUrl(url)) {
+      if (isAllowedPageInitiatedUrl(info.url, url)) {
         this.createTab(info.windowId, { url, activate: true, groupId: info.groupId });
       }
       return { action: 'deny' };
     });
 
     wc.on('will-navigate', (event, url) => {
-      if (!isAllowedNavigationUrl(url)) {
+      if (!isAllowedPageInitiatedUrl(info.url, url)) {
         event.preventDefault();
       } else {
         this.adBlocker.trackNavigation(wc.id, url);

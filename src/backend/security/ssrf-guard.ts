@@ -111,7 +111,8 @@ export class SsrfGuard {
       throw new SsrfBlockedError('URLs containing embedded credentials are blocked', 'embedded_credentials');
     }
 
-    const host = parsed.hostname.toLowerCase();
+    // Strip IPv6 brackets emitted by Node WHATWG URL (`http://[::1]/` -> hostname `"[::1]"`)
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (!host) {
       throw new SsrfBlockedError('URL missing hostname', 'missing_host');
     }
@@ -132,7 +133,7 @@ export class SsrfGuard {
     parsed: URL,
     opts: Pick<SafeFetchOptions, 'domainAllowlist' | 'allowLocalhostForTest' | 'dnsLookup'> = {}
   ): Promise<string[]> {
-    const host = parsed.hostname.toLowerCase();
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
     if (opts.domainAllowlist && opts.domainAllowlist.length > 0) {
       const allowed = opts.domainAllowlist.some((d) => {

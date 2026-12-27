@@ -24,16 +24,35 @@ function field<T>(value: T | null, confidence: number, sourceSnippet?: string): 
   };
 }
 
+const MAX_RESUME_BYTES = 15 * 1024 * 1024;
+const MAX_RESUME_TEXT_CHARS = 350_000;
+
+function sanitizeResumeText(raw: string): string {
+  return raw
+    .replace(/\0/g, '')
+    .replace(/[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .slice(0, MAX_RESUME_TEXT_CHARS);
+}
+
 /**
  * Safe local text extraction from TXT, PDF (printable text stream tokens), or DOCX (XML text runs).
  * Never executes external commands, never uploads data to third parties.
  */
 export function extractTextFromResumeBuffer(buffer: Buffer, filename: string): { text: string; mimeType: string } {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+    throw new Error('Resume file is empty.');
+  }
+  if (buffer.length > MAX_RESUME_BYTES) {
+    throw new Error('Resume file exceeds 15 MB limit.');
+  }
   const lower = filename.toLowerCase();
   if (lower.endsWith('.txt') || lower.endsWith('.md')) {
-    return { text: buffer.toString('utf8'), mimeType: 'text/plain' };
+    return { text: sanitizeResumeText(buffer.toString('utf8')), mimeType: 'text/plain' };
   }
   if (lower.endsWith('.pdf')) {
+    if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      throw new Error('Invalid PDF resume signature (missing %PDF- header).');
+    }
     // Extract readable ASCII/UTF-8 text literals inside PDF content streams without external shell tools
     const raw = buffer.toString('latin1');
     const chunks: string[] = [];
@@ -45,7 +64,7 @@ export function extractTextFromResumeBuffer(buffer: Buffer, filename: string): {
       if (inner.trim()) chunks.push(inner);
     }
     const text = chunks.length > 0 ? chunks.join('\n') : raw.replace(/[^\x20-\x7E\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
-    return { text, mimeType: 'application/pdf' };
+    return { text: sanitizeResumeText(text), mimeType: 'application/pdf' };
   }
   if (lower.endsWith('.docx')) {
     // Safe fallback XML text run scan (handles uncompressed/plain XML test payloads and standard word XML)
@@ -53,7 +72,7 @@ export function extractTextFromResumeBuffer(buffer: Buffer, filename: string): {
     const runs = Array.from(raw.matchAll(/<w:t[^>]*>([^<]+)<\/w:t>/g)).map((m) => m[1]);
     const text = runs.length > 0 ? runs.join(' ') : raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     return {
-      text,
+      text: sanitizeResumeText(text),
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     };
   }

@@ -118,15 +118,31 @@ export class ApiWorkbenchService {
 
     let currentUrl = (await this.validateTargetUrl(urlInterp.resolved, allowLocalhost)).toString();
 
+    const initialOrigin = new URL(currentUrl).origin;
+    const sensitiveHeaderKeys = new Set([
+      'authorization',
+      'proxy-authorization',
+      'cookie',
+      'x-api-key',
+      ...Object.keys(input.secretHeaderRefs ?? {}).map((k) => k.toLowerCase())
+    ]);
+
     const outboundHeaders: Record<string, string> = {};
+    const assertSafeHeader = (k: string, v: string) => {
+      if (/[\r\n\0]/.test(k) || /[\r\n\0]/.test(v) || !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(k)) {
+        throw new Error(`Invalid HTTP header rejected: ${k.replace(/[\r\n\0]/g, '')}`);
+      }
+    };
     for (const [hk, hv] of Object.entries(input.headers ?? {})) {
       const hInterp = interpolateTemplate(hv, envVars, secretMap);
+      assertSafeHeader(hk, hInterp.resolved);
       outboundHeaders[hk] = hInterp.resolved;
     }
     if (input.secretHeaderRefs) {
       for (const [headerName, secretId] of Object.entries(input.secretHeaderRefs)) {
         const secretVal = this.vault.getApiSecret(secretId);
         if (secretVal) {
+          assertSafeHeader(headerName, secretVal);
           outboundHeaders[headerName] = secretVal;
         }
       }
@@ -163,6 +179,14 @@ export class ApiWorkbenchService {
           }
           const nextAbs = new URL(loc, currentUrl).toString();
           currentUrl = (await this.validateTargetUrl(nextAbs, allowLocalhost)).toString();
+          // Security fix (IND-01): strip credentials & vault-injected secret headers on cross-origin redirects
+          if (new URL(currentUrl).origin !== initialOrigin) {
+            for (const key of Object.keys(outboundHeaders)) {
+              if (sensitiveHeaderKeys.has(key.toLowerCase())) {
+                delete outboundHeaders[key];
+              }
+            }
+          }
           continue;
         }
         break;

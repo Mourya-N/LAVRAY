@@ -32,9 +32,41 @@ export const DEFAULT_EXCLUDED_DIRS = new Set([
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_TEXT_BYTES = 2 * 1024 * 1024;
 const MAX_PDF_BYTES = 15 * 1024 * 1024;
+const MAX_PDF_STREAM_INFLATED_BYTES = 2 * 1024 * 1024;
+const MAX_PDF_TOTAL_INFLATED_BYTES = 8 * 1024 * 1024;
+const MAX_PDF_STREAMS = 200;
 const MAX_STORED_TEXT_CHARS = 350_000;
 const MAX_FOLDER_FILES = 120;
 const MAX_FOLDER_TEXT_CHARS = 350_000;
+
+export function hasPdfSignature(buf: Buffer): boolean {
+  if (buf.length < 5) return false;
+  return buf.subarray(0, 5).toString('ascii') === '%PDF-';
+}
+
+export function hasValidImageSignature(buf: Buffer): boolean {
+  if (buf.length < 12) return false;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) return true;
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+  // GIF87a / GIF89a
+  const gif = buf.subarray(0, 6).toString('ascii');
+  if (gif === 'GIF87a' || gif === 'GIF89a') return true;
+  // WEBP: RIFF....WEBP
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return true;
+  return false;
+}
+
+function sanitizeExtractedText(raw: string): string {
+  return raw
+    .replace(/\0/g, '')
+    .replace(/[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+    .slice(0, MAX_STORED_TEXT_CHARS);
+}
 
 export function sanitizeDisplayName(raw: string): string {
   return path
@@ -104,15 +136,30 @@ export function extractPdfTextLocal(buf: Buffer): { text: string; pageCount: num
   const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
   let match: RegExpExecArray | null;
   let totalChars = 0;
+  let totalInflatedBytes = 0;
+  let streamCount = 0;
 
-  while ((match = streamRegex.exec(latin)) !== null && totalChars < MAX_STORED_TEXT_CHARS) {
+  while (
+    (match = streamRegex.exec(latin)) !== null &&
+    totalChars < MAX_STORED_TEXT_CHARS &&
+    streamCount < MAX_PDF_STREAMS &&
+    totalInflatedBytes < MAX_PDF_TOTAL_INFLATED_BYTES
+  ) {
+    streamCount += 1;
     const streamRaw = Buffer.from(match[1], 'latin1');
+    const remainingBudget = MAX_PDF_TOTAL_INFLATED_BYTES - totalInflatedBytes;
+    const maxOut = Math.min(MAX_PDF_STREAM_INFLATED_BYTES, remainingBudget);
     let contentStr = '';
     try {
-      const inflated = zlib.inflateSync(streamRaw);
+      const inflated = zlib.inflateSync(streamRaw, { maxOutputLength: maxOut });
+      totalInflatedBytes += inflated.length;
       contentStr = inflated.toString('latin1');
-    } catch {
-      contentStr = match[1];
+    } catch (err) {
+      // Stop processing if a stream triggers maxOutputLength (decompression bomb defense)
+      if ((err as NodeJS.ErrnoException)?.code === 'ERR_BUFFER_TOO_LARGE') {
+        break;
+      }
+      contentStr = match[1].slice(0, MAX_PDF_STREAM_INFLATED_BYTES);
     }
 
     if (!contentStr.includes('BT') && !contentStr.includes('Tj') && !contentStr.includes('TJ')) {
@@ -156,7 +203,7 @@ export function extractPdfTextLocal(buf: Buffer): { text: string; pageCount: num
       text = fallback.slice(0, 20_000);
     }
   }
-  return { text: text.slice(0, MAX_STORED_TEXT_CHARS), pageCount };
+  return { text: sanitizeExtractedText(text), pageCount };
 }
 
 function summarizeCsv(text: string): { summary: string; rowCount: number; columns: string[] } {
@@ -256,6 +303,9 @@ export class AttachmentService {
       if (buf.length > MAX_IMAGE_BYTES) {
         return { added: [], errors: [{ name: cleanName, reason: 'Image exceeds 10 MB limit.' }] };
       }
+      if (!hasValidImageSignature(buf)) {
+        return { added: [], errors: [{ name: cleanName, reason: 'Invalid or unsupported image file signature (SVG/HTML disallowed).' }] };
+      }
       const mimeType = params.mimeType || getMimeType(ext || '.png');
       const att = this.agentRepo.addAttachment({
         conversationId,
@@ -275,6 +325,9 @@ export class AttachmentService {
     if (ext === '.pdf' || params.mimeType === 'application/pdf') {
       if (buf.length > MAX_PDF_BYTES) {
         return { added: [], errors: [{ name: cleanName, reason: 'PDF exceeds 15 MB limit.' }] };
+      }
+      if (!hasPdfSignature(buf)) {
+        return { added: [], errors: [{ name: cleanName, reason: 'Invalid PDF file signature (missing %PDF- header).' }] };
       }
       const { text, pageCount } = extractPdfTextLocal(buf);
       const summary = text
@@ -338,6 +391,9 @@ export class AttachmentService {
     if (IMAGE_EXTENSIONS.has(ext)) {
       if (sizeBytes > MAX_IMAGE_BYTES) return { error: 'Image exceeds 10 MB limit.' };
       const buf = fs.readFileSync(realPath);
+      if (!hasValidImageSignature(buf)) {
+        return { error: 'Invalid or unsupported image file signature.' };
+      }
       const mimeType = getMimeType(ext);
       return this.agentRepo.addAttachment({
         conversationId,
@@ -356,6 +412,9 @@ export class AttachmentService {
     if (ext === '.pdf') {
       if (sizeBytes > MAX_PDF_BYTES) return { error: 'PDF exceeds 15 MB limit.' };
       const buf = fs.readFileSync(realPath);
+      if (!hasPdfSignature(buf)) {
+        return { error: 'Invalid PDF file signature (missing %PDF- header).' };
+      }
       const { text, pageCount } = extractPdfTextLocal(buf);
       const summary = text
         ? `PDF (${pageCount} page${pageCount === 1 ? '' : 's'}, ${text.length.toLocaleString()} chars extracted)`
