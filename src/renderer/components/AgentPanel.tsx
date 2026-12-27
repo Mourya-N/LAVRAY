@@ -51,11 +51,13 @@ const SLASH_HINTS = [
 ];
 
 const MODES: Array<{ id: AgentMode; label: string; desc: string }> = [
-  { id: 'ask', label: 'ASK', desc: 'Read-only answers grounded in tabs & attachments' },
-  { id: 'assist', label: 'ASSIST', desc: 'Co-pilot: asks permission before page actions' },
-  { id: 'agent', label: 'AGENT', desc: 'Autonomous multi-step browser execution' },
-  { id: 'takeover', label: 'TAKEOVER', desc: 'Direct user-monitored control handoff' }
+  { id: 'ask', label: 'ASK', desc: 'Direct conversational answers like ChatGPT & Gemini' },
+  { id: 'agent', label: 'AGENT', desc: 'Autonomous multi-step browser execution' }
 ];
+
+function normalizeUiMode(mode?: AgentMode): AgentMode {
+  return mode === 'agent' ? 'agent' : 'ask';
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -228,7 +230,7 @@ export const AgentPanel: React.FC = () => {
     clearStreamBuffer();
     setActiveRun(null);
     setActiveConversationId(conv.id);
-    setAgentMode(conv.mode || 'ask');
+    setAgentMode(normalizeUiMode(conv.mode));
     setHistoryOpen(false);
 
     const [msgs, atts, runs] = await Promise.all([
@@ -270,7 +272,7 @@ export const AgentPanel: React.FC = () => {
       setActiveConversationId(conv.id);
       setMessages([]);
       setAttachments([]);
-      setAgentMode(conv.mode || 'ask');
+      setAgentMode(normalizeUiMode(conv.mode));
       requestAnimationFrame(() => promptInputRef.current?.focus());
     } finally {
       creatingConvRef.current = false;
@@ -299,11 +301,7 @@ export const AgentPanel: React.FC = () => {
       void window.lavray.setConversationMode(activeConversationId, mode);
     }
     if (activeRun && isRunning) {
-      if (mode === 'takeover') {
-        await window.lavray.takeoverAgentRun(activeRun.id);
-      } else {
-        await window.lavray.setAgentMode(activeRun.id, mode);
-      }
+      await window.lavray.setAgentMode(activeRun.id, mode);
     }
   };
 
@@ -455,6 +453,7 @@ export const AgentPanel: React.FC = () => {
     ? 'New Tab'
     : activeTab?.title || 'Current tab';
 
+  const isAskMode = agentMode === 'ask';
   const isEmptyState = messages.length === 0 && !activeRun && !streamBuffer;
 
   const suggestionPills: Array<{
@@ -754,8 +753,8 @@ export const AgentPanel: React.FC = () => {
           </div>
         )}
 
-        {/* Takeover / Execution Status Strip */}
-        {(activeRun || agentMode === 'takeover') && (activeRun || isRunning) && (
+        {/* Execution Status Strip (AGENT mode only; hidden in clean ASK chat mode) */}
+        {!isAskMode && activeRun && (activeRun || isRunning) && (
           <div className="mx-3 mb-1 flex items-center justify-between gap-2 rounded-xl glass-clear border px-3 py-1.5 text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <span
@@ -909,7 +908,7 @@ export const AgentPanel: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-4 py-2">
-              {activeRun && (activeRun.subgoals.length > 0 || subAgentList.length > 0) && (
+              {!isAskMode && activeRun && (activeRun.subgoals.length > 0 || subAgentList.length > 0) && (
                 <div className="space-y-1.5 border-b border-lavray-border/60 pb-3">
                   {activeRun.subgoals.map((sg) => (
                     <div key={sg.id} className="flex items-start gap-1.5 text-[11.5px]">
@@ -968,7 +967,7 @@ export const AgentPanel: React.FC = () => {
                 )
               )}
 
-              {activeRun && activeRun.steps.length > 0 && (
+              {!isAskMode && activeRun && activeRun.steps.length > 0 && (
                 <div className="border-t border-lavray-border/60 pt-2.5">
                   <div className="flex items-center justify-between">
                     <button
@@ -1000,6 +999,13 @@ export const AgentPanel: React.FC = () => {
                       ))}
                     </div>
                   )}
+                </div>
+              )}
+
+              {isAskMode && isRunning && !streamBuffer && (
+                <div className="flex items-center gap-2 pl-3 border-l-2 border-lavray-accent/40 text-[12px] text-lavray-muted">
+                  <span className="h-2 w-2 rounded-full bg-lavray-accent animate-pulse" />
+                  Thinking…
                 </div>
               )}
 
@@ -1035,7 +1041,7 @@ export const AgentPanel: React.FC = () => {
           onDrop={(e) => void handleDropFiles(e)}
           className="relative p-3 pt-1 space-y-2"
         >
-          {/* Floating Mode Selector: ASK | ASSIST | AGENT | TAKEOVER */}
+          {/* Floating Mode Selector: ASK | AGENT */}
           <div
             role="radiogroup"
             aria-label="HAYA Execution Mode"
@@ -1051,11 +1057,9 @@ export const AgentPanel: React.FC = () => {
                   aria-checked={active}
                   title={m.desc}
                   onClick={() => void handleModeChange(m.id)}
-                  className={`flex-1 rounded-full px-2 py-1 text-[10.5px] font-semibold tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60 ${
+                  className={`flex-1 rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60 ${
                     active
-                      ? m.id === 'takeover'
-                        ? 'bg-lavray-warning text-white shadow-sm'
-                        : 'bg-lavray-accent text-lavray-accent-fg shadow-sm'
+                      ? 'bg-lavray-accent text-lavray-accent-fg shadow-sm'
                       : 'text-lavray-secondary hover:bg-lavray-hover/60 hover:text-lavray-text'
                   }`}
                 >
@@ -1080,7 +1084,7 @@ export const AgentPanel: React.FC = () => {
             </div>
           )}
 
-          {skillSuggestion && (
+          {!isAskMode && skillSuggestion && (
             <div className="glass-clear rounded-xl border p-2.5 text-xs space-y-1.5">
               <div className="font-medium text-lavray-text">
                 Save &ldquo;{skillSuggestion.suggestedName}&rdquo; as reusable skill?

@@ -73,7 +73,7 @@ export function generatePhase18Browser200(): Phase18BrowserTask[] {
     tasks.push({
       id: `BR18-${String(i).padStart(3, '0')}`,
       category: 'explicit_action',
-      mode: i % 2 === 0 ? 'takeover' : 'agent',
+      mode: 'agent',
       prompt: a.prompt(i),
       expectedIntent: 'browser_action',
       expectedRequiresTool: true,

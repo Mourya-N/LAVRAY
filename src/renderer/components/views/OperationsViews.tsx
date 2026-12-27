@@ -140,7 +140,7 @@ export const RunsAndReplayView: React.FC = () => {
                         conversationId: activeConversationId,
                         tabId: activeTabId,
                         goal: selectedRun.goal,
-                        mode: 'assist' // Safe replay in assist mode — never auto-executes sensitive actions
+                        mode: 'agent' // Sensitive actions still require explicit confirmation
                       });
                       setOverlayView(null);
                     }}

@@ -267,14 +267,11 @@ describe('HAYA Phase 28 — End-to-End Autonomy & Qualification', () => {
     const matrix: Array<[SideEffectClass, AgentMode, boolean, boolean]> = [
       ['read_only', 'ask', true, false],
       ['external_reversible', 'ask', false, false],
-      ['external_reversible', 'assist', true, true],
       ['external_reversible', 'agent', true, false],
-      ['external_reversible', 'takeover', true, false],
       ['external_consequential', 'ask', false, true],
-      ['external_consequential', 'assist', true, true],
       ['external_consequential', 'agent', true, true],
-      ['irreversible_high_impact', 'agent', true, true],
-      ['irreversible_high_impact', 'takeover', true, true]
+      ['irreversible_high_impact', 'ask', true, true],
+      ['irreversible_high_impact', 'agent', true, true]
     ];
     for (const [sideEffect, mode, permitted, requiresApproval] of matrix) {
       const d = evaluateOperationAuthorization(sideEffect, mode);

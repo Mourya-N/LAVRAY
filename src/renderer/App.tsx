@@ -119,7 +119,7 @@ export const App: React.FC = () => {
       setConversations(convs);
       if (convs[0]) {
         setActiveConversationId(convs[0].id);
-        useLavrayStore.getState().setAgentMode(convs[0].mode || 'ask');
+        useLavrayStore.getState().setAgentMode(convs[0].mode === 'agent' ? 'agent' : 'ask');
         const [msgs, atts] = await Promise.all([
           window.lavray.getMessages(convs[0].id),
           window.lavray.listAttachments(convs[0].id)

@@ -132,12 +132,6 @@ export function filterToolsForMode<T extends { name?: string; function?: { name:
   if (mode === 'ask') {
     return tools.filter((t) => READ_ONLY_RESEARCH_TOOLS.has(getName(t)));
   }
-  if (mode === 'assist') {
-    return tools.filter((t) => {
-      const name = getName(t);
-      return !['submit_payment', 'delete_data', 'export_cookies'].includes(name);
-    });
-  }
   return tools;
 }
 

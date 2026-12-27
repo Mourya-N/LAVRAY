@@ -349,7 +349,7 @@ export const AgentStartRunSchema = z.object({
   conversationId: z.string().min(1).max(128),
   tabId: z.string().max(128).nullable().optional(),
   goal: z.string().min(1).max(16000),
-  mode: z.enum(['ask', 'assist', 'agent', 'takeover']),
+  mode: z.enum(['ask', 'agent']),
   selectedText: z.string().max(20000).optional(),
   selectedTabIds: z.array(z.string().min(1).max(128)).max(20).optional()
 });

@@ -266,9 +266,6 @@ export class AgentOrchestrator {
     const ctrl = this.activeRuns.get(runId);
     if (!ctrl) return false;
     ctrl.paused = false;
-    if (ctrl.run.mode === 'takeover') {
-      ctrl.run.mode = 'agent';
-    }
     ctrl.run.status = 'running';
     this.persistRun(ctrl.run);
     this.emit({ type: 'run_updated', run: { ...ctrl.run } });
@@ -601,7 +598,7 @@ export class AgentOrchestrator {
       conversationId: checkpoint.conversationId,
       tabId: targetTabId,
       goal: resumedGoal,
-      mode: checkpoint.mode === 'takeover' ? 'assist' : checkpoint.mode
+      mode: checkpoint.mode === 'agent' ? 'agent' : 'ask'
     });
   }
 
@@ -657,7 +654,6 @@ export class AgentOrchestrator {
     mode: AgentMode
   ): Promise<AgentRun | null> {
     const trimmed = goal.trim();
-    if (mode === 'takeover') return null;
     if (!trimmed || trimmed.length > 180) return null;
     // Defer compound / multi-step agent goals (e.g., "open github and extract trending repos") to full planner
     if (/\b(and\s+then|and\s+(?:find|extract|summarize|click|fill|login|sign|scroll|search|read)|,|->)\b/i.test(trimmed)) {
@@ -1139,11 +1135,7 @@ export class AgentOrchestrator {
 
         const modeInstruction =
           run.mode === 'ask'
-            ? 'MODE: ASK (Read-Only). Answer questions grounded in conversation, attachments, and read-only page/search context. Do NOT perform mutating browser actions. Cite sources and state uncertainty clearly.'
-            : run.mode === 'assist'
-            ? 'MODE: ASSIST (Interactive Co-Pilot). Guide the user, ask clarifying questions when ambiguous, and request explicit permission before any interactive browser action.'
-            : run.mode === 'takeover'
-            ? 'MODE: TAKEOVER (Controlled Browser Handoff). Operate under explicit user-monitored control ownership, one verified step at a time, and stop immediately if the user regains control.'
+            ? 'MODE: ASK (Conversational Chat, Read-Only). Answer directly, clearly, and helpfully like ChatGPT or Gemini using clean Markdown (short paragraphs, bullet points, or code blocks when helpful). Do NOT emit execution timelines, step numbers, or internal agent status narration. Do NOT perform mutating browser actions. Ground answers in the conversation, attachments, and read-only page/search context, cite sources when retrieved, and state uncertainty clearly.'
             : 'MODE: AGENT (Autonomous Multi-Step). Plan, execute, observe, and verify actions step by step using browser tools with confirmation gates on sensitive actions.';
 
         const timeSensitiveGuidance = isTimeSensitiveQuery(run.goal)

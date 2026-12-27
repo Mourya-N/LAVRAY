@@ -60,27 +60,12 @@ describe('Security & Validation Layer', () => {
     });
     expect(askClick.allowed).toBe(false);
 
-    // Takeover blocks all autonomous actions
-    const takeoverRes = await gate.authorize({
-      runId: 'r1',
-      toolName: 'read_page',
-      tier: 'read_only',
-      mode: 'takeover',
-      url: 'https://example.com',
-      actionSummary: 'read',
-      targetDescription: 'page',
-      submittedDataSummary: 'none',
-      expectedConsequence: 'reads',
-      reversible: true
-    });
-    expect(takeoverRes.allowed).toBe(false);
-
-    // Assist mode requires confirmation for interact
-    const assistInteract = await gate.authorize({
+    // ASK mode blocks interactive actions
+    const askInteract = await gate.authorize({
       runId: 'r1',
       toolName: 'click',
       tier: 'interact',
-      mode: 'assist',
+      mode: 'ask',
       url: 'https://example.com',
       actionSummary: 'click',
       targetDescription: 'link',
@@ -88,8 +73,23 @@ describe('Security & Validation Layer', () => {
       expectedConsequence: 'navigates',
       reversible: true
     });
-    expect(assistInteract.allowed).toBe(true);
-    expect(assistInteract.decision).toBe('confirmed');
+    expect(askInteract.allowed).toBe(false);
+
+    // AGENT mode allows interact without confirmation
+    const agentInteract = await gate.authorize({
+      runId: 'r1',
+      toolName: 'click',
+      tier: 'interact',
+      mode: 'agent',
+      url: 'https://example.com',
+      actionSummary: 'click',
+      targetDescription: 'link',
+      submittedDataSummary: 'none',
+      expectedConsequence: 'navigates',
+      reversible: true
+    });
+    expect(agentInteract.allowed).toBe(true);
+    expect(agentInteract.decision).toBe('allowed');
 
     // Sensitive actions ALWAYS prompt even in agent mode with domain 'allow'
     gate.setDomainRule('shop.example.com', 'allow');

@@ -29,7 +29,7 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
 
     const c1 = agentRepo.createConversation('API Architecture Review');
     agentRepo.addMessage({ conversationId: c1.id, role: 'user', content: 'Discuss OAuth2 PKCE tokens' });
-    agentRepo.updateConversationMode(c1.id, 'assist');
+    agentRepo.updateConversationMode(c1.id, 'agent');
 
     const c2 = agentRepo.createConversation('Database Indexing');
     agentRepo.addMessage({ conversationId: c2.id, role: 'user', content: 'Optimize SQLite FTS5 query latency' });
@@ -40,7 +40,7 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
     // Unlocked auto-title update must NOT overwrite user-locked title
     expect(agentRepo.updateConversationTitle(c3.id, 'Auto Generated Title')).toBe(false);
     expect(agentRepo.getConversation(c3.id)?.title).toBe('Custom Locked Title');
-    expect(agentRepo.getConversation(c1.id)?.mode).toBe('assist');
+    expect(agentRepo.getConversation(c1.id)?.mode).toBe('agent');
 
     // Search by message content
     const byMsg = agentRepo.searchConversations('PKCE', 10, 0);
@@ -101,10 +101,9 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
     expect(askRes.outcome.error).toContain('ASK mode');
     expect(prompted).toBe(false);
 
-    // ASSIST mode promotes interact -> sensitive (prompts user)
-    const assistRes = await registry.invoke('mock_click', {}, { ...baseCtx, mode: 'assist' });
-    expect(prompted).toBe(true);
-    expect(assistRes.permissionDecision).toBe('rejected');
+    // AGENT mode allows interact tool when permitted
+    const agentRes = await registry.invoke('mock_click', {}, { ...baseCtx, mode: 'agent' });
+    expect(agentRes.permissionDecision).toBe('allowed');
 
     db.close();
   });
@@ -196,7 +195,7 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
       const repo1 = new AgentRepository(db1.db);
       const att1 = new AttachmentService(repo1);
 
-      const conv = repo1.createConversation('New Conversation', 'assist');
+      const conv = repo1.createConversation('New Conversation', 'agent');
       repo1.updateConversationTitle(conv.id, 'Persisted Audit Session', { lock: true, force: true });
       repo1.addMessage({ conversationId: conv.id, role: 'user', content: 'Verify restart persistence' });
 
@@ -213,7 +212,7 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
       const restored = repo2.getConversation(conv.id);
       expect(restored?.title).toBe('Persisted Audit Session');
       expect(restored?.titleLocked).toBe(true);
-      expect(restored?.mode).toBe('assist');
+      expect(restored?.mode).toBe('agent');
       expect(repo2.getMessages(conv.id).length).toBe(1);
       expect(att2.listForConversation(conv.id).length).toBe(1);
       expect(att2.listForConversation(conv.id)[0].extractedText).toContain('Persisted attachment content');
@@ -273,13 +272,13 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
         baseTier: 'interact',
         execute: async () => ({ success: true })
       });
-      const takeoverRes = await registry.invoke(
+      const askBlockedRes = await registry.invoke(
         'mock_interact',
         {},
         {
-          runId: 'r-takeover',
+          runId: 'r-ask',
           tabId: 't1',
-          mode: 'takeover',
+          mode: 'ask',
           isPrivate: false,
           experimentalScriptingEnabled: false,
           tabManager: { getTab: () => undefined } as any,
@@ -292,8 +291,8 @@ describe('HAYA Conversation Management, Modes, Attachments & QR Code', () => {
           setActiveTabId: () => {}
         }
       );
-      expect(takeoverRes.permissionDecision).toBe('denied');
-      expect(takeoverRes.outcome.error).toContain('Takeover mode');
+      expect(askBlockedRes.permissionDecision).toBe('denied');
+      expect(askBlockedRes.outcome.error).toContain('ASK mode');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
       db.close();

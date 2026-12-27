@@ -34,12 +34,10 @@ export function evaluateOperationAuthorization(
   if (sideEffect === 'external_reversible') {
     return {
       permitted: mode !== 'ask',
-      requiresUserApproval: mode === 'assist',
+      requiresUserApproval: false,
       reason: mode === 'ask'
         ? 'External actions are blocked in ASK mode.'
-        : mode === 'assist'
-          ? 'ASSIST mode asks before external mutations.'
-          : 'Permitted within AGENT/TAKEOVER runtime policy.'
+        : 'Permitted within AGENT runtime policy.'
     };
   }
   if (sideEffect === 'reversible_local') {

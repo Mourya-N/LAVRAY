@@ -529,7 +529,7 @@ export class LocalMcpServer {
           conversationId: String(args.conversationId || 'mcp-default'),
           tabId,
           goal,
-          mode: 'assist' // External MCP tasks default to safe assist confirmation mode
+          mode: 'agent' // External MCP tasks run in AGENT mode; sensitive actions still require confirmation
         });
         return { runId: run.id, status: run.status };
       }

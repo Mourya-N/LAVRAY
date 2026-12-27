@@ -13,7 +13,7 @@ export const LIQUID_GLASS_PRESET_INTENSITY: Record<LiquidGlassPreset, number> = 
   off: 0
 };
 
-export type AgentMode = 'ask' | 'assist' | 'agent' | 'takeover';
+export type AgentMode = 'ask' | 'agent';
 
 export type PermissionTier = 'read_only' | 'interact' | 'sensitive';
 

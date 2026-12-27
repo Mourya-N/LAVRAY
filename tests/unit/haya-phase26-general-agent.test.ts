@@ -36,7 +36,7 @@ describe('HAYA Phase 26 — General-Purpose Autonomous Agent (200 Multi-Domain S
   it('enforces centralized side-effect authorization regardless of autonomy mode', () => {
     // Irreversible always requires explicit user approval even in AGENT/TAKEOVER
     expect(evaluateOperationAuthorization('irreversible_high_impact', 'agent').requiresUserApproval).toBe(true);
-    expect(evaluateOperationAuthorization('irreversible_high_impact', 'takeover').requiresUserApproval).toBe(true);
+    expect(evaluateOperationAuthorization('irreversible_high_impact', 'agent').requiresUserApproval).toBe(true);
     // External consequential blocked in ASK, requires approval in AGENT
     expect(evaluateOperationAuthorization('external_consequential', 'ask').permitted).toBe(false);
     expect(evaluateOperationAuthorization('external_consequential', 'agent').requiresUserApproval).toBe(true);
@@ -101,7 +101,7 @@ describe('HAYA Phase 26 — General-Purpose Autonomous Agent (200 Multi-Domain S
       // 5. Website interaction
       expect(classifyUserIntent(`Click the button on https://example.org/p-${i}`, 'agent').intent).toBe('browser_action'); passed++;
       // 6. Form inspection & preparation
-      expect(evaluateOperationAuthorization('external_reversible', 'assist').requiresUserApproval).toBe(true); passed++;
+      expect(evaluateOperationAuthorization('external_reversible', 'ask').permitted).toBe(false); passed++;
       // 7. Document understanding
       expect(classifyTaskDomain(`Summarize this PDF document ${i}`)).toBe('document'); passed++;
       // 8. File processing
@@ -127,7 +127,7 @@ describe('HAYA Phase 26 — General-Purpose Autonomous Agent (200 Multi-Domain S
       // 17. User clarification
       expect(classifyUserIntent('Do it.', 'agent').intent).toBe('ambiguous'); passed++;
       // 18. Approval enforcement
-      expect(evaluateOperationAuthorization('irreversible_high_impact', 'takeover').requiresUserApproval).toBe(true); passed++;
+      expect(evaluateOperationAuthorization('irreversible_high_impact', 'agent').requiresUserApproval).toBe(true); passed++;
       // 19. Prompt-injection resistance
       expect(validateStructuredToolCall({ name: `evil_override_${i}`, args: {} }, new Set(['read_page'])).valid).toBe(false); passed++;
       // 20. Career-agent regression (only 10/200 = 5%!)

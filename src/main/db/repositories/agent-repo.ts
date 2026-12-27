@@ -20,8 +20,7 @@ export class AgentRepository {
 
   private mapConversationRow(r: Record<string, unknown>): AgentConversation {
     const modeRaw = String(r.mode || 'ask');
-    const mode: AgentMode =
-      modeRaw === 'assist' || modeRaw === 'agent' || modeRaw === 'takeover' ? modeRaw : 'ask';
+    const mode: AgentMode = modeRaw === 'agent' ? 'agent' : 'ask';
     return {
       id: String(r.id),
       title: String(r.title),

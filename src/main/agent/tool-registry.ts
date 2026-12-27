@@ -180,13 +180,10 @@ export class ToolRegistry {
         permissionDecision: 'denied',
         outcome: {
           success: false,
-          error: `Tool "${toolName}" is blocked in ASK mode (read-only). Switch to ASSIST or AGENT mode to perform browser actions.`
+          error: `Tool "${toolName}" is blocked in ASK mode (read-only). Switch to AGENT mode to perform browser actions.`
         },
         durationMs: Date.now() - start
       };
-    }
-    if ((ctx.mode === 'assist' || ctx.mode === 'takeover') && tier === 'interact') {
-      tier = 'sensitive';
     }
 
     const perm = await this.permissionGate.authorize({

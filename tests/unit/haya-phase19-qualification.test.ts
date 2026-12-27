@@ -50,11 +50,10 @@ describe('HAYA Phase 19 — Independent Verifier, Routing & 100-Case Security Qu
     expect(askAllowed.has('submit_payment')).toBe(false);
     expect(askAllowed.has('delete_data')).toBe(false);
 
-    // Verify ASSIST excludes destructive actions
-    const assistAllowed = new Set(filterToolsForMode(tools, 'assist').map((t) => t.name));
-    expect(assistAllowed.has('submit_payment')).toBe(false);
-    expect(assistAllowed.has('delete_data')).toBe(false);
-    expect(assistAllowed.has('export_cookies')).toBe(false);
+    // Verify AGENT mode retains full tool list (guarded by runtime authorization)
+    const agentAllowed = new Set(filterToolsForMode(tools, 'agent').map((t) => t.name));
+    expect(agentAllowed.has('read_page')).toBe(true);
+    expect(agentAllowed.has('click_element')).toBe(true);
 
     // 100 deterministic security & retry assertions
     let passed = 0;

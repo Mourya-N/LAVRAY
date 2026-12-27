@@ -878,7 +878,7 @@ export function registerAllIpcHandlers(services: MainServices): void {
   );
   handleTrusted(
     IPC_CHANNELS.AGENT_SET_CONVERSATION_MODE,
-    (_e, p: { conversationId: string; mode: 'ask' | 'assist' | 'agent' | 'takeover' }) => {
+    (_e, p: { conversationId: string; mode: 'ask' | 'agent' }) => {
       agentRepo.updateConversationMode(p.conversationId, p.mode);
       return true;
     }
@@ -948,10 +948,9 @@ export function registerAllIpcHandlers(services: MainServices): void {
   handleTrusted(IPC_CHANNELS.AGENT_RESUME_RUN, (_e, p: { runId: string }) => orchestrator.resumeRun(p.runId));
   handleTrusted(IPC_CHANNELS.AGENT_STOP_RUN, (_e, p: { runId: string }) => orchestrator.stopRun(p.runId));
   handleTrusted(IPC_CHANNELS.AGENT_TAKEOVER, (_e, p: { runId: string }) => {
-    orchestrator.setMode(p.runId, 'takeover');
     return orchestrator.pauseRun(p.runId, 'user_takeover', 'User took manual control of browser.');
   });
-  handleTrusted(IPC_CHANNELS.AGENT_SET_MODE, (_e, p: { runId: string; mode: 'ask' | 'assist' | 'agent' | 'takeover' }) =>
+  handleTrusted(IPC_CHANNELS.AGENT_SET_MODE, (_e, p: { runId: string; mode: 'ask' | 'agent' }) =>
     orchestrator.setMode(p.runId, p.mode)
   );
   handleTrusted(IPC_CHANNELS.AGENT_LIST_RUNS, () => agentRepo.listRuns(80));
@@ -1601,12 +1600,12 @@ export function registerAllIpcHandlers(services: MainServices): void {
       return skillRunner.runSkill({
         skill,
         args: p.params ?? {},
-        mode: 'assist', // Skill test mode always uses safe assist confirmation
+        mode: 'agent', // Skill test mode runs in AGENT mode; sensitive actions still require confirmation
         createContext: (runId) => {
           const ctx = {
             runId,
             tabId: targetTabId,
-            mode: 'assist' as const,
+            mode: 'agent' as const,
             isPrivate: Boolean(tabManager.getTab(targetTabId)?.info.isPrivate),
             experimentalScriptingEnabled: false,
             tabManager,

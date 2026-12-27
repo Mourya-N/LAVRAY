@@ -136,15 +136,6 @@ export class PermissionGate {
 
     const domain = extractDomain(input.url);
 
-    // Takeover mode blocks autonomous tool execution
-    if (input.mode === 'takeover') {
-      return {
-        allowed: false,
-        decision: 'denied',
-        reason: 'Browser is currently in Takeover mode; user has manual control'
-      };
-    }
-
     // Ask mode only allows read_only tools
     if (input.mode === 'ask' && input.tier !== 'read_only') {
       this.audit.log({
@@ -220,10 +211,8 @@ export class PermissionGate {
     }
 
     // Determine if explicit confirmation is required:
-    // 1. Always for 'sensitive' tier (even if domain is 'allow' — never infer approval for sensitive actions)
-    // 2. Always for 'interact' tier when in 'assist' mode
-    const needsConfirmation =
-      input.tier === 'sensitive' || (input.mode === 'assist' && input.tier === 'interact');
+    // Always for 'sensitive' tier (even if domain is 'allow' — never infer approval for sensitive actions)
+    const needsConfirmation = input.tier === 'sensitive';
 
     if (!needsConfirmation) {
       return { allowed: true, decision: 'allowed' };

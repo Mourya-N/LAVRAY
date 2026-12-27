@@ -1449,18 +1449,18 @@ app.whenReady().then(async () => {
     assert.equal(voiceBtns.omnibox, true, 'Voice mic missing from AddressBar');
     assert.equal(voiceBtns.haya, true, 'Voice mic missing from HAYA');
 
-    // 2. Verify 4 floating mode pills (ASK | ASSIST | AGENT | TAKEOVER)
+    // 2. Verify 2 floating mode pills (ASK | AGENT)
     const modeLabels = await win.webContents.executeJavaScript(`
       Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).map((b) => b.textContent?.trim())
     `);
-    assert.deepEqual(modeLabels, ['ASK', 'ASSIST', 'AGENT', 'TAKEOVER']);
+    assert.deepEqual(modeLabels, ['ASK', 'AGENT']);
 
-    // Switch to ASSIST then back to ASK
+    // Switch to AGENT then back to ASK
     await win.webContents.executeJavaScript(`
-      Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'ASSIST')?.click()
+      Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'AGENT')?.click()
     `);
     await waitForCondition(
-      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'ASSIST')?.getAttribute('aria-checked') === 'true'`)),
+      async () => Boolean(await win.webContents.executeJavaScript(`Array.from(document.querySelectorAll('div[aria-label="HAYA Execution Mode"] button')).find((b) => b.textContent?.trim() === 'AGENT')?.getAttribute('aria-checked') === 'true'`)),
       2000
     );
     await win.webContents.executeJavaScript(`
