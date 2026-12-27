@@ -41,6 +41,7 @@ import {
 const SETTING_VPN_SETTINGS = 'vpn.settings';
 const SETTING_VPN_SERVERS = 'vpn.servers';
 const SETTING_VPN_SESSIONS = 'vpn.sessions';
+const SETTING_VPN_PF_LIFECYCLE = 'vpn.pf_lifecycle';
 
 export interface VpnServiceOptions {
   platformRepo: PlatformRepository;
@@ -322,6 +323,25 @@ export class VpnService {
 
   public async init(): Promise<VpnStatus> {
     this.cleanupRuntimeDirectory();
+    this.opts.leakShield.setPfLifecyclePersistence((record) => {
+      this.opts.platformRepo.setSetting(SETTING_VPN_PF_LIFECYCLE, record);
+    });
+    const storedPf = this.opts.platformRepo.getSetting<{
+      anchorPath?: string;
+      token?: string | null;
+      recoveryRequired?: boolean;
+      lastError?: string | null;
+      updatedAt?: number;
+    } | null>(SETTING_VPN_PF_LIFECYCLE, null);
+    if (storedPf && typeof storedPf === 'object') {
+      this.opts.leakShield.restorePersistedPfLifecycle({
+        anchorPath: storedPf.anchorPath || 'com.apple/com.lavray.vpn.killswitch',
+        token: storedPf.token ?? null,
+        recoveryRequired: Boolean(storedPf.recoveryRequired),
+        lastError: storedPf.lastError ?? null,
+        updatedAt: storedPf.updatedAt ?? Date.now()
+      });
+    }
     await this.refreshCapabilities();
     await this.opts.leakShield.probeMacOsPfAnchor();
     this.evaluateNetworkEnvironment();
@@ -987,19 +1007,34 @@ export class VpnService {
         this.servers = this.servers.map((s) => (s.id === target.id ? sanitizeServerProfile(target) : s));
         this.persistServers();
 
-        // Arm optional macOS PF System Kill Switch anchor if selected
+        // Arm optional macOS PF System Kill Switch anchor if selected (never falsely report armed)
         if (
           this.settings.killSwitchEnabled &&
           this.settings.killSwitchMode === 'browser_and_system_pf' &&
           target.endpointPort
         ) {
-          await this.opts.leakShield.armMacOsPfAnchor({
+          const pfRes = await this.opts.leakShield.armMacOsPfAnchor({
             runtimeDir: this.runtimeDir,
             endpointHost: target.endpointHost,
             endpointPort: target.endpointPort,
             ifaceName: result.context.runtimeInterfaceName || 'utun+',
             tunnelHasIpv6: Boolean(result.assignedTunnelIpV6)
           });
+          if (!pfRes.armed) {
+            this.opts.auditLogger.log({
+              category: 'security',
+              action: 'vpn_pf_arm_failed',
+              actor: 'system',
+              details: {
+                status: pfRes.pfState.status,
+                pfEnabled: pfRes.pfState.pfEnabled,
+                parentAnchorEvaluated: pfRes.pfState.parentAnchorEvaluated,
+                childAnchorAttached: pfRes.pfState.childAnchorAttached,
+                rulesPresent: pfRes.pfState.rulesPresent,
+                error: pfRes.error || 'PF verification failed'
+              }
+            });
+          }
         }
 
         await this.syncLeakShield({
@@ -1192,7 +1227,14 @@ export class VpnService {
 
     if (this.activeTunnel !== ctx || this.state !== 'connected') return;
 
-    if (snap.alive) {
+    const activeSrv = this.activeServerId
+      ? this.servers.find((s) => s.id === this.activeServerId) ?? null
+      : null;
+    const expectsFullTunnel = Boolean(activeSrv?.allowedIps.includes('0.0.0.0/0'));
+    const routeLostOnFullTunnel =
+      snap.alive && expectsFullTunnel && snap.routeVerified === false && this.settings.killSwitchEnabled;
+
+    if (snap.alive && !routeLostOnFullTunnel) {
       const now = Date.now();
       if (
         this.lastSampleAt &&
@@ -1253,7 +1295,9 @@ export class VpnService {
       this.persistSettings();
     }
 
-    const dropMsg = snap.error || 'VPN tunnel terminated unexpectedly';
+    const dropMsg = routeLostOnFullTunnel
+      ? 'Full-tunnel default route no longer traverses VPN interface'
+      : snap.error || 'VPN tunnel terminated unexpectedly';
     this.lastError = dropMsg;
     this.errorCode = 'UNEXPECTED_DISCONNECT';
 
@@ -1439,14 +1483,26 @@ export class VpnService {
       detail: `Verified policy "${webrtcCheck.policy}" applied across ${webrtcCheck.tabCount} open Chromium tab(s).`
     });
 
+    const pfState = shieldSummary.pfState;
+    const pfRequested = this.settings.killSwitchMode === 'browser_and_system_pf';
+    const pfIssue =
+      pfRequested &&
+      (!shieldSummary.systemPfArmed || pfState?.recoveryRequired || pfState?.status === 'detached');
+
     checks.push({
       id: 'kill_switch',
       category: 'kill_switch',
       label: 'Kill Switch Fail-Closed Guard',
-      status: this.settings.killSwitchEnabled ? 'pass' : 'warn',
+      status: !this.settings.killSwitchEnabled ? 'warn' : pfIssue ? 'warn' : 'pass',
       detail: this.settings.killSwitchEnabled
         ? `Armed policy: ${this.settings.killSwitchMode}${
-            shieldSummary.systemPfArmed ? '; macOS PF anchor active' : '; Browser-level traffic guard active'
+            shieldSummary.systemPfArmed
+              ? `; macOS PF anchor verified active (${pfState?.anchorPath || 'com.apple/com.lavray.vpn.killswitch'})`
+              : pfRequested
+              ? `; macOS PF unverified (status=${pfState?.status || 'unverified'}${
+                  pfState?.lastError ? `: ${pfState.lastError}` : ''
+                }); Browser-level traffic guard active`
+              : '; Browser-level traffic guard active'
           }.`
         : 'Kill Switch is disabled.'
     });

@@ -1,40 +1,36 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
-  ArrowDownUp,
-  CheckCircle2,
+  Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
-  Download,
   Globe,
   Loader2,
   Lock,
-  Plus,
-  RefreshCw,
+  Power,
+  Search,
   Settings,
-  Shield,
   ShieldAlert,
   ShieldCheck,
-  Star,
-  Unlock,
-  Wifi,
-  XCircle,
-  Zap
+  SlidersHorizontal,
+  Star
 } from 'lucide-react';
-import type { VpnConnectionState, VpnLeakAuditResult, VpnServerProfile } from '@shared/types';
+import type { VpnConnectionState, VpnServerProfile } from '@shared/types';
+import {
+  countryCodeToFlag,
+  findGroupKeyForProfile,
+  getDisplayCountryLabel,
+  groupProfilesByCountry,
+  isProfileConnectable,
+  isVerifiedLocationMetadata,
+  resolveSelectedProfile
+} from '@shared/vpn-locations';
 import { useLavrayStore } from '../store/useLavrayStore';
 import { LavrayWordmark } from './BrandMarks';
 
 interface Props {
   onClose: () => void;
-}
-
-function formatBytes(bytes: number | null): string {
-  if (bytes === null || !Number.isFinite(bytes)) return '—';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
 function formatDuration(connectedAt: number | null, nowMs: number): string {
@@ -47,21 +43,15 @@ function formatDuration(connectedAt: number | null, nowMs: number): string {
   return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
 }
 
-function formatKbps(kbps: number | null): string {
-  if (kbps === null || !Number.isFinite(kbps)) return '—';
-  if (kbps >= 1000) return `${(kbps / 1000).toFixed(2)} Mbps`;
-  return `${kbps.toFixed(1)} Kbps`;
-}
-
 const STATE_LABEL: Record<VpnConnectionState, string> = {
   disconnected: 'Disconnected',
-  connecting: 'Connecting...',
+  connecting: 'Connecting…',
   connected: 'Connected',
-  reconnecting: 'Reconnecting...',
-  disconnecting: 'Disconnecting...',
-  error: 'Connection Error',
+  reconnecting: 'Reconnecting…',
+  disconnecting: 'Disconnecting…',
+  error: 'Connection Failed',
   permission_required: 'Permission Required',
-  configuration_required: 'Setup Required'
+  configuration_required: 'Configuration Required'
 };
 
 export const VpnPopover: React.FC<Props> = ({ onClose }) => {
@@ -75,13 +65,13 @@ export const VpnPopover: React.FC<Props> = ({ onClose }) => {
     pushToast
   } = useLavrayStore();
 
-  const [serverTab, setServerTab] = useState<'all' | 'favorites' | 'recent'>('all');
+  const [locationTab, setLocationTab] = useState<'all' | 'favorites' | 'recent'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
+  const [expandedGroupKey, setExpandedGroupKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [probingLatency, setProbingLatency] = useState(false);
-  const [auditing, setAuditing] = useState(false);
-  const [auditResult, setAuditResult] = useState<VpnLeakAuditResult | null>(null);
   const [nowMs, setNowMs] = useState(Date.now());
+  const inFlightRef = useRef(false);
 
   useEffect(() => {
     void Promise.all([window.lavray.getVpnStatus(), window.lavray.listVpnServers()])
@@ -94,31 +84,41 @@ export const VpnPopover: React.FC<Props> = ({ onClose }) => {
 
   useEffect(() => {
     if (vpnStatus?.state !== 'connected' || !vpnStatus.connectedAt) return;
+    setNowMs(Date.now());
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [vpnStatus?.state, vpnStatus?.connectedAt]);
 
-  const filteredServers = useMemo(() => {
-    let list = vpnServers;
-    if (serverTab === 'favorites') {
-      list = list.filter((s) => s.favorite);
-    } else if (serverTab === 'recent') {
-      list = [...list]
-        .filter((s) => Boolean(s.lastUsedAt))
-        .sort((a, b) => (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0));
+  const locationGroups = useMemo(
+    () => groupProfilesByCountry(vpnServers, { searchQuery, tab: locationTab }),
+    [vpnServers, searchQuery, locationTab]
+  );
+
+  const selectedServer: VpnServerProfile | null = useMemo(() => {
+    if (!vpnStatus) return null;
+    if (vpnStatus.state === 'connected' && vpnStatus.activeServer) {
+      return vpnStatus.activeServer;
     }
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      list = list.filter(
-        (s) =>
-          s.name.toLowerCase().includes(q) ||
-          s.country.toLowerCase().includes(q) ||
-          s.city.toLowerCase().includes(q) ||
-          s.endpointHost.toLowerCase().includes(q)
-      );
+    if (selectedServerId) {
+      const explicit = vpnServers.find((s) => s.id === selectedServerId);
+      if (explicit) return explicit;
     }
-    return list;
-  }, [vpnServers, serverTab, searchQuery]);
+    return resolveSelectedProfile(
+      vpnServers,
+      vpnStatus.settings.preferredServerId,
+      vpnStatus.activeServer?.id
+    );
+  }, [vpnServers, vpnStatus, selectedServerId]);
+
+  useEffect(() => {
+    if (!expandedGroupKey && selectedServer && locationGroups.length > 0) {
+      const key = findGroupKeyForProfile(locationGroups, selectedServer.id);
+      const group = locationGroups.find((g) => g.key === key);
+      if (group?.hasMultipleServers) {
+        setExpandedGroupKey(group.key);
+      }
+    }
+  }, [expandedGroupKey, selectedServer, locationGroups]);
 
   if (!vpnStatus) return null;
 
@@ -127,58 +127,105 @@ export const VpnPopover: React.FC<Props> = ({ onClose }) => {
     vpnStatus.state === 'connecting' ||
     vpnStatus.state === 'reconnecting' ||
     vpnStatus.state === 'disconnecting';
-  const hasMeasurableFastest = vpnServers.some((s) => s.available && typeof s.latencyMs === 'number');
-  const selectedServer: VpnServerProfile | null =
-    vpnStatus.activeServer ||
-    vpnServers.find((s) => s.id === vpnStatus.settings.preferredServerId) ||
-    vpnServers[0] ||
-    null;
+  const hasServers = vpnServers.length > 0;
+  const selectedConnectable = selectedServer ? isProfileConnectable(selectedServer) : false;
+  const selectedFlag =
+    selectedServer && isVerifiedLocationMetadata(selectedServer)
+      ? countryCodeToFlag(selectedServer.countryCode)
+      : '';
+  const selectedCountryLabel = selectedServer ? getDisplayCountryLabel(selectedServer) : null;
+  const selectedCity =
+    selectedServer && isVerifiedLocationMetadata(selectedServer) && selectedServer.city?.trim()
+      ? selectedServer.city.trim()
+      : null;
+  const selectedProtocolLabel = selectedServer
+    ? selectedServer.protocol === 'macos_ne'
+      ? 'macOS VPN'
+      : 'WireGuard'
+    : 'WireGuard';
+  const ipv6Unprotected =
+    isConnected &&
+    !vpnStatus.assignedTunnelIpV6 &&
+    vpnStatus.settings.ipv6Mode === 'system_default';
 
-  const statusTone =
-    isConnected
-      ? 'text-lavray-success bg-lavray-success/12 border-lavray-success/35'
-      : vpnStatus.trafficBlocked || vpnStatus.state === 'error'
-      ? 'text-lavray-danger bg-lavray-danger/12 border-lavray-danger/35'
-      : isTransitioning ||
-        vpnStatus.state === 'permission_required' ||
-        vpnStatus.state === 'configuration_required'
-      ? 'text-lavray-warning bg-lavray-warning/12 border-lavray-warning/35'
-      : 'text-lavray-muted bg-lavray-elevated/80 border-lavray-border';
+  const statusTone = isConnected
+    ? 'text-lavray-success bg-lavray-success/12 border-lavray-success/35'
+    : vpnStatus.trafficBlocked || vpnStatus.state === 'error'
+    ? 'text-lavray-danger bg-lavray-danger/12 border-lavray-danger/35'
+    : isTransitioning ||
+      vpnStatus.state === 'permission_required' ||
+      vpnStatus.state === 'configuration_required'
+    ? 'text-lavray-warning bg-lavray-warning/12 border-lavray-warning/35'
+    : 'text-lavray-muted bg-lavray-elevated/80 border-lavray-border';
 
-  const scopeBadge =
-    vpnStatus.protectionScope === 'system_pf_and_browser'
-      ? 'System + PF + Browser'
-      : vpnStatus.protectionScope === 'system_and_browser'
-      ? 'System + Browser Tunnel'
-      : vpnStatus.protectionScope === 'browser_guard_only'
-      ? 'Browser Kill Switch Only'
-      : 'No Active Tunnel';
+  const heroRingTone = isConnected
+    ? 'border-lavray-success/40 bg-lavray-success/10 text-lavray-success'
+    : vpnStatus.trafficBlocked || vpnStatus.state === 'error'
+    ? 'border-lavray-danger/40 bg-lavray-danger/10 text-lavray-danger'
+    : isTransitioning
+    ? 'border-lavray-accent/40 bg-lavray-accent/10 text-lavray-accent'
+    : 'border-lavray-border-strong/70 bg-lavray-surface/90 text-lavray-secondary';
 
-  const handleConnect = async (serverId?: string, useFastest = false) => {
+  const handleSelectProfile = async (profile: VpnServerProfile) => {
+    if (!isProfileConnectable(profile)) return;
+    setSelectedServerId(profile.id);
+    if (!isConnected && !isTransitioning && profile.id !== vpnStatus.settings.preferredServerId) {
+      try {
+        const next = await window.lavray.updateVpnSettings({ preferredServerId: profile.id });
+        setVpnStatus(next);
+      } catch {
+        // non-fatal preference persistence error
+      }
+    }
+  };
+
+  const handleConnect = async (serverId?: string) => {
+    if (inFlightRef.current || busy || isTransitioning) return;
+    const targetId = serverId ?? selectedServer?.id;
+    if (!targetId) return;
+    const targetProfile = vpnServers.find((s) => s.id === targetId);
+    if (targetProfile && !isProfileConnectable(targetProfile)) {
+      pushToast(
+        targetProfile.availabilityReason || 'Selected location is currently unavailable.',
+        'warning'
+      );
+      return;
+    }
+
+    inFlightRef.current = true;
     setBusy(true);
     try {
-      const next = await window.lavray.connectVpn({ serverId, useFastest });
+      const next = await window.lavray.connectVpn({ serverId: targetId });
       setVpnStatus(next);
       setVpnServers(await window.lavray.listVpnServers());
       if (next.state === 'connected') {
-        pushToast(`VPN connected (${next.activeServer?.name || 'Tunnel'})`, 'success');
+        pushToast(
+          `Connected to ${next.activeServer ? getDisplayCountryLabel(next.activeServer) : 'VPN'}`,
+          'success'
+        );
       } else if (next.lastError) {
         pushToast(next.lastError, 'warning');
       }
     } catch (err) {
       pushToast(err instanceof Error ? err.message : 'VPN connection failed', 'danger');
     } finally {
+      inFlightRef.current = false;
       setBusy(false);
     }
   };
 
   const handleDisconnect = async () => {
+    if (inFlightRef.current || busy) return;
+    inFlightRef.current = true;
     setBusy(true);
     try {
       const next = await window.lavray.disconnectVpn();
       setVpnStatus(next);
-      pushToast('VPN disconnected cleanly', 'info');
+      pushToast('VPN disconnected', 'info');
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : 'Failed to disconnect VPN', 'danger');
     } finally {
+      inFlightRef.current = false;
       setBusy(false);
     }
   };
@@ -189,49 +236,36 @@ export const VpnPopover: React.FC<Props> = ({ onClose }) => {
     onClose();
   };
 
+  const showLocationsTabs =
+    vpnServers.some((s) => s.favorite) || vpnServers.some((s) => Boolean(s.lastUsedAt));
+
   return (
     <div
       data-testid="vpn-popover"
-      className="glass-popover lavray-popover-enter w-[360px] rounded-2xl border p-3.5 text-xs text-lavray-text space-y-3"
+      className="glass-popover lavray-popover-enter w-[348px] max-w-[calc(100vw-24px)] rounded-2xl border p-4 text-xs text-lavray-text space-y-3.5 motion-reduce:animate-none"
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-lavray-border pb-2.5">
-        <div className="flex items-center gap-2">
-          <span
-            className={`flex h-7 w-7 items-center justify-center rounded-xl border ${statusTone}`}
-          >
-            {isConnected ? (
-              <ShieldCheck className="h-4 w-4" />
-            ) : vpnStatus.trafficBlocked ? (
-              <ShieldAlert className="h-4 w-4" />
-            ) : isTransitioning ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Shield className="h-4 w-4" />
-            )}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 min-w-0">
+          <LavrayWordmark />
+          <span className="text-[12.5px] font-semibold tracking-[-0.01em] text-lavray-text">
+            VPN
           </span>
-          <div>
-            <div className="flex items-center gap-1.5 font-bold text-lavray-text">
-              <LavrayWordmark /> <span>VPN</span>
-              <span
-                data-testid="vpn-status-badge"
-                className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${statusTone}`}
-              >
-                {STATE_LABEL[vpnStatus.state]}
-              </span>
-            </div>
-            <div className="text-[10.5px] text-lavray-muted">
-              Scope: {scopeBadge}
-              {vpnStatus.leakShield.splitTunnelActive ? ' · Split Tunnel Active' : ''}
-            </div>
-          </div>
+          <span
+            data-testid="vpn-status-badge"
+            role="status"
+            aria-live="polite"
+            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors motion-reduce:transition-none ${statusTone}`}
+          >
+            {STATE_LABEL[vpnStatus.state]}
+          </span>
         </div>
         <button
           type="button"
           onClick={openVpnSettings}
           title="VPN Settings & Setup"
           aria-label="VPN Settings & Setup"
-          className="rounded-lg p-1.5 text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text transition-colors"
+          className="rounded-lg p-1.5 text-lavray-muted hover:bg-lavray-elevated hover:text-lavray-text transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60"
         >
           <Settings className="h-3.5 w-3.5" />
         </button>
@@ -241,24 +275,25 @@ export const VpnPopover: React.FC<Props> = ({ onClose }) => {
       {vpnStatus.trafficBlocked && (
         <div
           data-testid="vpn-killswitch-alert"
-          className="rounded-xl border border-lavray-danger/40 bg-lavray-danger/10 p-2.5 text-[11px] text-lavray-danger space-y-2"
+          role="alert"
+          className="rounded-xl border border-lavray-danger/40 bg-lavray-danger/10 p-3 text-[11px] text-lavray-danger space-y-2"
         >
-          <div className="flex items-start gap-1.5 font-medium">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 font-medium leading-snug">
+            <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               {vpnStatus.settings.lastKillSwitchRecoveryPending ? 'Recovery Lockdown: ' : ''}
               {vpnStatus.blockReason || 'Kill Switch is blocking outbound browser traffic.'}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            {selectedServer && (
+            {selectedServer && selectedConnectable && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void handleConnect(selectedServer.id)}
-                className="rounded-lg bg-lavray-accent px-2.5 py-1 text-[10.5px] font-semibold text-lavray-accent-fg"
+                className="rounded-lg bg-lavray-accent px-2.5 py-1 text-[10.5px] font-semibold text-lavray-accent-fg hover:opacity-95 disabled:opacity-50"
               >
-                Reconnect VPN
+                Reconnect
               </button>
             )}
             <button
@@ -276,418 +311,440 @@ export const VpnPopover: React.FC<Props> = ({ onClose }) => {
         </div>
       )}
 
-      {/* Diagnostic / Error / Missing Runtime Notice */}
-      {(vpnStatus.lastError ||
-        (!isConnected &&
-          !vpnStatus.capabilities.supportsSystemTunnel &&
-          vpnServers.length === 0)) && (
+      {/* Real Connection / Runtime Error Banner */}
+      {vpnStatus.lastError && !vpnStatus.trafficBlocked && (
         <div
           data-testid="vpn-diagnostic-banner"
-          className="rounded-xl border border-lavray-warning/35 bg-lavray-warning/10 p-2.5 text-[11px] text-lavray-warning space-y-1"
+          role="alert"
+          className="rounded-xl border border-lavray-warning/35 bg-lavray-warning/10 p-2.5 text-[11px] text-lavray-warning space-y-0.5"
         >
-          <div className="font-semibold">
-            {vpnStatus.state === 'permission_required'
-              ? 'OS Authorization Required'
-              : vpnStatus.state === 'configuration_required'
-              ? 'Configuration Required'
-              : vpnStatus.state === 'error'
-              ? 'Tunnel Error'
-              : 'Local Tunnel Setup Notice'}
+          <div className="flex items-center gap-1.5 font-semibold">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span>{STATE_LABEL[vpnStatus.state]}</span>
           </div>
-          <div className="leading-snug text-lavray-text/90">
-            {vpnStatus.lastError || vpnStatus.capabilities.summaryReason}
-          </div>
+          <div className="leading-snug text-lavray-text/90">{vpnStatus.lastError}</div>
         </div>
       )}
 
-      {/* Active Connection Telemetry & Primary Action */}
-      <div className="rounded-xl border border-lavray-border bg-lavray-bg/80 p-3 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-[10.5px] uppercase tracking-wider text-lavray-muted">
-              {isConnected ? 'Active Encrypted Tunnel' : 'Selected Server'}
-            </div>
-            <div className="truncate text-[12.5px] font-semibold text-lavray-text">
-              {selectedServer ? `${selectedServer.name} (${selectedServer.country})` : 'No server selected'}
-            </div>
-            {selectedServer && (
-              <div className="truncate text-[10.5px] text-lavray-muted">
-                {selectedServer.endpointHost}
-                {selectedServer.endpointPort ? `:${selectedServer.endpointPort}` : ''} ·{' '}
-                {selectedServer.protocol === 'macos_ne' ? 'macOS System VPN' : 'WireGuard'}
-                {vpnStatus.multiHopRoute
-                  ? ` · Multi-Hop (${vpnStatus.multiHopRoute.entryServerName} → ${vpnStatus.multiHopRoute.exitServerName})`
-                  : ''}
+      {/* Hero Connection Status & Primary CTA */}
+      <div className="rounded-2xl border border-lavray-border/80 bg-lavray-bg/75 px-4 py-4 flex flex-col items-center text-center space-y-3 transition-colors motion-reduce:transition-none">
+        <div
+          className={`flex h-12 w-12 items-center justify-center rounded-full border-2 transition-colors duration-300 motion-reduce:transition-none ${heroRingTone}`}
+        >
+          {isTransitioning ? (
+            <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
+          ) : isConnected ? (
+            <ShieldCheck className="h-5.5 w-5.5" strokeWidth={1.85} />
+          ) : vpnStatus.trafficBlocked ? (
+            <ShieldAlert className="h-5.5 w-5.5" strokeWidth={1.85} />
+          ) : selectedFlag ? (
+            <span className="text-2xl leading-none select-none" aria-hidden="true">
+              {selectedFlag}
+            </span>
+          ) : (
+            <Globe className="h-5 w-5" strokeWidth={1.7} />
+          )}
+        </div>
+
+        <div className="space-y-0.5 max-w-full">
+          <div className="text-[14px] font-semibold tracking-[-0.015em] text-lavray-text truncate">
+            {isConnected && selectedCountryLabel
+              ? `${selectedFlag ? `${selectedFlag} ` : ''}${selectedCountryLabel}`
+              : selectedCountryLabel
+              ? selectedCountryLabel
+              : 'Not Protected'}
+          </div>
+          <div className="text-[11px] text-lavray-muted truncate">
+            {isConnected
+              ? [selectedCity || selectedServer?.name, selectedProtocolLabel]
+                  .filter(Boolean)
+                  .join(' · ')
+              : selectedServer
+              ? [
+                  selectedCity || (isVerifiedLocationMetadata(selectedServer) ? selectedServer.name : null),
+                  selectedProtocolLabel,
+                  !selectedConnectable ? 'Unavailable' : null
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : 'Ready when your configuration is added'}
+          </div>
+        </div>
+
+        {/* Real Connected Telemetry Strip (never fabricated) */}
+        {isConnected && (
+          <div className="w-full grid grid-cols-3 gap-1.5 pt-0.5 text-[10px]">
+            <div className="rounded-lg border border-lavray-border/60 bg-lavray-surface/75 px-2 py-1.5">
+              <div className="flex items-center justify-center gap-1 text-lavray-muted">
+                <Clock className="h-2.5 w-2.5" />
+                <span>Duration</span>
               </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {selectedServer?.protocol === 'wireguard' && (
-              <button
-                type="button"
-                title="Export WireGuard .conf profile"
-                aria-label="Export WireGuard .conf profile"
-                onClick={async () => {
-                  try {
-                    const res = await window.lavray.exportVpnProfile(selectedServer.id);
-                    if (res.saved) pushToast('Exported WireGuard .conf profile', 'success');
-                  } catch (err) {
-                    pushToast(err instanceof Error ? err.message : 'Export failed', 'danger');
-                  }
-                }}
-                className="rounded-lg border border-lavray-border bg-lavray-surface p-1.5 text-lavray-muted hover:text-lavray-text"
-              >
-                <Download className="h-3.5 w-3.5" />
-              </button>
-            )}
-            {isConnected ? (
-              <button
-                type="button"
-                data-testid="vpn-disconnect-btn"
-                disabled={busy}
-                onClick={() => void handleDisconnect()}
-                className="shrink-0 rounded-xl bg-lavray-danger/15 border border-lavray-danger/35 px-3 py-1.5 text-[11.5px] font-semibold text-lavray-danger hover:bg-lavray-danger/22 disabled:opacity-50"
-              >
-                Disconnect
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="vpn-connect-btn"
-                disabled={busy || isTransitioning || !selectedServer}
-                onClick={() => void handleConnect(selectedServer?.id)}
-                className="shrink-0 rounded-xl bg-lavray-accent px-3 py-1.5 text-[11.5px] font-semibold text-lavray-accent-fg disabled:opacity-45"
-              >
-                {isTransitioning ? 'Working...' : 'Connect'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Real Metrics Grid (no fake telemetry) */}
-        <div className="grid grid-cols-2 gap-1.5 text-[10.5px]">
-          <div className="rounded-lg border border-lavray-border/70 bg-lavray-surface/70 px-2 py-1.5">
-            <div className="text-lavray-muted flex items-center gap-1">
-              <Globe className="h-3 w-3" /> Egress / Pre-VPN IP
-            </div>
-            <div className="font-mono font-medium text-lavray-text truncate mt-0.5">
-              {vpnStatus.publicEgressIp || vpnStatus.assignedTunnelIpV4 || 'Not verified'}
-            </div>
-            {vpnStatus.preConnectPublicIp && (
-              <div className="font-mono text-[9.5px] text-lavray-muted truncate">
-                Pre-VPN: {vpnStatus.preConnectPublicIp}
+              <div className="mt-0.5 font-mono font-semibold text-lavray-text">
+                {formatDuration(vpnStatus.connectedAt, nowMs)}
               </div>
-            )}
-          </div>
-          <div className="rounded-lg border border-lavray-border/70 bg-lavray-surface/70 px-2 py-1.5">
-            <div className="text-lavray-muted flex items-center gap-1">
-              <Clock className="h-3 w-3" /> Duration / RTT
             </div>
-            <div className="font-mono font-medium text-lavray-text mt-0.5">
-              {isConnected ? formatDuration(vpnStatus.connectedAt, nowMs) : '00:00'} ·{' '}
-              {vpnStatus.latencyMs !== null ? `${vpnStatus.latencyMs}ms` : '—'}
-            </div>
-            <div className="text-[9.5px] text-lavray-muted truncate">
-              {vpnStatus.lastHandshakeAt
-                ? `HS: ${Math.max(0, Math.round((nowMs - vpnStatus.lastHandshakeAt) / 1000))}s ago`
-                : vpnStatus.reconnectAttempts > 0
-                ? `Retries: ${vpnStatus.reconnectAttempts}`
-                : 'No handshake yet'}
-            </div>
-          </div>
-          <div className="rounded-lg border border-lavray-border/70 bg-lavray-surface/70 px-2 py-1.5">
-            <div className="text-lavray-muted flex items-center gap-1">
-              <ArrowDownUp className="h-3 w-3" /> Transfer / Rate
-            </div>
-            <div className="font-mono font-medium text-lavray-text mt-0.5">
-              {formatBytes(vpnStatus.bytesRx)} / {formatBytes(vpnStatus.bytesTx)}
-            </div>
-            <div className="font-mono text-[9.5px] text-lavray-muted truncate">
-              ↓ {formatKbps(vpnStatus.bandwidthRxKbps)} · ↑ {formatKbps(vpnStatus.bandwidthTxKbps)}
-            </div>
-          </div>
-          <div className="rounded-lg border border-lavray-border/70 bg-lavray-surface/70 px-2 py-1.5">
-            <div className="text-lavray-muted flex items-center gap-1">
-              <Wifi className="h-3 w-3" /> Route &amp; Network
-            </div>
-            <div className="font-mono font-medium text-lavray-text truncate mt-0.5">
-              {vpnStatus.interfaceName || 'Inactive'}
-              {vpnStatus.routeVerified ? ' (routed)' : ''}
-            </div>
-            <div className="text-[9.5px] text-lavray-muted truncate">
-              Net: {vpnStatus.networkEnvironment.trustStatus}
-              {vpnStatus.networkEnvironment.trustStatus !== 'trusted' &&
-              vpnStatus.networkEnvironment.fingerprint ? (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const next = await window.lavray.trustCurrentVpnNetwork();
-                    setVpnStatus(next);
-                    pushToast('Current network fingerprint trusted', 'success');
-                  }}
-                  className="ml-1 underline text-lavray-accent hover:text-lavray-text"
-                >
-                  Trust
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Server Selection */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1 rounded-lg bg-lavray-bg p-0.5 border border-lavray-border/70">
-            {(['all', 'favorites', 'recent'] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setServerTab(tab)}
-                className={`rounded-md px-2 py-0.5 text-[10.5px] font-medium capitalize transition-colors ${
-                  serverTab === tab
-                    ? 'bg-lavray-surface text-lavray-text shadow-sm'
-                    : 'text-lavray-muted hover:text-lavray-text'
-                }`}
+            <div className="rounded-lg border border-lavray-border/60 bg-lavray-surface/75 px-2 py-1.5 min-w-0">
+              <div className="text-lavray-muted">Public IP</div>
+              <div
+                className="mt-0.5 font-mono font-semibold text-lavray-text truncate"
+                title={vpnStatus.publicEgressIp || 'Public IP not verified'}
               >
-                {tab}
-              </button>
-            ))}
+                {vpnStatus.publicEgressIp || 'Unverified'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-lavray-border/60 bg-lavray-surface/75 px-2 py-1.5">
+              <div className="text-lavray-muted">Protocol</div>
+              <div className="mt-0.5 font-semibold text-lavray-text truncate">
+                {selectedProtocolLabel}
+              </div>
+            </div>
           </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={!hasMeasurableFastest || busy}
-              onClick={() => void handleConnect(undefined, true)}
-              title={
-                hasMeasurableFastest
-                  ? 'Connect to server with lowest measured latency'
-                  : 'Measure latency on at least one available server first'
-              }
-              className="inline-flex items-center gap-1 rounded-md border border-lavray-border bg-lavray-bg px-2 py-0.5 text-[10.5px] font-medium hover:bg-lavray-elevated disabled:opacity-40"
-            >
-              <Zap className="h-3 w-3 text-lavray-accent" />
-              Fastest
-            </button>
-            <button
-              type="button"
-              disabled={probingLatency || vpnServers.length === 0}
-              onClick={async () => {
-                setProbingLatency(true);
-                try {
-                  setVpnServers(await window.lavray.measureVpnLatencies());
-                } finally {
-                  setProbingLatency(false);
-                }
-              }}
-              title="Measure real server latency"
-              className="rounded-md border border-lavray-border bg-lavray-bg p-1 text-lavray-muted hover:text-lavray-text disabled:opacity-40"
-            >
-              <RefreshCw className={`h-3 w-3 ${probingLatency ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  const imported = await window.lavray.pickWireGuardConfigFile();
-                  if (imported) {
-                    setVpnServers(await window.lavray.listVpnServers());
-                    setVpnStatus(await window.lavray.getVpnStatus());
-                    pushToast(`Imported ${imported.name}`, 'success');
-                  }
-                } catch (err) {
-                  pushToast(err instanceof Error ? err.message : 'Failed to import config', 'danger');
-                }
-              }}
-              title="Import WireGuard .conf file"
-              className="inline-flex items-center gap-0.5 rounded-md border border-lavray-border bg-lavray-bg px-1.5 py-0.5 text-[10.5px] font-medium hover:bg-lavray-elevated"
-            >
-              <Plus className="h-3 w-3" />
-              .conf
-            </button>
-          </div>
-        </div>
-
-        {vpnServers.length > 0 && (
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter configured servers..."
-            className="w-full rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1 text-[11px] outline-none focus:border-lavray-accent"
-          />
         )}
 
-        <div className="max-h-36 overflow-y-auto space-y-1">
-          {filteredServers.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-lavray-border bg-lavray-bg/60 p-3 text-center space-y-1.5">
-              <div className="font-medium text-lavray-text">No Configured VPN Servers</div>
-              <div className="text-[10.5px] text-lavray-muted">
-                Import a WireGuard `.conf` profile, sync from LAVRAY Cloud VPN, or add a macOS System VPN service.
-              </div>
-              <button
-                type="button"
-                onClick={openVpnSettings}
-                className="inline-flex items-center gap-1 rounded-lg bg-lavray-accent/15 px-2.5 py-1 text-[11px] font-semibold text-lavray-accent hover:bg-lavray-accent/25"
-              >
-                Open VPN Setup
-              </button>
-            </div>
-          ) : (
-            filteredServers.map((srv) => {
-              const active = vpnStatus.activeServer?.id === srv.id && isConnected;
-              return (
-                <div
-                  key={srv.id}
-                  className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 transition-colors ${
-                    active
-                      ? 'border-lavray-success/40 bg-lavray-success/8'
-                      : 'border-lavray-border/60 bg-lavray-bg/70 hover:bg-lavray-elevated/60'
-                  }`}
-                >
+        {ipv6Unprotected && (
+          <div className="w-full rounded-lg border border-lavray-warning/30 bg-lavray-warning/10 px-2.5 py-1.5 text-[10px] text-lavray-warning text-left">
+            IPv6 is using system routing because this profile has no IPv6 tunnel address.
+          </div>
+        )}
+
+        {/* Primary Action Button */}
+        {isConnected ? (
+          <button
+            type="button"
+            data-testid="vpn-disconnect-btn"
+            disabled={busy}
+            onClick={() => void handleDisconnect()}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-lavray-danger/35 bg-lavray-danger/12 px-4 py-2 text-[12.5px] font-semibold text-lavray-danger hover:bg-lavray-danger/18 disabled:opacity-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-danger/50"
+          >
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <Power className="h-3.5 w-3.5" />
+            )}
+            Disconnect
+          </button>
+        ) : (
+          <button
+            type="button"
+            data-testid="vpn-connect-btn"
+            disabled={busy || isTransitioning || !selectedServer || !selectedConnectable}
+            onClick={() => void handleConnect(selectedServer?.id)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-lavray-accent px-4 py-2 text-[12.5px] font-semibold text-lavray-accent-fg shadow-sm hover:opacity-95 disabled:opacity-45 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-lavray-bg"
+          >
+            {busy || isTransitioning ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <Power className="h-3.5 w-3.5" />
+            )}
+            {vpnStatus.state === 'reconnecting'
+              ? 'Reconnecting…'
+              : vpnStatus.state === 'disconnecting'
+              ? 'Disconnecting…'
+              : busy || vpnStatus.state === 'connecting'
+              ? 'Connecting…'
+              : 'Connect'}
+          </button>
+        )}
+      </div>
+
+      {/* Empty State vs Country Selection List */}
+      {!hasServers ? (
+        <div
+          data-testid="vpn-empty-state"
+          className="rounded-2xl border border-dashed border-lavray-border-strong/70 bg-lavray-surface/55 px-4 py-4 text-center space-y-2.5"
+        >
+          <div className="text-[12px] font-semibold text-lavray-text">
+            No Configured VPN Servers
+          </div>
+          <p className="text-[11px] leading-relaxed text-lavray-muted">
+            Connect your VPN configuration to explore available locations. Import your WireGuard
+            configuration or add your own server.
+          </p>
+          <button
+            type="button"
+            data-testid="vpn-add-config-btn"
+            onClick={openVpnSettings}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-lavray-accent/14 px-3.5 py-1.5 text-[11.5px] font-semibold text-lavray-accent hover:bg-lavray-accent/22 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60"
+          >
+            Add VPN Configuration
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-lavray-muted">
+              Locations
+            </span>
+            {showLocationsTabs && (
+              <div className="flex items-center gap-0.5 rounded-lg border border-lavray-border/70 bg-lavray-bg/70 p-0.5">
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'favorites', label: 'Saved' },
+                    { id: 'recent', label: 'Recent' }
+                  ] as const
+                ).map((tab) => (
                   <button
+                    key={tab.id}
                     type="button"
-                    disabled={busy}
-                    onClick={() => void handleConnect(srv.id)}
-                    className="flex-1 min-w-0 text-left"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-lavray-elevated px-1 py-0.2 text-[9.5px] font-bold text-lavray-secondary">
-                        {srv.countryCode}
-                      </span>
-                      <span className="truncate font-medium text-lavray-text">{srv.name}</span>
-                      {!srv.available && (
-                        <span className="shrink-0 text-[9.5px] text-lavray-warning">Unavailable</span>
-                      )}
-                    </div>
-                    <div className="truncate text-[10px] text-lavray-muted">
-                      {srv.city || srv.endpointHost} ·{' '}
-                      {srv.latencyMs !== null ? `${srv.latencyMs}ms` : 'Unmeasured'}
-                      {typeof srv.successRate === 'number' ? ` · ${srv.successRate}% ok` : ''}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const next = await window.lavray.toggleVpnFavorite(srv.id, !srv.favorite);
-                      setVpnServers(next);
-                    }}
-                    title={srv.favorite ? 'Remove from favorites' : 'Add to favorites'}
-                    className={`p-1 rounded ${
-                      srv.favorite ? 'text-lavray-warning' : 'text-lavray-muted hover:text-lavray-text'
+                    onClick={() => setLocationTab(tab.id)}
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-medium transition-colors motion-reduce:transition-none ${
+                      locationTab === tab.id
+                        ? 'bg-lavray-surface text-lavray-text shadow-sm'
+                        : 'text-lavray-muted hover:text-lavray-text'
                     }`}
                   >
-                    <Star className="h-3 w-3" fill={srv.favorite ? 'currentColor' : 'none'} />
+                    {tab.label}
                   </button>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      {/* Leak & Kill Switch Controls */}
-      <div className="grid grid-cols-2 gap-1.5 border-t border-lavray-border pt-2.5 text-[11px]">
-        <label className="flex items-center justify-between rounded-lg border border-lavray-border/70 bg-lavray-bg/60 px-2 py-1.5 cursor-pointer">
-          <span className="flex items-center gap-1 font-medium text-lavray-text">
-            {vpnStatus.settings.killSwitchEnabled ? (
-              <Lock className="h-3 w-3 text-lavray-accent" />
-            ) : (
-              <Unlock className="h-3 w-3 text-lavray-muted" />
-            )}
-            Kill Switch
-          </span>
-          <input
-            type="checkbox"
-            {...({ switch: '' } as Record<string, string>)}
-            checked={vpnStatus.settings.killSwitchEnabled}
-            onChange={async (e) => {
-              const next = await window.lavray.updateVpnSettings({ killSwitchEnabled: e.target.checked });
-              setVpnStatus(next);
-            }}
-            className="h-3.5 w-3.5 accent-lavray-accent"
-          />
-        </label>
-
-        <label className="flex items-center justify-between rounded-lg border border-lavray-border/70 bg-lavray-bg/60 px-2 py-1.5 cursor-pointer">
-          <span className="font-medium text-lavray-text">WebRTC Shield</span>
-          <input
-            type="checkbox"
-            {...({ switch: '' } as Record<string, string>)}
-            checked={vpnStatus.settings.webrtcPolicy === 'disable_non_proxied_udp'}
-            onChange={async (e) => {
-              const next = await window.lavray.updateVpnSettings({
-                webrtcPolicy: e.target.checked ? 'disable_non_proxied_udp' : 'default_public_interface_only'
-              });
-              setVpnStatus(next);
-            }}
-            className="h-3.5 w-3.5 accent-lavray-accent"
-          />
-        </label>
-      </div>
-
-      {/* Leak Audit Output */}
-      {auditResult && (
-        <div className="rounded-xl border border-lavray-border bg-lavray-bg p-2 space-y-1 text-[10.5px]">
-          <div className="font-semibold text-lavray-text flex items-center justify-between">
-            <span>Leak &amp; Tunnel Audit</span>
-            <span className="text-lavray-muted">
-              {new Date(auditResult.checkedAt).toLocaleTimeString()}
-            </span>
-          </div>
-          {auditResult.observedSystemDnsServers.length > 0 && (
-            <div className="text-[10px] text-lavray-muted truncate">
-              OS DNS: <span className="font-mono">{auditResult.observedSystemDnsServers.join(', ')}</span>
-            </div>
-          )}
-          {auditResult.observedNonTunnelGlobalIpv6.length > 0 && (
-            <div className="text-[10px] text-lavray-warning truncate">
-              Non-tunnel IPv6: <span className="font-mono">{auditResult.observedNonTunnelGlobalIpv6.join(', ')}</span>
-            </div>
-          )}
-          {auditResult.checks.map((c) => (
-            <div key={c.id} className="flex items-start gap-1.5">
-              {c.status === 'pass' ? (
-                <CheckCircle2 className="h-3 w-3 shrink-0 text-lavray-success mt-0.5" />
-              ) : c.status === 'warn' ? (
-                <AlertTriangle className="h-3 w-3 shrink-0 text-lavray-warning mt-0.5" />
-              ) : (
-                <XCircle className="h-3 w-3 shrink-0 text-lavray-danger mt-0.5" />
-              )}
-              <div className="min-w-0">
-                <span className="font-medium text-lavray-text">{c.label}: </span>
-                <span className="text-lavray-muted">{c.detail}</span>
+                ))}
               </div>
+            )}
+          </div>
+
+          {vpnServers.length > 1 && (
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-lavray-muted" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search countries or locations…"
+                aria-label="Search countries or locations"
+                className="w-full rounded-xl border border-lavray-border bg-lavray-bg/80 pl-8 pr-2.5 py-1.5 text-[11.5px] text-lavray-text placeholder:text-lavray-muted outline-none focus:border-lavray-accent transition-colors motion-reduce:transition-none"
+              />
             </div>
-          ))}
+          )}
+
+          <div
+            data-testid="vpn-location-list"
+            className="max-h-48 overflow-y-auto space-y-1 pr-0.5"
+          >
+            {locationGroups.length === 0 ? (
+              <div className="rounded-xl border border-lavray-border/60 bg-lavray-bg/60 px-3 py-3 text-center text-[11px] text-lavray-muted">
+                No matching configured locations.
+              </div>
+            ) : (
+              locationGroups.map((group) => {
+                const isExpanded = group.hasMultipleServers && expandedGroupKey === group.key;
+                const containsSelected = selectedServer
+                  ? group.servers.some((s) => s.id === selectedServer.id)
+                  : false;
+                const containsActive =
+                  isConnected && vpnStatus.activeServer
+                    ? group.servers.some((s) => s.id === vpnStatus.activeServer!.id)
+                    : false;
+                const singleServer = !group.hasMultipleServers ? group.servers[0] : null;
+
+                return (
+                  <div key={group.key} className="space-y-1">
+                    <div
+                      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 transition-colors motion-reduce:transition-none ${
+                        containsActive
+                          ? 'border-lavray-success/40 bg-lavray-success/10'
+                          : containsSelected
+                          ? 'border-lavray-accent/45 bg-lavray-accent/10'
+                          : group.hasAvailable
+                          ? 'border-lavray-border/60 bg-lavray-surface/55 hover:bg-lavray-elevated/70'
+                          : 'border-lavray-border/40 bg-lavray-bg/40 opacity-65'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        disabled={!group.hasAvailable && !group.hasMultipleServers}
+                        aria-expanded={group.hasMultipleServers ? isExpanded : undefined}
+                        onClick={() => {
+                          if (group.hasMultipleServers) {
+                            setExpandedGroupKey(isExpanded ? null : group.key);
+                          } else if (singleServer) {
+                            void handleSelectProfile(singleServer);
+                          }
+                        }}
+                        className="flex flex-1 min-w-0 items-center gap-2.5 text-left disabled:cursor-not-allowed focus-visible:outline-none"
+                      >
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-lavray-border/60 bg-lavray-bg text-base leading-none">
+                          {group.flag ? (
+                            <span aria-hidden="true">{group.flag}</span>
+                          ) : (
+                            <Globe className="h-3.5 w-3.5 text-lavray-muted" />
+                          )}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-[12px] font-medium text-lavray-text">
+                              {group.country}
+                            </span>
+                            {group.hasFavorite && (
+                              <Star
+                                className="h-2.5 w-2.5 shrink-0 text-lavray-warning"
+                                fill="currentColor"
+                              />
+                            )}
+                          </div>
+                          <div className="truncate text-[10px] text-lavray-muted">
+                            {group.hasAvailable
+                              ? [
+                                  group.totalCount > 1
+                                    ? `${group.availableCount} ${group.availableCount === 1 ? 'location' : 'locations'}`
+                                    : group.isVerifiedCountry && singleServer?.city?.trim()
+                                    ? singleServer.city.trim()
+                                    : 'Available',
+                                  group.lowestLatencyMs !== null
+                                    ? `${group.lowestLatencyMs} ms`
+                                    : null
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')
+                              : 'Unavailable'}
+                          </div>
+                        </div>
+                      </button>
+
+                      {group.hasMultipleServers ? (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedGroupKey(isExpanded ? null : group.key)}
+                          aria-label={isExpanded ? `Collapse ${group.country}` : `Expand ${group.country}`}
+                          className="rounded-lg p-1 text-lavray-muted hover:text-lavray-text"
+                        >
+                          {isExpanded ? (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      ) : singleServer ? (
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const next = await window.lavray.toggleVpnFavorite(
+                                singleServer.id,
+                                !singleServer.favorite
+                              );
+                              setVpnServers(next);
+                            }}
+                            aria-label={
+                              singleServer.favorite ? 'Remove from saved locations' : 'Save location'
+                            }
+                            className={`rounded-md p-1 transition-colors motion-reduce:transition-none ${
+                              singleServer.favorite
+                                ? 'text-lavray-warning'
+                                : 'text-lavray-muted/70 hover:text-lavray-text'
+                            }`}
+                          >
+                            <Star
+                              className="h-3 w-3"
+                              fill={singleServer.favorite ? 'currentColor' : 'none'}
+                            />
+                          </button>
+                          {containsActive ? (
+                            <Check className="h-3.5 w-3.5 text-lavray-success mr-0.5" />
+                          ) : containsSelected ? (
+                            <Check className="h-3.5 w-3.5 text-lavray-accent mr-0.5" />
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {/* Multi-server city/location picker */}
+                    {isExpanded && (
+                      <div className="ml-4 pl-2.5 border-l border-lavray-border/70 space-y-1">
+                        {group.servers.map((srv) => {
+                          const connectable = isProfileConnectable(srv);
+                          const srvSelected = selectedServer?.id === srv.id;
+                          const srvActive = isConnected && vpnStatus.activeServer?.id === srv.id;
+                          return (
+                            <div
+                              key={srv.id}
+                              className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 transition-colors motion-reduce:transition-none ${
+                                srvActive
+                                  ? 'border-lavray-success/40 bg-lavray-success/8'
+                                  : srvSelected
+                                  ? 'border-lavray-accent/40 bg-lavray-accent/8'
+                                  : connectable
+                                  ? 'border-lavray-border/50 bg-lavray-bg/70 hover:bg-lavray-elevated/60'
+                                  : 'border-lavray-border/30 bg-lavray-bg/35 opacity-60'
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                disabled={!connectable}
+                                onClick={() => void handleSelectProfile(srv)}
+                                className="flex-1 min-w-0 text-left disabled:cursor-not-allowed"
+                              >
+                                <div className="truncate text-[11px] font-medium text-lavray-text">
+                                  {srv.city?.trim() || srv.name}
+                                </div>
+                                <div className="truncate text-[9.5px] text-lavray-muted">
+                                  {srv.city?.trim() ? `${srv.name} · ` : ''}
+                                  {connectable
+                                    ? srv.latencyMs !== null
+                                      ? `${srv.latencyMs} ms`
+                                      : 'Available'
+                                    : srv.availabilityReason || 'Unavailable'}
+                                </div>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const next = await window.lavray.toggleVpnFavorite(
+                                    srv.id,
+                                    !srv.favorite
+                                  );
+                                  setVpnServers(next);
+                                }}
+                                aria-label={srv.favorite ? 'Remove favorite' : 'Add favorite'}
+                                className={`rounded p-0.5 ${
+                                  srv.favorite
+                                    ? 'text-lavray-warning'
+                                    : 'text-lavray-muted/70 hover:text-lavray-text'
+                                }`}
+                              >
+                                <Star
+                                  className="h-2.5 w-2.5"
+                                  fill={srv.favorite ? 'currentColor' : 'none'}
+                                />
+                              </button>
+                              {(srvActive || srvSelected) && (
+                                <Check
+                                  className={`h-3 w-3 shrink-0 ${
+                                    srvActive ? 'text-lavray-success' : 'text-lavray-accent'
+                                  }`}
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
         </div>
       )}
 
-      {/* Footer */}
-      <div className="flex items-center justify-between border-t border-lavray-border pt-2">
+      {/* Footer: subtle Kill Switch status + secondary Advanced Configuration */}
+      <div className="flex items-center justify-between gap-2 border-t border-lavray-border/70 pt-2.5">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] text-lavray-muted">
+          <Lock
+            className={`h-3 w-3 ${
+              vpnStatus.settings.killSwitchEnabled ? 'text-lavray-success' : 'text-lavray-muted'
+            }`}
+          />
+          <span>
+            Kill Switch {vpnStatus.settings.killSwitchEnabled ? 'On' : 'Off'}
+          </span>
+        </span>
         <button
           type="button"
-          disabled={auditing}
-          onClick={async () => {
-            setAuditing(true);
-            try {
-              setAuditResult(await window.lavray.runVpnLeakAudit(true));
-            } finally {
-              setAuditing(false);
-            }
-          }}
-          className="inline-flex items-center gap-1 rounded-lg border border-lavray-border bg-lavray-bg px-2.5 py-1 text-[11px] font-medium hover:bg-lavray-elevated"
-        >
-          <Activity className="h-3 w-3 text-lavray-accent" />
-          {auditing ? 'Auditing...' : 'Leak Audit'}
-        </button>
-        <button
-          type="button"
+          data-testid="vpn-advanced-config-btn"
           onClick={openVpnSettings}
-          className="inline-flex items-center gap-1 rounded-lg bg-lavray-elevated px-2.5 py-1 text-[11px] font-medium text-lavray-text hover:bg-lavray-hover"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-lavray-border bg-lavray-surface/75 px-2.5 py-1 text-[11px] font-medium text-lavray-secondary hover:bg-lavray-elevated hover:text-lavray-text transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavray-accent/60"
         >
-          VPN Settings &amp; Setup
+          <SlidersHorizontal className="h-3 w-3" />
+          Advanced Configuration
         </button>
       </div>
     </div>

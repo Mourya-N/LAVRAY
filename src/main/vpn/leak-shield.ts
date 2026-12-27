@@ -9,6 +9,8 @@ import type {
   VpnConnectionState,
   VpnDnsMode,
   VpnIpv6Mode,
+  VpnMacOsPfState,
+  VpnPfStatus,
   VpnSettings,
   VpnSplitTunnelMode,
   VpnSplitTunnelRule,
@@ -18,6 +20,137 @@ import { wipeAndRemoveFile, writeSecureFileNoFollow } from './wireguard-adapter'
 import { isValidCidr, isValidEndpointHost } from './wireguard-config';
 
 const execFileAsync = promisify(execFile);
+
+export const MACOS_PF_PARENT_ANCHOR = 'com.apple';
+export const MACOS_PF_CHILD_LEAF = 'com.lavray.vpn.killswitch';
+export const MACOS_PF_ANCHOR_PATH = `${MACOS_PF_PARENT_ANCHOR}/${MACOS_PF_CHILD_LEAF}`;
+
+export interface PfCommandResult {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+}
+
+export type PfCommandRunner = (args: string[], opts?: { privileged?: boolean; timeoutMs?: number }) => Promise<PfCommandResult>;
+
+export interface PersistedPfLifecycleRecord {
+  anchorPath: string;
+  token: string | null;
+  recoveryRequired: boolean;
+  lastError: string | null;
+  updatedAt: number;
+}
+
+/**
+ * Validates that a PF enable reference token is strictly digits (1..32 chars).
+ * Prevents command injection and guarantees we never pass malformed tokens to `pfctl -X`.
+ */
+export function isValidPfToken(token: string | null | undefined): token is string {
+  return typeof token === 'string' && /^\d{1,32}$/.test(token.trim());
+}
+
+/**
+ * Parses the reference-counted token emitted by macOS `pfctl -E`.
+ * Example: `Token : 1234567890123456789`
+ */
+export function parsePfEnableToken(output: string): string | null {
+  if (!output) return null;
+  const match = /^\s*Token\s*:\s*(\d{1,32})\s*$/im.exec(output);
+  if (!match) return null;
+  return isValidPfToken(match[1]) ? match[1] : null;
+}
+
+export function parsePfEnabled(infoOutput: string): boolean {
+  if (!infoOutput) return false;
+  return /^\s*Status:\s*Enabled\b/im.test(infoOutput);
+}
+
+/**
+ * Confirms that an active main ruleset genuinely evaluates the LAVRAY parent anchor wildcard
+ * (e.g. `anchor "com.apple/*"`) or explicit LAVRAY child anchor path.
+ * Ignores commented lines.
+ */
+export function isParentAnchorEvaluated(
+  mainRulesOutput: string,
+  parentAnchor = MACOS_PF_PARENT_ANCHOR,
+  childAnchorPath = MACOS_PF_ANCHOR_PATH
+): boolean {
+  if (!mainRulesOutput) return false;
+  const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wildcardRe = new RegExp(`^\\s*anchor\\s+"${escapeRe(parentAnchor)}/\\*"`, 'i');
+  const exactParentRe = new RegExp(`^\\s*anchor\\s+"${escapeRe(parentAnchor)}"(?:\\s|$)`, 'i');
+  const exactChildRe = new RegExp(`^\\s*anchor\\s+"${escapeRe(childAnchorPath)}"(?:\\s|$)`, 'i');
+
+  for (const rawLine of mainRulesOutput.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (wildcardRe.test(line) || exactChildRe.test(line) || exactParentRe.test(line)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Confirms that LAVRAY's dedicated child anchor is actually attached under its parent anchor
+ * in `pfctl -a com.apple -s Anchors` output.
+ */
+export function isChildAnchorAttached(
+  childAnchorsOutput: string,
+  childAnchorPath = MACOS_PF_ANCHOR_PATH,
+  childLeaf = MACOS_PF_CHILD_LEAF
+): boolean {
+  if (!childAnchorsOutput) return false;
+  const pathLower = childAnchorPath.toLowerCase();
+  const leafLower = childLeaf.toLowerCase();
+  for (const rawLine of childAnchorsOutput.split(/\r?\n/)) {
+    const line = rawLine.trim().toLowerCase();
+    if (!line) continue;
+    if (line === pathLower || line === leafLower) return true;
+  }
+  return false;
+}
+
+/**
+ * Verifies that LAVRAY's expected Kill Switch rules are genuinely present inside the anchor ruleset
+ * (handles both raw rule text and macOS `pfctl -sr` normalized/expanded output where port 53 may display as `domain`).
+ */
+export function hasExpectedLavrayPfRules(anchorRulesOutput: string, tunnelHasIpv6: boolean): boolean {
+  if (!anchorRulesOutput || !anchorRulesOutput.trim()) return false;
+  const lines = anchorRulesOutput
+    .split(/\r?\n/)
+    .map((l) => l.trim().toLowerCase())
+    .filter((l) => l && !l.startsWith('#'));
+
+  const hasDefaultBlock = lines.some((l) => /\bblock\s+drop\s+out\s+all\b/.test(l));
+  const hasRfc1918DnsBlock = lines.some(
+    (l) =>
+      l.includes('block drop out quick') &&
+      (l.includes('10.0.0.0/8') || l.includes('172.16.0.0/12') || l.includes('192.168.0.0/16')) &&
+      (/\b53\b/.test(l) || /\bdomain\b/.test(l))
+  );
+  const hasIpv6Block = tunnelHasIpv6 || lines.some((l) => /\bblock\s+drop\s+out\s+quick\s+inet6\s+all\b/.test(l));
+
+  return hasDefaultBlock && hasRfc1918DnsBlock && hasIpv6Block;
+}
+
+function createInitialPfState(): VpnMacOsPfState {
+  return {
+    status: 'inactive',
+    pfEnabled: false,
+    anchorLoaded: false,
+    parentAnchorEvaluated: false,
+    childAnchorAttached: false,
+    rulesPresent: false,
+    tokenRetained: false,
+    anchorPath: MACOS_PF_ANCHOR_PATH,
+    parentAnchor: MACOS_PF_PARENT_ANCHOR,
+    trafficEnforcementTested: false,
+    recoveryRequired: false,
+    lastError: null,
+    checkedAt: null
+  };
+}
 
 export interface VpnHostResolverState {
   enableBuiltInResolver: boolean;
@@ -66,6 +199,12 @@ export class VpnLeakShield {
   private splitTunnelRules: VpnSplitTunnelRule[] = [];
   private systemPfArmed = false;
   private pfAnchorFilePath: string | null = null;
+  private pfEnableToken: string | null = null;
+  private pfState: VpnMacOsPfState = createInitialPfState();
+  private pfTunnelHasIpv6 = false;
+  private pfOperationQueue: Promise<unknown> = Promise.resolve();
+  private pfCommandRunner: PfCommandRunner;
+  private onPfLifecyclePersist: ((record: PersistedPfLifecycleRecord) => void) | null = null;
   private hostResolverState: VpnHostResolverState = {
     enableBuiltInResolver: true,
     secureDnsMode: 'automatic',
@@ -75,6 +214,92 @@ export class VpnLeakShield {
   private trackedSessions = new Set<Session>();
   private appRef: App | null = null;
   private getWebContentsList: (() => WebContents[]) | null = null;
+
+  constructor(opts?: { pfCommandRunner?: PfCommandRunner }) {
+    this.pfCommandRunner = opts?.pfCommandRunner ?? ((args, runOpts) => this.defaultRunPfctl(args, runOpts));
+  }
+
+  public setPfLifecyclePersistence(cb: ((record: PersistedPfLifecycleRecord) => void) | null): void {
+    this.onPfLifecyclePersist = cb;
+  }
+
+  public restorePersistedPfLifecycle(record: PersistedPfLifecycleRecord | null): void {
+    if (!record) return;
+    if (record.token && isValidPfToken(record.token)) {
+      this.pfEnableToken = record.token;
+    }
+    this.pfState = {
+      ...this.pfState,
+      anchorPath: record.anchorPath || MACOS_PF_ANCHOR_PATH,
+      tokenRetained: Boolean(this.pfEnableToken),
+      recoveryRequired: Boolean(record.recoveryRequired || this.pfEnableToken),
+      status: record.recoveryRequired || this.pfEnableToken ? 'recovery_required' : this.pfState.status,
+      lastError: record.lastError ?? this.pfState.lastError
+    };
+  }
+
+  public getPersistedPfLifecycle(): PersistedPfLifecycleRecord {
+    return {
+      anchorPath: this.pfState.anchorPath,
+      token: this.pfEnableToken,
+      recoveryRequired: this.pfState.recoveryRequired,
+      lastError: this.pfState.lastError,
+      updatedAt: Date.now()
+    };
+  }
+
+  public getPfState(): VpnMacOsPfState {
+    return { ...this.pfState };
+  }
+
+  public getPfEnableToken(): string | null {
+    return this.pfEnableToken;
+  }
+
+  private persistPfLifecycle(): void {
+    try {
+      this.onPfLifecyclePersist?.(this.getPersistedPfLifecycle());
+    } catch {
+      // isolate persistence error
+    }
+  }
+
+  private enqueuePf<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.pfOperationQueue.then(fn, fn);
+    this.pfOperationQueue = next.catch(() => {});
+    return next;
+  }
+
+  private async defaultRunPfctl(
+    args: string[],
+    opts?: { privileged?: boolean; timeoutMs?: number }
+  ): Promise<PfCommandResult> {
+    const timeout = opts?.timeoutMs ?? 5000;
+    const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
+    const run = async (bin: string, binArgs: string[]): Promise<PfCommandResult> => {
+      try {
+        const res = await execFileAsync(bin, binArgs, { timeout });
+        return { stdout: res.stdout || '', stderr: res.stderr || '', exitCode: 0 };
+      } catch (err) {
+        const e = err as { stdout?: string; stderr?: string; code?: number; message?: string };
+        return {
+          stdout: e.stdout || '',
+          stderr: e.stderr || e.message || '',
+          exitCode: typeof e.code === 'number' ? e.code : 1
+        };
+      }
+    };
+
+    if (!opts?.privileged || isRoot) {
+      return run('/sbin/pfctl', args);
+    }
+
+    const sudoRes = await run('/usr/bin/sudo', ['-n', '/sbin/pfctl', ...args]);
+    if (sudoRes.exitCode === 0) return sudoRes;
+
+    // Never prompt interactively inside automated disarm probes unless explicitly invoked interactively
+    return sudoRes;
+  }
 
   public bindRuntime(opts: {
     app: App;
@@ -152,7 +377,8 @@ export class VpnLeakShield {
       ipv6BlockedInBrowser: this.ipv6Mode === 'block_unrouted' && !this.tunnelHasIpv6,
       splitTunnelActive:
         this.splitTunnelMode !== 'all' && this.splitTunnelRules.some((r) => r.enabled),
-      systemPfArmed: this.systemPfArmed
+      systemPfArmed: this.systemPfArmed,
+      pfState: this.getPfState()
     };
   }
 
@@ -326,10 +552,10 @@ export class VpnLeakShield {
 
     if (!isLoopback) {
       if (this.trafficBlocked) {
-        const isVpnControlEndpoint =
-          (this.allowedEndpointHost && host === this.allowedEndpointHost) ||
-          (this.allowedCloudHost && host === this.allowedCloudHost);
-        if (!isVpnControlEndpoint) {
+        // Security fix: never exempt allowedEndpointHost from browser HTTP/WS Kill Switch
+        // (WireGuard peer traffic uses raw kernel/userspace UDP, not Chromium requests).
+        const isCloudControlEndpoint = Boolean(this.allowedCloudHost && host === this.allowedCloudHost);
+        if (!isCloudControlEndpoint) {
           return {
             block: true,
             reason: this.blockReason || 'VPN Kill Switch engaged — outbound browser traffic blocked'
@@ -392,21 +618,104 @@ export class VpnLeakShield {
     return found;
   }
 
-  public async probeMacOsPfAnchor(): Promise<boolean> {
+  private async verifyPfHierarchy(tunnelHasIpv6: boolean): Promise<VpnMacOsPfState> {
+    const checkedAt = Date.now();
     if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
       this.systemPfArmed = false;
-      return false;
+      this.pfState = {
+        ...createInitialPfState(),
+        status: 'unavailable',
+        lastError: 'macOS pfctl unavailable on this platform',
+        checkedAt
+      };
+      return this.getPfState();
     }
-    try {
-      const { stdout } = await execFileAsync('/sbin/pfctl', ['-a', 'com.lavray.vpn.killswitch', '-sr'], {
-        timeout: 2000
-      });
-      this.systemPfArmed = stdout.includes('block drop out all');
-      return this.systemPfArmed;
-    } catch {
+
+    const [infoRes, mainRulesRes, childAnchorsRes, anchorRulesRes] = await Promise.all([
+      this.pfCommandRunner(['-s', 'info'], { privileged: true, timeoutMs: 3000 }),
+      this.pfCommandRunner(['-sr'], { privileged: true, timeoutMs: 3000 }),
+      this.pfCommandRunner(['-a', MACOS_PF_PARENT_ANCHOR, '-s', 'Anchors'], { privileged: true, timeoutMs: 3000 }),
+      this.pfCommandRunner(['-a', MACOS_PF_ANCHOR_PATH, '-sr'], { privileged: true, timeoutMs: 3000 })
+    ]);
+
+    const permissionDenied = [infoRes, mainRulesRes, childAnchorsRes, anchorRulesRes].some(
+      (r) => r.exitCode !== 0 && /permission denied|operation not permitted|password is required/i.test(r.stderr)
+    );
+    if (permissionDenied) {
       this.systemPfArmed = false;
-      return false;
+      this.pfState = {
+        ...this.pfState,
+        status: this.pfEnableToken || this.pfState.recoveryRequired ? 'recovery_required' : 'unverified',
+        pfEnabled: false,
+        anchorLoaded: false,
+        parentAnchorEvaluated: false,
+        childAnchorAttached: false,
+        rulesPresent: false,
+        tokenRetained: Boolean(this.pfEnableToken),
+        lastError: 'Administrator permission required to inspect active macOS PF hierarchy.',
+        checkedAt
+      };
+      return this.getPfState();
     }
+
+    const pfEnabled = infoRes.exitCode === 0 && parsePfEnabled(infoRes.stdout);
+    const parentAnchorEvaluated =
+      mainRulesRes.exitCode === 0 && isParentAnchorEvaluated(mainRulesRes.stdout);
+    const childAnchorAttached =
+      childAnchorsRes.exitCode === 0 && isChildAnchorAttached(childAnchorsRes.stdout);
+    const anchorLoaded = anchorRulesRes.exitCode === 0 && anchorRulesRes.stdout.trim().length > 0;
+    const rulesPresent =
+      anchorLoaded && hasExpectedLavrayPfRules(anchorRulesRes.stdout, tunnelHasIpv6);
+
+    const activeVerified =
+      pfEnabled && parentAnchorEvaluated && childAnchorAttached && rulesPresent;
+
+    let status: VpnPfStatus;
+    let lastError: string | null = null;
+    if (activeVerified) {
+      status = 'active_verified';
+    } else if (anchorLoaded && (!parentAnchorEvaluated || !childAnchorAttached)) {
+      status = 'detached';
+      lastError = !parentAnchorEvaluated
+        ? `Active PF ruleset does not evaluate parent anchor "${MACOS_PF_PARENT_ANCHOR}/*".`
+        : `LAVRAY anchor "${MACOS_PF_ANCHOR_PATH}" is not attached under "${MACOS_PF_PARENT_ANCHOR}".`;
+    } else if (this.pfState.recoveryRequired) {
+      status = 'recovery_required';
+      lastError = this.pfState.lastError || 'Previous PF lifecycle requires recovery.';
+    } else if (anchorLoaded && !rulesPresent) {
+      status = 'unverified';
+      lastError = 'LAVRAY PF anchor contains incomplete or unexpected Kill Switch rules.';
+    } else if (anchorLoaded && !pfEnabled) {
+      status = 'unverified';
+      lastError = 'LAVRAY PF rules are loaded, but macOS PF packet filter is disabled.';
+    } else {
+      status = 'inactive';
+    }
+
+    this.systemPfArmed = activeVerified;
+    this.pfState = {
+      status,
+      pfEnabled,
+      anchorLoaded,
+      parentAnchorEvaluated,
+      childAnchorAttached,
+      rulesPresent,
+      tokenRetained: Boolean(this.pfEnableToken),
+      anchorPath: MACOS_PF_ANCHOR_PATH,
+      parentAnchor: MACOS_PF_PARENT_ANCHOR,
+      trafficEnforcementTested: false,
+      recoveryRequired: status === 'recovery_required' ? true : activeVerified ? false : this.pfState.recoveryRequired,
+      lastError,
+      checkedAt
+    };
+    return this.getPfState();
+  }
+
+  public async probeMacOsPfAnchor(): Promise<boolean> {
+    return this.enqueuePf(async () => {
+      const state = await this.verifyPfHierarchy(this.pfTunnelHasIpv6);
+      return state.status === 'active_verified';
+    });
   }
 
   public generateMacOsPfAnchorRules(
@@ -421,17 +730,38 @@ export class VpnLeakShield {
     const safePort = Math.max(1, Math.min(65535, Math.round(endpointPort)));
     const safeIface = ifaceName.replace(/[^a-zA-Z0-9+]/g, '') || 'utun+';
     return [
-      '# LAVRAY VPN System Kill Switch PF Anchor (com.lavray.vpn.killswitch)',
+      `# LAVRAY VPN System Kill Switch PF Anchor (${MACOS_PF_ANCHOR_PATH})`,
       'pass quick on lo0 all',
+      `pass quick on ${safeIface} all`,
+      `pass out quick proto udp to ${endpointHost} port ${safePort}`,
+      ...(tunnelHasIpv6 ? [] : ['block drop out quick inet6 all']),
+      '# Prevent DNS/DoT leaks to LAN/ISP RFC1918 resolvers on non-tunnel interfaces',
+      'block drop out quick proto { tcp, udp } to { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } port { 53, 853 }',
       'pass quick from any to 192.168.0.0/16',
       'pass quick from any to 10.0.0.0/8',
       'pass quick from any to 172.16.0.0/12',
-      ...(tunnelHasIpv6 ? [] : ['block drop out quick inet6 all']),
-      `pass out quick proto udp to ${endpointHost} port ${safePort}`,
-      `pass quick on ${safeIface} all`,
       'block drop out all',
       ''
     ].join('\n');
+  }
+
+  private async releaseOwnedPfToken(): Promise<{ released: boolean; error?: string }> {
+    const token = this.pfEnableToken;
+    if (!token) return { released: true };
+    if (!isValidPfToken(token)) {
+      return { released: false, error: 'Refusing to release malformed PF enable token' };
+    }
+    const res = await this.pfCommandRunner(['-X', token], { privileged: true, timeoutMs: 5000 });
+    if (res.exitCode !== 0) {
+      return {
+        released: false,
+        error: res.stderr.trim() || `pfctl -X failed with exit code ${res.exitCode}`
+      };
+    }
+    this.pfEnableToken = null;
+    this.pfState.tokenRetained = false;
+    this.persistPfLifecycle();
+    return { released: true };
   }
 
   public async armMacOsPfAnchor(opts: {
@@ -440,70 +770,188 @@ export class VpnLeakShield {
     endpointPort: number;
     ifaceName?: string;
     tunnelHasIpv6?: boolean;
-  }): Promise<{ armed: boolean; error?: string }> {
-    if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
-      return { armed: false, error: 'macOS pfctl unavailable on this platform' };
-    }
-    const rules = this.generateMacOsPfAnchorRules(
-      opts.endpointHost,
-      opts.endpointPort,
-      opts.ifaceName,
-      Boolean(opts.tunnelHasIpv6)
-    );
-    const pfFile = path.join(opts.runtimeDir, 'lavray-pf.conf');
-    writeSecureFileNoFollow(pfFile, rules, 0o600);
-    this.pfAnchorFilePath = pfFile;
-
-    const sq = (v: string) => `'${v.replace(/'/g, "'\\''")}'`;
-    const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
-    try {
-      if (isRoot) {
-        await execFileAsync('/sbin/pfctl', ['-a', 'com.lavray.vpn.killswitch', '-f', pfFile], { timeout: 5000 });
-        await execFileAsync('/sbin/pfctl', ['-e'], { timeout: 5000 }).catch(() => {});
-      } else {
-        try {
-          await execFileAsync('/usr/bin/sudo', ['-n', '/sbin/pfctl', '-a', 'com.lavray.vpn.killswitch', '-f', pfFile], {
-            timeout: 5000
-          });
-        } catch {
-          const cmd = `/sbin/pfctl -a com.lavray.vpn.killswitch -f ${sq(pfFile)} && (/sbin/pfctl -e || true)`;
-          await execFileAsync('/usr/bin/osascript', ['-e', `do shell script ${JSON.stringify(cmd)} with administrator privileges`], {
-            timeout: 30_000
-          });
-        }
+  }): Promise<{ armed: boolean; error?: string; pfState: VpnMacOsPfState }> {
+    return this.enqueuePf(async () => {
+      if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
+        this.systemPfArmed = false;
+        this.pfState = {
+          ...createInitialPfState(),
+          status: 'unavailable',
+          lastError: 'macOS pfctl unavailable on this platform',
+          checkedAt: Date.now()
+        };
+        return { armed: false, error: this.pfState.lastError!, pfState: this.getPfState() };
       }
-      const verified = await this.probeMacOsPfAnchor();
-      return { armed: verified, ...(verified ? {} : { error: 'PF anchor loaded but rule verification returned empty' }) };
-    } catch (err) {
-      this.systemPfArmed = false;
-      wipeAndRemoveFile(pfFile);
-      return {
-        armed: false,
-        error: err instanceof Error ? err.message : 'Failed to arm macOS PF Kill Switch anchor'
-      };
-    }
+
+      this.pfTunnelHasIpv6 = Boolean(opts.tunnelHasIpv6);
+      this.pfState = { ...this.pfState, status: 'arming', lastError: null };
+
+      const rules = this.generateMacOsPfAnchorRules(
+        opts.endpointHost,
+        opts.endpointPort,
+        opts.ifaceName,
+        this.pfTunnelHasIpv6
+      );
+      const pfFile = path.join(opts.runtimeDir, 'lavray-pf.conf');
+      writeSecureFileNoFollow(pfFile, rules, 0o600);
+      this.pfAnchorFilePath = pfFile;
+
+      let acquiredNewToken = false;
+      try {
+        // 1. Idempotent reference-counted PF enable (`pfctl -E`) — never bare `pfctl -e`
+        if (!this.pfEnableToken) {
+          const enableRes = await this.pfCommandRunner(['-E'], { privileged: true, timeoutMs: 5000 });
+          if (enableRes.exitCode !== 0) {
+            throw new Error(
+              enableRes.stderr.trim() || `pfctl -E failed with exit code ${enableRes.exitCode}`
+            );
+          }
+          const parsedToken = parsePfEnableToken(`${enableRes.stdout}\n${enableRes.stderr}`);
+          if (!parsedToken) {
+            this.systemPfArmed = false;
+            this.pfState = {
+              ...this.pfState,
+              status: 'recovery_required',
+              pfEnabled: true,
+              recoveryRequired: true,
+              tokenRetained: false,
+              lastError: 'pfctl -E succeeded but reference token could not be parsed; manual review recommended.',
+              checkedAt: Date.now()
+            };
+            this.persistPfLifecycle();
+            wipeAndRemoveFile(pfFile);
+            this.pfAnchorFilePath = null;
+            return { armed: false, error: this.pfState.lastError!, pfState: this.getPfState() };
+          }
+          this.pfEnableToken = parsedToken;
+          this.pfState.tokenRetained = true;
+          this.pfState.pfEnabled = true;
+          acquiredNewToken = true;
+          this.persistPfLifecycle();
+        }
+
+        // 2. Load rules into LAVRAY's isolated child anchor under evaluated parent (`com.apple/*`)
+        const loadRes = await this.pfCommandRunner(['-a', MACOS_PF_ANCHOR_PATH, '-f', pfFile], {
+          privileged: true,
+          timeoutMs: 5000
+        });
+        if (loadRes.exitCode !== 0) {
+          throw new Error(
+            loadRes.stderr.trim() || `pfctl anchor load failed with exit code ${loadRes.exitCode}`
+          );
+        }
+
+        // 3. Independently verify complete active hierarchy (PF enabled + parent evaluated + child attached + rules present)
+        const verifiedState = await this.verifyPfHierarchy(this.pfTunnelHasIpv6);
+        if (verifiedState.status !== 'active_verified') {
+          // Roll back ONLY LAVRAY's own rules & token so we never leave detached/broken state
+          const flushRes = await this.pfCommandRunner(['-a', MACOS_PF_ANCHOR_PATH, '-F', 'rules'], {
+            privileged: true,
+            timeoutMs: 5000
+          });
+          const tokenRes = acquiredNewToken ? await this.releaseOwnedPfToken() : { released: true };
+          const rollbackClean = flushRes.exitCode === 0 && tokenRes.released;
+          this.systemPfArmed = false;
+          this.pfState = {
+            ...verifiedState,
+            status: rollbackClean ? verifiedState.status : 'recovery_required',
+            recoveryRequired: !rollbackClean,
+            tokenRetained: Boolean(this.pfEnableToken),
+            lastError:
+              verifiedState.lastError ||
+              'PF anchor loaded but failed active hierarchy verification; rolled back LAVRAY anchor.',
+            checkedAt: Date.now()
+          };
+          this.persistPfLifecycle();
+          wipeAndRemoveFile(pfFile);
+          this.pfAnchorFilePath = null;
+          return { armed: false, error: this.pfState.lastError!, pfState: this.getPfState() };
+        }
+
+        this.pfState.recoveryRequired = false;
+        this.persistPfLifecycle();
+        return { armed: true, pfState: this.getPfState() };
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : 'Failed to arm macOS PF Kill Switch anchor';
+        let recoveryRequired = false;
+        if (acquiredNewToken && this.pfEnableToken) {
+          const tokenRes = await this.releaseOwnedPfToken();
+          if (!tokenRes.released) recoveryRequired = true;
+        }
+        wipeAndRemoveFile(pfFile);
+        this.pfAnchorFilePath = null;
+        this.systemPfArmed = false;
+        this.pfState = {
+          ...this.pfState,
+          status: recoveryRequired ? 'recovery_required' : 'error',
+          recoveryRequired,
+          tokenRetained: Boolean(this.pfEnableToken),
+          lastError: errMsg,
+          checkedAt: Date.now()
+        };
+        this.persistPfLifecycle();
+        return { armed: false, error: errMsg, pfState: this.getPfState() };
+      }
+    });
   }
 
-  public async disarmMacOsPfAnchor(): Promise<void> {
-    if (this.pfAnchorFilePath) {
-      wipeAndRemoveFile(this.pfAnchorFilePath);
-      this.pfAnchorFilePath = null;
-    }
-    if (process.platform !== 'darwin' || !this.systemPfArmed) {
-      this.systemPfArmed = false;
-      return;
-    }
-    try {
-      const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
-      if (isRoot) {
-        await execFileAsync('/sbin/pfctl', ['-a', 'com.lavray.vpn.killswitch', '-F', 'all'], { timeout: 5000 });
-      } else {
-        await execFileAsync('/usr/bin/sudo', ['-n', '/sbin/pfctl', '-a', 'com.lavray.vpn.killswitch', '-F', 'all'], {
-          timeout: 5000
-        }).catch(() => {});
+  public async disarmMacOsPfAnchor(): Promise<{ disarmed: boolean; error?: string; pfState: VpnMacOsPfState }> {
+    return this.enqueuePf(async () => {
+      if (this.pfAnchorFilePath) {
+        wipeAndRemoveFile(this.pfAnchorFilePath);
+        this.pfAnchorFilePath = null;
       }
-    } finally {
+
+      if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
+        this.systemPfArmed = false;
+        this.pfState = { ...createInitialPfState(), status: 'unavailable', checkedAt: Date.now() };
+        return { disarmed: true, pfState: this.getPfState() };
+      }
+
+      if (!this.systemPfArmed && !this.pfEnableToken && !this.pfState.recoveryRequired) {
+        this.pfState = { ...this.pfState, status: 'inactive', lastError: null, checkedAt: Date.now() };
+        return { disarmed: true, pfState: this.getPfState() };
+      }
+
+      this.pfState = { ...this.pfState, status: 'disarming' };
+
+      // 1. Flush ONLY LAVRAY's own filter rules (NEVER `pfctl -F all`!)
+      let flushOk = true;
+      let flushErr: string | undefined;
+      const flushRes = await this.pfCommandRunner(['-a', MACOS_PF_ANCHOR_PATH, '-F', 'rules'], {
+        privileged: true,
+        timeoutMs: 5000
+      });
+      if (flushRes.exitCode !== 0) {
+        flushOk = false;
+        flushErr = flushRes.stderr.trim() || `pfctl anchor flush failed (exit ${flushRes.exitCode})`;
+      }
+
+      // 2. Release ONLY LAVRAY's own reference-counted enable token (never disable PF globally!)
+      const tokenRes = await this.releaseOwnedPfToken();
+      if (!flushOk || !tokenRes.released) {
+        const combinedErr = [flushErr, tokenRes.error].filter(Boolean).join('; ');
+        // Do NOT falsely claim PF is disarmed/inactive when kernel state is uncertain
+        this.pfState = {
+          ...this.pfState,
+          status: 'recovery_required',
+          recoveryRequired: true,
+          tokenRetained: Boolean(this.pfEnableToken),
+          lastError: combinedErr || 'Failed to confirm PF cleanup',
+          checkedAt: Date.now()
+        };
+        this.persistPfLifecycle();
+        return { disarmed: false, error: this.pfState.lastError!, pfState: this.getPfState() };
+      }
+
       this.systemPfArmed = false;
-    }
+      this.pfState = {
+        ...createInitialPfState(),
+        status: 'inactive',
+        checkedAt: Date.now()
+      };
+      this.persistPfLifecycle();
+      return { disarmed: true, pfState: this.getPfState() };
+    });
   }
 }

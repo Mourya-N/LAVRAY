@@ -11,6 +11,7 @@ import {
   type VpnTunnelHealthSnapshot,
   type VpnTunnelSecretMaterial
 } from './provider';
+import { verifyDefaultRouteInterface } from './wireguard-adapter';
 import { isValidEndpointHost } from './wireguard-config';
 
 const execFileAsync = promisify(execFile);
@@ -160,14 +161,15 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
         if (!parsed.interfaceName || (!ips.ipv4 && !ips.ipv6)) {
           continue;
         }
+        const routeCheck = await verifyDefaultRouteInterface(parsed.interfaceName, '1.1.1.1');
         return {
           context: {
             serverId: server.id,
             protocol: 'macos_ne',
             interfaceName: parsed.interfaceName || serviceName,
             runtimeInterfaceName: parsed.interfaceName,
-            routedInterface: parsed.interfaceName,
-            routeVerified: true,
+            routedInterface: routeCheck.routedInterface,
+            routeVerified: routeCheck.routeVerified,
             configPath: null,
             endpointHost: parsed.serverAddress || server.endpointHost,
             endpointPort: server.endpointPort,
@@ -175,8 +177,8 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
           },
           assignedTunnelIpV4: ips.ipv4,
           assignedTunnelIpV6: ips.ipv6,
-          routedInterface: parsed.interfaceName,
-          routeVerified: true,
+          routedInterface: routeCheck.routedInterface,
+          routeVerified: routeCheck.routeVerified,
           lastHandshakeAt: Date.now(),
           bytesRx: parsed.bytesIn,
           bytesTx: parsed.bytesOut
@@ -219,13 +221,17 @@ export class MacOsSystemVpnAdapter implements VpnProviderAdapter {
       const parsed = parseScutilNcStatus(stdout);
       const ips = getUtunIps(parsed.interfaceName);
       const interfaceUp = Boolean(parsed.connected && parsed.interfaceName && (ips.ipv4 || ips.ipv6));
+      const routeCheck =
+        interfaceUp && parsed.interfaceName
+          ? await verifyDefaultRouteInterface(parsed.interfaceName, '1.1.1.1')
+          : { routedInterface: null, routeVerified: false };
       return {
         alive: interfaceUp,
         interfaceName: parsed.interfaceName,
         assignedTunnelIpV4: ips.ipv4,
         assignedTunnelIpV6: ips.ipv6,
-        routedInterface: interfaceUp ? parsed.interfaceName : null,
-        routeVerified: interfaceUp,
+        routedInterface: routeCheck.routedInterface,
+        routeVerified: routeCheck.routeVerified,
         lastHandshakeAt: interfaceUp ? Date.now() : null,
         bytesRx: parsed.bytesIn,
         bytesTx: parsed.bytesOut,

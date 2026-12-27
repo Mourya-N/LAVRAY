@@ -36,7 +36,9 @@ export const VpnSettingsSection: React.FC = () => {
   const [confText, setConfText] = useState('');
   const [confName, setConfName] = useState('');
   const [confCountry, setConfCountry] = useState('');
+  const [confCountryCode, setConfCountryCode] = useState('');
   const [confCity, setConfCity] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [showPasteConf, setShowPasteConf] = useState(false);
   const [busy, setBusy] = useState(false);
   const [auditResult, setAuditResult] = useState<VpnLeakAuditResult | null>(null);
@@ -101,10 +103,10 @@ export const VpnSettingsSection: React.FC = () => {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
-            LAVRAY VPN &amp; Encrypted Tunnel
+            LAVRAY VPN — Advanced Configuration
           </h2>
           <p className="mt-0.5 text-[12px] text-lavray-muted">
-            WireGuard OS-level encrypted tunneling paired with Chromium DoH, IPv6, WebRTC, and Kill Switch leak protection.
+            Manage WireGuard profiles, OS tunnel diagnostics, DNS/IPv6/WebRTC leak protection, split tunneling, and Kill Switch policies.
           </p>
         </div>
         <span
@@ -320,7 +322,7 @@ export const VpnSettingsSection: React.FC = () => {
 
         {showPasteConf && (
           <div className="rounded-xl border border-lavray-border bg-lavray-bg p-3 space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
               <input
                 value={confName}
                 onChange={(e) => setConfName(e.target.value)}
@@ -332,6 +334,13 @@ export const VpnSettingsSection: React.FC = () => {
                 onChange={(e) => setConfCountry(e.target.value)}
                 placeholder="Country (e.g. Germany)"
                 className="rounded-lg border border-lavray-border bg-lavray-surface px-2.5 py-1.5 text-[12px] outline-none focus:border-lavray-accent"
+              />
+              <input
+                value={confCountryCode}
+                onChange={(e) => setConfCountryCode(e.target.value.toUpperCase().slice(0, 2))}
+                placeholder="ISO Code (e.g. DE)"
+                maxLength={2}
+                className="rounded-lg border border-lavray-border bg-lavray-surface px-2.5 py-1.5 text-[12px] font-mono uppercase outline-none focus:border-lavray-accent"
               />
               <input
                 value={confCity}
@@ -363,12 +372,16 @@ export const VpnSettingsSection: React.FC = () => {
                       configText: confText,
                       ...(confName.trim() ? { name: confName.trim() } : {}),
                       ...(confCountry.trim() ? { country: confCountry.trim() } : {}),
+                      ...(confCountryCode.trim().length === 2 ? { countryCode: confCountryCode.trim().toUpperCase() } : {}),
                       ...(confCity.trim() ? { city: confCity.trim() } : {})
                     });
                     setVpnServers(await window.lavray.listVpnServers());
                     setVpnStatus(await window.lavray.getVpnStatus());
                     setConfText('');
                     setConfName('');
+                    setConfCountry('');
+                    setConfCountryCode('');
+                    setConfCity('');
                     setShowPasteConf(false);
                     pushToast(`Imported & sealed keys for ${added.name}`, 'success');
                   } catch (err) {
@@ -478,17 +491,39 @@ export const VpnSettingsSection: React.FC = () => {
                     >
                       {active ? 'Disconnect' : 'Connect'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setVpnServers(await window.lavray.removeVpnServer(srv.id));
-                        setVpnStatus(await window.lavray.getVpnStatus());
-                      }}
-                      title="Delete VPN Profile"
-                      className="rounded-lg p-1.5 text-lavray-muted hover:text-lavray-danger"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {confirmDeleteId === srv.id ? (
+                      <div className="inline-flex items-center gap-1 rounded-lg border border-lavray-danger/40 bg-lavray-danger/10 px-1.5 py-0.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setVpnServers(await window.lavray.removeVpnServer(srv.id));
+                            setVpnStatus(await window.lavray.getVpnStatus());
+                            setConfirmDeleteId(null);
+                            pushToast(`Removed ${srv.name}`, 'info');
+                          }}
+                          className="rounded px-1.5 py-0.5 text-[10.5px] font-semibold text-lavray-danger hover:bg-lavray-danger/15"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded px-1.5 py-0.5 text-[10.5px] text-lavray-muted hover:text-lavray-text"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(srv.id)}
+                        title="Delete VPN Profile"
+                        aria-label={`Delete ${srv.name}`}
+                        className="rounded-lg p-1.5 text-lavray-muted hover:text-lavray-danger"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );

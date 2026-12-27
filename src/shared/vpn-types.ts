@@ -10,6 +10,33 @@ export type VpnConnectionState =
 
 export type VpnProtocol = 'wireguard' | 'macos_ne';
 
+export type VpnPfStatus =
+  | 'inactive'
+  | 'unavailable'
+  | 'arming'
+  | 'active_verified'
+  | 'detached'
+  | 'unverified'
+  | 'disarming'
+  | 'recovery_required'
+  | 'error';
+
+export interface VpnMacOsPfState {
+  status: VpnPfStatus;
+  pfEnabled: boolean;
+  anchorLoaded: boolean;
+  parentAnchorEvaluated: boolean;
+  childAnchorAttached: boolean;
+  rulesPresent: boolean;
+  tokenRetained: boolean;
+  anchorPath: string;
+  parentAnchor: string;
+  trafficEnforcementTested: boolean;
+  recoveryRequired: boolean;
+  lastError: string | null;
+  checkedAt: number | null;
+}
+
 export type VpnProtectionScope =
   | 'none'
   | 'browser_guard_only'
@@ -159,6 +186,7 @@ export interface VpnStatus {
     ipv6BlockedInBrowser: boolean;
     splitTunnelActive: boolean;
     systemPfArmed: boolean;
+    pfState?: VpnMacOsPfState;
   };
   lastLeakAudit: VpnLeakAuditResult | null;
   recentSessions: VpnSessionRecord[];

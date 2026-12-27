@@ -1,5 +1,6 @@
 export * from './cloud-types';
 export * from './vpn-types';
+export * from './vpn-locations';
 export * from './themes';
 import type { CloudConsentSettings } from './cloud-types';
 import type { AdaptiveThemePalette, ThemeMode } from './themes';

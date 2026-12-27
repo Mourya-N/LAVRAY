@@ -1,0 +1,205 @@
+{
+  "generatedAt": "2026-12-27T15:32:10Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "baselineCommit": "467b20dad1abc8494d7a5352aafb78e59f40ce45",
+  "workingTreeCommitted": false,
+  "platform": {
+    "os": "macOS",
+    "productVersion": "27.4",
+    "buildVersion": "26D5036l",
+    "arch": "arm64",
+    "hardware": "Apple Silicon M4"
+  },
+  "tools": {
+    "wg": "/opt/homebrew/bin/wg",
+    "wgVersion": "wireguard-tools v1.0.20260223",
+    "wgQuick": "/opt/homebrew/bin/wg-quick",
+    "wireguardGo": "/opt/homebrew/bin/wireguard-go",
+    "wireguardGoVersion": "0.0.20250522",
+    "wireguardKeygenSmokeTest": "PASS",
+    "wireguardAppInstalled": false,
+    "pfctl": "/sbin/pfctl",
+    "pfctlSyntaxValidationIpv4Only": "PASS",
+    "pfctlSyntaxValidationWithIpv6": "PASS",
+    "pfctlAccess": "sudo_password_required_non_interactive",
+    "sudoNoPass": false,
+    "scutil": "/usr/sbin/scutil",
+    "networksetup": "/usr/sbin/networksetup",
+    "route": "/sbin/route",
+    "ifconfig": "/sbin/ifconfig",
+    "netstat": "/usr/sbin/netstat",
+    "homebrew": "/opt/homebrew/bin/brew",
+    "macosSystemVpnServiceCount": 0,
+    "macosDefaultPfConfEvaluatesOnly": "com.apple/*"
+  },
+  "endpoint": {
+    "liveConfProvided": false,
+    "hostHasGlobalIpv6OnPhysicalInterface": true,
+    "hostGlobalIpv6CountOnEn0": 2,
+    "hostDnsResolverCount": 2,
+    "hostUsesRfc1918Ipv4Dns": true,
+    "sensitiveAddressesRedacted": true
+  },
+  "defectsFixed": [
+    {
+      "id": "VPN-SEC-01",
+      "severity": "HIGH",
+      "file": "src/main/vpn/leak-shield.ts",
+      "summary": "Reordered macOS PF rules so tunnel and endpoint UDP precede RFC1918 rules and explicitly blocked TCP/UDP ports 53/853 to RFC1918 resolvers on non-tunnel interfaces."
+    },
+    {
+      "id": "VPN-SEC-02",
+      "severity": "MEDIUM",
+      "file": "src/main/vpn/leak-shield.ts",
+      "summary": "Removed allowedEndpointHost exemption from browser HTTP/HTTPS/WS Kill Switch blocking."
+    },
+    {
+      "id": "VPN-SEC-03",
+      "severity": "MEDIUM",
+      "file": "src/main/vpn/macos-ne-adapter.ts",
+      "summary": "Replaced hardcoded routeVerified=true with verifyDefaultRouteInterface() in connect() and pollHealth()."
+    },
+    {
+      "id": "VPN-SEC-04",
+      "severity": "MEDIUM",
+      "file": "src/main/vpn/vpn-service.ts",
+      "summary": "Engaged fail-closed Kill Switch in pollTunnelHealth() when a full-tunnel interface stays alive but loses its default route."
+    },
+    {
+      "id": "VPN-SEC-05",
+      "severity": "MEDIUM",
+      "file": "src/main/vpn/leak-shield.ts",
+      "summary": "Avoided clearing systemPfArmed when pfctl flush fails; re-probes kernel anchor state instead."
+    }
+  ],
+  "openFindings": [
+    {
+      "id": "VPN-SEC-06",
+      "severity": "HIGH",
+      "file": "src/main/vpn/leak-shield.ts",
+      "summary": "Default macOS /etc/pf.conf only evaluates anchor \"com.apple/*\", leaving com.lavray.vpn.killswitch detached unless hooked into active ruleset; also migrate bare pfctl -e to reference-counted pfctl -E / -X."
+    }
+  ],
+  "overallVerdicts": {
+    "browserVpnProtection": "PASS",
+    "realWireGuardTunnelProtection": "BLOCKED",
+    "macosSystemWideVpnProtection": "BLOCKED"
+  },
+  "capabilityMatrix": {
+    "wireguardToolDetection": "PASS",
+    "realTunnelHandshake": "BLOCKED",
+    "ipv4RoutingOverLiveTunnel": "BLOCKED",
+    "ipv6LeakProtectionOsLevel": "BLOCKED",
+    "ipv6LiteralBlockingBrowser": "PASS",
+    "dnsLeakProtectionPacketRouting": "BLOCKED",
+    "webrtcProtectionHostCandidates": "PASS",
+    "webrtcProtectionExternalStun": "BLOCKED",
+    "browserKillSwitch": "PASS",
+    "macosPfEnforcement": "BLOCKED",
+    "networkTransitionRecoveryUnit": "PASS",
+    "networkTransitionRecoveryRealOs": "BLOCKED",
+    "sleepWakeRecoveryRealOs": "BLOCKED",
+    "secretIsolation": "PASS"
+  },
+  "testRuns": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "classification": "static_analysis",
+      "status": "PASS",
+      "errors": 0
+    },
+    "build": {
+      "command": "npm run build",
+      "classification": "production_build",
+      "status": "PASS",
+      "rendererSeconds": 1.32
+    },
+    "unitTests": {
+      "command": "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit",
+      "classification": "unit_test",
+      "status": "PASS",
+      "filesPassed": 69,
+      "filesTotal": 69,
+      "testsPassed": 311,
+      "testsTotal": 311,
+      "testsSkipped": 0,
+      "vpnSuites": {
+        "vpnLeakHardening": { "passed": 7, "total": 7, "status": "PASS" },
+        "vpnLocations": { "passed": 6, "total": 6, "status": "PASS" },
+        "vpnSystem": { "passed": 13, "total": 13, "status": "PASS" }
+      }
+    },
+    "integrationTests": {
+      "command": "npm run test:integration",
+      "classification": "integration_test",
+      "status": "PASS_WITH_SKIP",
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "testsTotal": 20,
+      "skippedReason": "postgres-account.integration.test.ts skipped because Docker is unavailable locally",
+      "vpnControlPlane": { "passed": 5, "total": 5, "status": "PASS" }
+    },
+    "electronE2E": {
+      "command": "npm run test:e2e",
+      "classification": "electron_gui_e2e",
+      "status": "PASS",
+      "passed": 37,
+      "failed": 0,
+      "total": 37,
+      "vpnCase": "PASS",
+      "sec1IsolationCase": "PASS",
+      "fullscreenCase": "PASS"
+    },
+    "realElectronLeakShieldProbe": {
+      "script": "scratch/vpn-leak-shield-probe.ts",
+      "classification": "electron_gui_e2e",
+      "status": "PASS",
+      "blockedEventsObserved": 11,
+      "resourceResults": {
+        "fetch": "BLOCKED",
+        "endpointHostFetch": "BLOCKED",
+        "ipv6LiteralFetch": "BLOCKED",
+        "xhr": "BLOCKED",
+        "img": "BLOCKED",
+        "script": "BLOCKED",
+        "websocket": "BLOCKED",
+        "loopback": "ALLOWED",
+        "iframe": "BLOCKED_WEBREQUEST_SUBFRAME",
+        "mainFrame": "BLOCKED_ERR_BLOCKED_BY_CLIENT",
+        "privateMainFrame": "BLOCKED_ERR_BLOCKED_BY_CLIENT"
+      },
+      "connectedIpv6Literal": "BLOCKED",
+      "webrtcIceProbe": {
+        "iceServers": [],
+        "disable_non_proxied_udp": { "candidateCount": 0, "exposesRawIp": false },
+        "default_public_interface_only": { "candidateCount": 0, "exposesRawIp": false },
+        "default": { "candidateCount": 4, "exposesRawIpv4Count": 2, "exposesRawIpv6Count": 2, "usesMdns": false },
+        "clampedPolicyWhenConnected": "default_public_interface_only"
+      }
+    },
+    "liveWireGuardProbe": {
+      "command": "node scripts/verify-vpn-live.mjs",
+      "classification": "real_os_and_external_endpoint",
+      "status": "BLOCKED",
+      "reason": "No live WireGuard .conf provided via LAVRAY_LIVE_WG_CONF or argv[2] (WireGuard binaries now installed and detected)"
+    }
+  },
+  "outstandingRisks": [
+    "VPN-SEC-06 (HIGH, OPEN): default macOS /etc/pf.conf only evaluates anchor \"com.apple/*\", so com.lavray.vpn.killswitch is currently unevaluated unless explicitly attached; migrate bare pfctl -e to pfctl -E/-X.",
+    "No live WireGuard peer handshake, route diff, or packet-level DNS/IPv6 leak test executed yet (awaiting user-supplied .conf + interactive sudo).",
+    "macOS PF anchor live load/enforcement/cleanup requires interactive sudo (SUDO_NOPASS:NO).",
+    "External STUN/TURN WebRTC leak test requires an active VPN tunnel.",
+    "Browser Kill Switch default mode (browser_only) protects LAVRAY Chromium sessions, not external OS apps.",
+    "Pre-existing external blockers unrelated to VPN: Docker unavailable for PostgreSQL CI, no Apple Developer ID signing identity, and 3 upstream high npm audit advisories (linkedom/htmlparser2/domutils)."
+  ],
+  "evidenceReports": [
+    "LAVRAY_VPN_LIVE_TUNNEL_QUALIFICATION.md",
+    "LAVRAY_VPN_LEAK_PROTECTION_AUDIT.md",
+    "LAVRAY_VPN_FINAL_QUALIFICATION.md",
+    "LAVRAY_VPN_UX_IMPLEMENTATION_REPORT.md",
+    "LAVRAY_VPN_SECURITY_QUALIFICATION.md"
+  ]
+}

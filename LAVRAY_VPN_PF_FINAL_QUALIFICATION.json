@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-27T15:57:10Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "baselineCommit": "467b20dad1abc8494d7a5352aafb78e59f40ce45",
+  "workingTreeCommitted": false,
+  "anchorArchitecture": {
+    "parentAnchor": "com.apple",
+    "childAnchorLeaf": "com.lavray.vpn.killswitch",
+    "anchorPath": "com.apple/com.lavray.vpn.killswitch",
+    "modifiesEtcPfConf": false,
+    "usesBarePfctlEnable": false,
+    "usesPfctlFlushAll": false,
+    "enableCommand": "pfctl -E",
+    "releaseCommand": "pfctl -X <token>",
+    "flushCommand": "pfctl -a com.apple/com.lavray.vpn.killswitch -F rules",
+    "persistedLifecycleSettingKey": "vpn.pf_lifecycle"
+  },
+  "verdicts": {
+    "vpnSec06SourceAndUnit": "PASS",
+    "vpnSec06SyntaxValidation": "PASS",
+    "vpnSec06LiveKernelHierarchy": "BLOCKED",
+    "referenceCountedTokenLifecycleUnit": "PASS",
+    "referenceCountedTokenLifecycleLiveKernel": "BLOCKED",
+    "systemWidePfTrafficEnforcement": "BLOCKED",
+    "browserVpnProtection": "PASS",
+    "realWireGuardTunnelProtection": "BLOCKED"
+  },
+  "blockedReasons": {
+    "liveKernelPf": "sudo -n true returned SUDO_NOPASS:NO; passwords are never requested in chat or scripted.",
+    "liveWireGuardTunnel": "WireGuard CLI binaries are installed (/opt/homebrew/bin/wg, wg-quick, wireguard-go), but no user-controlled live .conf endpoint was provided."
+  },
+  "testResults": {
+    "typecheck": { "command": "npm run typecheck", "exitCode": 0, "status": "PASS" },
+    "build": { "command": "npm run build", "exitCode": 0, "status": "PASS", "rendererSeconds": 1.35 },
+    "unitTests": {
+      "command": "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit",
+      "exitCode": 0,
+      "status": "PASS",
+      "filesPassed": 70,
+      "filesTotal": 70,
+      "testsPassed": 318,
+      "testsTotal": 318,
+      "testsSkipped": 0,
+      "vpnSuites": {
+        "vpnPfLifecycle": { "passed": 7, "total": 7, "includesRealPfctlSyntaxCheck": true },
+        "vpnLeakHardening": { "passed": 7, "total": 7 },
+        "vpnLocations": { "passed": 6, "total": 6 },
+        "vpnSystem": { "passed": 13, "total": 13 }
+      }
+    },
+    "integrationTests": {
+      "command": "npm run test:integration",
+      "exitCode": 0,
+      "status": "PASS_WITH_SKIP",
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "testsTotal": 20,
+      "skippedReason": "postgres-account.integration.test.ts skipped because Docker is unavailable locally"
+    },
+    "electronE2E": {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "passed": 37,
+      "failed": 0,
+      "total": 37,
+      "vpnCase": "PASS",
+      "sec1Case": "PASS",
+      "fullscreenCase": "PASS"
+    }
+  },
+  "filesChangedInThisPhase": [
+    "src/shared/vpn-types.ts",
+    "src/main/vpn/leak-shield.ts",
+    "src/main/vpn/vpn-service.ts",
+    "tests/unit/vpn-pf-lifecycle.test.ts"
+  ],
+  "deliverables": [
+    "LAVRAY_VPN_PF_ARCHITECTURE_REPORT.md",
+    "LAVRAY_VPN_PF_SECURITY_AUDIT.md",
+    "LAVRAY_VPN_PF_LIVE_ENFORCEMENT_QUALIFICATION.md",
+    "LAVRAY_VPN_PF_FINAL_QUALIFICATION.json"
+  ]
+}
