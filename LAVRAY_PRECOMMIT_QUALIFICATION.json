@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T17:54:46Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "promptExpectedHead": "1e164c6ff421e4c4e45a0db01c9d7dfed69a2a3b",
+  "actualHead": "b966d1efadfd7235098534a395f47bdc17c1250f",
+  "workingTreeCleanBeforeReview": true,
+  "committedOrPushed": false,
+  "runtimeVersions": {
+    "qualifiedNode": "v22.24.0",
+    "qualifiedNpm": "10.9.9",
+    "alternateNpm": "11.9.0",
+    "electron": "42.11.18",
+    "electronBundledNode": "v24.19.0",
+    "platform": "darwin-arm64"
+  },
+  "resolvedDependencies": {
+    "cross-spawn": "7.1.2",
+    "tar": "8.2.3",
+    "node-gyp": "13.2.0",
+    "htmlparser2": "12.0.0",
+    "domutils": "4.1.2",
+    "linkedom": "0.18.15",
+    "minimatch_appBuilderLib_universal": "11.0.28",
+    "minimatch_legacyUntouched": ["3.1.5", "5.1.9"],
+    "semver_appBuilderLib": "7.8.6",
+    "semver_legacyUntouched": ["5.7.3", "6.3.2"]
+  },
+  "auditTotals": {
+    "npm10_9_9_full": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "total": 0 },
+    "npm10_9_9_prod": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "total": 0 },
+    "npm11_9_0_full": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "total": 0 },
+    "npm11_9_0_prod": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "total": 0 },
+    "cleanScratchNpmCi": { "exitCode": 0, "packagesAdded": 483, "durationSeconds": 3 }
+  },
+  "testResults": {
+    "typecheck": { "status": "PASS", "exitCode": 0 },
+    "build": { "status": "PASS", "exitCode": 0, "rendererDurationSeconds": 1.53 },
+    "unit": { "status": "PASS", "exitCode": 0, "filesPassed": 72, "filesTotal": 72, "testsPassed": 334, "testsTotal": 334, "skipped": 0, "durationSeconds": 39.28 },
+    "integration": { "status": "BLOCKED", "exitCode": 0, "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1, "testsTotal": 20, "durationSeconds": 1.54, "scaleBenchmark": { "histCount": 100000, "bmCount": 10000, "histMs": 1.91, "topMs": 3.87, "bmMs": 1.39, "omniMs": 1.43 }, "blockedReason": "postgres-account.integration.test.ts skipped (DOCKER:DOWN, NO_GH)" },
+    "electronE2e": { "status": "PASS", "exitCode": 0, "passed": 37, "failed": 0, "total": 37, "durationSeconds": 19 },
+    "gitDiffCheck": { "status": "PASS", "exitCode": 0 },
+    "packagedRuntimeAndReadability": { "status": "PASS", "exitCode": 0, "htmlparser2": "12.0.0", "domutils": "4.1.2", "linkedom": "0.18.15", "sqliteWalFts5": "PASS" }
+  },
+  "verdicts": {
+    "dependencySecurityRemediation": "PASS",
+    "overrideMaintainability": "PASS",
+    "lockfileReproducibility": "PASS",
+    "productionParserCompatibility": "PASS",
+    "buildToolchainCompatibility": "PASS",
+    "node22RegressionQualification": "PASS",
+    "arm64PackagingQualification": "PASS",
+    "postgresLiveIntegration": "BLOCKED",
+    "nativeSourceCompilationNodeGyp13": "NOT TESTED",
+    "crossPlatformPackaging": "NOT TESTED",
+    "macOsSigningNotarizationGatekeeper": "BLOCKED",
+    "signedAutoUpdater": "BLOCKED",
+    "liveVpnAndPfEnforcement": "BLOCKED"
+  },
+  "caveats": [
+    "node-gyp@13.2.0 engines (^22.22.2 || ^24.15.0 || >=26.0.0) is narrower than lavray-browser's declared >=22.12.0; Node v22.24.0 LTS and Electron Node v24.19.0 both satisfy it.",
+    "better-sqlite3 used shipped N-API darwin-arm64.node prebuild (buildFromSource=false); C++ source compile via node-gyp@13.2.0 is NOT TESTED.",
+    "Zero npm audit advisories reflects published advisories at audit time, not a guarantee of zero vulnerabilities."
+  ],
+  "safeToRetain": true,
+  "readyForAuthorizedCommit": true
+}
