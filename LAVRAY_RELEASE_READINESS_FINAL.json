@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T16:45:02Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "previouslyReportedHead": "87efb4d503f6d22eb44b7254a24940a8c571217b",
+  "head": "51e154c5dcad1a294d29613789e924b649ddd88c",
+  "workingTreeState": {
+    "modifiedTrackedFiles": [],
+    "newUntrackedDeliverables": [
+      "LAVRAY_NODE22_RUNTIME_QUALIFICATION.md",
+      "LAVRAY_DEPENDENCY_SECURITY_REMEDIATION.md",
+      "LAVRAY_REGRESSION_TEST_RESULTS.md",
+      "LAVRAY_PACKAGED_APPLICATION_QUALIFICATION.md",
+      "LAVRAY_RELEASE_READINESS_FINAL.json"
+    ],
+    "committedOrPushed": false,
+    "taggedOrPublished": false,
+    "runningDaemonsPreserved": [
+      "ollama serve (task-7094)",
+      "LAVRAY Browser GUI (task-7775)"
+    ]
+  },
+  "runtimes": {
+    "declaredEngine": ">=22.12.0",
+    "ciNodeVersion": "22",
+    "qualifiedNode22Lts": "v22.24.0",
+    "qualifiedNpm": "10.9.9",
+    "qualifiedNode22Sha256": "3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b",
+    "qualifiedNode22Isolation": "conversation scratch directory; zero global/nvm/Homebrew/shell modifications",
+    "defaultShellNode": "v20.19.6",
+    "alternateHomebrewNode": "v25.6.1",
+    "electronBundledNode": "v24.19.0",
+    "node22QualificationStatus": "VERIFIED"
+  },
+  "dependencyAudit": {
+    "auditorNpmVersion": "11.9.0",
+    "production": {
+      "dependenciesProd": 65,
+      "nodesFlagged": 3,
+      "critical": 0,
+      "high": 3,
+      "moderate": 0,
+      "low": 0,
+      "uniqueUnderlyingAdvisories": 6,
+      "status": "MITIGATED"
+    },
+    "full": {
+      "dependenciesTotal": 546,
+      "dependenciesDev": 481,
+      "nodesFlagged": 12,
+      "critical": 0,
+      "high": 6,
+      "moderate": 6,
+      "low": 0,
+      "uniqueUnderlyingAdvisories": 31,
+      "status": "OPEN"
+    },
+    "previouslyFixed": {
+      "cross-spawn": {
+        "version": "7.1.2",
+        "advisoriesClosed": [
+          "GHSA-ghv9-86vm-4v8m",
+          "GHSA-m6qr-m48x-3xhh",
+          "GHSA-w3gc-668g-rf8f"
+        ]
+      },
+      "tarPartial": {
+        "version": "7.5.24",
+        "advisoriesClosed": [
+          "GHSA-ph3c-p786-j4rp"
+        ]
+      }
+    },
+    "remainingUniqueAdvisories": {
+      "domutils_3_2_2_prod_mitigated": [
+        "GHSA-42h4-gpjh-8xhf",
+        "GHSA-67qx-9g9r-35qr",
+        "GHSA-5pwf-qwq7-cwxj",
+        "GHSA-f3vc-4w2g-4762",
+        "GHSA-pvqx-4ghw-x6gp",
+        "GHSA-qx47-vpjg-465w"
+      ],
+      "tar_7_5_24_dev_open": [
+        "GHSA-25mm-r35j-6hgm",
+        "GHSA-343g-5v7x-x325",
+        "GHSA-3wwj-8j6r-q339",
+        "GHSA-4pf9-5fpx-xmr6",
+        "GHSA-5qxq-cgm8-6j7r",
+        "GHSA-6wwr-g865-f46r",
+        "GHSA-72fp-85cc-g945",
+        "GHSA-7c32-79xj-j3jp",
+        "GHSA-9239-v992-p74f",
+        "GHSA-98v3-7xjr-fg83",
+        "GHSA-9hmx-4f52-v64x",
+        "GHSA-ffhw-4r4q-5cwv",
+        "GHSA-gvrf-jx37-rjv5",
+        "GHSA-hqgx-p3r3-2cfg",
+        "GHSA-jmj2-9c5q-vw73",
+        "GHSA-mhqm-9wj8-w7r4",
+        "GHSA-mpg7-vg3p-wc3m",
+        "GHSA-p96f-8xj2-g85p",
+        "GHSA-qv2w-fc3h-pm27",
+        "GHSA-rgjp-p5j7-w36x",
+        "GHSA-wpwg-r92p-fjjh",
+        "GHSA-xm6h-2993-3ch9"
+      ],
+      "minimatch_dev_open": [
+        "GHSA-c859-jr93-m5j4",
+        "GHSA-g3hv-75wg-m249"
+      ],
+      "semver_7_7_4_dev_open": [
+        "GHSA-rfgr-cjwv-66j6"
+      ]
+    }
+  },
+  "testResults": {
+    "typecheck": {
+      "status": "VERIFIED",
+      "runtime": "node v22.24.0",
+      "exitCode": 0
+    },
+    "build": {
+      "status": "VERIFIED",
+      "runtime": "node v22.24.0",
+      "exitCode": 0,
+      "rendererDurationSeconds": 1.41
+    },
+    "unit": {
+      "status": "VERIFIED",
+      "runtime": "node v22.24.0 / electron node v24.19.0",
+      "model": "haya-v2:latest",
+      "exitCode": 0,
+      "filesPassed": 72,
+      "filesTotal": 72,
+      "testsPassed": 332,
+      "testsTotal": 332,
+      "skipped": 0,
+      "durationSeconds": 30.97
+    },
+    "integration": {
+      "status": "VERIFIED_WITH_BLOCKED_POSTGRES",
+      "exitCode": 0,
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "filesTotal": 5,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "testsTotal": 20,
+      "durationSeconds": 1.51,
+      "scaleBenchmark": {
+        "histCount": 100000,
+        "bmCount": 10000,
+        "histMs": 1.8,
+        "topMs": 3.54,
+        "bmMs": 1.37,
+        "omniMs": 1.42
+      }
+    },
+    "postgresNegativeGuard": {
+      "status": "VERIFIED",
+      "exitCode": 1
+    },
+    "postgresLive16": {
+      "status": "BLOCKED",
+      "reason": "DOCKER:DOWN and NO_GH locally"
+    },
+    "electronE2e": {
+      "status": "VERIFIED",
+      "runtime": "node v22.24.0 / electron 42.11.18",
+      "exitCode": 0,
+      "passed": 37,
+      "failed": 0,
+      "total": 37,
+      "durationSeconds": 16
+    }
+  },
+  "packaging": {
+    "platform": "darwin-arm64",
+    "status": "VERIFIED",
+    "asarMtimeUtc": "2026-12-28T16:45:02.452293+00:00",
+    "appSize": "341M",
+    "asarSize": "34M",
+    "asarSizeBytes": 35680159,
+    "asarFileCount": 3714,
+    "reproducibleAcrossNode20_22_25": true,
+    "distE2eFiles": 0,
+    "allMapFiles": 0,
+    "runnerFiles": 0,
+    "sensitiveFiles": 0,
+    "devDepsInAsar": 0,
+    "unpackedSize": "12M",
+    "prebuildsSize": "1.9M",
+    "unpackedNodeBinaries": [
+      "node_modules/better-sqlite3/prebuilds/darwin-arm64.node"
+    ],
+    "packagedSqliteWalFts5Runtime": "VERIFIED",
+    "packagedGuiIpcCleanShutdown": "VERIFIED",
+    "otherPlatformsStatus": "NOT TESTED"
+  },
+  "outstandingReleaseGates": [
+    "Apple Developer ID Application signing (0 valid identities found)",
+    "Apple notarization and stapling",
+    "Gatekeeper spctl verification",
+    "Signed auto-update infrastructure, integrity verification, and rollback",
+    "Live PostgreSQL 16 integration run (DOCKER:DOWN, NO_GH)",
+    "Real WireGuard .conf tunnel qualification",
+    "Privileged macOS PF packet-level enforcement qualification",
+    "Upstream updates for domutils/htmlparser2/linkedom (DEP-01) and tar v8/minimatch v11/semver >=7.8.6 (DEP-02)"
+  ],
+  "decisions": {
+    "localDevelopmentReadiness": "GO",
+    "controlledLocalBetaReadiness": "GO_WITH_NOTES",
+    "publicReleaseReadiness": "BLOCKED"
+  }
+}
