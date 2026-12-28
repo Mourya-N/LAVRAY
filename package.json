@@ -64,6 +64,10 @@
     "vite": "^7.3.8",
     "vitest": "^4.1.12"
   },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "tar": "^7.5.24"
+  },
   "build": {
     "appId": "com.lavraybrowser.app",
     "productName": "LAVRAY Browser",
@@ -77,6 +81,7 @@
       "!dist/phase*-runner.cjs",
       "!dist/career-bundle.cjs",
       "!dist/**/*.map",
+      "!node_modules/**/*.map",
       "assets/**/*",
       "package.json"
     ],
@@ -90,6 +95,13 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
+      "files": [
+        "package.json",
+        "!node_modules/better-sqlite3/prebuilds/win32-*.node",
+        "!node_modules/better-sqlite3/prebuilds/linux-*.node",
+        "!node_modules/better-sqlite3/prebuilds/linuxmusl-*.node",
+        "!node_modules/better-sqlite3/prebuilds/darwin-!(${arch}).node"
+      ],
       "extendInfo": {
         "NSMicrophoneUsageDescription": "LAVRAY Browser uses the microphone when you activate voice search or voice commands in HAYA AI.",
         "NSSpeechRecognitionUsageDescription": "LAVRAY Browser uses speech recognition for voice search and HAYA voice commands."

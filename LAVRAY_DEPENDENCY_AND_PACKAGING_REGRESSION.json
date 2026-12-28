@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T15:03:50Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "reportedBaseline": "08228044cc77c24a06b9a725c0998a13effa5820",
+  "startingHead": "0ad75ad037f920b2630fe55f6bdd5ff624c4044",
+  "endingHead": "0ad75ad037f920b2630fe55f6bdd5ff624c4044",
+  "workingTree": {
+    "committedOrPushed": false,
+    "taggedOrPublished": false,
+    "modifiedTrackedFiles": [
+      ".github/workflows/ci.yml",
+      "LAVRAY_POSTGRESQL_CI_QUALIFICATION.md",
+      "package-lock.json",
+      "package.json",
+      "tests/integration/postgres-account.integration.test.ts"
+    ],
+    "newUntrackedFiles": [
+      "LAVRAY_DEPENDENCY_AND_PACKAGING_REGRESSION.json",
+      "LAVRAY_DEPENDENCY_REMEDIATION_FINAL.md",
+      "LAVRAY_FINAL_PACKAGE_CONTENTS_AUDIT.md",
+      "LAVRAY_NATIVE_PACKAGING_OPTIMIZATION.md"
+    ]
+  },
+  "verdicts": {
+    "localDevelopmentReadiness": "PASS",
+    "controlledLocalBetaReadiness": "PASS",
+    "publicReleaseReadiness": "BLOCKED"
+  },
+  "dependencyRemediation": {
+    "overridesApplied": {
+      "cross-spawn": "^7.1.2",
+      "tar": "^7.5.24"
+    },
+    "npmAuditForceExecuted": false,
+    "lockfileDiffSummary": "1 file changed, 63 insertions(+), 133 deletions(-)",
+    "productionBefore": {
+      "dependenciesProd": 65,
+      "critical": 0,
+      "high": 3,
+      "moderate": 0,
+      "low": 0,
+      "total": 3
+    },
+    "productionAfter": {
+      "dependenciesProd": 65,
+      "critical": 0,
+      "high": 3,
+      "moderate": 0,
+      "low": 0,
+      "total": 3,
+      "status": "MITIGATED"
+    },
+    "fullBefore": {
+      "dependenciesTotal": 552,
+      "dependenciesDev": 487,
+      "critical": 1,
+      "high": 4,
+      "moderate": 7,
+      "low": 0,
+      "total": 12
+    },
+    "fullAfter": {
+      "dependenciesTotal": 546,
+      "dependenciesDev": 481,
+      "critical": 0,
+      "high": 4,
+      "moderate": 7,
+      "low": 0,
+      "total": 11,
+      "status": "OPEN"
+    },
+    "fixedPackages": {
+      "cross-spawn": {
+        "before": "7.0.6",
+        "after": "7.1.2",
+        "status": "FIXED AND VERIFIED",
+        "advisoriesClosed": [
+          "GHSA-ghv9-86vm-4v8m",
+          "GHSA-m6qr-m48x-3xhh",
+          "GHSA-w3gc-668g-rf8f"
+        ]
+      },
+      "tar": {
+        "before": "7.5.23",
+        "after": "7.5.24",
+        "status": "FIXED AND VERIFIED (partial; 22 remaining OPEN)",
+        "advisoriesClosed": [
+          "GHSA-ph3c-p786-j4rp"
+        ],
+        "advisoriesRemaining": 22
+      }
+    },
+    "retainedMitigatedProduction": [
+      "linkedom@0.18.15",
+      "htmlparser2@10.1.0",
+      "domutils@3.2.2 (nested under htmlparser2)"
+    ],
+    "openDevOnlyPackages": [
+      "tar@7.5.24",
+      "electron-builder@26.18.0",
+      "app-builder-lib@26.18.0",
+      "dmg-builder@26.18.0",
+      "electron-builder-squirrel-windows@26.18.0",
+      "@electron/universal@2.0.3",
+      "minimatch",
+      "semver@7.7.4 (under app-builder-lib)"
+    ]
+  },
+  "packaging": {
+    "artifactPath": "release/mac-arm64/LAVRAY Browser.app",
+    "asarMtimeUtc": "2026-12-28T15:02:46.828341+00:00",
+    "appBundleSize": "341M",
+    "asarSize": "34M",
+    "asarSizeBytes": 35680159,
+    "asarFileCount": 3714,
+    "baselineDec22AsarSize": "79M",
+    "baselineDec22AsarFileCount": 5822,
+    "baselineDec27AsarSize": "55M",
+    "baselineDec27AsarFileCount": 5813,
+    "distE2eFiles": 0,
+    "distMapFiles": 0,
+    "nodeModulesMapFiles": 0,
+    "totalMapFiles": 0,
+    "runnerFiles": 0,
+    "sensitiveFiles": 0,
+    "devDepsInAsar": 0,
+    "unpackedDirSize": "12M",
+    "prebuildsDirSize": "1.9M",
+    "unpackedNodeBinaries": [
+      "node_modules/better-sqlite3/prebuilds/darwin-arm64.node"
+    ],
+    "packagedNativeAndRuntimeTest": "PASS",
+    "packagedSmokeTest": "PASS",
+    "status": "FIXED AND VERIFIED"
+  },
+  "regression": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "unitTests": {
+      "command": "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit",
+      "exitCode": 0,
+      "status": "PASS",
+      "filesPassed": 72,
+      "filesTotal": 72,
+      "testsPassed": 332,
+      "testsTotal": 332,
+      "skipped": 0,
+      "durationSeconds": 42.44
+    },
+    "integrationTests": {
+      "command": "npm run test:integration",
+      "exitCode": 0,
+      "status": "PASS",
+      "filesPassed": 4,
+      "filesSkipped": 1,
+      "filesTotal": 5,
+      "testsPassed": 19,
+      "testsSkipped": 1,
+      "testsTotal": 20,
+      "durationSeconds": 1.58,
+      "scaleBenchmark": {
+        "histCount": 100000,
+        "bmCount": 10000,
+        "histMs": 1.93,
+        "topMs": 3.66,
+        "bmMs": 1.39,
+        "omniMs": 1.44
+      }
+    },
+    "electronE2e": {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "passed": 37,
+      "failed": 0,
+      "total": 37,
+      "durationSeconds": 12
+    },
+    "requirePostgresNegativeGuard": {
+      "command": "REQUIRE_POSTGRES=1 DATABASE_URL=\"\" ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron ./node_modules/vitest/vitest.mjs run tests/integration/postgres-account.integration.test.ts",
+      "exitCode": 1,
+      "status": "FIXED AND VERIFIED"
+    },
+    "livePostgres16Qualification": {
+      "status": "BLOCKED",
+      "reason": "DOCKER:DOWN and NO_GH locally"
+    }
+  },
+  "externalBlockers": [
+    "Apple Developer ID Application certificate, notarization, stapling, and Gatekeeper verification (0 valid identities found)",
+    "Signed auto-update and rollback pipeline (not in scope for this task)",
+    "Live PostgreSQL 16 execution in CI or local Docker (DOCKER:DOWN, NO_GH)",
+    "Live WireGuard .conf tunnel test and privileged macOS PF packet-enforcement verification",
+    "Upstream releases for linkedom/htmlparser2/domutils (DEP-01) and electron-builder/node-gyp/tar v8 (DEP-02)"
+  ],
+  "environmentNotes": {
+    "shellNodeVersion": "v20.19.6",
+    "shellNpmVersion": "10.8.2",
+    "declaredNodeEngine": ">=22.12.0",
+    "electronBundledNodeVersion": "v24.19.0",
+    "runningDaemonsPreserved": [
+      "ollama serve (task-7094)",
+      "LAVRAY Browser GUI (task-7775)"
+    ]
+  }
+}

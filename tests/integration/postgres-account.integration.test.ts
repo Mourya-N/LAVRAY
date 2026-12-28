@@ -7,6 +7,10 @@ import { DEFAULT_CLOUD_CONSENT } from '../../src/shared/types';
 import { hashPassword, hashToken } from '../../src/backend/security/auth-crypto';
 
 const DATABASE_URL = process.env.DATABASE_URL?.trim();
+const REQUIRE_POSTGRES = process.env.REQUIRE_POSTGRES === '1' || process.env.REQUIRE_POSTGRES === 'true';
+if (REQUIRE_POSTGRES && !DATABASE_URL) {
+  throw new Error('REQUIRE_POSTGRES is set, but DATABASE_URL is missing or empty. Refusing to silently skip PostgreSQL integration tests.');
+}
 const describePg = DATABASE_URL ? describe : describe.skip;
 
 describePg('PostgreSQL Real Migrations, Advisory-Lock Sync Concurrency & Atomic Token Consumption', () => {
