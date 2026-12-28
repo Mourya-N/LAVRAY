@@ -71,4 +71,35 @@ describe('Security Remediation — HTML Parser Bounds & cron-parser@5 Compatibil
     expect(computeNextRunAt('once', null, baseMs - 60_000, 'UTC', baseMs)).toBeNull();
     expect(computeNextRunAt('event', null, null, 'UTC', baseMs)).toBeNull();
   });
+
+  it('preserves htmlparser2@12 + domutils@4 compatibility across Unicode, SVG, tag-flood, and adversarial DOM inputs', () => {
+    const svc = new ResearchExtractorService({} as any);
+
+    const tagFlood = `<div>${'<p>x</p>'.repeat(50_005)}</div>`;
+    expect(extractReadableArticle(tagFlood, 'https://example.com')).toBeNull();
+    expect(() => svc.extractFromHtml('https://example.com', tagFlood)).toThrow(/nesting or tag-count/i);
+
+    const unicodeHtml =
+      '<!doctype html><html><head><title>Research &amp; Unicode &#x1F680;</title></head>' +
+      '<body><article><h1>नमस्ते 日本語 العربية</h1>' +
+      '<p>Astral symbol 𝕳𝖊𝖑𝖑𝖔 and entity &lt;safe&gt; with plenty of readable text for extraction. '.repeat(6) +
+      '</p><svg onload="alert(1)"><circle r="5"/></svg>' +
+      '<script>window.evil=true;</script>' +
+      '<template><p>hidden template</p></template>' +
+      '<a href="javascript:alert(1)">bad</a><a href="https://example.org/ok">good</a>' +
+      '</article></body></html>';
+
+    const extracted = svc.extractFromHtml('https://example.com/u', unicodeHtml);
+    expect(extracted.title).toContain('Research & Unicode 🚀');
+    expect(extracted.headings[0]).toContain('नमस्ते');
+    expect(extracted.headings[0]).toContain('日本語');
+    expect(extracted.textContent).toContain('𝕳𝖊𝖑𝖑𝖔');
+    expect(extracted.textContent).toContain('<safe>');
+
+    const readable = extractReadableArticle(unicodeHtml, 'https://example.com/u');
+    expect(readable).not.toBeNull();
+    expect(readable!.title).toContain('Research & Unicode');
+    expect(readable!.contentHtml).not.toMatch(/<script|<svg|onload=|javascript:/i);
+    expect(readable!.contentHtml).toContain('https://example.org/ok');
+  });
 });

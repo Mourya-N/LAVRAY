@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T17:48:38Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "head": "1e164c6ff421e4c4e45a0db01c9d7dfed69a2a3b",
+  "runtime": {
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "alternateNpmVerified": "11.9.0",
+    "electron": "42.11.18",
+    "electronBundledNode": "v24.19.0",
+    "platform": "darwin-arm64"
+  },
+  "before": {
+    "production": {
+      "dependenciesProd": 65,
+      "nodesFlagged": 3,
+      "uniqueAdvisories": 6,
+      "critical": 0,
+      "high": 2,
+      "moderate": 4,
+      "low": 0
+    },
+    "full": {
+      "dependenciesTotal": 546,
+      "dependenciesDev": 481,
+      "nodesFlagged": 12,
+      "uniqueAdvisories": 31,
+      "critical": 0,
+      "high": 23,
+      "moderate": 8,
+      "low": 0
+    }
+  },
+  "after": {
+    "production": {
+      "dependenciesProd": 60,
+      "nodesFlagged": 0,
+      "uniqueAdvisories": 0,
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "status": "FIXED"
+    },
+    "full": {
+      "dependenciesTotal": 533,
+      "dependenciesDev": 473,
+      "nodesFlagged": 0,
+      "uniqueAdvisories": 0,
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "status": "FIXED"
+    }
+  },
+  "overridesApplied": {
+    "cross-spawn": "^7.1.2",
+    "tar": "^8.2.3",
+    "htmlparser2": "^12.0.0",
+    "node-gyp": "^13.2.0",
+    "minimatch@9": "^11.0.28",
+    "minimatch@10": "^11.0.28",
+    "semver@7.7": "^7.8.6"
+  },
+  "advisoriesClosed": [
+    { "ghsa": "GHSA-42h4-gpjh-8xhf", "package": "domutils", "before": "3.2.2", "after": "4.1.2", "scope": "production", "inAsar": true, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-67qx-9g9r-35qr", "package": "domutils", "before": "3.2.2", "after": "4.1.2", "scope": "production", "inAsar": true, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-5pwf-qwq7-cwxj", "package": "domutils", "before": "3.2.2", "after": "4.1.2", "scope": "production", "inAsar": true, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-f3vc-4w2g-4762", "package": "domutils", "before": "3.2.2", "after": "4.1.2", "scope": "production", "inAsar": true, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-pvqx-4ghw-x6gp", "package": "domutils", "before": "3.2.2", "after": "4.1.2", "scope": "production", "inAsar": true, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-qx47-vpjg-465w", "package": "domutils", "before": "3.2.2", "after": "4.1.2", "scope": "production", "inAsar": true, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-25mm-r35j-6hgm", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-343g-5v7x-x325", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-3wwj-8j6r-q339", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-4pf9-5fpx-xmr6", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-5qxq-cgm8-6j7r", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-6wwr-g865-f46r", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-72fp-85cc-g945", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-7c32-79xj-j3jp", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-9239-v992-p74f", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-98v3-7xjr-fg83", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-9hmx-4f52-v64x", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-ffhw-4r4q-5cwv", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-gvrf-jx37-rjv5", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-hqgx-p3r3-2cfg", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-jmj2-9c5q-vw73", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-mhqm-9wj8-w7r4", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-mpg7-vg3p-wc3m", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-p96f-8xj2-g85p", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-qv2w-fc3h-pm27", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-rgjp-p5j7-w36x", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-wpwg-r92p-fjjh", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-xm6h-2993-3ch9", "package": "tar", "before": "7.5.24", "after": "8.2.3", "scope": "dev_build", "inAsar": false, "severity": "high", "status": "FIXED" },
+    { "ghsa": "GHSA-c859-jr93-m5j4", "package": "minimatch", "before": "9.0.9 / 10.2.6", "after": "11.0.28", "scope": "dev_build", "inAsar": false, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-g3hv-75wg-m249", "package": "minimatch", "before": "9.0.9 / 10.2.6", "after": "11.0.28", "scope": "dev_build", "inAsar": false, "severity": "moderate", "status": "FIXED" },
+    { "ghsa": "GHSA-rfgr-cjwv-66j6", "package": "semver", "before": "7.7.4", "after": "7.8.6", "scope": "dev_build", "inAsar": false, "severity": "moderate", "status": "FIXED" }
+  ],
+  "remainingAdvisories": [],
+  "verification": {
+    "cleanNpmCiScratch": { "status": "FIXED", "packagesAdded": 483, "durationSeconds": 2, "exitCode": 0, "auditTotal": 0 },
+    "npmLsAll": { "npm10_9_9": "PASS", "npm11_9_0": "PASS" },
+    "typecheck": { "status": "FIXED", "exitCode": 0 },
+    "build": { "status": "FIXED", "exitCode": 0, "rendererDurationSeconds": 1.41 },
+    "unit": { "status": "FIXED", "filesPassed": 72, "filesTotal": 72, "testsPassed": 334, "testsTotal": 334, "skipped": 0, "durationSeconds": 61.25 },
+    "integration": { "status": "BLOCKED", "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1, "blockedTest": "tests/integration/postgres-account.integration.test.ts" },
+    "electronE2e": { "status": "FIXED", "passed": 37, "failed": 0, "durationSeconds": 15 },
+    "arm64Packaging": {
+      "status": "FIXED",
+      "appSize": "340M",
+      "asarSize": "33M",
+      "asarSizeBytes": 34773014,
+      "asarFileCount": 3628,
+      "nestedDomutilsInAsar": false,
+      "distE2eFiles": 0,
+      "allMapFiles": 0,
+      "runnerFiles": 0,
+      "sensitiveFiles": 0,
+      "devDepsInAsar": 0,
+      "unpackedNodeBinaries": ["node_modules/better-sqlite3/prebuilds/darwin-arm64.node"],
+      "packagedRuntimePass": true,
+      "packagedSmokeIpcPass": true,
+      "htmlparser2InAsar": "12.0.0",
+      "domutilsInAsar": "4.1.2"
+    },
+    "otherPlatformsAndNodeGypSourceCompile": "NOT TESTED"
+  }
+}
