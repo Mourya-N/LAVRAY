@@ -408,4 +408,41 @@ describe('macOS PF Anchor Hierarchy & Reference-Counted Token Lifecycle (VPN-SEC
       }
     }
   );
+
+  it('keeps real PF unavailable on non-darwin hosts while allowing injected mock runners for cross-platform CI tests', async () => {
+    const dir = makeTempDir();
+    const origDesc = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
+    try {
+      const prodShield = new VpnLeakShield();
+      const prodRes = await prodShield.armMacOsPfAnchor({ runtimeDir: dir, endpointHost: '198.51.100.25', endpointPort: 51820 });
+      expect(prodRes.armed).toBe(false);
+      expect(prodRes.pfState.status).toBe('unavailable');
+
+      const mockShield = new VpnLeakShield({
+        pfCommandRunner: async (args) => {
+          if (args[0] === '-E') return { stdout: `Token : ${SAMPLE_TOKEN}\n`, stderr: '', exitCode: 0 };
+          if (args[0] === '-a' && args[2] === '-f') return { stdout: '', stderr: '', exitCode: 0 };
+          if (args[0] === '-s' && args[1] === 'info') return { stdout: 'Status: Enabled\n', stderr: '', exitCode: 0 };
+          if (args[0] === '-sr') return { stdout: 'pass out all\n', stderr: '', exitCode: 0 };
+          if (args[0] === '-a' && args[1] === MACOS_PF_PARENT_ANCHOR && args[3] === 'Anchors') {
+            return { stdout: 'com.lavray.vpn.killswitch\n', stderr: '', exitCode: 0 };
+          }
+          if (args[0] === '-a' && args[1] === MACOS_PF_ANCHOR_PATH && args[2] === '-sr') {
+            return { stdout: SAMPLE_NORMALIZED_RULES, stderr: '', exitCode: 0 };
+          }
+          if (args[0] === '-s' && args[1] === 'References') {
+            return { stdout: `   0  pfctl   ${SAMPLE_TOKEN}  2026-12-27\n`, stderr: '', exitCode: 0 };
+          }
+          return { stdout: '', stderr: '', exitCode: 0 };
+        }
+      });
+      const mockRes = await mockShield.armMacOsPfAnchor({ runtimeDir: dir, endpointHost: '198.51.100.25', endpointPort: 51820 });
+      expect(mockRes.armed).toBe(false);
+      expect(mockRes.pfState.status).toBe('detached');
+    } finally {
+      Object.defineProperty(process, 'platform', origDesc);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

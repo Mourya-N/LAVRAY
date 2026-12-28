@@ -230,6 +230,7 @@ export class VpnLeakShield {
   private pfTunnelHasIpv6 = false;
   private pfOperationQueue: Promise<unknown> = Promise.resolve();
   private pfCommandRunner: PfCommandRunner;
+  private hasCustomPfRunner: boolean;
   private onPfLifecyclePersist: ((record: PersistedPfLifecycleRecord) => void) | null = null;
   private hostResolverState: VpnHostResolverState = {
     enableBuiltInResolver: true,
@@ -242,7 +243,12 @@ export class VpnLeakShield {
   private getWebContentsList: (() => WebContents[]) | null = null;
 
   constructor(opts?: { pfCommandRunner?: PfCommandRunner }) {
+    this.hasCustomPfRunner = Boolean(opts?.pfCommandRunner);
     this.pfCommandRunner = opts?.pfCommandRunner ?? ((args, runOpts) => this.defaultRunPfctl(args, runOpts));
+  }
+
+  private isPfBackendAvailable(): boolean {
+    return this.hasCustomPfRunner || (process.platform === 'darwin' && fs.existsSync('/sbin/pfctl'));
   }
 
   public setPfLifecyclePersistence(cb: ((record: PersistedPfLifecycleRecord) => void) | null): void {
@@ -646,7 +652,7 @@ export class VpnLeakShield {
 
   private async verifyPfHierarchy(tunnelHasIpv6: boolean): Promise<VpnMacOsPfState> {
     const checkedAt = Date.now();
-    if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
+    if (!this.isPfBackendAvailable()) {
       this.systemPfArmed = false;
       this.pfState = {
         ...createInitialPfState(),
@@ -811,7 +817,7 @@ export class VpnLeakShield {
     tunnelHasIpv6?: boolean;
   }): Promise<{ armed: boolean; error?: string; pfState: VpnMacOsPfState }> {
     return this.enqueuePf(async () => {
-      if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
+      if (!this.isPfBackendAvailable()) {
         this.systemPfArmed = false;
         this.pfState = {
           ...createInitialPfState(),
@@ -941,7 +947,7 @@ export class VpnLeakShield {
         this.pfAnchorFilePath = null;
       }
 
-      if (process.platform !== 'darwin' || !fs.existsSync('/sbin/pfctl')) {
+      if (!this.isPfBackendAvailable()) {
         this.systemPfArmed = false;
         this.pfState = { ...createInitialPfState(), status: 'unavailable', checkedAt: Date.now() };
         return { disarmed: true, pfState: this.getPfState() };
