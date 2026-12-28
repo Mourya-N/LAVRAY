@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T15:46:32Z",
+  "repository": "/Users/mouuuryan/LAVRAY",
+  "branch": "main",
+  "promptExpectedHead": "0ad75ad037f920b2630fe55f6bdd5ff624c4044",
+  "startingHead": "87efb4d503f6d22eb44b7254a24940a8c571217b",
+  "endingHead": "87efb4d503f6d22eb44b7254a24940a8c571217b",
+  "workingTree": {
+    "modifiedTrackedFiles": [],
+    "newUntrackedFiles": [
+      "LAVRAY_FINAL_CHANGE_REVIEW.md",
+      "LAVRAY_NODE_ENVIRONMENT_QUALIFICATION.md",
+      "LAVRAY_DEPENDENCY_LOCKFILE_VERIFICATION.md",
+      "LAVRAY_FINAL_RELEASE_BASELINE.md",
+      "LAVRAY_FINAL_RELEASE_BASELINE.json"
+    ],
+    "committedOrPushed": false,
+    "taggedOrPublished": false
+  },
+  "verdicts": {
+    "localDevelopmentReadiness": "PASS",
+    "controlledLocalBetaReadiness": "PASS",
+    "publicReleaseReadiness": "BLOCKED"
+  },
+  "nodeEnvironment": {
+    "declaredEngine": ">=22.12.0",
+    "ciNodeVersion": "22",
+    "defaultShellNode": "v20.19.6",
+    "defaultShellNpm": "10.8.2",
+    "verificationNode": "v25.6.1",
+    "verificationNpm": "11.9.0",
+    "verificationNodePath": "/opt/homebrew/bin/node",
+    "electronBundledNode": "v24.19.0",
+    "systemConfigModified": false,
+    "exactNode22LocalParity": "Not tested",
+    "compatibleRuntimeVerification": "Verified"
+  },
+  "statuses": {
+    "verified": [
+      "npm run typecheck under Node v25.6.1 (exit 0)",
+      "npm run build under Node v25.6.1 (exit 0, renderer 1.25s)",
+      "HAYA_EVAL_MODEL=haya-v2:latest npm run test:unit (72/72 files, 332/332 tests, 0 skipped, 29.81s, exit 0)",
+      "npm run test:integration (4 passed / 1 skipped of 5 files, 19/20 tests, 1.73s, exit 0; SCALE_BENCHMARK histMs 1.94, topMs 3.78, bmMs 1.43, omniMs 1.55)",
+      "npm run test:e2e (37/37 PASSED, 0 FAILED, 16s, exit 0)",
+      "npm ci --dry-run under Node v25.6.1 / npm 11.9.0 (up to date in 187ms, exit 0)",
+      "Rebuilt ARM64 package deterministic match (341M app, 34M / 35,680,159 B app.asar, 3,714 entries, 0 dist/e2e, 0 *.map, 0 runners, 0 secrets, 0 dev deps, 1 darwin-arm64.node)",
+      "macOS minimatch arch globs (arm64 keeps only darwin-arm64.node; x64 keeps only darwin-x64.node; win/linux untouched)",
+      "Packaged better-sqlite3 WAL/FTS5 + linkedom + lucide-react test (Node v24.19.0, arm64, exit 0)",
+      "Isolated packaged GUI launch smoke test (--remote-debugging-port=9236, exit 0)",
+      "Running background daemons preserved (ollama serve task-7094, LAVRAY Browser task-7775)"
+    ],
+    "fixed": [
+      "cross-spawn upgraded 7.0.6 -> 7.1.2 (closed GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh high, GHSA-w3gc-668g-rf8f high)",
+      "tar upgraded 7.5.23 -> 7.5.24 (closed GHSA-ph3c-p786-j4rp high; hoisted single copy)",
+      "node_modules/**/*.map excluded from app.asar (0 map files remaining)",
+      "macOS better-sqlite3 prebuilds pruned per arch via build.mac.files with explicit package.json entry (1.9M single darwin-arm64.node)",
+      "PostgreSQL CI silent-skip prevention guard (REQUIRE_POSTGRES=1 throws explicit error when DATABASE_URL missing, exit 1)"
+    ],
+    "mitigated": [
+      "DEP-01 production chain: linkedom@0.18.15 -> htmlparser2@10.1.0 -> nested domutils@3.2.2 (6 advisories; mitigated via 2 MB UTF-8 cap, O(n) isSafeHtmlStructure(50_000, 128), output caps, and sanitizeReaderHtml())"
+    ],
+    "open": [
+      "DEP-02 build/dev-only chain under npm 11.9.0: 0 critical, 6 high (tar@7.5.24 with 22 advisories, app-builder-lib, node-gyp, plus DEP-01), 6 moderate (electron-builder, dmg-builder, electron-builder-squirrel-windows, @electron/universal, minimatch, semver@7.7.4); all dev-only packages absent from app.asar"
+    ],
+    "blocked": [
+      "Apple Developer ID Application code signing, notarization, stapling, and Gatekeeper verification (0 valid identities found)",
+      "Signed auto-update and rollback pipeline (not implemented)",
+      "Live PostgreSQL 16 integration test execution (DOCKER:DOWN locally, NO_GH for remote CI logs)",
+      "Live WireGuard .conf tunnel test and privileged macOS PF kernel enforcement"
+    ],
+    "notTested": [
+      "Exact local Node 22.x LTS parity (only v20.19.6 in nvm and v25.6.1 in Homebrew are installed locally; CI runs Node 22)",
+      "Live macOS x64, Windows, and Linux packaging builds (only ARM64 macOS verified locally)"
+    ]
+  },
+  "npmAuditSummary": {
+    "npm11_9_0_production": {
+      "dependenciesProd": 65,
+      "critical": 0,
+      "high": 3,
+      "moderate": 0,
+      "low": 0,
+      "total": 3
+    },
+    "npm11_9_0_full": {
+      "dependenciesTotal": 546,
+      "dependenciesDev": 481,
+      "critical": 0,
+      "high": 6,
+      "moderate": 6,
+      "low": 0,
+      "total": 12
+    },
+    "npm10_8_2_full_previous": {
+      "dependenciesTotal": 546,
+      "dependenciesDev": 481,
+      "critical": 0,
+      "high": 4,
+      "moderate": 7,
+      "low": 0,
+      "total": 11
+    }
+  },
+  "packageArtifact": {
+    "path": "release/mac-arm64/LAVRAY Browser.app",
+    "asarMtimeUtc": "2026-12-28T15:46:32.421573+00:00",
+    "appSize": "341M",
+    "asarSize": "34M",
+    "asarSizeBytes": 35680159,
+    "asarFileCount": 3714,
+    "unpackedSize": "12M",
+    "prebuildsSize": "1.9M",
+    "unpackedNodeBinaries": [
+      "node_modules/better-sqlite3/prebuilds/darwin-arm64.node"
+    ],
+    "distE2eFiles": 0,
+    "allMapFiles": 0,
+    "runnerFiles": 0,
+    "sensitiveFiles": 0,
+    "devDepsInAsar": 0
+  }
+}
