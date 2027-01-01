@@ -525,8 +525,8 @@ export const AgentPanel: React.FC = () => {
       <div className="glass-floating glass-ambient-canvas relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border shadow-lavray-float">
         {/* Header: [ HAYA LOGO ] [ Conversation Title ] [ Search/History ] [ New Chat Pencil ] [ Options ] [ Close ] */}
         <div className="relative flex h-11 shrink-0 items-center justify-between gap-1 px-3 pt-1">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <HayaMark className="h-4 w-4 shrink-0" />
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <HayaMark className="h-7 w-7 shrink-0" animated />
             {renamingTitle ? (
               <form
                 onSubmit={(e) => {
@@ -879,8 +879,8 @@ export const AgentPanel: React.FC = () => {
             <div className="flex flex-1 flex-col justify-between py-3">
               <div className="flex flex-1 flex-col items-center justify-center text-center px-2 space-y-3">
                 <div className="relative flex items-center justify-center">
-                  <div className="absolute h-14 w-14 rounded-full bg-lavray-accent/15 blur-xl" />
-                  <HayaMark className="relative h-9 w-9" />
+                  <div className="haya-halo-breathe absolute h-36 w-36 rounded-full bg-lavray-accent/25 blur-2xl" />
+                  <HayaMark className="relative h-[112px] w-[112px]" animated />
                 </div>
                 <h2 className="text-[21px] font-normal tracking-[-0.02em] text-lavray-text leading-snug">
                   Any new ideas to explore?

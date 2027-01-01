@@ -30,12 +30,16 @@ export const LavrayWordmark: React.FC<MarkProps> = ({ className = '' }) => (
   </span>
 );
 
+interface HayaMarkProps extends MarkProps {
+  animated?: boolean;
+}
+
 /**
  * HAYAGRIVA (HAYA) AI Agent signature mark:
  * Upright tapered 3-point spark paired with a nestled companion glint
  * in the LAVRAY sky-cyan -> cobalt -> royal-violet -> lilac -> ivory palette.
  */
-export const HayaMark: React.FC<MarkProps> = ({ className = 'h-4 w-4' }) => {
+export const HayaMark: React.FC<HayaMarkProps> = ({ className = 'h-4 w-4', animated = false }) => {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const mainGradId = `${uid}-main`;
   const cyanId = `${uid}-cyan`;
@@ -44,6 +48,8 @@ export const HayaMark: React.FC<MarkProps> = ({ className = 'h-4 w-4' }) => {
   const coreId = `${uid}-core`;
   const glintGradId = `${uid}-glint`;
   const glintCoreId = `${uid}-glint-core`;
+  const clipId = `${uid}-clip`;
+  const sheenId = `${uid}-sheen`;
   const mainPath =
     'M123.5 64.5C125.1 60.2 130.9 60.2 132.5 64.5C141.6 89.8 156.4 134.8 190.4 166.3C193.6 169.3 191.5 174.9 187.0 174.9C186.1 174.9 185.2 174.7 184.4 174.3C159.4 161.4 142.8 157.8 128.0 157.8C113.2 157.8 96.6 161.4 71.6 174.3C67.4 176.5 62.6 172.9 63.7 168.4C64.0 167.5 64.5 166.8 65.2 166.2C99.6 134.8 114.4 89.8 123.5 64.5Z';
   const glintPath =
@@ -54,7 +60,7 @@ export const HayaMark: React.FC<MarkProps> = ({ className = 'h-4 w-4' }) => {
       viewBox="56 54 152 132"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`${animated ? 'haya-mark-animated ' : ''}${className}`}
       aria-hidden="true"
     >
       <defs>
@@ -91,15 +97,47 @@ export const HayaMark: React.FC<MarkProps> = ({ className = 'h-4 w-4' }) => {
           <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.72" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </radialGradient>
+        {animated && (
+          <>
+            <clipPath id={clipId}>
+              <path d={mainPath} />
+            </clipPath>
+            <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="0.2">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="42%" stopColor="#EBF7FF" stopOpacity="0.32" />
+              <stop offset="50%" stopColor="#FFFDF5" stopOpacity="0.92" />
+              <stop offset="58%" stopColor="#F5EEFF" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+          </>
+        )}
       </defs>
-      <path d={mainPath} fill={`url(#${mainGradId})`} />
-      <path d={mainPath} fill={`url(#${cyanId})`} />
-      <path d={mainPath} fill={`url(#${violetId})`} />
-      <path d={mainPath} fill={`url(#${lilacId})`} />
-      <path d={mainPath} fill={`url(#${coreId})`} />
-      <g transform="rotate(14 181 96)">
-        <path d={glintPath} fill={`url(#${glintGradId})`} />
-        <path d={glintPath} fill={`url(#${glintCoreId})`} />
+      <g className={animated ? 'haya-spark-main' : undefined}>
+        <path d={mainPath} fill={`url(#${mainGradId})`} />
+        <path d={mainPath} fill={`url(#${cyanId})`} />
+        <path d={mainPath} fill={`url(#${violetId})`} />
+        <path d={mainPath} fill={`url(#${lilacId})`} />
+        <path d={mainPath} fill={`url(#${coreId})`} className={animated ? 'haya-spark-core' : undefined} />
+        {animated && (
+          <g clipPath={`url(#${clipId})`}>
+            <g transform="rotate(24 128 118)">
+              <rect
+                x="104"
+                y="24"
+                width="48"
+                height="188"
+                fill={`url(#${sheenId})`}
+                className="haya-spark-sheen"
+              />
+            </g>
+          </g>
+        )}
+      </g>
+      <g className={animated ? 'haya-spark-glint' : undefined}>
+        <g transform="rotate(14 181 96)">
+          <path d={glintPath} fill={`url(#${glintGradId})`} />
+          <path d={glintPath} fill={`url(#${glintCoreId})`} />
+        </g>
       </g>
     </svg>
   );
