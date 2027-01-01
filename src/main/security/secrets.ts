@@ -13,6 +13,8 @@ export interface VpnProfileSecret {
 
 export interface SecretVaultData {
   geminiApiKey?: string;
+  anthropicApiKey?: string;
+  openaiCodexApiKey?: string;
   customApiKey?: string;
   braveSearchApiKey?: string;
   mcpAuthToken?: string;
@@ -130,6 +132,38 @@ export class SecretVault {
   public clearGeminiApiKey(): void {
     const data = this.load();
     delete data.geminiApiKey;
+    this.save(data);
+  }
+
+  public setAnthropicApiKey(key: string): void {
+    const data = this.load();
+    data.anthropicApiKey = key.trim();
+    this.save(data);
+  }
+
+  public getAnthropicApiKey(): string | undefined {
+    return this.load().anthropicApiKey || process.env.ANTHROPIC_API_KEY || undefined;
+  }
+
+  public clearAnthropicApiKey(): void {
+    const data = this.load();
+    delete data.anthropicApiKey;
+    this.save(data);
+  }
+
+  public setOpenAiCodexApiKey(key: string): void {
+    const data = this.load();
+    data.openaiCodexApiKey = key.trim();
+    this.save(data);
+  }
+
+  public getOpenAiCodexApiKey(): string | undefined {
+    return this.load().openaiCodexApiKey || process.env.OPENAI_API_KEY || undefined;
+  }
+
+  public clearOpenAiCodexApiKey(): void {
+    const data = this.load();
+    delete data.openaiCodexApiKey;
     this.save(data);
   }
 

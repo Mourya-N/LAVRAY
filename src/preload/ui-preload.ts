@@ -276,6 +276,11 @@ const lavrayApi = {
   configureMcp: (patch: Partial<McpConfig>) => invoke(IPC_CHANNELS.MCP_CONFIGURE, patch),
   rotateMcpToken: () => invoke(IPC_CHANNELS.MCP_ROTATE_TOKEN),
   getMcpToken: () => invoke(IPC_CHANNELS.MCP_GET_TOKEN),
+  getMcpClientConfigs: (opts?: { slimMode?: boolean; includeToken?: boolean }) =>
+    invoke(IPC_CHANNELS.MCP_CLIENT_CONFIGS, opts ?? {}),
+  fastFetch: (url: string, opts?: { skipCache?: boolean; timeoutMs?: number }) =>
+    invoke(IPC_CHANNELS.FAST_FETCH, { url, ...opts }),
+  fastFetchPrefetch: (url: string) => invoke(IPC_CHANNELS.FAST_FETCH_PREFETCH, { url }),
 
   getSettings: () => invoke<AppSettings>(IPC_CHANNELS.SETTINGS_GET),
   updateSettings: (patch: Partial<AppSettings>) => invoke<AppSettings>(IPC_CHANNELS.SETTINGS_UPDATE, patch),
@@ -297,8 +302,13 @@ const lavrayApi = {
     blurPx?: number;
   }) => invoke<AppSettings>(IPC_CHANNELS.SEARCH_BG_UPDATE_OPTIONS, patch),
   resetSearchBackground: () => invoke<AppSettings>(IPC_CHANNELS.SEARCH_BG_RESET),
-  setApiKey: (provider: 'gemini' | 'self_hosted' | 'custom_openai_compatible' | 'brave_search', apiKey: string) =>
-    invoke(IPC_CHANNELS.SETTINGS_SET_API_KEY, { provider, apiKey }),
+  setApiKey: (
+    provider: 'gemini' | 'claude' | 'codex' | 'self_hosted' | 'custom_openai_compatible' | 'brave_search',
+    apiKey: string
+  ) => invoke(IPC_CHANNELS.SETTINGS_SET_API_KEY, { provider, apiKey }),
+  clearExternalKey: (provider: 'claude' | 'codex' | 'gemini' | 'self_hosted') =>
+    invoke(IPC_CHANNELS.SETTINGS_CLEAR_EXTERNAL_KEY, { provider }),
+  getExternalKeyStatus: () => invoke(IPC_CHANNELS.SETTINGS_EXTERNAL_KEYS_STATUS),
   clearApiKey: () => invoke(IPC_CHANNELS.SETTINGS_CLEAR_API_KEY),
   getProviderStatus: () => invoke(IPC_CHANNELS.SETTINGS_PROVIDER_STATUS),
   testProvider: (model?: string) => invoke(IPC_CHANNELS.SETTINGS_TEST_PROVIDER, { model }),

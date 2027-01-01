@@ -143,12 +143,19 @@ export const IPC_CHANNELS = {
   MCP_CONFIGURE: 'lavray:mcp:configure',
   MCP_ROTATE_TOKEN: 'lavray:mcp:rotate-token',
   MCP_GET_TOKEN: 'lavray:mcp:get-token',
+  MCP_CLIENT_CONFIGS: 'lavray:mcp:client-configs',
+
+  // LAVRAY Fast Fetch Engine
+  FAST_FETCH: 'lavray:fast-fetch:fetch',
+  FAST_FETCH_PREFETCH: 'lavray:fast-fetch:prefetch',
 
   // Settings & Secrets
   SETTINGS_GET: 'lavray:settings:get',
   SETTINGS_UPDATE: 'lavray:settings:update',
   SETTINGS_SET_API_KEY: 'lavray:settings:set-api-key',
   SETTINGS_CLEAR_API_KEY: 'lavray:settings:clear-api-key',
+  SETTINGS_CLEAR_EXTERNAL_KEY: 'lavray:settings:clear-external-key',
+  SETTINGS_EXTERNAL_KEYS_STATUS: 'lavray:settings:external-keys-status',
   SETTINGS_PROVIDER_STATUS: 'lavray:settings:provider-status',
   SETTINGS_TEST_PROVIDER: 'lavray:settings:test-provider',
   SETTINGS_CHANGED: 'lavray:settings:changed',
@@ -373,8 +380,23 @@ export const DomainRuleSetSchema = z.object({
 });
 
 export const SettingsSetApiKeySchema = z.object({
-  provider: z.enum(['gemini', 'self_hosted', 'custom_openai_compatible', 'brave_search']),
+  provider: z.enum(['gemini', 'claude', 'codex', 'self_hosted', 'custom_openai_compatible', 'brave_search']),
   apiKey: z.string().min(4).max(512)
+});
+
+export const FastFetchRequestSchema = z.object({
+  url: z.string().min(1).max(4096),
+  skipCache: z.boolean().optional(),
+  timeoutMs: z.number().int().min(500).max(15000).optional()
+});
+
+export const McpClientConfigsRequestSchema = z.object({
+  slimMode: z.boolean().optional(),
+  includeToken: z.boolean().optional()
+});
+
+export const ClearExternalKeySchema = z.object({
+  provider: z.enum(['claude', 'codex', 'gemini', 'self_hosted'])
 });
 
 export const ContentSelectionSchema = z.object({

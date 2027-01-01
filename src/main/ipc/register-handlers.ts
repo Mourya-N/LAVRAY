@@ -32,6 +32,9 @@ import {
   SearchBackgroundApplySchema,
   SearchBackgroundOptionsSchema,
   SearchBackgroundStageSchema,
+  ClearExternalKeySchema,
+  FastFetchRequestSchema,
+  McpClientConfigsRequestSchema,
   TabCreateSchema,
   TabIdSchema,
   TabRenameSchema,
@@ -97,6 +100,8 @@ import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
 import type { VpnService } from '@main/vpn/vpn-service';
 import type { UpdaterService } from '@main/updater/updater-service';
+import type { FastFetchEngine } from '@main/browser/fast-fetch';
+import { buildMcpClientConfigs } from '@main/mcp/client-configs';
 import { writeSecureFileNoFollow } from '@main/vpn/wireguard-adapter';
 
 function extractAdaptivePaletteFromAsset(filePath: string | null): AdaptiveThemePalette | null {
@@ -206,6 +211,7 @@ export interface MainServices {
   profileDataService?: ProfileDataService;
   extensionService?: BrowserExtensionService;
   updaterService?: UpdaterService;
+  fastFetchEngine?: FastFetchEngine;
 }
 
 export function registerAllIpcHandlers(services: MainServices): void {
@@ -243,7 +249,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
     searchBackgroundService,
     profileDataService,
     extensionService,
-    updaterService
+    updaterService,
+    fastFetchEngine
   } = services;
 
   const getActiveScope = (): string => profileDataService?.getActiveScope() ?? cloudClient?.getActiveScope() ?? 'local';
@@ -1394,6 +1401,10 @@ export function registerAllIpcHandlers(services: MainServices): void {
       vault.setBraveSearchApiKey(data.apiKey);
     } else if (data.provider === 'gemini') {
       vault.setGeminiApiKey(data.apiKey);
+    } else if (data.provider === 'claude') {
+      vault.setAnthropicApiKey(data.apiKey);
+    } else if (data.provider === 'codex') {
+      vault.setOpenAiCodexApiKey(data.apiKey);
     } else {
       vault.setCustomApiKey(data.apiKey);
     }
@@ -1404,6 +1415,62 @@ export function registerAllIpcHandlers(services: MainServices): void {
       details: { provider: data.provider }
     });
     return getSettings();
+  });
+
+  handleTrusted(IPC_CHANNELS.SETTINGS_CLEAR_EXTERNAL_KEY, (_e, p) => {
+    const data = validateIpcPayload(ClearExternalKeySchema, p);
+    if (data.provider === 'claude') vault.clearAnthropicApiKey();
+    else if (data.provider === 'codex') vault.clearOpenAiCodexApiKey();
+    else if (data.provider === 'gemini') vault.clearGeminiApiKey();
+    else vault.clearCustomApiKey();
+    auditLogger.log({
+      category: 'security',
+      action: 'api_key_cleared',
+      actor: 'user',
+      details: { provider: data.provider }
+    });
+    return {
+      hasClaudeKey: Boolean(vault.getAnthropicApiKey()),
+      hasCodexKey: Boolean(vault.getOpenAiCodexApiKey()),
+      hasGeminiKey: Boolean(vault.getGeminiApiKey()),
+      hasSelfHostedKey: Boolean(vault.getCustomApiKey())
+    };
+  });
+
+  handleTrusted(IPC_CHANNELS.SETTINGS_EXTERNAL_KEYS_STATUS, () => ({
+    hasClaudeKey: Boolean(vault.getAnthropicApiKey()),
+    hasCodexKey: Boolean(vault.getOpenAiCodexApiKey()),
+    hasGeminiKey: Boolean(vault.getGeminiApiKey()),
+    hasSelfHostedKey: Boolean(vault.getCustomApiKey())
+  }));
+
+  handleTrusted(IPC_CHANNELS.MCP_CLIENT_CONFIGS, (_e, p) => {
+    const data = validateIpcPayload(McpClientConfigsRequestSchema, p ?? {});
+    const cfg = mcpServer.getConfig();
+    const tokenPlaceholder = data.includeToken ? vault.getOrCreateMcpToken() : undefined;
+    return buildMcpClientConfigs({
+      port: cfg.port,
+      slimMode: data.slimMode,
+      fullTools: cfg.allowedTools,
+      tokenPlaceholder
+    });
+  });
+
+  handleTrusted(IPC_CHANNELS.FAST_FETCH, async (_e, p) => {
+    if (!fastFetchEngine) {
+      throw new Error('FastFetch engine unavailable.');
+    }
+    const data = validateIpcPayload(FastFetchRequestSchema, p);
+    return fastFetchEngine.fetch(data.url, {
+      skipCache: data.skipCache,
+      timeoutMs: data.timeoutMs
+    });
+  });
+
+  handleTrusted(IPC_CHANNELS.FAST_FETCH_PREFETCH, async (_e, p) => {
+    if (!fastFetchEngine) return;
+    const data = validateIpcPayload(FastFetchRequestSchema, p);
+    await fastFetchEngine.prefetch(data.url, { timeoutMs: data.timeoutMs });
   });
 
   handleTrusted(IPC_CHANNELS.SETTINGS_CLEAR_API_KEY, () => {

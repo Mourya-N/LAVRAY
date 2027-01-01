@@ -389,7 +389,44 @@ export interface LavrayBridge {
     blurPx?: number;
   }) => Promise<AppSettings>;
   resetSearchBackground: () => Promise<AppSettings>;
-  setApiKey: (provider: 'gemini' | 'self_hosted' | 'custom_openai_compatible' | 'brave_search', apiKey: string) => Promise<AppSettings>;
+  setApiKey: (
+    provider: 'gemini' | 'claude' | 'codex' | 'self_hosted' | 'custom_openai_compatible' | 'brave_search',
+    apiKey: string
+  ) => Promise<AppSettings>;
+  clearExternalKey: (provider: 'claude' | 'codex' | 'gemini' | 'self_hosted') => Promise<{
+    hasClaudeKey: boolean;
+    hasCodexKey: boolean;
+    hasGeminiKey: boolean;
+    hasSelfHostedKey: boolean;
+  }>;
+  getExternalKeyStatus: () => Promise<{
+    hasClaudeKey: boolean;
+    hasCodexKey: boolean;
+    hasGeminiKey: boolean;
+    hasSelfHostedKey: boolean;
+  }>;
+  getMcpClientConfigs: (opts?: { slimMode?: boolean; includeToken?: boolean }) => Promise<{
+    endpointUrl: string;
+    slimMode: boolean;
+    claudeDesktopJson: string;
+    claudeCodeCli: string;
+    codexToml: string;
+    advertisedTools: string[];
+  }>;
+  fastFetch: (url: string, opts?: { skipCache?: boolean; timeoutMs?: number }) => Promise<{
+    url: string;
+    finalUrl: string;
+    statusCode: number;
+    title: string;
+    markdown: string;
+    text: string;
+    links: Array<{ text: string; href: string }>;
+    wordCount: number;
+    byteLength: number;
+    durationMs: number;
+    cached: boolean;
+  }>;
+  fastFetchPrefetch: (url: string) => Promise<void>;
   clearApiKey: () => Promise<AppSettings>;
   getProviderStatus: () => Promise<ProviderStatusInfo>;
   testProvider: (model?: string) => Promise<ProviderTestResult>;

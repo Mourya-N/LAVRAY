@@ -18,6 +18,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { VpnSettingsSection } from './VpnSettingsSection';
+import { ExternalAgentsSettingsSection } from './ExternalAgentsSettingsSection';
 import { SearchBackgroundCustomizer } from '../SearchBackgroundCustomizer';
 import { BROWSER_THEMES } from '@shared/themes';
 import {
@@ -805,6 +806,8 @@ export const SettingsView: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                <ExternalAgentsSettingsSection onToast={pushToast} />
 
                 {/* Budgets & Behavior */}
                 <div className="border-t border-lavray-border pt-4 space-y-3">

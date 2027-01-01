@@ -10,6 +10,7 @@ import type { TabManager } from '@main/browser/tab-manager';
 import type { PerceptionEngine } from '@main/cdp/perception';
 import type { DevInspectorService } from '@main/cdp/dev-inspector';
 import type { AgentOrchestrator } from '@main/agent/orchestrator';
+import { FastFetchEngine, buildCompactSnapshot } from '@main/browser/fast-fetch';
 
 export const DEFAULT_MCP_TOOLS = [
   'list_tabs',
@@ -17,6 +18,8 @@ export const DEFAULT_MCP_TOOLS = [
   'get_page_title',
   'get_page_url',
   'read_tab',
+  'browser_snapshot',
+  'browser_markdown',
   'navigate',
   'search_tabs',
   'extract_content',
@@ -36,6 +39,8 @@ const READ_ONLY_MCP_TOOLS = new Set([
   'get_page_title',
   'get_page_url',
   'read_tab',
+  'browser_snapshot',
+  'browser_markdown',
   'search_tabs',
   'extract_content',
   'get_console_errors',
@@ -82,6 +87,8 @@ const TOOL_PERMISSION_TIER: Record<string, 'read_only' | 'navigate' | 'automatio
   get_page_title: 'read_only',
   get_page_url: 'read_only',
   read_tab: 'read_only',
+  browser_snapshot: 'read_only',
+  browser_markdown: 'read_only',
   search_tabs: 'read_only',
   extract_content: 'read_only',
   get_console_errors: 'read_only',
@@ -514,6 +521,52 @@ export class LocalMcpServer {
           title: p.title,
           headings: p.headings,
           mainText: p.mainText.slice(0, 8000)
+        };
+      }
+
+      case 'browser_snapshot': {
+        const tabId = String(args.tabId || '');
+        const tab = tabId ? this.tabManager.getTab(tabId) : undefined;
+        const activeId = tabId || this.tabManager.getActiveTabId(this.tabManager.getAllTabs()[0]?.windowId ?? 0);
+        const resolvedTab = tab ?? (activeId ? this.tabManager.getTab(activeId) : undefined);
+        if (!resolvedTab || resolvedTab.info.isPrivate) {
+          throw new Error(`Tab unavailable or private: ${tabId || activeId || 'none'}`);
+        }
+        const maxChars =
+          typeof args.maxChars === 'number' && Number.isFinite(args.maxChars)
+            ? Math.max(0, Math.min(20000, Math.floor(args.maxChars)))
+            : 4000;
+        const p = await this.perception.capture(resolvedTab.info.id, resolvedTab.view.webContents, {
+          includeAxTree: true
+        });
+        const controls = (p.interactiveElements ?? []).map((el, idx) => ({
+          ref: `e${idx + 1}`,
+          role: el.role || el.tag || 'element',
+          name: el.name || el.text || el.placeholder || undefined,
+          value: el.value || undefined,
+          type: el.type || undefined
+        }));
+        return buildCompactSnapshot({
+          url: p.url,
+          title: p.title,
+          controls,
+          bodyText: p.mainText,
+          maxChars
+        });
+      }
+
+      case 'browser_markdown': {
+        const url = String(args.url || '').trim();
+        if (!url) throw new Error('browser_markdown requires a "url" argument');
+        const engine = new FastFetchEngine();
+        const res = await engine.fetch(url, { timeoutMs: 5000 });
+        return {
+          url: res.finalUrl,
+          title: res.title,
+          markdown: res.markdown.slice(0, 16000),
+          links: res.links.slice(0, 50),
+          durationMs: res.durationMs,
+          cached: res.cached
         };
       }
 
