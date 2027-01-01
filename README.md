@@ -120,17 +120,17 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 - [docs/release-final-qualification/15_PRECOMMIT_INTEGRITY_REVIEW.md](docs/release-final-qualification/15_PRECOMMIT_INTEGRITY_REVIEW.md) — Independent updater/IPC audit, 5 defects fixed, full clean `npm ci` & `js-yaml@4.3.3` verification
 - [docs/release-final-qualification/16_CONTROLLED_GUI_E2E_REVIEW.md](docs/release-final-qualification/16_CONTROLLED_GUI_E2E_REVIEW.md) — Controlled GUI E2E run history & macOS WindowServer occlusion diagnosis
 - [docs/release-completion/FINAL_PUBLIC_BETA_AND_PRODUCTION_DECISION.md](docs/release-completion/FINAL_PUBLIC_BETA_AND_PRODUCTION_DECISION.md) — Release-completion evidence bundle (native C++ compile, SQLite backup/recovery, performance, SBOM)
-- [LAVRAY_FINAL_OVERRIDE_REVIEW.md](LAVRAY_FINAL_OVERRIDE_REVIEW.md) — Independent review of all scoped `package.json` dependency overrides & `node-gyp@13` engine caveat
-- [LAVRAY_DEPENDENCY_REMEDIATION_RESULTS.md](LAVRAY_DEPENDENCY_REMEDIATION_RESULTS.md) — Full closure of all 31 GHSA advisories (`0` vulnerabilities under npm 10 & npm 11)
-- [LAVRAY_LOCKFILE_INTEGRITY_RESULTS.md](LAVRAY_LOCKFILE_INTEGRITY_RESULTS.md) — Real clean `npm ci` & dual-npm audit verification
-- [LAVRAY_PARSER_COMPATIBILITY_RESULTS.md](LAVRAY_PARSER_COMPATIBILITY_RESULTS.md) — `linkedom@0.18.15` + `htmlparser2@12.0.0` + `domutils@4.1.2` callback & packaged Readability verification
-- [LAVRAY_BUILD_TOOLCHAIN_COMPATIBILITY.md](LAVRAY_BUILD_TOOLCHAIN_COMPATIBILITY.md) — `tar@8.2.3`, `node-gyp@13.2.0`, `minimatch@11.0.28`, and `semver@7.8.6` consumer compatibility audit
-- [LAVRAY_NODE22_RUNTIME_QUALIFICATION.md](LAVRAY_NODE22_RUNTIME_QUALIFICATION.md) — Isolated Node `v22.24.0` LTS CI-parity qualification
-- [LAVRAY_NATIVE_PACKAGING_OPTIMIZATION.md](LAVRAY_NATIVE_PACKAGING_OPTIMIZATION.md) — Source-map exclusion & architecture-aware `better-sqlite3` prebuild pruning (`79M → 33M` `app.asar`)
-- [LAVRAY_VPN_PF_MANUAL_QUALIFICATION.md](LAVRAY_VPN_PF_MANUAL_QUALIFICATION.md) — Isolated macOS PF anchor self-test & live WireGuard verification procedure
-- [LAVRAY_MACOS_SIGNING_AND_NOTARIZATION_READINESS.md](LAVRAY_MACOS_SIGNING_AND_NOTARIZATION_READINESS.md) — Code signing, hardened runtime entitlements, notarization & distribution checklist
-- [LAVRAY_INDEPENDENT_ADVERSARIAL_SECURITY_AUDIT.md](LAVRAY_INDEPENDENT_ADVERSARIAL_SECURITY_AUDIT.md) — Master & adversarial security audit (`SEC-01..06`, `IND-01..04`)
-- [LAVRAY_FINAL_RC_CLOSURE_REPORT.md](LAVRAY_FINAL_RC_CLOSURE_REPORT.md) — Release Candidate closure report (`FULLSCREEN` root cause, PostgreSQL & signing status)
+- [LAVRAY_FINAL_OVERRIDE_REVIEW.md](docs/lavray-reports/LAVRAY_FINAL_OVERRIDE_REVIEW.md) — Independent review of all scoped `package.json` dependency overrides & `node-gyp@13` engine caveat
+- [LAVRAY_DEPENDENCY_REMEDIATION_RESULTS.md](docs/lavray-reports/LAVRAY_DEPENDENCY_REMEDIATION_RESULTS.md) — Full closure of all 31 GHSA advisories (`0` vulnerabilities under npm 10 & npm 11)
+- [LAVRAY_LOCKFILE_INTEGRITY_RESULTS.md](docs/lavray-reports/LAVRAY_LOCKFILE_INTEGRITY_RESULTS.md) — Real clean `npm ci` & dual-npm audit verification
+- [LAVRAY_PARSER_COMPATIBILITY_RESULTS.md](docs/lavray-reports/LAVRAY_PARSER_COMPATIBILITY_RESULTS.md) — `linkedom@0.18.15` + `htmlparser2@12.0.0` + `domutils@4.1.2` callback & packaged Readability verification
+- [LAVRAY_BUILD_TOOLCHAIN_COMPATIBILITY.md](docs/lavray-reports/LAVRAY_BUILD_TOOLCHAIN_COMPATIBILITY.md) — `tar@8.2.3`, `node-gyp@13.2.0`, `minimatch@11.0.28`, and `semver@7.8.6` consumer compatibility audit
+- [LAVRAY_NODE22_RUNTIME_QUALIFICATION.md](docs/lavray-reports/LAVRAY_NODE22_RUNTIME_QUALIFICATION.md) — Isolated Node `v22.24.0` LTS CI-parity qualification
+- [LAVRAY_NATIVE_PACKAGING_OPTIMIZATION.md](docs/lavray-reports/LAVRAY_NATIVE_PACKAGING_OPTIMIZATION.md) — Source-map exclusion & architecture-aware `better-sqlite3` prebuild pruning (`79M → 33M` `app.asar`)
+- [LAVRAY_VPN_PF_MANUAL_QUALIFICATION.md](docs/lavray-reports/LAVRAY_VPN_PF_MANUAL_QUALIFICATION.md) — Isolated macOS PF anchor self-test & live WireGuard verification procedure
+- [LAVRAY_MACOS_SIGNING_AND_NOTARIZATION_READINESS.md](docs/lavray-reports/LAVRAY_MACOS_SIGNING_AND_NOTARIZATION_READINESS.md) — Code signing, hardened runtime entitlements, notarization & distribution checklist
+- [LAVRAY_INDEPENDENT_ADVERSARIAL_SECURITY_AUDIT.md](docs/lavray-reports/LAVRAY_INDEPENDENT_ADVERSARIAL_SECURITY_AUDIT.md) — Master & adversarial security audit (`SEC-01..06`, `IND-01..04`)
+- [LAVRAY_FINAL_RC_CLOSURE_REPORT.md](docs/lavray-reports/LAVRAY_FINAL_RC_CLOSURE_REPORT.md) — Release Candidate closure report (`FULLSCREEN` root cause, PostgreSQL & signing status)
 - [HAYA_PHASE35_ENGINEERING_REPORT.md](docs/haya-phase-reports/HAYA_PHASE35_ENGINEERING_REPORT.md) — Phase 35 final RC proof, ARM64 binary check & live regressions
 - [HAYA_PHASE29_ENGINEERING_REPORT.md](docs/haya-phase-reports/HAYA_PHASE29_ENGINEERING_REPORT.md) — Phase 29 live Ollama `haya-v2:latest` restoration, HTTP 501 fallback fix & tool-calling results
 - [HAYA_PHASE28_ENGINEERING_REPORT.md](docs/haya-phase-reports/HAYA_PHASE28_ENGINEERING_REPORT.md) — Phase 28 orchestrator core integration & UI task observability
