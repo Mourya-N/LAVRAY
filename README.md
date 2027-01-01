@@ -115,6 +115,13 @@ npm run dist          # platform installer (dmg / nsis / AppImage)
 
 ## Documentation Index
 
+All engineering reports, qualification artifacts, and release evidence are organized under `docs/`:
+- **`docs/release-final-qualification/`** — Latest final qualification bundle (`00`–`16`, `acceptance-matrix.json`, `sbom.json`, `SHA256SUMS.txt`)
+- **`docs/release-completion/`** — Release-completion evidence bundle (native C++ compile, SQLite backup/recovery, performance, SBOM)
+- **`docs/lavray-reports/`** — 85 archived LAVRAY security, dependency, VPN/PF, packaging, and qualification reports (`.md` & `.json`)
+- **`docs/haya-phase-reports/`** — 39 archived HAYA Phases 1–35 engineering reports and release-gate JSON artifacts
+
+Key reports:
 - [docs/release-final-qualification/00_EXECUTIVE_RELEASE_DECISION.md](docs/release-final-qualification/00_EXECUTIVE_RELEASE_DECISION.md) — Latest Public Beta & Production decision, blockers & summary (`d63def2`)
 - [docs/release-final-qualification/14_FINAL_ACCEPTANCE_MATRIX.md](docs/release-final-qualification/14_FINAL_ACCEPTANCE_MATRIX.md) — Machine- & human-readable acceptance matrix (`acceptance-matrix.json`, `sbom.json`, `SHA256SUMS.txt`)
 - [docs/release-final-qualification/15_PRECOMMIT_INTEGRITY_REVIEW.md](docs/release-final-qualification/15_PRECOMMIT_INTEGRITY_REVIEW.md) — Independent updater/IPC audit, 5 defects fixed, full clean `npm ci` & `js-yaml@4.3.3` verification
