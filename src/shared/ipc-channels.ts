@@ -291,7 +291,12 @@ export const IPC_CHANNELS = {
   EXTENSION_SET_ENABLED: 'lavray:extensions:set-enabled',
   EXTENSION_REMOVE: 'lavray:extensions:remove',
   EXTENSION_RELOAD: 'lavray:extensions:reload',
-  EXTENSION_OPEN_POPUP: 'lavray:extensions:open-popup'
+  EXTENSION_OPEN_POPUP: 'lavray:extensions:open-popup',
+
+  // Secure Auto-Updater (main-process owned; zero renderer policy params)
+  UPDATER_STATUS: 'lavray:updater:status',
+  UPDATER_CHECK: 'lavray:updater:check',
+  UPDATER_CANCEL: 'lavray:updater:cancel'
 } as const;
 
 export const TabCreateSchema = z.object({

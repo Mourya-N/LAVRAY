@@ -13,6 +13,7 @@ import {
   type SignedUpdateManifest,
   type UpdateManifestEnvelope,
 } from '../../src/main/updater/secure-updater';
+import { UpdaterService } from '../../src/main/updater/updater-service';
 
 function makeValidZipBuffer(payload = 'lavray-update-payload'): Buffer {
   // Minimal ZIP local file header magic + payload bytes
@@ -341,5 +342,32 @@ describe('SecureUpdater (Ed25519 + SHA-512 + Rollback + SSRF)', () => {
     expect(() =>
       validateUpdateUrl('https://evil.example.com/manifest.json', ['https://updates.lavray.app'], false)
     ).toThrow(/allowedOrigins/);
+  });
+
+  it('20. rejects expired signed manifest (replay protection)', async () => {
+    manifestHandler = (_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(makeEnvelope({ expiresAt: '2020-01-01T00:00:00Z' })));
+    };
+    const updater = makeUpdater();
+    await expect(updater.checkForUpdates()).rejects.toMatchObject({ code: 'MANIFEST_EXPIRED' });
+  });
+
+  it('21. rejects manifest signed with a revoked keyId', async () => {
+    const updater = makeUpdater({ revokedKeyIds: ['lavray-release-2027'] });
+    await expect(updater.checkForUpdates()).rejects.toMatchObject({ code: 'REVOKED_SIGNING_KEY' });
+  });
+
+  it('22. UpdaterService fails closed when production feed and keys are unconfigured', async () => {
+    const svc = new UpdaterService({
+      userDataDir: tmpDir,
+      currentVersion: '1.0.0',
+      channel: 'stable',
+    });
+    expect(svc.isConfigured()).toBe(false);
+    expect(svc.getStatus().configured).toBe(false);
+    const res = await svc.checkForUpdates();
+    expect(res.configured).toBe(false);
+    expect(res.available).toBeNull();
   });
 });

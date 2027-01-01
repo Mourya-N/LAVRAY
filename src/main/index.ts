@@ -49,6 +49,7 @@ import { LocalMcpServer } from './mcp/mcp-server';
 import { CloudClientService } from './cloud/cloud-client';
 import { VpnLeakShield } from './vpn/leak-shield';
 import { VpnService } from './vpn/vpn-service';
+import { UpdaterService } from './updater/updater-service';
 import { IPC_CHANNELS } from '@shared/ipc-channels';
 import { registerAllIpcHandlers } from './ipc/register-handlers';
 
@@ -88,6 +89,7 @@ let scheduler: JobScheduler | null = null;
 let mcpServer: LocalMcpServer | null = null;
 let sessionRestoreRef: SessionRestoreService | null = null;
 let vpnServiceRef: VpnService | null = null;
+let updaterServiceRef: UpdaterService | null = null;
 
 function pruneOldScreenshots(screenshotsDir: string, retentionDays: number): void {
   if (!fs.existsSync(screenshotsDir)) return;
@@ -448,6 +450,13 @@ app.whenReady().then(async () => {
     return lines.join('\n');
   });
 
+  const updaterService = new UpdaterService({
+    userDataDir: app.getPath('userData'),
+    currentVersion: app.getVersion(),
+    channel: 'stable'
+  });
+  updaterServiceRef = updaterService;
+
   registerAllIpcHandlers({
     windowManager,
     tabManager,
@@ -481,7 +490,8 @@ app.whenReady().then(async () => {
     vpnService,
     searchBackgroundService,
     profileDataService,
-    extensionService
+    extensionService,
+    updaterService
   });
 
   void vpnService.init().catch((err) => {
@@ -516,6 +526,7 @@ app.whenReady().then(async () => {
 
 app.on('before-quit', async () => {
   globalShortcut.unregisterAll();
+  updaterServiceRef?.cancel();
   sessionRestoreRef?.dispose();
   scheduler?.stop();
   await vpnServiceRef?.dispose();

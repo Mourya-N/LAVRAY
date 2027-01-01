@@ -1,0 +1,46 @@
+{
+  "candidateHead": "7b4b637822e2b41f3f39149c1d5649432c01622d",
+  "workingTreeDirty": true,
+  "evidenceDate": "2027-01-01",
+  "runtime": {
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "electron": "42.11.18",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "decisions": {
+    "controlledLocalBeta": "GO",
+    "publicBeta": "NO-GO",
+    "production": "NO-GO"
+  },
+  "audit": {
+    "full": { "info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0 },
+    "production": { "info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0 },
+    "jsYamlVersion": "4.3.3"
+  },
+  "tests": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "cleanNpmCi": "PASS",
+    "unit": { "filesPassed": 74, "filesTotal": 74, "testsPassed": 360, "testsTotal": 360, "skipped": 0 },
+    "integration": { "filesPassed": 4, "filesSkipped": 1, "testsPassed": 19, "testsSkipped": 1 },
+    "guiE2E": { "passed": 37, "failed": 0, "total": 37 },
+    "scaleBenchmarkMs": { "histCount": 100000, "bmCount": 10000, "histMs": 2.18, "topMs": 4.69, "bmMs": 2.06, "omniMs": 3.0 }
+  },
+  "gates": [
+    { "gate": "Clean Install (npm ci)", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "Dependency Security (full & prod)", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "Typecheck & Production Build", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "Full Unit + Live HAYA", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "Full Electron GUI E2E", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "SecureUpdater Local Integration & IPC", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "SQLite Backup, Recovery & Integrity", "status": "PASS", "releaseImpact": "Both" },
+    { "gate": "PostgreSQL 16 CI", "status": "BLOCKED", "releaseImpact": "Both" },
+    { "gate": "Apple Signing, Notarization & Gatekeeper", "status": "BLOCKED", "releaseImpact": "Both" },
+    { "gate": "Production Update Hosting & Keys", "status": "BLOCKED", "releaseImpact": "Both" },
+    { "gate": "Cross-Platform Runtime (x64/win/linux)", "status": "NOT TESTED", "releaseImpact": "Production" },
+    { "gate": "Live WireGuard & Kernel PF", "status": "BLOCKED", "releaseImpact": "Production" },
+    { "gate": "SBOM & Artifact Checksums", "status": "PASS", "releaseImpact": "Both" }
+  ]
+}

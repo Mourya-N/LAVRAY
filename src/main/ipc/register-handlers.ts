@@ -96,6 +96,7 @@ import type { DevInspectorService } from '@main/cdp/dev-inspector';
 import type { ElementResolver } from '@main/cdp/element-resolver';
 import type { PerceptionEngine } from '@main/cdp/perception';
 import type { VpnService } from '@main/vpn/vpn-service';
+import type { UpdaterService } from '@main/updater/updater-service';
 import { writeSecureFileNoFollow } from '@main/vpn/wireguard-adapter';
 
 function extractAdaptivePaletteFromAsset(filePath: string | null): AdaptiveThemePalette | null {
@@ -204,6 +205,7 @@ export interface MainServices {
   searchBackgroundService?: SearchBackgroundService;
   profileDataService?: ProfileDataService;
   extensionService?: BrowserExtensionService;
+  updaterService?: UpdaterService;
 }
 
 export function registerAllIpcHandlers(services: MainServices): void {
@@ -240,7 +242,8 @@ export function registerAllIpcHandlers(services: MainServices): void {
     vpnService,
     searchBackgroundService,
     profileDataService,
-    extensionService
+    extensionService,
+    updaterService
   } = services;
 
   const getActiveScope = (): string => profileDataService?.getActiveScope() ?? cloudClient?.getActiveScope() ?? 'local';
@@ -2189,5 +2192,37 @@ export function registerAllIpcHandlers(services: MainServices): void {
     const popupUrl = extensionService.getActionPopupUrl(data.extensionId);
     if (!popupUrl) return null;
     return tabManager.createTab(win.id, { url: popupUrl, activate: true });
+  });
+
+  // Secure Auto-Updater (narrow, sender-validated, parameterless IPC triggers)
+  handleTrusted(IPC_CHANNELS.UPDATER_STATUS, () => {
+    if (!updaterService) {
+      return {
+        configured: false,
+        reason: 'Updater service is unavailable.',
+        state: {
+          status: 'idle',
+          currentVersion: '0.0.0',
+          channel: 'stable',
+          downloadBytesReceived: 0,
+          downloadBytesTotal: 0
+        }
+      };
+    }
+    return updaterService.getStatus();
+  });
+
+  handleTrusted(IPC_CHANNELS.UPDATER_CHECK, async () => {
+    if (!updaterService) {
+      throw new Error('Updater service is unavailable.');
+    }
+    return updaterService.checkForUpdates();
+  });
+
+  handleTrusted(IPC_CHANNELS.UPDATER_CANCEL, () => {
+    if (!updaterService) {
+      throw new Error('Updater service is unavailable.');
+    }
+    return updaterService.cancel();
   });
 }

@@ -29,6 +29,8 @@ export interface SignedUpdateManifest {
   sha512: string; // hex-encoded 128-char digest
   size: number;
   releaseDate: string;
+  /** Optional ISO-8601 expiry timestamp covered by the Ed25519 signature (replay protection). */
+  expiresAt?: string;
   minOsVersion?: string;
   notes?: string;
   keyId: string;
@@ -67,6 +69,8 @@ export interface SecureUpdaterConfig {
   feedUrl: string;
   /** Pinned Ed25519 public keys keyed by keyId (PEM format). */
   trustedPublicKeys: Record<string, string>;
+  /** Explicit list of revoked keyIds rejected even if still present in trustedPublicKeys. */
+  revokedKeyIds?: string[];
   /** Explicit allowlist of permitted download origins (e.g. ["https://updates.lavray.app"]). */
   allowedOrigins: string[];
   /** Directory where updater state and staged packages are stored (isolated from user DB). */
@@ -168,6 +172,7 @@ export function canonicalizeManifest(manifest: SignedUpdateManifest): string {
   const ordered: Record<string, unknown> = {
     arch: manifest.arch,
     channel: manifest.channel,
+    ...(manifest.expiresAt !== undefined ? { expiresAt: manifest.expiresAt } : {}),
     keyId: manifest.keyId,
     ...(manifest.minOsVersion !== undefined ? { minOsVersion: manifest.minOsVersion } : {}),
     ...(manifest.notes !== undefined ? { notes: manifest.notes } : {}),
@@ -344,6 +349,7 @@ export class SecureUpdater {
       arch: config.arch ?? process.arch,
       feedUrl: config.feedUrl,
       trustedPublicKeys: { ...config.trustedPublicKeys },
+      revokedKeyIds: config.revokedKeyIds ? [...config.revokedKeyIds] : [],
       allowedOrigins: [...config.allowedOrigins],
       storageDir: config.storageDir,
       maxPackageBytes: config.maxPackageBytes ?? 512 * 1024 * 1024,
@@ -373,10 +379,12 @@ export class SecureUpdater {
   }
 
   cancel(): void {
-    if (this.activeAbort) {
-      this.activeAbort.abort();
-      this.activeAbort = null;
+    if (!this.activeAbort) {
+      return;
     }
+    const controller = this.activeAbort;
+    this.activeAbort = null;
+    controller.abort();
     this.updateState({ status: 'cancelled' });
   }
 
@@ -501,6 +509,19 @@ export class SecureUpdater {
       throw new UpdaterError('INVALID_SEMVER', `Manifest version is not valid semver: "${m.version}".`);
     }
 
+    if (m.expiresAt !== undefined) {
+      if (typeof m.expiresAt !== 'string' || Number.isNaN(Date.parse(m.expiresAt))) {
+        throw new UpdaterError('INVALID_MANIFEST', 'Manifest "expiresAt" must be a valid ISO-8601 timestamp.');
+      }
+      if (Date.now() > Date.parse(m.expiresAt)) {
+        throw new UpdaterError('MANIFEST_EXPIRED', `Signed update manifest expired at ${m.expiresAt}.`);
+      }
+    }
+
+    if (this.config.revokedKeyIds.includes(m.keyId)) {
+      throw new UpdaterError('REVOKED_SIGNING_KEY', `Signing keyId "${m.keyId}" has been revoked.`);
+    }
+
     const publicKeyPem = this.config.trustedPublicKeys[m.keyId];
     if (!publicKeyPem) {
       throw new UpdaterError('UNKNOWN_SIGNING_KEY', `Unknown signing keyId "${m.keyId}".`);
@@ -544,7 +565,22 @@ export class SecureUpdater {
     // Validate download URL protocol, origin, and SSRF protections
     validateUpdateUrl(m.url, this.config.allowedOrigins, this.config.allowInsecureTestLoopback);
 
-    return m;
+    // Return ONLY the canonically signed fields (never leak unauthenticated extra JSON keys)
+    const verified: SignedUpdateManifest = {
+      version: m.version,
+      channel: m.channel,
+      platform: m.platform,
+      arch: m.arch,
+      url: m.url,
+      sha512: m.sha512.toLowerCase(),
+      size: m.size,
+      releaseDate: m.releaseDate,
+      keyId: m.keyId,
+      ...(m.expiresAt !== undefined ? { expiresAt: m.expiresAt } : {}),
+      ...(m.minOsVersion !== undefined ? { minOsVersion: m.minOsVersion } : {}),
+      ...(m.notes !== undefined ? { notes: m.notes } : {}),
+    };
+    return verified;
   }
 
   private async requestWithRedirects(
@@ -636,8 +672,12 @@ export class SecureUpdater {
    * Never accepts URLs or manifests from the renderer process.
    */
   async checkForUpdates(): Promise<SignedUpdateManifest | null> {
-    this.activeAbort = new AbortController();
-    const signal = this.activeAbort.signal;
+    if (this.activeAbort) {
+      throw new UpdaterError('OPERATION_IN_PROGRESS', 'Another updater operation is already active.');
+    }
+    const controller = new AbortController();
+    this.activeAbort = controller;
+    const signal = controller.signal;
     this.updateState({ status: 'checking', lastError: undefined });
 
     try {
@@ -703,7 +743,9 @@ export class SecureUpdater {
       }
       throw err;
     } finally {
-      this.activeAbort = null;
+      if (this.activeAbort === controller) {
+        this.activeAbort = null;
+      }
     }
   }
 
@@ -714,6 +756,9 @@ export class SecureUpdater {
   async downloadAndStage(
     onProgress?: (received: number, total: number) => void
   ): Promise<string> {
+    if (this.activeAbort) {
+      throw new UpdaterError('OPERATION_IN_PROGRESS', 'Another updater operation is already active.');
+    }
     const manifest = this.state.availableManifest;
     if (!manifest) {
       throw new UpdaterError('NO_UPDATE_AVAILABLE', 'No verified update manifest is available to download.');
@@ -732,9 +777,20 @@ export class SecureUpdater {
 
     const urlObj = new URL(manifest.url);
     const rawBase = path.basename(urlObj.pathname) || `lavray-${manifest.version}.bin`;
-    const safeFileName = rawBase.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const sanitized = rawBase.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const safeFileName =
+      sanitized === '' || sanitized === '.' || sanitized === '..'
+        ? `lavray-${manifest.version}.bin`
+        : sanitized;
     const partialPath = path.join(this.stagingDir, `${safeFileName}.part`);
     const finalPath = path.join(this.stagingDir, safeFileName);
+    const resolvedStaging = path.resolve(this.stagingDir) + path.sep;
+    if (
+      !path.resolve(partialPath).startsWith(resolvedStaging) ||
+      !path.resolve(finalPath).startsWith(resolvedStaging)
+    ) {
+      throw new UpdaterError('PATH_TRAVERSAL_BLOCKED', 'Resolved update path escaped staging directory.');
+    }
 
     let existingBytes = 0;
     if (fs.existsSync(partialPath)) {
@@ -745,8 +801,9 @@ export class SecureUpdater {
       }
     }
 
-    this.activeAbort = new AbortController();
-    const signal = this.activeAbort.signal;
+    const controller = new AbortController();
+    this.activeAbort = controller;
+    const signal = controller.signal;
     this.updateState({
       status: 'downloading',
       partialFilePath: partialPath,
@@ -767,6 +824,16 @@ export class SecureUpdater {
         // Server ignored Range header; restart cleanly from 0.
         fs.rmSync(partialPath, { force: true });
         existingBytes = 0;
+      } else if (statusCode === 206 && existingBytes > 0) {
+        const contentRange = String(res.headers['content-range'] ?? '');
+        const match = /^bytes (\d+)-(\d+)\/(\d+|\*)$/.exec(contentRange);
+        if (!match || Number(match[1]) !== existingBytes) {
+          res.resume();
+          throw new UpdaterError(
+            'INVALID_CONTENT_RANGE',
+            `Unexpected Content-Range "${contentRange}" for resume offset ${existingBytes}.`
+          );
+        }
       } else if (statusCode !== 200 && statusCode !== 206) {
         res.resume();
         throw new UpdaterError('HTTP_ERROR', `Package download returned HTTP ${statusCode}.`);
@@ -779,10 +846,23 @@ export class SecureUpdater {
 
       let received = existingBytes;
       await new Promise<void>((resolve, reject) => {
+        let settled = false;
         const fail = (e: Error) => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener('abort', onAbort);
           writeStream.destroy();
           reject(e);
         };
+        const onAbort = () => {
+          res.destroy();
+          fail(new UpdaterError('CANCELLED', 'Update download was cancelled.'));
+        };
+        if (signal.aborted) {
+          onAbort();
+          return;
+        }
+        signal.addEventListener('abort', onAbort, { once: true });
         res.on('data', (chunk: Buffer) => {
           received += chunk.length;
           if (received > manifest.size || received > this.config.maxPackageBytes) {
@@ -799,6 +879,9 @@ export class SecureUpdater {
         res.on('error', (err) => fail(new UpdaterError('NETWORK_ERROR', err.message)));
         res.on('aborted', () => fail(new UpdaterError('DOWNLOAD_INTERRUPTED', 'Download stream was interrupted.')));
         res.on('end', () => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener('abort', onAbort);
           writeStream.end(() => resolve());
         });
         writeStream.on('error', (err) => fail(err));
@@ -864,7 +947,9 @@ export class SecureUpdater {
       }
       throw err;
     } finally {
-      this.activeAbort = null;
+      if (this.activeAbort === controller) {
+        this.activeAbort = null;
+      }
     }
   }
 
