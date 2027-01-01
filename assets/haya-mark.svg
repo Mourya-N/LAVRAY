@@ -1,32 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
   <defs>
-    <linearGradient id="haya-star-grad" x1="36" y1="220" x2="220" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#5243C2" />
-      <stop offset="55%" stop-color="#8B7CFA" />
-      <stop offset="100%" stop-color="#DDD6FE" />
+    <!-- Primary HAYA 3-Point Spark Gradient (LAVRAY sky cyan -> cobalt -> violet -> lilac) -->
+    <linearGradient id="haya-main-grad" x1="56" y1="184" x2="178" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B4BFF" />
+      <stop offset="32%" stop-color="#4A74FF" />
+      <stop offset="56%" stop-color="#6AC8FF" />
+      <stop offset="82%" stop-color="#B994FF" />
+      <stop offset="100%" stop-color="#E2BFFF" />
     </linearGradient>
-    <linearGradient id="haya-quill-grad" x1="88" y1="168" x2="216" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7C6CF0" />
-      <stop offset="100%" stop-color="#FFFFFF" />
+    <radialGradient id="haya-main-cyan" cx="49%" cy="29%" r="36%">
+      <stop offset="0%" stop-color="#62CCFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#62CCFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="haya-main-violet" cx="25%" cy="69%" r="38%">
+      <stop offset="0%" stop-color="#8B46FF" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#8B46FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="haya-main-lilac" cx="72%" cy="68%" r="36%">
+      <stop offset="0%" stop-color="#E4BFFF" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#E4BFFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="haya-main-core" cx="53%" cy="54%" r="22%">
+      <stop offset="0%" stop-color="#FFFDF5" stop-opacity="0.98" />
+      <stop offset="48%" stop-color="#F5EEFF" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Companion Upper-Right Mini Spark Gradient -->
+    <linearGradient id="haya-glint-grad" x1="164" y1="118" x2="206" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B4BFF" />
+      <stop offset="48%" stop-color="#4AA8FF" />
+      <stop offset="100%" stop-color="#E4BFFF" />
     </linearGradient>
+    <radialGradient id="haya-glint-core" cx="52%" cy="50%" r="34%">
+      <stop offset="0%" stop-color="#FFFDF5" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
   </defs>
 
-  <rect x="16" y="16" width="224" height="224" rx="56" fill="#131224" />
-  <rect x="17" y="17" width="222" height="222" rx="55" stroke="#A78BFA" stroke-opacity="0.25" stroke-width="2" />
+  <!-- Main Upright Tapered 3-Point Spark -->
+  <g>
+    <path
+      d="M123.5 64.5C125.1 60.2 130.9 60.2 132.5 64.5C141.6 89.8 156.4 134.8 190.4 166.3C193.6 169.3 191.5 174.9 187.0 174.9C186.1 174.9 185.2 174.7 184.4 174.3C159.4 161.4 142.8 157.8 128.0 157.8C113.2 157.8 96.6 161.4 71.6 174.3C67.4 176.5 62.6 172.9 63.7 168.4C64.0 167.5 64.5 166.8 65.2 166.2C99.6 134.8 114.4 89.8 123.5 64.5Z"
+      fill="url(#haya-main-grad)"
+    />
+    <path
+      d="M123.5 64.5C125.1 60.2 130.9 60.2 132.5 64.5C141.6 89.8 156.4 134.8 190.4 166.3C193.6 169.3 191.5 174.9 187.0 174.9C186.1 174.9 185.2 174.7 184.4 174.3C159.4 161.4 142.8 157.8 128.0 157.8C113.2 157.8 96.6 161.4 71.6 174.3C67.4 176.5 62.6 172.9 63.7 168.4C64.0 167.5 64.5 166.8 65.2 166.2C99.6 134.8 114.4 89.8 123.5 64.5Z"
+      fill="url(#haya-main-cyan)"
+    />
+    <path
+      d="M123.5 64.5C125.1 60.2 130.9 60.2 132.5 64.5C141.6 89.8 156.4 134.8 190.4 166.3C193.6 169.3 191.5 174.9 187.0 174.9C186.1 174.9 185.2 174.7 184.4 174.3C159.4 161.4 142.8 157.8 128.0 157.8C113.2 157.8 96.6 161.4 71.6 174.3C67.4 176.5 62.6 172.9 63.7 168.4C64.0 167.5 64.5 166.8 65.2 166.2C99.6 134.8 114.4 89.8 123.5 64.5Z"
+      fill="url(#haya-main-violet)"
+    />
+    <path
+      d="M123.5 64.5C125.1 60.2 130.9 60.2 132.5 64.5C141.6 89.8 156.4 134.8 190.4 166.3C193.6 169.3 191.5 174.9 187.0 174.9C186.1 174.9 185.2 174.7 184.4 174.3C159.4 161.4 142.8 157.8 128.0 157.8C113.2 157.8 96.6 161.4 71.6 174.3C67.4 176.5 62.6 172.9 63.7 168.4C64.0 167.5 64.5 166.8 65.2 166.2C99.6 134.8 114.4 89.8 123.5 64.5Z"
+      fill="url(#haya-main-lilac)"
+    />
+    <path
+      d="M123.5 64.5C125.1 60.2 130.9 60.2 132.5 64.5C141.6 89.8 156.4 134.8 190.4 166.3C193.6 169.3 191.5 174.9 187.0 174.9C186.1 174.9 185.2 174.7 184.4 174.3C159.4 161.4 142.8 157.8 128.0 157.8C113.2 157.8 96.6 161.4 71.6 174.3C67.4 176.5 62.6 172.9 63.7 168.4C64.0 167.5 64.5 166.8 65.2 166.2C99.6 134.8 114.4 89.8 123.5 64.5Z"
+      fill="url(#haya-main-core)"
+    />
+  </g>
 
-  <!-- Outer Orbital Ring -->
-  <circle cx="128" cy="128" r="78" stroke="#8B7CFA" stroke-opacity="0.32" stroke-width="6" stroke-dasharray="340 120" />
-
-  <!-- Four-Point HAYAGRIVA Intelligence Star -->
-  <path
-    d="M128 44 L147 109 L212 128 L147 147 L128 212 L109 147 L44 128 L109 109 Z"
-    fill="url(#haya-star-grad)"
-  />
-
-  <!-- Inner Core Facet -->
-  <path
-    d="M128 74 L139 117 L182 128 L139 139 L128 182 L117 139 L74 128 L117 117 Z"
-    fill="url(#haya-quill-grad)"
-    opacity="0.9"
-  />
+  <!-- Companion Upper-Right Tapered 3-Point Glint -->
+  <g transform="rotate(14 181 96)">
+    <path
+      d="M167.5 72.8C168.3 71.2 170.6 71.5 171.0 73.2C173.4 84.5 179.9 96.1 198.2 98.7C200.1 99.0 200.0 101.8 198.0 102.0C181.2 103.8 172.2 108.6 165.4 118.2C164.2 119.9 161.6 118.7 162.1 116.7C165.8 102.2 167.8 89.5 167.5 72.8Z"
+      fill="url(#haya-glint-grad)"
+    />
+    <path
+      d="M167.5 72.8C168.3 71.2 170.6 71.5 171.0 73.2C173.4 84.5 179.9 96.1 198.2 98.7C200.1 99.0 200.0 101.8 198.0 102.0C181.2 103.8 172.2 108.6 165.4 118.2C164.2 119.9 161.6 118.7 162.1 116.7C165.8 102.2 167.8 89.5 167.5 72.8Z"
+      fill="url(#haya-glint-core)"
+    />
+  </g>
 </svg>
