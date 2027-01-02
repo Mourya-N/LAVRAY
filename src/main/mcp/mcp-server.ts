@@ -20,6 +20,8 @@ export const DEFAULT_MCP_TOOLS = [
   'read_tab',
   'browser_snapshot',
   'browser_markdown',
+  'browser_links',
+  'browser_metadata',
   'navigate',
   'search_tabs',
   'extract_content',
@@ -41,6 +43,8 @@ const READ_ONLY_MCP_TOOLS = new Set([
   'read_tab',
   'browser_snapshot',
   'browser_markdown',
+  'browser_links',
+  'browser_metadata',
   'search_tabs',
   'extract_content',
   'get_console_errors',
@@ -89,6 +93,8 @@ const TOOL_PERMISSION_TIER: Record<string, 'read_only' | 'navigate' | 'automatio
   read_tab: 'read_only',
   browser_snapshot: 'read_only',
   browser_markdown: 'read_only',
+  browser_links: 'read_only',
+  browser_metadata: 'read_only',
   search_tabs: 'read_only',
   extract_content: 'read_only',
   get_console_errors: 'read_only',
@@ -566,6 +572,36 @@ export class LocalMcpServer {
           markdown: res.markdown.slice(0, 16000),
           links: res.links.slice(0, 50),
           durationMs: res.durationMs,
+          cached: res.cached
+        };
+      }
+
+      case 'browser_links': {
+        const url = String(args.url || '').trim();
+        if (!url) throw new Error('browser_links requires a "url" argument');
+        const engine = new FastFetchEngine();
+        const res = await engine.fetch(url, { timeoutMs: 5000 });
+        return {
+          url: res.finalUrl,
+          count: res.links.length,
+          links: res.links.slice(0, 100),
+          durationMs: res.durationMs,
+          cached: res.cached
+        };
+      }
+
+      case 'browser_metadata': {
+        const url = String(args.url || '').trim();
+        if (!url) throw new Error('browser_metadata requires a "url" argument');
+        const engine = new FastFetchEngine();
+        const res = await engine.fetch(url, { timeoutMs: 5000 });
+        return {
+          url: res.finalUrl,
+          title: res.title,
+          metadata: res.metadata,
+          wordCount: res.wordCount,
+          byteLength: res.byteLength,
+          timing: res.timing,
           cached: res.cached
         };
       }

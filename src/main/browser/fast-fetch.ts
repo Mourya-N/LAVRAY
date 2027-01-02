@@ -103,6 +103,21 @@ const KEEP_ALIVE_HTTP_AGENT = new http.Agent({ keepAlive: true, maxSockets: 16, 
 const KEEP_ALIVE_HTTPS_AGENT = new https.Agent({ keepAlive: true, maxSockets: 16, maxFreeSockets: 8 });
 
 /**
+ * Closes idle keep-alive sockets on graceful application shutdown.
+ */
+export function destroyFastFetchAgents(): void {
+  KEEP_ALIVE_HTTP_AGENT.destroy();
+  KEEP_ALIVE_HTTPS_AGENT.destroy();
+}
+
+export interface BatchFetchItemResult {
+  url: string;
+  ok: boolean;
+  result?: FastFetchResult;
+  error?: string;
+}
+
+/**
  * LAVRAY Network Security — centralized SSRF IP deny-set.
  * Covers loopback, RFC1918, link-local (169.254.0.0/16), CGNAT (100.64.0.0/10 incl. Alibaba
  * metadata 100.100.100.200), benchmarking (198.18.0.0/15), 6to4 relay (192.88.99.0/24),
@@ -531,6 +546,44 @@ export class FastFetchEngine {
     }
   }
 
+  /**
+   * Bounded-concurrency batch retrieval with per-URL error isolation.
+   * Caps concurrency between 1 and 16 to avoid exhausting sockets or memory.
+   */
+  async fetchBatch(
+    urls: string[],
+    options: FastFetchOptions & { maxConcurrency?: number } = {}
+  ): Promise<BatchFetchItemResult[]> {
+    const concurrency = Math.max(1, Math.min(16, Math.floor(options.maxConcurrency ?? 4)));
+    const results: BatchFetchItemResult[] = new Array(urls.length);
+    let nextIndex = 0;
+
+    const worker = async (): Promise<void> => {
+      while (nextIndex < urls.length) {
+        const idx = nextIndex++;
+        const url = urls[idx];
+        if (options.signal?.aborted) {
+          results[idx] = { url, ok: false, error: 'FastFetch batch aborted' };
+          continue;
+        }
+        try {
+          const result = await this.fetch(url, options);
+          results[idx] = { url, ok: true, result };
+        } catch (err) {
+          results[idx] = {
+            url,
+            ok: false,
+            error: err instanceof Error ? err.message : String(err)
+          };
+        }
+      }
+    };
+
+    const workerCount = Math.min(concurrency, urls.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    return results;
+  }
+
   async fetch(rawUrl: string, options: FastFetchOptions = {}): Promise<FastFetchResult> {
     const start = performance.now();
     const allowPrivate = Boolean(options.allowPrivateNetwork);
@@ -570,9 +623,10 @@ export class FastFetchEngine {
 
     if (!options.signal && !options.skipCache) {
       this.inflight.set(cacheKey, work);
-      work.finally(() => {
+      const cleanup = () => {
         if (this.inflight.get(cacheKey) === work) this.inflight.delete(cacheKey);
-      });
+      };
+      work.then(cleanup, cleanup);
     }
 
     return work;

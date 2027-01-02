@@ -50,7 +50,7 @@ import { CloudClientService } from './cloud/cloud-client';
 import { VpnLeakShield } from './vpn/leak-shield';
 import { VpnService } from './vpn/vpn-service';
 import { UpdaterService } from './updater/updater-service';
-import { FastFetchEngine } from './browser/fast-fetch';
+import { FastFetchEngine, destroyFastFetchAgents } from './browser/fast-fetch';
 import { IPC_CHANNELS } from '@shared/ipc-channels';
 import { registerAllIpcHandlers } from './ipc/register-handlers';
 
@@ -530,6 +530,7 @@ app.whenReady().then(async () => {
 app.on('before-quit', async () => {
   globalShortcut.unregisterAll();
   updaterServiceRef?.cancel();
+  destroyFastFetchAgents();
   sessionRestoreRef?.dispose();
   scheduler?.stop();
   await vpnServiceRef?.dispose();
